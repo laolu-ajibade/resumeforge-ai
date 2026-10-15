@@ -5,9 +5,10 @@
 > **Target Framework:** Next.js 14.2 (App Router)  
 > **Primary Language:** TypeScript 5.5+ (Strict Mode, Zero `any`)  
 > **Styling & Design System:** Tailwind CSS (CDN-compiled for Puppeteer & Client UI) + Print Media CSS
-> **Database:** Mongooose/MongoDB (future feature)
-> **State Management:** Zustand 4.5.5 with `persist` middleware (`localStorage`)  
-> **AI Engine:** Google Gemini 3.5 Flash Lite (`@google/genai` / REST) with OpenRouter fallback  
+> **Database:** Mongoose/MongoDB (future feature)
+> **State Management:** Zustand 4.5.5 with `persist` middleware (`localStorage: resume_builder_user_state_v1`), 25-step undo buffer, XP gamification  
+> **AI Engine:** Google Gemini 3.5 Flash Lite (`@google/genai` / REST) with multimodal vision & audio ingestion, plus OpenRouter fallback  
+> **Audio & Voice Engine:** Client-side HTML5 Web Audio (`AudioContext`, `ScriptProcessorNode`, zero-dependency PCM -> WAV `encodeWAV`) + `POST /api/transcribe` bridge  
 > **PDF Engine:** Puppeteer 22 (Headless Chrome PDF rendering) + `unpdf` 1.8 (Verbatim text extraction)  
 
 ---
@@ -15,12 +16,12 @@
 ## MANDATORY: Check When Done — NEVER SKIP THIS
 AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 1. **No Magic Strings Allowed** — Keep shared constants, template IDs, and storage keys defined in `app/types.ts` or localized configuration maps.
-2. **Types & Interfaces in `app/types.ts`** — Every exported domain interface, type alias, or DTO (`ResumeData`, `ResumeSuggestion`, `AuditSummary`, `TemplateId`) must live in `app/types.ts`.
+2. **Types & Interfaces in `app/types.ts`** — Every exported domain interface, type alias, or DTO (`ResumeData`, `ResumeSuggestion`, `AuditSummary`, `TemplateId`, `UserRank`, `ReviewPersona`, `ISpeechRecognition*`) must live in `app/types.ts`.
 3. **Scan Related Files** — When modifying data models, update:
    - Types: `app/types.ts`
    - Initial State & Store Actions: `app/store.ts`
    - AI Prompts & Parsing Logic: `app/lib/ai.ts`
-   - API Routes: `app/api/{parse,review,chat,export}/route.ts`
+   - API Routes: `app/api/{parse,review,chat,export,transcribe,persona-review,translate-skill}/route.ts`
    - UI Editor & Preview: `app/page.tsx`
    - Template Catalog & Modals: `app/components/TemplateGalleryModal.tsx`, `app/templates/*.tsx`
 4. **Briefly Explain Changes** — Provide a concise summary of the problem, the fix applied, and any important architectural considerations.
@@ -32,7 +33,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 9. **Strict Zoom Scale Isolation Rule** — The preview canvas zoom scale transform (`transform: scale(...)`) MUST always remain on the outer viewport wrapper (`.transition-transform`), and NEVER directly on `<div id="resume">` or `.resume-page`. This ensures that Puppeteer's `/api/export` receives clean, unscaled 1:1 Letter (816px × 1056px) DOM.
 10. **Dynamic Multi-Page Packing Discipline** — All templates must respect the ~820px safe printable height budget (`PAGE_CAPACITY = 820`) per Letter sheet to guarantee clean multi-sheet pagination and prevent cut-off text.
 11. **No Unnecessary Changes & Zero Over-Engineering** — Strictly ensure no UNNECESSARY CHANGES and nitpicking or over engineering. Keep modifications tightly scoped to the explicit task, never touch unrelated working code, and avoid introducing superfluous abstractions.
-12. **Strict No-Gradients Rule (Solid Colors Only)** — NEVER use color gradients (`bg-gradient-...`, `linear-gradient`, `radial-gradient`, or gradients with shadows) anywhere in the application by default. Use plain, solid colors directly and cleanly (e.g., flat Tailwind/hex solids like `bg-[#1a1614]`, `bg-[#0f172a]`, `bg-white`, `bg-[#f8f3f0]`). Gradients and gradient shadows are strictly forbidden unless the user explicitly states to use a gradient.
+12. **Strict No-Gradients Rule (Solid Colors Only)** — NEVER use color gradients (`bg-gradient-...`, `linear-gradient`, `radial-gradient`, or gradients with shadows) anywhere in the application by default. Use plain, solid colors directly and cleanly (e.g., flat Tailwind/hex solids like `bg-[#1a1614]`, `bg-[#0f172a]`, `bg-white`, `bg-[#f8f3f0]`, `bg-[#EA580B]`). Gradients and gradient shadows are strictly forbidden unless the user explicitly states to use a gradient.
 
 ---
 
@@ -42,11 +43,16 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 
 ### Core Domain Workflows
 1. **Multimodal Verbatim Ingestion (`/api/parse`):** Ingests PDFs (`.pdf`), Images (`.png`, `.jpg`, `.jpeg`, `.webp` via Gemini vision API), Word documents (`.docx` via zero-dependency XML inflation), plain text (`.txt`, `.md`), and raw pasted text. Extracts complete resumes verbatim without truncating bullet points, auto-detecting layout archetypes across all 12 templates and extracting sidebar/accent theme colors.
-2. **Real-Time Dual-Pane Customization:** High-density left-hand collapsible editor sidebar (`app/page.tsx`) synchronized reactively with an 816px × 1056px Letter canvas live preview.
+2. **Real-Time Dual-Pane Customization:** High-density left-hand collapsible editor sidebar synchronized reactively with an 816px × 1056px Letter canvas live preview.
 3. **Curated Typographic Templates:** 12 curated layout archetypes across single-column and two-column formats with dynamic multi-page capacity packing.
 4. **AI Review & Audit Hub (`/api/review`):** Audits resumes across four core dimensions (Overall, Metric Quantifiability, Structural Clarity, ATS Readability) and outputs concrete, before-and-after suggestions with surgical 1-click in-place application.
-5. **Headless Browser PDF Generation (`/api/export`):** Puppeteer spins up headless Chromium to compile the resume's exact HTML into a pristine Letter-sized PDF with zero margin drift.
-6. **State Durability & Undo Buffer:** Client-side persistence via Zustand `persist` (`localStorage: resume_builder_user_state_v1`) combined with a 25-step undo history stack.
+5. **Tough Love Roast (`/api/review`):** Generates satirical, humorous, and high-impact career reality checks with an executive punchline. Styled in solid `#EA580B` and gated to only appear when the user explicitly triggers a roast.
+6. **Persona Reviewer (`/api/persona-review`):** Offers dual-persona single-bullet reviews ('roast' tough love vs 'boast' executive hype), rating bullet gains (`gainScore%`) and producing upgraded, metric-dense revisions.
+7. **Career Jargon & Skill Translation (`/api/translate-skill`):** Translates raw, informal candidate descriptions into high-leverage executive accomplishments with action verbs, business impact, and targeted competencies.
+8. **Voice Dictation & Custom AI Prompting (`/api/transcribe`):** Captures microphone audio locally via Web Audio API (`AudioContext`, `ScriptProcessorNode`), encodes it in-memory to 16-bit mono WAV, and transcribes via Gemini multimodal audio to fill the Custom AI Request prompt, completely immune to Brave/privacy network blocks.
+9. **Gamification & Studio Progression (`XpTrackerCompact`):** Real-time XP tracking (0–100) and fighter weight-class ranks (`Lightweight`, `Middleweight`, `Heavyweight`) synchronized with resume actions.
+10. **Headless Browser PDF Generation (`/api/export`):** Puppeteer spins up headless Chromium to compile the resume's exact HTML into a pristine Letter-sized PDF with zero margin drift.
+11. **State Durability & Undo Buffer:** Client-side persistence via Zustand `persist` (`localStorage: resume_builder_user_state_v1`) combined with a 25-step undo history stack.
 
 ---
 
@@ -55,15 +61,19 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 ```mermaid
 flowchart TD
     subgraph Client["Client Browser (Single-Page App Shell - app/page.tsx)"]
-        TopNav["Top Navigation Bar<br/>(Brand Logo, Status, Template Picker, Palette Pickers, Undo, Preview, Export)"]
-        Editor["Collapsible Editor Sidebar (w-full lg:w-[480px]-560px)<br/>(Basics, Experience, Education, Skills, Sections, Review, Import)"]
+        TopNav["Top Navigation Bar<br/>(Brand Avatar, Status, XP Tracker, Template Picker, Palette Pickers, Undo, Preview, Export)"]
+        BottomNav["Mobile/Tablet Bottom Navigation Bar<br/>(Resume, Templates, Center Sidebar Toggle, Roast, Export)"]
+        Editor["Collapsible Editor Sidebar (w-full lg:w-[420px]-500px)<br/>(Basics, Experience, Education, Skills, Sections, Review, Import)"]
         Canvas["Preview Canvas (#preview-pane)<br/>(Zoom wrapper + #resume Letter 816x1056px)"]
+        VoiceEngine["Web Audio PCM Recorder<br/>(encodeWAV, getUserMedia, 16kHz mono)"]
         GalleryModal["Template Gallery Modal<br/>(12 SVG mini mockups, dynamic category filtering)"]
         PreviewModal["Full-Screen Preview Modal<br/>(Escape close, print, export)"]
-        ZustandStore[("Zustand Store (app/store.ts)<br/>localStorage: resume_builder_user_state_v1<br/>Undo buffer (25 steps)")]
+        ZustandStore[("Zustand Store (app/store.ts)<br/>localStorage: resume_builder_user_state_v1<br/>Undo buffer (25 steps), XP progression")]
 
         TopNav --> ZustandStore
+        BottomNav --> ZustandStore
         Editor --> ZustandStore
+        VoiceEngine --> Editor
         GalleryModal --> ZustandStore
         ZustandStore --> Canvas
         ZustandStore --> PreviewModal
@@ -71,18 +81,24 @@ flowchart TD
 
     subgraph Server["Next.js 14 Fullstack Server (Node.js App Router)"]
         ParseRoute["POST /api/parse<br/>(PDF, Image, Word DOCX, TXT / Raw JSON)"]
-        ReviewRoute["POST /api/review<br/>(Deep-scan ATS audit)"]
+        ReviewRoute["POST /api/review<br/>(Deep-scan ATS audit & Tough Love Roast)"]
         ChatRoute["POST /api/chat<br/>(Conversational resume update)"]
+        TranscribeRoute["POST /api/transcribe<br/>(Gemini multimodal audio STT)"]
+        PersonaRoute["POST /api/persona-review<br/>(Roast vs Boast single-bullet improver)"]
+        TranslateRoute["POST /api/translate-skill<br/>(Informal phrasing translation)"]
         ExportRoute["POST /api/export<br/>(Puppeteer PDF compilation)"]
         AICore["AI Core Coordinator (app/lib/ai.ts)<br/>Gemini 3.5 Flash Lite + OpenRouter fallback"]
 
         ParseRoute --> AICore
         ReviewRoute --> AICore
         ChatRoute --> AICore
+        TranscribeRoute --> AICore
+        PersonaRoute --> AICore
+        TranslateRoute --> AICore
     end
 
     subgraph External["External APIs & Engines"]
-        GeminiAPI["Google Gemini API<br/>(gemini-3.5-flash-lite / multimodal vision)"]
+        GeminiAPI["Google Gemini API<br/>(gemini-3.5-flash-lite / multimodal vision & audio)"]
         PuppeteerInstance["Puppeteer Headless Chromium<br/>(Letter 816x1056px, print styles)"]
         UnpdfEngine["unpdf Engine<br/>(Client/Server PDF text stream)"]
 
@@ -92,10 +108,14 @@ flowchart TD
     end
 
     Editor -- "Upload / Paste" --> ParseRoute
-    Editor -- "Audit Request" --> ReviewRoute
-    Editor -- "AI Instruction" --> ChatRoute
+    Editor -- "Audit / Roast Request" --> ReviewRoute
+    Editor -- "Custom AI Instruction" --> ChatRoute
+    VoiceEngine -- "Raw WAV Audio" --> TranscribeRoute
+    Editor -- "Persona Optimize" --> PersonaRoute
+    Editor -- "Translate Skill" --> TranslateRoute
     TopNav -- "Export PDF (outerHTML)" --> ExportRoute
     PreviewModal -- "Export PDF (outerHTML)" --> ExportRoute
+    BottomNav -- "Export PDF (outerHTML)" --> ExportRoute
 ```
 
 ---
@@ -105,7 +125,7 @@ flowchart TD
 ```
 resume-next/
 ├── .env.example                          # Environment variable template
-├── .env.local                            # Local secrets (GEMINI_KEY, API_PROVIDER)
+├── .env.local                            # Local secrets (GEMINI_KEY, API_PROVIDER, OPENROUTER_API_KEY)
 ├── package.json                          # Scripts & dependencies (Next 14, Zustand, Puppeteer, unpdf)
 ├── tsconfig.json                         # TypeScript configuration (strict: true)
 ├── CLAUDE.md                             # AI assistant pointer to @AGENTS.md
@@ -118,19 +138,25 @@ resume-next/
 └── app/
     ├── icon.png                          # Next.js app route dynamic favicon
     ├── layout.tsx                        # Root layout: Tailwind CDN, global styles, scrollbar hiding, print CSS
-    ├── page.tsx                          # Core workspace: Navbar, responsive sidebar, preview canvas, modals
-    ├── store.ts                          # Zustand state store, localStorage persistence, undo stack, matchers
-    ├── types.ts                          # Domain types (ResumeData, ResumeSuggestion, AuditSummary, TemplateId)
+    ├── page.tsx                          # Core workspace: Navbar, responsive sidebar, preview canvas, bottom nav, modals
+    ├── store.ts                          # Zustand state store, localStorage persistence, undo stack, XP tracking
+    ├── types.ts                          # Domain types (ResumeData, ResumeSuggestion, AuditSummary, UserRank, Speech types)
     ├── api/
     │   ├── chat/route.ts                 # POST /api/chat: Conversational AI prompt updater
     │   ├── export/route.ts               # POST /api/export: Puppeteer headless PDF generator
     │   ├── parse/route.ts                # POST /api/parse: Multimodal file ingestion & verbatim text parsing
-    │   └── review/route.ts               # POST /api/review: Multi-metric ATS audit & surgical suggestions
+    │   ├── persona-review/route.ts       # POST /api/persona-review: Roast vs Boast single-bullet optimizer
+    │   ├── review/route.ts               # POST /api/review: Multi-metric ATS audit & Tough Love Roast
+    │   ├── transcribe/route.ts           # POST /api/transcribe: Audio WAV transcription via Gemini multimodal
+    │   └── translate-skill/route.ts      # POST /api/translate-skill: Informal phrase to executive competency
     ├── components/
+    │   ├── PersonaReviewer.tsx           # Bullet-level Roast/Boast interactive critique & improvement card
     │   ├── ResumePreviewModal.tsx        # Distraction-free full-screen preview modal with zoom & print
-    │   └── TemplateGalleryModal.tsx      # Visual template picker with SVG miniatures & filter pills
+    │   ├── SkillTranslator.tsx           # Informal jargon-to-executive bullet translator modal
+    │   ├── TemplateGalleryModal.tsx      # Visual template picker with SVG miniatures & filter pills
+    │   └── XpTracker.tsx                 # Gamified XP progress popover and compact rank display badge
     ├── lib/
-    │   └── ai.ts                         # AI client: JSON extraction, prompt engineering, Gemini/OpenRouter router
+    │   └── ai.ts                         # AI client: JSON extraction, prompt engineering, multimodal audio/vision
     └── templates/
         ├── timeline.tsx                  # Executive Timeline (2-Column, Dark Sidebar, Monogram Initials)
         ├── sapphire.tsx                  # Sapphire Frame (2-Column, Framed border, Blue contact banner)
@@ -210,8 +236,16 @@ export type ResumeData = {
 }
 ```
 
-### 4.3 AI Audit & Suggestion Contracts
+### 4.3 AI Audit, Roast & Suggestion Contracts
 ```typescript
+export type ResumeRoast = {
+  headline: string
+  verdict: string
+  critique: string
+  punchline: string
+  isSolid: boolean
+}
+
 export type ResumeSuggestion = {
   id: string
   section: 'basics' | 'experience' | 'education' | 'skills'
@@ -233,6 +267,7 @@ export type AuditSummary = {
   atsScore: number // 0 - 100
   keyStrengths: string[]
   topPriorities: string[]
+  roast?: ResumeRoast
 }
 
 export type ReviewResponse = {
@@ -241,14 +276,46 @@ export type ReviewResponse = {
 }
 ```
 
+### 4.4 Gamification, Persona & Translation Contracts
+```typescript
+export type UserRank = 'Lightweight' | 'Middleweight' | 'Heavyweight'
+
+export type ReviewPersona = 'roast' | 'boast'
+
+export type PersonaReviewResponse = {
+  persona: ReviewPersona
+  headline: string
+  critique: string
+  punchline: string
+  improvedBullet: string
+  metricsAdded: boolean
+  gainScore: number
+  personaTag: string
+}
+
+export type SkillTranslationResult = {
+  original: string
+  translated: string
+  metricsAdded: boolean
+  actionVerb: string
+  businessImpact: string
+  suggestedSkills: string[]
+}
+```
+
 ---
 
-## 5. State Management & The Mutation Engine (`app/store.ts`)
+## 5. State Management & Mutation Engine (`app/store.ts`)
 
 ### 5.1 Store Architecture & Durability
 - **Storage Strategy:** Uses Zustand's `persist` middleware backed by `window.localStorage` with key `resume_builder_user_state_v1`.
 - **Hydration Safe Pattern:** An explicit `hasHydrated` boolean is set inside `onRehydrateStorage`. `app/page.tsx` checks `mounted` before rendering to prevent SSR hydration mismatches.
 - **Undo Buffer:** Maintains up to 25 historical snapshots in `history: ResumeData[]`. Invoking `undo()` rolls back to the immediate previous state.
+- **Clean Initial State:** `initialAuditSummary` does not preload fake roast data, ensuring the Tough Love Roast section remains hidden until the user explicitly requests a roast.
+- **Gamification State:**
+  - `xp: number` (0–100 progress).
+  - `completedActions: string[]` (audit log of actions that awarded XP).
+  - `addXp(amount, actionName)` triggers level progression and awards rank advances.
 
 ### 5.2 Surgical Suggestion Application (`applySuggestion`)
 When a user clicks "Apply with AI" on a suggestion card, `applySuggestion(id)` executes a 5-tier fallback search to replace the text in-place:
@@ -257,7 +324,6 @@ When a user clicks "Apply with AI" on a suggestion card, `applySuggestion(id)` e
 3. **Tier 3 (Basics Field Match):** If `section === 'basics'`, checks `summary` or `headline` and replaces the exact phrase with `suggestedText`.
 4. **Tier 4 (Skills Array Match):** Finds and swaps matching skill tag strings in `skills[].items`.
 5. **Tier 5 (Global Catch-all):** Scans all summary text and all bullet points document-wide for the substring match.
-If a match is found, the replacement is recorded into the undo history stack and `applied: true` is set on the suggestion.
 
 ---
 
@@ -299,96 +365,82 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
 
 ### 7.1 `POST /api/parse`
 - **Purpose:** Ingests uploaded documents or pasted text and transcribes them into structured `ResumeData`.
-- **Inputs:**
-  - Multipart `FormData` containing a `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.docx`, `.txt`, `.md`), or
-  - JSON payload `{ text: string }`.
-- **Extraction Pipeline:**
-  1. **PDFs:** `unpdf` extracts raw text stream from binary buffer; raw bytes passed to Gemini `application/pdf`. Fallback regex parses raw PostScript string tokens `\(([^()]{2,})\)Tj`.
-  2. **Images (`.png`, `.jpg`, `.jpeg`, `.webp`):** Passed directly to Gemini multimodal vision API via base64 `inlineData` (`image/png`, `image/jpeg`, `image/webp`).
-  3. **Word Documents (`.docx`):** High-performance zero-dependency text extraction from `word/document.xml` using Node's built-in `zlib.inflateRawSync`.
-  4. **Text / Markdown (`.txt`, `.md`):** Decoded as UTF-8 string.
-  5. **Prompt Engine:** Prompts Gemini with strict instructions to extract **verbatim text without paraphrasing or rewriting**, auto-detect the template archetype across all 12 templates, detect `sidebarColor` and `accentColor` hex values, and assign stable IDs (`exp-1`, `edu-1`).
-  6. **Data Normalization:** Validates and normalizes `meta.templateId`, provides fallback `'Candidate'` name if unstated, and structures all sections safely.
+- **Inputs:** Multipart `FormData` with `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.docx`, `.txt`, `.md`), or JSON `{ text: string }`.
+- **Pipeline:** Verbatim text extraction via `unpdf` (PDFs), zero-dependency XML inflation (Word `.docx`), or Gemini vision API (images). Auto-detects template layout and sidebar/accent theme colors.
 
 ### 7.2 `POST /api/review`
-- **Purpose:** Multi-metric resume audit and surgical suggestion generation.
+- **Purpose:** Multi-metric resume audit and Tough Love Roast generation.
 - **Inputs:** `{ data: ResumeData }`.
-- **Output:** `{ audit: AuditSummary, suggestions: ResumeSuggestion[] }`.
-- **Quality Requirements:**
-  - `originalText` in suggestions must be an exact verbatim substring in the existing resume.
-  - Scores must be integers between 0 and 100.
-  - Categories must be one of: `'metric'`, `'action-verb'`, `'clarity'`, `'conciseness'`, `'ats'`.
+- **Outputs:** `{ audit: AuditSummary, suggestions: ResumeSuggestion[] }`.
+- **Roast Object:** Returns `headline`, `verdict`, `critique`, `punchline`, and `isSolid` boolean.
 
 ### 7.3 `POST /api/chat`
-- **Purpose:** Conversational resume editor for freeform natural language prompts (e.g. "Make my summary sound more executive", "Add Docker to my DevOps skills").
+- **Purpose:** Conversational resume editor for freeform natural language prompts.
 - **Inputs:** `{ data: ResumeData, message: string }`.
-- **Output:** Complete updated `ResumeData` object.
+- **Outputs:** Complete updated `ResumeData` object.
 
-### 7.4 `POST /api/export`
-- **Purpose:** Compiles HTML into a print-ready Letter PDF using headless Chrome.
-- **Inputs:** `{ html: string }` (The `outerHTML` of `#resume`).
-- **Puppeteer Execution:**
-  - Injects full HTML envelope with Tailwind CDN (`https://cdn.tailwindcss.com`).
-  - Embeds `@page { size: letter; margin: 0; }` and `.resume-page { page-break-after: always; min-height: 1056px; }`.
-  - Configures viewport, renders with `waitUntil: 'networkidle0'`, and returns `pdfBuffer` as `application/pdf`.
+### 7.4 `POST /api/transcribe`
+- **Purpose:** Transcribes spoken audio into plain text via Gemini multimodal audio processing.
+- **Inputs:** Binary `audio/wav` payload in HTTP request body.
+- **Pipeline:** Validates audio buffer length, encodes to Base64, and prompts Gemini `gemini-3.5-flash-lite` with `inlineData: { mimeType: 'audio/wav', data }`. Returns `{ text: string }`. Completely avoids browser speech-API privacy blocks (e.g. Brave).
+
+### 7.5 `POST /api/persona-review`
+- **Purpose:** Reviews and supercharges a single bullet point through a chosen persona.
+- **Inputs:** `{ bullet: string, persona: 'roast' | 'boast' }`.
+- **Outputs:** `{ persona, headline, critique, punchline, improvedBullet, metricsAdded, gainScore, personaTag }`.
+
+### 7.6 `POST /api/translate-skill`
+- **Purpose:** Translates informal phrasing into executive-grade resume bullets and skill tags.
+- **Inputs:** `{ text: string }`.
+- **Outputs:** `{ original, translated, metricsAdded, actionVerb, businessImpact, suggestedSkills }`.
+
+### 7.7 `POST /api/export`
+- **Purpose:** Compiles HTML into a print-ready Letter PDF using headless Chromium (Puppeteer).
+- **Inputs:** `{ html: string }` (The unscaled `outerHTML` of `#resume`).
+- **Configuration:** Injects Tailwind CDN, `@page { size: letter; margin: 0; }`, and executes with `waitUntil: 'networkidle0'`.
 
 ---
 
 ## 8. UI Architecture & Responsive Layout Rules
 
-### 8.1 Desktop & Mobile Layout
-- **Navbar:** Full-width header (`h-14`) housing branding avatar (`/logo.png`), autosave status, template selector dropdown, dynamic palette pickers (`sidebarColor` for Timeline, `accentColor` for Modern Banner), Template Gallery trigger, Undo, Reset, Full-screen Preview, and Export PDF buttons.
+### 8.1 Desktop, Tablet & Mobile Layout
+- **Navbar:** Header housing avatar branding (`/logo.png`), autosave indicator, XP tracker badge (`XpTrackerCompact`), template selector dropdown, dynamic palette pickers, Template Gallery trigger, Undo, Reset, Full-screen Preview, and Export PDF buttons.
 - **Responsive Left Sidebar:** 2-column layout with category navigation strip (`w-44 xl:w-48`) and collapsible editor panel (`w-full lg:w-[420px] xl:w-[460px] 2xl:w-[500px]`) with no visible scrollbar (`no-scrollbar`).
-- **Collapsible Editor Panel:** Desktop collapse toggle (`«`) allows full preview canvas expansion. Clicking any category tab on the rail automatically expands the editor.
-- **Sidebar Tabs:** `basics`, `experience`, `education`, `skills`, `sections`, `review`, `import`.
-- **Mobile Segmented Toggle:** For screens under `lg` (1024px), a segmented button switches between `[ Editor | Preview ]`.
+- **Mobile/Tablet Elevated Bottom Bar:** For screens `< lg` (1024px), a 5-tab elevated dock (`<nav className="lg:hidden fixed bottom-0 ...">`) houses:
+  1. `Resume`: Switches to canvas preview.
+  2. `Templates`: Opens `TemplateGalleryModal`.
+  3. `Sidebar` (Center elevated circle): Toggles editor sidebar open/closed.
+  4. `Roast`: Directly triggers the AI audit & roast and opens the Review tab.
+  5. `Export`: Downloads the PDF letter export.
 
-### 8.2 Canvas Zoom & Export Isolation
+### 8.2 Tough Love Roast Card (`#EA580B` Solid Palette)
+- **Visual Styling:** Container uses flat solid `bg-[#EA580B]`, `border-2 border-[#c2410c]`, white typography, and zero color gradients.
+- **Punchline Box:** Inset solid white card (`bg-white text-[#1a1614]`) with `#EA580B` uppercase category tag and dark italicized quote.
+- **Conditional Visibility:** Controlled by `hasRoasted` state in `app/page.tsx`. Only renders after the user has explicitly clicked a "Roast" button.
+
+### 8.3 Voice Dictation Architecture
+- **Microphone Action:** Embedded inside the right edge of the Custom AI Request text box.
+- **Audio Capture:** Uses browser `AudioContext` and `getUserMedia` to record raw PCM audio.
+- **Zero-Dependency WAV Encoder:** `encodeWAV()` converts Float32 PCM samples into a standard 16-bit mono WAV buffer in-memory.
+- **Backend Bridge:** Posts WAV blob to `/api/transcribe`, streaming the transcribed prompt directly into `setChat()`.
+
+### 8.4 Canvas Zoom & Export Isolation Invariant
 - **Container Structure:**
   ```html
   <div id="preview-pane">
-    <!-- Floating Zoom Pill (-, +, Fit, %) -->
     <div className="absolute top-4 right-4 ...">...</div>
-
-    <!-- Zoom Wrapper with Scale Transform -->
     <div style={{ transform: `scale(${zoomScale / 100})` }} className="origin-top ...">
-      <!-- Unscaled Resume Root -->
       <div id="resume">
         <ActiveTemplate data={data} />
       </div>
     </div>
   </div>
   ```
-- **CRITICAL INVARIANT:** Never put CSS scale transforms directly on `#resume`. `#resume` must remain at its natural 816px width so that `onExport()` captures unscaled 1:1 markup.
-
-### 8.3 Modals
-- **`TemplateGalleryModal`:** Filterable modal displaying 12 SVG miniature previews with dynamic category counts: "All (12)", "Two-Column (7)", and "Single-Column (5)".
-- **`ResumePreviewModal`:** Fullscreen modal with Escape key listener, zoom controls, native `window.print()` button, and `Export PDF` button.
+- **CRITICAL INVARIANT:** Never put CSS scale transforms directly on `#resume` or `.resume-page`. `#resume` must remain at its natural 816px width so that `onExport()` captures unscaled 1:1 markup.
 
 ---
 
-## 9. Developer Recipes & Extension Guide
-
-### How to Add a New Resume Template
-1. Create `app/templates/{new-template}.tsx`.
-2. Accept `{ data: ResumeData }` as props.
-3. Use the dynamic multi-page packing pattern or multi-sheet container with `w-[816px] min-h-[1056px]` and `.resume-page`.
-4. Add the template ID to `TemplateId` union in `app/types.ts`.
-5. Add the metadata and SVG miniature to `TEMPLATES_CATALOG` in `app/components/TemplateGalleryModal.tsx`.
-6. Import and register the component in `TEMPLATE_COMPONENTS` in `app/page.tsx`.
-7. Verify static types with `npx tsc --noEmit`.
-
-### How to Add a New Resume Field
-1. Update `ResumeData` in `app/types.ts`.
-2. Update `initialData` in `app/store.ts`.
-3. Add form inputs to the corresponding tab in `app/page.tsx`.
-4. Update the template renderers in `app/templates/*.tsx` to display the field.
-5. Update prompt instructions in `app/lib/ai.ts` to transcribe and audit the field.
-6. Verify with `npx tsc --noEmit`.
-
----
-
-## 10. Verification & Quality Assurance Commands
+## 9. Verification & Quality Assurance Commands
 
 Before finishing any task, run:
 ```bash
