@@ -17,7 +17,44 @@ import { TemplateGalleryModal, TEMPLATES_CATALOG } from './components/TemplateGa
 import { ResumePreviewModal } from './components/ResumePreviewModal'
 import { XpTrackerCompact } from './components/XpTracker'
 import { useState, useEffect, useRef } from 'react'
-import { ResumeData, ResumeSuggestion, TemplateId } from './types'
+import {
+  ResumeData,
+  ResumeSuggestion,
+  TemplateId
+} from './types'
+
+function encodeWAV(samples: Float32Array, sampleRate: number): Blob {
+  const buffer = new ArrayBuffer(44 + samples.length * 2)
+  const view = new DataView(buffer)
+
+  const writeString = (offset: number, str: string) => {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i))
+    }
+  }
+
+  writeString(0, 'RIFF')
+  view.setUint32(4, 36 + samples.length * 2, true)
+  writeString(8, 'WAVE')
+  writeString(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  writeString(36, 'data')
+  view.setUint32(40, samples.length * 2, true)
+
+  let offset = 44
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' })
+}
 
 type TabType = 'basics' | 'experience' | 'education' | 'skills' | 'sections' | 'review' | 'import'
 
@@ -111,6 +148,12 @@ export default function Page() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [hasRoasted, setHasRoasted] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
+  const [isTranscribing, setIsTranscribing] = useState(false)
+  const audioContextRef = useRef<AudioContext | null>(null)
+  const mediaStreamRef = useRef<MediaStream | null>(null)
+  const processorRef = useRef<ScriptProcessorNode | null>(null)
+  const audioChunksRef = useRef<Float32Array[]>([])
 
   // Derived mobile/tablet sidebar visibility state
   const isSidebarOpen = !isEditorCollapsed && mobileTab === 'editor'
@@ -229,6 +272,131 @@ export default function Page() {
       setIsChatting(false)
     }
   }
+
+  // Voice Recording & AI Transcription
+  async function toggleVoiceRecording() {
+    if (isRecording) {
+      setIsRecording(false)
+
+      if (processorRef.current) {
+        try { processorRef.current.disconnect() } catch {}
+      }
+      if (audioContextRef.current) {
+        try { audioContextRef.current.close() } catch {}
+      }
+      if (mediaStreamRef.current) {
+        try { mediaStreamRef.current.getTracks().forEach((t) => t.stop()) } catch {}
+      }
+
+      const chunks = audioChunksRef.current
+      if (!chunks || chunks.length === 0) return
+
+      const totalLength = chunks.reduce((acc, c) => acc + c.length, 0)
+      if (totalLength < 3000) {
+        setErrorMsg('Audio clip too short. Please speak your instruction and click to transcribe.')
+        setTimeout(() => setErrorMsg(null), 3500)
+        return
+      }
+
+      const merged = new Float32Array(totalLength)
+      let offset = 0
+      for (const chunk of chunks) {
+        merged.set(chunk, offset)
+        offset += chunk.length
+      }
+
+      const sampleRate = audioContextRef.current?.sampleRate || 16000
+      const wavBlob = encodeWAV(merged, sampleRate)
+
+      setIsTranscribing(true)
+      setErrorMsg(null)
+      try {
+        const res = await fetch('/api/transcribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'audio/wav' },
+          body: wavBlob
+        })
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: 'Transcription failed' }))
+          throw new Error(err.error || 'Failed to transcribe audio')
+        }
+
+        const json = await res.json()
+        if (json.text && json.text.trim()) {
+          setChat(json.text.trim())
+          setSuccessMsg(`Dictated: "${json.text.trim()}"`)
+          setTimeout(() => setSuccessMsg(null), 3000)
+        } else {
+          setErrorMsg('No speech detected. Please speak clearly into your microphone.')
+          setTimeout(() => setErrorMsg(null), 3500)
+        }
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Transcription error'
+        setErrorMsg(msg)
+        setTimeout(() => setErrorMsg(null), 4000)
+      } finally {
+        setIsTranscribing(false)
+      }
+      return
+    }
+
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      setErrorMsg('Microphone access is not supported on this browser.')
+      setTimeout(() => setErrorMsg(null), 4000)
+      return
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      mediaStreamRef.current = stream
+
+      const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+      const audioCtx = new AudioContextClass()
+      audioContextRef.current = audioCtx
+
+      const source = audioCtx.createMediaStreamSource(stream)
+      const processor = audioCtx.createScriptProcessor(4096, 1, 1)
+      processorRef.current = processor
+
+      audioChunksRef.current = []
+
+      processor.onaudioprocess = (e) => {
+        const inputData = e.inputBuffer.getChannelData(0)
+        audioChunksRef.current.push(new Float32Array(inputData))
+      }
+
+      source.connect(processor)
+      processor.connect(audioCtx.destination)
+
+      setIsRecording(true)
+      setErrorMsg(null)
+    } catch (err: unknown) {
+      setIsRecording(false)
+      const msg = err instanceof Error ? err.message : String(err)
+      if (msg.includes('Permission') || msg.includes('NotAllowed') || msg.includes('Permission denied')) {
+        setErrorMsg('Microphone access denied. Please click the lock or camera icon in your address bar to allow microphone permissions.')
+      } else {
+        setErrorMsg('Could not start microphone: ' + msg)
+      }
+      setTimeout(() => setErrorMsg(null), 4000)
+    }
+  }
+
+  // Cleanup media stream on unmount
+  useEffect(() => {
+    return () => {
+      if (processorRef.current) {
+        try { processorRef.current.disconnect() } catch {}
+      }
+      if (audioContextRef.current) {
+        try { audioContextRef.current.close() } catch {}
+      }
+      if (mediaStreamRef.current) {
+        try { mediaStreamRef.current.getTracks().forEach((t) => t.stop()) } catch {}
+      }
+    }
+  }, [])
 
   // PDF Export
   async function onExport() {
@@ -1866,26 +2034,83 @@ export default function Page() {
                     </svg>
                     Custom AI Request
                   </span>
-                  <span className="text-[10px] text-[#8c7164]">Press Enter to send</span>
+                  {isRecording ? (
+                    <span className="text-[10px] text-[#ea580c] font-bold flex items-center gap-1 font-display">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#ea580c] animate-ping" />
+                      Recording voice... Click mic to transcribe
+                    </span>
+                  ) : isTranscribing ? (
+                    <span className="text-[10px] text-[#9d4300] font-bold flex items-center gap-1 font-display">
+                      <svg className="w-3 h-3 animate-spin text-[#ea580c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                      </svg>
+                      Transcribing with AI...
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-[#8c7164]">Press Enter to send</span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    className="flex-1 bg-white border border-[#e0c0b1] rounded-xl px-3 py-2 text-xs font-medium text-[#1d1b1a] focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/25 placeholder:text-[#8c7164]/60 transition"
-                    placeholder="e.g. Target this resume for an Operations Director or Senior Project Manager position"
-                    value={chat}
-                    disabled={isChatting}
-                    onChange={(e) => setChat(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        onChat()
+                  <div className="relative flex-1 flex items-center">
+                    <input
+                      type="text"
+                      className={`w-full bg-white border rounded-xl pl-3 pr-9 py-2 text-xs font-medium text-[#1d1b1a] focus:outline-none placeholder:text-[#8c7164]/60 transition ${
+                        isRecording
+                          ? 'border-[#ea580c] ring-2 ring-[#ea580c]/25'
+                          : isTranscribing
+                          ? 'border-[#FBB85A] ring-2 ring-[#FBB85A]/25'
+                          : 'border-[#e0c0b1] focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/25'
+                      }`}
+                      placeholder={
+                        isRecording
+                          ? 'Listening to your voice... Click mic to stop and transcribe'
+                          : isTranscribing
+                          ? 'Transcribing audio with Gemini...'
+                          : 'e.g. Target this resume for an Operations Director or Senior Project Manager position'
                       }
-                    }}
-                  />
+                      value={chat}
+                      disabled={isChatting || isTranscribing}
+                      onChange={(e) => setChat(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          onChat()
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={toggleVoiceRecording}
+                      disabled={isChatting || isTranscribing}
+                      title={isRecording ? 'Stop recording and transcribe' : 'Dictate with voice'}
+                      className={`absolute right-2 p-1.5 rounded-lg transition-all cursor-pointer ${
+                        isRecording
+                          ? 'bg-[#ea580c] text-white shadow-xs animate-pulse'
+                          : isTranscribing
+                          ? 'text-[#ea580c] cursor-wait'
+                          : 'text-[#8c7164] hover:text-[#ea580c] hover:bg-[#f8f3f0]'
+                      }`}
+                    >
+                      {isTranscribing ? (
+                        <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                        </svg>
+                      ) : isRecording ? (
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                          <rect x="6" y="6" width="12" height="12" rx="2" />
+                        </svg>
+                      ) : (
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                          <line x1="12" x2="12" y1="19" y2="22" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
                   <button
                     onClick={() => onChat()}
-                    disabled={isChatting || !chat.trim()}
+                    disabled={isChatting || isRecording || isTranscribing || !chat.trim()}
                     className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3.5 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition disabled:opacity-40 flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <span>{isChatting ? 'Updating...' : 'Submit'}</span>

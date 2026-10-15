@@ -176,3 +176,45 @@ export type SkillTranslationResult = {
   businessImpact: string
   suggestedSkills: string[]
 }
+
+export interface ISpeechRecognitionEvent extends Event {
+  results: {
+    [index: number]: {
+      [index: number]: {
+        transcript: string
+      }
+      isFinal?: boolean
+      length: number
+    }
+    length: number
+  }
+}
+
+export interface ISpeechRecognitionErrorEvent extends Event {
+  error: string
+  message?: string
+}
+
+export interface ISpeechRecognition extends EventTarget {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  start: () => void
+  stop: () => void
+  abort: () => void
+  onstart: (() => void) | null
+  onend: (() => void) | null
+  onerror: ((event: ISpeechRecognitionErrorEvent) => void) | null
+  onresult: ((event: ISpeechRecognitionEvent) => void) | null
+}
+
+declare global {
+  interface Window {
+    SpeechRecognition?: {
+      new (): ISpeechRecognition
+    }
+    webkitSpeechRecognition?: {
+      new (): ISpeechRecognition
+    }
+  }
+}

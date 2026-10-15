@@ -784,3 +784,56 @@ Return ONLY valid JSON matching this schema:
       : ["Leadership", "Problem Solving"],
   };
 }
+
+export async function transcribeAudio({
+  wavBytes,
+}: {
+  wavBytes: Buffer;
+}): Promise<string> {
+  const geminiKey = process.env.GEMINI_KEY;
+  if (!geminiKey) {
+    throw new Error("GEMINI_KEY is not configured.");
+  }
+
+  const model = process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                inlineData: {
+                  mimeType: "audio/wav",
+                  data: wavBytes.toString("base64"),
+                },
+              },
+              {
+                text: "Transcribe the spoken words in this audio verbatim into clear English text. If the audio contains speech, transcribe it accurately. If silent or unintelligible, return an empty string. Output ONLY raw JSON conforming to: {\"text\": \"transcribed words\"}",
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+        },
+      }),
+      signal: AbortSignal.timeout(15000),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Audio transcription failed (${res.status}): ${errText}`);
+  }
+
+  const j = await res.json();
+  const out = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  const parsed = extractJSON(out);
+  return String(parsed?.text || "").trim();
+}
+
