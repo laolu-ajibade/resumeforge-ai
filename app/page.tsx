@@ -18,7 +18,6 @@ import { ResumePreviewModal } from './components/ResumePreviewModal'
 import { XpTrackerCompact } from './components/XpTracker'
 import { PersonaReviewer } from './components/PersonaReviewer'
 import { SkillTranslator } from './components/SkillTranslator'
-import { SocialFlexCard } from './components/SocialFlexCard'
 import { useState, useEffect, useRef } from 'react'
 import { ResumeData, ResumeSuggestion, TemplateId } from './types'
 
@@ -113,8 +112,7 @@ export default function Page() {
   const templateDropdownRef = useRef<HTMLDivElement>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [reviewSubTab, setReviewSubTab] = useState<'audit' | 'persona' | 'translate' | 'flex'>('audit')
-  const [flexSelectedBullet, setFlexSelectedBullet] = useState<string>('')
+  const [reviewSubTab, setReviewSubTab] = useState<'audit' | 'persona' | 'translate'>('audit')
 
   // Close template dropdown on outside click
   useEffect(() => {
@@ -431,7 +429,7 @@ export default function Page() {
         {
           id: newId,
           institution: 'University Name',
-          degree: 'B.S. in Computer Science',
+          degree: 'B.S. in Business Administration',
           endDate: '2022'
         },
         ...data.education
@@ -465,7 +463,7 @@ export default function Page() {
   function addSkillCategory() {
     set({
       ...data,
-      skills: [...data.skills, { category: 'Tools & Technologies', items: ['Docker', 'AWS', 'Git'] }]
+      skills: [...data.skills, { category: 'Key Competencies', items: ['Project Management', 'Client Relations', 'Process Improvement'] }]
     })
   }
 
@@ -1100,7 +1098,7 @@ export default function Page() {
                     className="w-full bg-white border border-[#e0c0b1] rounded-xl px-3 py-2 text-xs font-medium text-[#1d1b1a] focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/25 transition"
                     value={data.basics.headline}
                     onChange={(e) => updateBasics('headline', e.target.value)}
-                    placeholder="e.g. Staff Software Engineer"
+                    placeholder="e.g. Operations Director, Marketing Lead, Project Manager"
                   />
                 </div>
 
@@ -1152,7 +1150,7 @@ export default function Page() {
                     className="w-full bg-white border border-[#e0c0b1] rounded-xl p-3 text-xs font-medium text-[#1d1b1a] leading-relaxed focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/25 transition resize-y"
                     value={data.basics.summary}
                     onChange={(e) => updateBasics('summary', e.target.value)}
-                    placeholder="Summary of your background, core technical focus, and measurable accomplishments..."
+                    placeholder="Summary of your background, core expertise, and measurable accomplishments..."
                   />
                 </div>
               </div>
@@ -1522,43 +1520,13 @@ export default function Page() {
                 >
                   ⚡ Translator
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setReviewSubTab('flex')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold font-display transition cursor-pointer whitespace-nowrap text-center ${
-                    reviewSubTab === 'flex'
-                      ? 'bg-white text-[#1d1b1a] shadow-xs'
-                      : 'text-[#584237] hover:text-[#1d1b1a]'
-                  }`}
-                >
-                  🌟 Social Flex
-                </button>
               </div>
 
               {/* Persona Reviewer View */}
-              {reviewSubTab === 'persona' && (
-                <PersonaReviewer
-                  onFlexBullet={(b) => {
-                    setFlexSelectedBullet(b)
-                    setReviewSubTab('flex')
-                  }}
-                />
-              )}
+              {reviewSubTab === 'persona' && <PersonaReviewer />}
 
               {/* Skill Translator View */}
-              {reviewSubTab === 'translate' && (
-                <SkillTranslator
-                  onFlexBullet={(b) => {
-                    setFlexSelectedBullet(b)
-                    setReviewSubTab('flex')
-                  }}
-                />
-              )}
-
-              {/* Social Flex Card Generator View */}
-              {reviewSubTab === 'flex' && (
-                <SocialFlexCard initialAchievement={flexSelectedBullet} />
-              )}
+              {reviewSubTab === 'translate' && <SkillTranslator />}
 
               {/* Audit & Recommendations View */}
               {reviewSubTab === 'audit' && (
@@ -1588,7 +1556,7 @@ export default function Page() {
                       </span>
                     </div>
                     <p className="text-xs text-[#584237] mt-0.5">
-                      Optimized for FAANG Staff Engineer filtering criteria
+                      Optimized for top recruiter & executive filtering criteria
                     </p>
                   </div>
                   <RadialGauge score={auditSummary ? auditSummary.atsScore : 98} />
@@ -1634,8 +1602,8 @@ export default function Page() {
                     {(auditSummary?.keyStrengths && auditSummary.keyStrengths.length > 0
                       ? auditSummary.keyStrengths
                       : [
-                          'Strong use of metrics in key achievements such as AWS spend reduction and API latency drop.',
-                          'Clear, chronological progression from Senior to Staff Engineer.'
+                          'Strong use of quantifiable metrics in key achievements such as cost reduction and efficiency gains.',
+                          'Clear, chronological career progression with demonstrated leadership growth.'
                         ]
                     ).map((str, idx) => (
                       <li key={idx} className="leading-relaxed">{str}</li>
@@ -1775,7 +1743,7 @@ export default function Page() {
                   <input
                     type="text"
                     className="flex-1 bg-white border border-[#e0c0b1] rounded-xl px-3 py-2 text-xs font-medium text-[#1d1b1a] focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/25 placeholder:text-[#8c7164]/60 transition"
-                    placeholder="e.g. Target this resume for an Engineering Manager position"
+                    placeholder="e.g. Target this resume for an Operations Director or Senior Project Manager position"
                     value={chat}
                     disabled={isChatting}
                     onChange={(e) => setChat(e.target.value)}

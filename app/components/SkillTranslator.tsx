@@ -3,19 +3,14 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { SkillTranslationResult } from '../types'
-
-interface SkillTranslatorProps {
-  onFlexBullet?: (bullet: string) => void
-}
-
 const PRESET_JARGON = [
-  'fixed the server',
-  'helped customers with bugs',
-  'wrote some react components',
-  'argued with product managers and made checkout faster'
+  'handled customer complaints and made them happy',
+  'organized messy team files and saved everyone time',
+  'ran weekly sales calls and closed more deals',
+  'cut down office supply costs and renegotiated vendor contracts'
 ]
 
-export function SkillTranslator({ onFlexBullet }: SkillTranslatorProps) {
+export function SkillTranslator() {
   const { data, set, addXp } = useStore()
   const [jargonInput, setJargonInput] = useState(PRESET_JARGON[0])
   const [isLoading, setIsLoading] = useState(false)
@@ -83,7 +78,7 @@ export function SkillTranslator({ onFlexBullet }: SkillTranslatorProps) {
       }
     } else {
       nextSkills.push({
-        category: 'Technical Skills',
+        category: 'Core Competencies',
         items: newItems
       })
     }
@@ -149,7 +144,7 @@ export function SkillTranslator({ onFlexBullet }: SkillTranslatorProps) {
                 handleTranslate()
               }
             }}
-            placeholder="e.g. fixed the server, cleaned up messy sql queries..."
+            placeholder="e.g. handled customer escalations, organized team onboarding..."
             className="w-full bg-[#fdf8f6] border border-[#e0c0b1] rounded-xl px-3.5 py-2.5 text-xs text-[#1d1b1a] focus:bg-white focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/20 transition placeholder:text-[#8c7164]/60 pr-24"
           />
           <button
@@ -248,16 +243,6 @@ export function SkillTranslator({ onFlexBullet }: SkillTranslatorProps) {
 
           {/* Actions */}
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-[#f2edeb]">
-            {onFlexBullet && (
-              <button
-                type="button"
-                onClick={() => onFlexBullet(translationResult.translated)}
-                className="px-3 py-1.5 rounded-lg border border-[#e0c0b1] bg-white hover:bg-[#f8f3f0] text-xs font-semibold font-display text-[#1d1b1a] transition cursor-pointer flex items-center gap-1"
-              >
-                <span>🌟</span>
-                <span>Flex This</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={handleCopy}

@@ -3,18 +3,13 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { ReviewPersona, PersonaReviewResponse } from '../types'
-
-interface PersonaReviewerProps {
-  onFlexBullet?: (bullet: string) => void
-}
-
 const PRESET_BULLETS = [
-  'Worked on the backend API and fixed bugs.',
-  'Managed a team of 4 engineers and did weekly standups.',
-  'Built user interface for the payment checkout flow.'
+  'Managed daily customer support requests and solved client issues.',
+  'Led a cross-functional team of 6 to streamline warehouse inventory.',
+  'Coordinated marketing campaigns and wrote weekly email newsletters.'
 ]
 
-export function PersonaReviewer({ onFlexBullet }: PersonaReviewerProps) {
+export function PersonaReviewer() {
   const { data, set, addXp } = useStore()
   const [selectedPersona, setSelectedPersona] = useState<ReviewPersona>('roast')
   const [bulletText, setBulletText] = useState(PRESET_BULLETS[0])
@@ -205,7 +200,7 @@ export function PersonaReviewer({ onFlexBullet }: PersonaReviewerProps) {
           rows={3}
           value={bulletText}
           onChange={(e) => setBulletText(e.target.value)}
-          placeholder="e.g. Worked on the backend API and fixed bugs..."
+          placeholder="e.g. Managed client support operations and resolved escalations..."
           className="w-full bg-[#fdf8f6] border border-[#e0c0b1] rounded-xl p-3 text-xs text-[#1d1b1a] focus:bg-white focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/20 transition placeholder:text-[#8c7164]/60"
         />
       </div>
@@ -300,18 +295,8 @@ export function PersonaReviewer({ onFlexBullet }: PersonaReviewerProps) {
             </p>
           </div>
 
-          {/* Action Strip: Apply, Copy, Flex */}
+          {/* Action Strip: Apply, Copy */}
           <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-            {onFlexBullet && (
-              <button
-                type="button"
-                onClick={() => onFlexBullet(reviewResult.improvedBullet)}
-                className="px-3 py-1.5 rounded-lg border border-[#e0c0b1] bg-white hover:bg-[#f8f3f0] text-xs font-semibold font-display text-[#1d1b1a] transition cursor-pointer flex items-center gap-1"
-              >
-                <span>🌟</span>
-                <span>Flex This</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={handleCopy}

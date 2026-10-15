@@ -30,36 +30,36 @@ type Store = {
 const initialData: ResumeData = {
   basics: {
     fullName: 'Alex Morgan',
-    headline: 'Staff Software Engineer',
+    headline: 'Senior Operations & Program Director',
     email: 'alex.morgan@example.com',
     phone: '(555) 234-5678',
     location: 'San Francisco, CA',
     summary:
-      'Versatile systems architect with 8+ years experience scaling cloud infrastructure, distributed microservices, and high-throughput data pipelines.',
+      'Strategic operations and program leader with 8+ years of experience directing cross-functional initiatives, streamlining enterprise workflows, and delivering multi-million-dollar operational efficiencies.',
     photoUrl: ''
   },
   experience: [
     {
       id: 'exp-1',
-      company: 'TechFlow Systems',
-      position: 'Staff Engineer',
+      company: 'Apex Global Solutions',
+      position: 'Director of Operations',
       startDate: '2021',
       endDate: 'Present',
       highlights: [
-        'Architected real-time streaming platform processing 25M+ events daily with 99.99% availability.',
-        'Led migration from monolithic architecture to serverless microservices, reducing AWS spend by 32%.',
-        'Mentored 12 junior and mid-level engineers across 3 distributed engineering squads.'
+        'Orchestrated enterprise workflow overhaul across 6 departments, slashing cycle times by 34% and saving $1.2M in annual operating expenses.',
+        'Led cross-functional project management team delivering 28 client enterprise programs with a 98% on-time milestone completion rate.',
+        'Mentored and upskilled 14 project managers and team leads across 3 distributed regional offices, boosting retention by 25%.'
       ]
     },
     {
       id: 'exp-2',
-      company: 'DataScale Labs',
-      position: 'Senior Software Engineer',
+      company: 'Vanguard Strategy Group',
+      position: 'Senior Program Manager',
       startDate: '2018',
       endDate: '2021',
       highlights: [
-        'Built low-latency caching layer with Redis and Go, cutting API response times from 180ms to 24ms.',
-        'Implemented end-to-end CI/CD automation shortening release cycles from bi-weekly to multiple daily deploys.'
+        'Overhauled client onboarding pipeline, cutting onboarding cycle time from 45 days to 18 days and elevating customer satisfaction (CSAT) to 96%.',
+        'Spearheaded vendor negotiation strategy across 18 enterprise partners, reducing procurement overhead by 28% while improving service level agreements.'
       ]
     }
   ],
@@ -67,13 +67,13 @@ const initialData: ResumeData = {
     {
       id: 'edu-1',
       institution: 'University of California, Berkeley',
-      degree: 'B.S. in Computer Science & Engineering',
+      degree: 'B.S. in Business Administration & Management',
       endDate: '2018'
     }
   ],
   skills: [
-    { category: 'Languages', items: ['TypeScript', 'Go', 'Python', 'Rust', 'SQL'] },
-    { category: 'Frameworks & Tools', items: ['Next.js', 'React', 'Docker', 'Kubernetes', 'PostgreSQL', 'Redis'] }
+    { category: 'Operations & Strategy', items: ['Cross-Functional Leadership', 'Process Optimization', 'Program Management', 'Budgeting & P&L', 'Vendor Negotiation'] },
+    { category: 'Core Competencies', items: ['Operational Strategy', 'Client Success & Retention', 'Change Management', 'KPI Dashboards', 'Risk Assessment'] }
   ],
   customSections: [],
   meta: {
@@ -87,12 +87,12 @@ const initialAuditSummary: AuditSummary = {
   clarityScore: 90,
   atsScore: 92,
   keyStrengths: [
-    'Strong use of metrics in key achievements such as AWS spend reduction and API latency drop.',
-    'Clear, chronological progression from Senior to Staff Engineer.'
+    'Strong use of quantifiable metrics in key achievements such as $1.2M operating expense reduction and 34% cycle time improvement.',
+    'Clear, chronological progression from Senior Program Manager to Director of Operations.'
   ],
   topPriorities: [
-    'Quantify leadership and mentorship impact across teams.',
-    'Strengthen summary statement with executive business value.'
+    'Quantify executive leadership scale and cross-departmental impact across teams.',
+    'Strengthen executive summary statement with top-line enterprise business value.'
   ]
 }
 
@@ -104,36 +104,36 @@ const initialSuggestions: ResumeSuggestion[] = [
     category: 'clarity',
     title: 'Elevate summary impact',
     explanation:
-      'Incorporate explicit mention of cross-functional leadership and business value to appeal to executive recruiters.',
+      'Incorporate explicit mention of cross-functional executive leadership and multi-million dollar business value to appeal to senior recruiters.',
     originalText:
-      'Versatile systems architect with 8+ years experience scaling cloud infrastructure, distributed microservices, and high-throughput data pipelines.',
+      'Strategic operations and program leader with 8+ years of experience directing cross-functional initiatives, streamlining enterprise workflows, and delivering multi-million-dollar operational efficiencies.',
     suggestedText:
-      'Staff Software Engineer and Systems Architect with 8+ years of expertise scaling cloud infrastructure, distributed microservices, and high-throughput data pipelines. Proven track record of leading cross-functional teams, reducing operational costs, and delivering resilient systems.'
+      'Senior Operations & Program Director with 8+ years of experience driving enterprise workflow transformations, managing cross-functional initiatives, and delivering $1.2M+ in operating efficiencies. Proven track record of scaling teams, renegotiating vendor partnerships, and achieving 98% on-time milestone delivery.'
   },
   {
     id: 'sug-2',
     section: 'experience',
     entityId: 'exp-1',
     category: 'metric',
-    title: 'Quantify mentoring and team impact',
+    title: 'Quantify mentoring and team leadership impact',
     explanation:
-      'Add the scale or success metric of the engineers mentored to demonstrate leadership effectiveness.',
-    originalText: 'Mentored 12 junior and mid-level engineers across 3 distributed engineering squads.',
+      'Add the scale and career progression metrics of team members mentored to highlight leadership effectiveness.',
+    originalText: 'Mentored and upskilled 14 project managers and team leads across 3 distributed regional offices, boosting retention by 25%.',
     suggestedText:
-      'Mentored and upskilled 12 junior and mid-level engineers across 3 distributed squads, resulting in a 40% reduction in onboarding time and 2 promotions to senior roles.'
+      'Mentored and upskilled 14 project managers and team leads across 3 distributed regional offices, reducing onboarding ramp time by 40% and facilitating 4 promotions to senior management.'
   },
   {
     id: 'sug-3',
     section: 'experience',
     entityId: 'exp-2',
     category: 'action-verb',
-    title: 'Enhance CI/CD bullet with impact',
+    title: 'Enhance client onboarding bullet with active verbs and impact',
     explanation:
-      'Strengthen the action verb and quantify the velocity increase of the CI/CD pipeline automation.',
+      'Strengthen the opening verb and highlight long-term customer lifetime value.',
     originalText:
-      'Implemented end-to-end CI/CD automation shortening release cycles from bi-weekly to multiple daily deploys.',
+      'Overhauled client onboarding pipeline, cutting onboarding cycle time from 45 days to 18 days and elevating customer satisfaction (CSAT) to 96%.',
     suggestedText:
-      'Architected and implemented end-to-end CI/CD automation, accelerating release cycles from bi-weekly to 10+ daily deployments while decreasing deployment failure rates by 45%.'
+      'Architected and streamlined end-to-end client onboarding pipeline, compressing cycle time from 45 days to 18 days while boosting 90-day client retention to 96%.'
   }
 ]
 
@@ -147,7 +147,7 @@ export const useStore = create<Store>()(
       isAuditing: false,
       hasHydrated: false,
       xp: 35,
-      completedActions: ['Profile initialized (+15 XP)', 'Preloaded Staff Engineer Experience (+20 XP)'],
+      completedActions: ['Profile initialized (+15 XP)', 'Preloaded Director Experience (+20 XP)'],
 
       setHasHydrated: (hasHydrated) => set({ hasHydrated }),
       resetToDefault: () =>
@@ -335,6 +335,9 @@ export const useStore = create<Store>()(
           }
     ),
     onRehydrateStorage: () => (state) => {
+      if (state?.data?.basics?.headline === 'Staff Software Engineer') {
+        state.resetToDefault()
+      }
       state?.setHasHydrated(true)
     },
     partialize: (state) => ({

@@ -135,7 +135,7 @@ export const RANK_CONFIGS: Record<UserRank, RankInfo> = {
     badgeText: 'text-emerald-950',
     border: 'border-emerald-300',
     icon: '⚡',
-    description: 'Executive elite: FAANG-grade authority & undeniable market power'
+    description: 'Executive elite: top-tier industry authority & undeniable market power'
   }
 }
 
@@ -166,16 +166,4 @@ export type SkillTranslationResult = {
   actionVerb: string
   businessImpact: string
   suggestedSkills: string[]
-}
-
-export type CardSocialTheme = 'forge' | 'dark' | 'sapphire' | 'gold'
-
-export type SocialFlexCardConfig = {
-  candidateName: string
-  headline: string
-  achievement: string
-  metricHighlight: string
-  companyContext: string
-  isRedacted: boolean
-  theme: CardSocialTheme
 }

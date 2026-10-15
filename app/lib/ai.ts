@@ -565,17 +565,17 @@ CRITICAL SUGGESTION REQUIREMENTS:
 Return ONLY valid JSON matching this exact schema:
 {
   "audit": {
-    "overallScore": 82,
-    "metricScore": 75,
+    "overallScore": 84,
+    "metricScore": 78,
     "clarityScore": 88,
-    "atsScore": 90,
+    "atsScore": 91,
     "keyStrengths": [
-      "Strong leadership trajectory across engineering squads",
-      "Clear technical stack alignment"
+      "Demonstrated career progression and cross-functional leadership",
+      "Consistent emphasis on measurable cost reduction and operational impact"
     ],
     "topPriorities": [
-      "Quantify bullet points with latency, revenue, or efficiency percentages",
-      "Strengthen opening verbs in second role"
+      "Quantify achievements with concrete revenue, budget, or efficiency percentages",
+      "Strengthen opening action verbs in earlier career milestones"
     ]
   },
   "suggestions": [
@@ -585,10 +585,10 @@ Return ONLY valid JSON matching this exact schema:
       "entityId": "exp-1",
       "field": "highlights",
       "category": "metric",
-      "title": "Quantify serverless cloud migration impact",
-      "explanation": "Adding specific dollar savings or infrastructure reduction percentage highlights commercial awareness.",
-      "originalText": "Led migration from monolithic architecture to serverless microservices, reducing AWS spend by 32%.",
-      "suggestedText": "Spearheaded migration of core services from monolith to serverless microservices, cutting annual AWS spend by 32% ($180K savings) while improving uptime to 99.99%."
+      "title": "Quantify operational workflow overhaul impact",
+      "explanation": "Adding concrete dollar savings and operational efficiency highlights strategic business impact.",
+      "originalText": "Led cross-departmental workflow redesign saving time and overhead.",
+      "suggestedText": "Spearheaded enterprise workflow redesign across 4 departments, reducing cycle times by 35% and delivering $240K in annual operational cost savings."
     }
   ]
 }`;
@@ -622,10 +622,10 @@ export async function reviewPersonaBullet({
 
   const systemPrompt = isRoast
     ? `You are the legendary "Tough Love" at ResumeForge AI — a blunt, hilarious, fitness/gym-themed executive career drill sergeant.
-Your philosophy: weak bullet points are "skipping leg day", "lifting peanut weights", or "dropping the barbell on their chest". You ruthlessly call out vague claims, missing percentages, and lack of metrics, while passionately demanding real quantifiable gains, dollar figures, and latency drops.
+Your philosophy: weak bullet points are "skipping leg day", "lifting peanut weights", or "dropping the barbell on their chest". You ruthlessly call out vague claims, missing percentages, and lack of metrics, while passionately demanding real quantifiable gains, dollar figures, time savings, and percentage growth.
 Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a supercharged, high-impact bullet point packed with believable metrics. Return ONLY valid JSON adhering strictly to the schema.`
     : `You are the electrifying "Hype Machine" at ResumeForge AI — an aggressively supportive, legendary hype coach who treats the user like an absolute industry titan and corporate rockstar.
-Your philosophy: this candidate is a walking powerhouse who carries whole engineering departments. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable FAANG-level achievement.
+Your philosophy: this candidate is a walking powerhouse who carries whole organizations. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable top-tier industry achievement.
 Always deliver an electrifying hype critique, a confidence-boosting punchline, and a diamond-grade, metrics-driven bullet point. Return ONLY valid JSON adhering strictly to the schema.`;
 
   const prompt = `Analyze this resume bullet point in ${isRoast ? "ROAST (Tough Love)" : "BOAST (Hype Machine)"} style:
@@ -702,7 +702,7 @@ export async function translateInformalSkill({
 }: {
   text: string;
 }): Promise<SkillTranslationResult> {
-  const prompt = `You are an elite executive career strategist and technical recruiter.
+  const prompt = `You are an elite executive career strategist and talent recruiter.
 Translate this informal, casual, or raw jargon into a recruiter-ready, high-impact bullet point suitable for a top-tier resume.
 
 INPUT JARGON:
@@ -710,20 +710,20 @@ INPUT JARGON:
 
 TASK:
 1. "original": Exact original input.
-2. "translated": High-impact, executive-grade bullet point beginning with a powerful action verb, articulating the engineering or commercial complexity, and injecting realistic quantifiable metrics (percentage, latency, revenue, or team scale).
+2. "translated": High-impact, executive-grade bullet point beginning with a powerful action verb, articulating the operational, business, or commercial complexity, and injecting realistic quantifiable metrics (percentage growth, cost savings, customer retention, cycle time, or team scale).
 3. "metricsAdded": true if quantifiable metrics or scale were added.
-4. "actionVerb": The primary opening verb (e.g. "Spearheaded", "Engineered", "Orchestrated", "Overhauled", "Architected").
-5. "businessImpact": A concise summary phrase of the value delivered (e.g. "Cost Reduction & High Availability", "Sprint Velocity & Code Quality").
-6. "suggestedSkills": 3 to 5 relevant technical/functional skills or tool tags associated with this work.
+4. "actionVerb": The primary opening verb (e.g. "Spearheaded", "Orchestrated", "Overhauled", "Accelerated", "Streamlined").
+5. "businessImpact": A concise summary phrase of the value delivered (e.g. "Cost Reduction & Efficiency", "Client Retention & Service Quality").
+6. "suggestedSkills": 3 to 5 relevant functional skills, competencies, or tool tags associated with this work.
 
 Return ONLY valid JSON matching this schema:
 {
   "original": "${text}",
-  "translated": "Architected low-latency distributed caching layer using Redis and Go, slashing median API response times by 68% (from 210ms to 67ms) across 15M daily requests.",
+  "translated": "Overhauled client escalation workflow across 4 regional branches, slashing average resolution time by 42% and elevating customer satisfaction (CSAT) to 96%.",
   "metricsAdded": true,
-  "actionVerb": "Architected",
-  "businessImpact": "Latency Reduction & System Throughput",
-  "suggestedSkills": ["Go", "Redis", "Distributed Systems", "Performance Tuning"]
+  "actionVerb": "Overhauled",
+  "businessImpact": "Resolution Time & Customer Retention",
+  "suggestedSkills": ["Client Relations", "Process Optimization", "SLA Management", "Cross-Functional Leadership"]
 }`;
 
   const raw = await callAIJson({
