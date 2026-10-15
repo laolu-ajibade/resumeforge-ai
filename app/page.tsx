@@ -110,6 +110,7 @@ export default function Page() {
   const templateDropdownRef = useRef<HTMLDivElement>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [hasRoasted, setHasRoasted] = useState(false)
 
   // Derived mobile/tablet sidebar visibility state
   const isSidebarOpen = !isEditorCollapsed && mobileTab === 'editor'
@@ -150,6 +151,7 @@ export default function Page() {
 
   // Trigger AI Review / Audit
   async function onReview() {
+    setHasRoasted(true)
     setIsAuditing(true)
     setErrorMsg(null)
     setSuccessMsg(null)
@@ -296,6 +298,7 @@ export default function Page() {
         parsed.basics.fullName = 'Candidate'
       }
       clearSuggestions()
+      setHasRoasted(false)
       const nextMeta = { ...data.meta, ...(parsed.meta || {}) }
       const nextBasics = {
         ...data.basics,
@@ -340,6 +343,7 @@ export default function Page() {
         parsed.basics.fullName = 'Candidate'
       }
       clearSuggestions()
+      setHasRoasted(false)
       const nextMeta = { ...data.meta, ...(parsed.meta || {}) }
       const nextBasics = {
         ...data.basics,
@@ -631,6 +635,7 @@ export default function Page() {
                 onClick={() => {
                   if (window.confirm('Reset resume to default template sample? This will clear current changes.')) {
                     resetToDefault()
+                    setHasRoasted(false)
                   }
                 }}
                 title="Reset to default template sample"
@@ -1592,45 +1597,73 @@ export default function Page() {
           {/* TAB 5: AI REVIEW & ROAST */}
           {activeTab === 'review' && (
             <div className="flex flex-col gap-4">
-              {/* Tough Love Roast Card */}
-              {auditSummary?.roast && (
-                <div className="bg-white rounded-2xl border border-[#ece7e5] p-4 sm:p-5 shadow-xs flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#9a3412]">
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="#ea580c" stroke="#ea580c" />
-                      </svg>
-                      TOUGH LOVE ROAST
+              {/* Tough Love Roast Card (Only shows if Roast button was clicked) */}
+              {hasRoasted && (
+                isAuditing && !auditSummary?.roast ? (
+                  <div className="bg-[#EA580B] rounded-2xl border-2 border-[#c2410c] p-4 sm:p-5 shadow-lg shadow-orange-950/15 flex flex-col gap-3 text-white animate-pulse">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-white shrink-0 border border-white/30">
+                          <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                          </svg>
+                        </span>
+                        <span className="text-[10px] font-bold tracking-wider uppercase font-display text-white">
+                          TOUGH LOVE ROAST
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full font-display bg-white/20 text-white border border-white/40">
+                        ROASTING...
+                      </span>
                     </div>
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full font-display border ${
-                      auditSummary.roast.isSolid
-                        ? 'bg-[#f0fdf4] text-emerald-800 border-emerald-200'
-                        : 'bg-[#fef2f2] text-red-800 border-red-200'
-                    }`}>
-                      {auditSummary.roast.verdict}
-                    </span>
+                    <div>
+                      <div className="h-5 bg-white/30 rounded w-2/3 mb-2"></div>
+                      <div className="h-3.5 bg-white/20 rounded w-full mb-1.5"></div>
+                      <div className="h-3.5 bg-white/20 rounded w-4/5"></div>
+                    </div>
                   </div>
+                ) : auditSummary?.roast ? (
+                  <div className="bg-[#EA580B] rounded-2xl border-2 border-[#c2410c] p-4 sm:p-5 shadow-lg shadow-orange-950/15 flex flex-col gap-3.5 transition-all text-white">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-white shrink-0 border border-white/30">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="white" stroke="white" />
+                          </svg>
+                        </span>
+                        <span className="text-[10px] font-bold tracking-wider uppercase font-display text-white">
+                          TOUGH LOVE ROAST
+                        </span>
+                      </div>
+                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full font-display border ${
+                        auditSummary.roast.isSolid
+                          ? 'bg-white text-[#EA580B] border-white'
+                          : 'bg-white/20 text-white border-white/40'
+                      }`}>
+                        {auditSummary.roast.verdict}
+                      </span>
+                    </div>
 
-                  <div>
-                    <h3 className="text-base font-bold font-display text-[#1d1b1a] tracking-tight">
-                      {auditSummary.roast.headline}
-                    </h3>
-                    <p className="text-xs text-[#584237] leading-relaxed mt-1">
-                      {auditSummary.roast.critique}
-                    </p>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-bold font-display text-white tracking-tight leading-snug">
+                        {auditSummary.roast.headline}
+                      </h3>
+                      <p className="text-xs text-white/95 leading-relaxed mt-1.5 font-normal">
+                        {auditSummary.roast.critique}
+                      </p>
+                    </div>
+
+                    {/* Punchline Callout Box */}
+                    <div className="bg-white rounded-xl p-3 sm:p-3.5 text-xs flex flex-col gap-1 border border-white/40 shadow-xs">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#EA580B] font-display">
+                        The Punchline
+                      </span>
+                      <p className="text-xs font-semibold text-[#1a1614] italic leading-relaxed">
+                        &quot;{auditSummary.roast.punchline}&quot;
+                      </p>
+                    </div>
                   </div>
-
-                  {/* Punchline Callout Box */}
-                  <div className="bg-[#f8f3f0] border-l-4 border-[#ea580c] rounded-r-xl p-3 text-xs flex flex-col gap-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#9a3412] font-display">
-                      The Punchline
-                    </span>
-                    <p className="text-xs font-semibold text-[#1d1b1a] italic">
-                      &quot;{auditSummary.roast.punchline}&quot;
-                    </p>
-                  </div>
-
-                </div>
+                ) : null
               )}
               {/* Bento Hero Card: AI Optimization */}
               <div className="bg-white rounded-2xl border border-[#ece7e5] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">

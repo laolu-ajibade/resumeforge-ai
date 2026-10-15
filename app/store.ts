@@ -93,15 +93,7 @@ const initialAuditSummary: AuditSummary = {
   topPriorities: [
     'Quantify executive leadership scale and cross-departmental impact across teams.',
     'Strengthen executive summary statement with top-line enterprise business value.'
-  ],
-  roast: {
-    headline: 'Executive Heavyweight With Real Muscle',
-    verdict: 'High-Impact Contender',
-    critique:
-      'Solid numbers and enterprise scale. Your $1.2M savings and 34% cycle time cuts actually prove you lift real weight instead of just showing up in gym clothes. Don’t ruin it by adding fluff.',
-    punchline: 'Clean, lean, and high-impact. Keep the meat, skip the filler.',
-    isSolid: true
-  }
+  ]
 }
 
 const initialSuggestions: ResumeSuggestion[] = [
