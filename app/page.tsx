@@ -16,8 +16,6 @@ import { Modern } from './templates/modern'
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from './components/TemplateGalleryModal'
 import { ResumePreviewModal } from './components/ResumePreviewModal'
 import { XpTrackerCompact } from './components/XpTracker'
-import { PersonaReviewer } from './components/PersonaReviewer'
-import { SkillTranslator } from './components/SkillTranslator'
 import { useState, useEffect, useRef } from 'react'
 import { ResumeData, ResumeSuggestion, TemplateId } from './types'
 
@@ -112,7 +110,6 @@ export default function Page() {
   const templateDropdownRef = useRef<HTMLDivElement>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [reviewSubTab, setReviewSubTab] = useState<'audit' | 'persona' | 'translate'>('audit')
 
   // Close template dropdown on outside click
   useEffect(() => {
@@ -866,20 +863,20 @@ export default function Page() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#FBB85A] animate-pulse" />
-                    <h2 className="text-base font-bold font-display text-[#1d1b1a]">AI Review & Audit</h2>
+                    <h2 className="text-base font-bold font-display text-[#1d1b1a]">AI Review & Roast</h2>
                   </div>
-                  <p className="text-xs text-[#8c7164] mt-0.5">Analyze metrics, action verbs, clarity & ATS</p>
+                  <p className="text-xs text-[#8c7164] mt-0.5">Tough love audit: metrics, quality & ATS readiness</p>
                 </div>
               </div>
               <button
                 onClick={onReview}
                 disabled={isAuditing}
-                className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="bg-[#1d1b1a] hover:bg-[#382d28] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <svg className={`w-3.5 h-3.5 ${isAuditing ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                <svg className={`w-3.5 h-3.5 text-[#FBB85A] ${isAuditing ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="#FBB85A" stroke="#FBB85A" />
                 </svg>
-                <span>{isAuditing ? 'Auditing...' : 'Re-Audit'}</span>
+                <span>{isAuditing ? 'Roasting...' : 'Roast Resume'}</span>
               </button>
             </div>
           ) : (
@@ -1482,55 +1479,57 @@ export default function Page() {
             </div>
           )}
 
-          {/* TAB 5: AI REVIEW & AUDIT (The Studio Review Hub) */}
+          {/* TAB 5: AI REVIEW & ROAST */}
           {activeTab === 'review' && (
             <div className="flex flex-col gap-4">
-              {/* Studio Intelligence Sub-Navigation Pills */}
-              <div className="flex items-center gap-1 p-1 bg-[#f2edeb] rounded-xl overflow-x-auto no-scrollbar shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setReviewSubTab('audit')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold font-display transition cursor-pointer whitespace-nowrap text-center ${
-                    reviewSubTab === 'audit'
-                      ? 'bg-white text-[#1d1b1a] shadow-xs'
-                      : 'text-[#584237] hover:text-[#1d1b1a]'
-                  }`}
-                >
-                  📊 Audit ({unappliedCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReviewSubTab('persona')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold font-display transition cursor-pointer whitespace-nowrap text-center ${
-                    reviewSubTab === 'persona'
-                      ? 'bg-white text-[#1d1b1a] shadow-xs'
-                      : 'text-[#584237] hover:text-[#1d1b1a]'
-                  }`}
-                >
-                  🔥 Roast / Boast
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReviewSubTab('translate')}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold font-display transition cursor-pointer whitespace-nowrap text-center ${
-                    reviewSubTab === 'translate'
-                      ? 'bg-white text-[#1d1b1a] shadow-xs'
-                      : 'text-[#584237] hover:text-[#1d1b1a]'
-                  }`}
-                >
-                  ⚡ Translator
-                </button>
-              </div>
+              {/* Tough Love Roast Card */}
+              {auditSummary?.roast && (
+                <div className="bg-white rounded-2xl border border-[#ece7e5] p-4 sm:p-5 shadow-xs flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#9a3412]">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="#ea580c" stroke="#ea580c" />
+                      </svg>
+                      TOUGH LOVE ROAST
+                    </div>
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full font-display border ${
+                      auditSummary.roast.isSolid
+                        ? 'bg-[#f0fdf4] text-emerald-800 border-emerald-200'
+                        : 'bg-[#fef2f2] text-red-800 border-red-200'
+                    }`}>
+                      {auditSummary.roast.verdict}
+                    </span>
+                  </div>
 
-              {/* Persona Reviewer View */}
-              {reviewSubTab === 'persona' && <PersonaReviewer />}
+                  <div>
+                    <h3 className="text-base font-bold font-display text-[#1d1b1a] tracking-tight">
+                      {auditSummary.roast.headline}
+                    </h3>
+                    <p className="text-xs text-[#584237] leading-relaxed mt-1">
+                      {auditSummary.roast.critique}
+                    </p>
+                  </div>
 
-              {/* Skill Translator View */}
-              {reviewSubTab === 'translate' && <SkillTranslator />}
+                  {/* Punchline Callout Box */}
+                  <div className="bg-[#f8f3f0] border-l-4 border-[#ea580c] rounded-r-xl p-3 text-xs flex flex-col gap-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#9a3412] font-display">
+                      The Punchline
+                    </span>
+                    <p className="text-xs font-semibold text-[#1d1b1a] italic">
+                      &quot;{auditSummary.roast.punchline}&quot;
+                    </p>
+                  </div>
 
-              {/* Audit & Recommendations View */}
-              {reviewSubTab === 'audit' && (
-                <>
+                  {auditSummary.roast.isSolid && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-emerald-800 font-medium bg-[#f0fdf4] px-2.5 py-1.5 rounded-lg border border-emerald-200/80">
+                      <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Quality Verified: High-impact substance without unnecessary bloat or nitpicking.</span>
+                    </div>
+                  )}
+                </div>
+              )}
               {/* Bento Hero Card: AI Strength & Optimization */}
               <div className="bg-white rounded-2xl border border-[#ece7e5] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
                 {/* Header Tag & Top 2% Badge */}
@@ -1764,8 +1763,6 @@ export default function Page() {
                   </button>
                 </div>
               </div>
-              </>
-              )}
             </div>
           )}
 
@@ -1893,6 +1890,32 @@ export default function Page() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Floating Roast Button (Bottom-Right Corner) */}
+      <div className="fixed bottom-6 right-6 z-30 print:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('review')
+            if (isEditorCollapsed) setIsEditorCollapsed(false)
+            if (mobileTab !== 'editor') setMobileTab('editor')
+            onReview()
+          }}
+          disabled={isAuditing}
+          className="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1d1b1a] hover:bg-[#382d28] text-white text-xs font-bold font-display shadow-lg shadow-black/20 hover:shadow-black/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+          title="Roast My Resume (Tough Love Review)"
+        >
+          {/* Stylized Flame Badge SVG (Flat vector solid fire/ember, no gradients, no emoji) */}
+          <span className="w-5 h-5 rounded-full bg-[#382d28] flex items-center justify-center text-[#FBB85A] group-hover:text-[#f5a638] transition">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="#FBB85A" stroke="#FBB85A" />
+            </svg>
+          </span>
+          <span className="tracking-wide">
+            {isAuditing ? 'Roasting...' : 'Roast'}
+          </span>
+        </button>
       </div>
 
       {/* Template Gallery Modal */}

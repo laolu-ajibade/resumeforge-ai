@@ -545,15 +545,20 @@ export async function reviewResumeDocument({
 }: {
   data: ResumeData;
 }): Promise<ReviewResponse> {
-  const prompt = `You are a world-class executive recruiter, resume strategist, and ATS expert.
+  const prompt = `You are a world-class executive recruiter, ATS expert, and "Tough Love" resume auditor.
 Analyze the following resume JSON and generate an itemized, highly actionable critique and improvement recommendations.
 
 RESUME DATA:
 ${JSON.stringify(data, null, 2)}
 
-TASK:
+TASK & PHILOSOPHY:
 1. Provide an Audit Summary with score estimates (0-100) for overall quality, metric quantifiability, clarity, and ATS readability, plus 2-3 key strengths and top priorities.
-2. Generate 4 to 8 concrete, high-impact suggestions across summary, work experience bullets, and skills.
+2. Provide a 'roast': A Tough Love, personality-driven, candid review of the entire resume.
+   - QUALITY OVER QUANTITY: We strictly want high-impact quality, CV standing out, and passing ATS with flying colors.
+   - ZERO NITPICKING & NO UNNECESSARY CHANGES: Ignore trivial rewrites, over-engineering, or changes that just make the CV voluminous or bloated without adding real value.
+   - HONEST & CANDID: If the resume is genuinely solid and effective, EXPLICITLY TELL THEM IT'S GOOD ("isSolid": true) and highlight why. If there is genuine fluff, missing quantifiable impact, or passive language, call it out with humorous, tough-love honesty!
+3. Generate 3 to 6 concrete, high-impact suggestions across summary, work experience bullets, and skills.
+   - Only suggest changes that deliver real business impact, strong action verbs, or critical ATS clarity. Never suggest filler.
 
 CRITICAL SUGGESTION REQUIREMENTS:
 - 'originalText' MUST be an EXACT, verbatim character substring found in the resume (such as an exact bullet point or the exact summary text). If it doesn't match verbatim, the user's UI cannot perform surgical replacement.
@@ -576,7 +581,14 @@ Return ONLY valid JSON matching this exact schema:
     "topPriorities": [
       "Quantify achievements with concrete revenue, budget, or efficiency percentages",
       "Strengthen opening action verbs in earlier career milestones"
-    ]
+    ],
+    "roast": {
+      "headline": "Solid Foundation, Skip the Fluff",
+      "verdict": "Heavyweight Impact",
+      "critique": "Solid numbers and enterprise scale. Your achievements actually prove you lift real weight instead of just showing up in gym clothes. Focus on sharpening numbers instead of adding more paragraphs.",
+      "punchline": "Clean, lean, and high-impact. Keep the meat, skip the filler.",
+      "isSolid": true
+    }
   },
   "suggestions": [
     {
@@ -593,11 +605,32 @@ Return ONLY valid JSON matching this exact schema:
   ]
 }`;
 
-  return callAIJson({
+  const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are an expert resume reviewer and career strategist. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+      "You are an expert Tough Love resume reviewer and career strategist. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
   });
+
+  const roast = raw?.audit?.roast ? {
+    headline: String(raw.audit.roast.headline || "Tough Love Verdict"),
+    verdict: String(raw.audit.roast.verdict || "Under Review"),
+    critique: String(raw.audit.roast.critique || "Review complete."),
+    punchline: String(raw.audit.roast.punchline || "Quality over quantity."),
+    isSolid: Boolean(raw.audit.roast.isSolid),
+  } : undefined;
+
+  return {
+    audit: {
+      overallScore: Number(raw?.audit?.overallScore ?? 85),
+      metricScore: Number(raw?.audit?.metricScore ?? 80),
+      clarityScore: Number(raw?.audit?.clarityScore ?? 88),
+      atsScore: Number(raw?.audit?.atsScore ?? 90),
+      keyStrengths: Array.isArray(raw?.audit?.keyStrengths) ? raw.audit.keyStrengths.map(String) : [],
+      topPriorities: Array.isArray(raw?.audit?.topPriorities) ? raw.audit.topPriorities.map(String) : [],
+      roast,
+    },
+    suggestions: Array.isArray(raw?.suggestions) ? raw.suggestions : [],
+  };
 }
 
 export const PersonaReviewSchema = z.object({

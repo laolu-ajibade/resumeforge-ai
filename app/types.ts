@@ -68,6 +68,14 @@ export type ResumeSuggestion = {
   dismissed?: boolean
 }
 
+export type ResumeRoast = {
+  headline: string
+  verdict: string
+  critique: string
+  punchline: string
+  isSolid: boolean
+}
+
 export type AuditSummary = {
   overallScore: number
   metricScore: number
@@ -75,6 +83,7 @@ export type AuditSummary = {
   atsScore: number
   keyStrengths: string[]
   topPriorities: string[]
+  roast?: ResumeRoast
 }
 
 export type ReviewResponse = {
