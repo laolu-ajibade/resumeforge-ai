@@ -1,0 +1,211 @@
+import { ResumeData } from '../types'
+
+type PageItem =
+  | { type: 'header' }
+  | { type: 'summary' }
+  | { type: 'skills' }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean }
+  | { type: 'education' }
+  | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
+
+export function Harvard({ data }: { data: ResumeData }) {
+  const { basics, experience, education, skills, customSections } = data
+
+  // Dynamic Page Packing Algorithm
+  const PAGE_CAPACITY = 820
+  const pages: PageItem[][] = []
+  let currentPage: PageItem[] = []
+  let currentHeight = 0
+
+  function pushItem(item: PageItem, height: number) {
+    if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
+      pages.push(currentPage)
+      currentPage = []
+      currentHeight = 0
+    }
+    currentPage.push(item)
+    currentHeight += height
+  }
+
+  // 1. Header (Centered Name & Contact)
+  pushItem({ type: 'header' }, 85)
+
+  // 2. Summary
+  if (basics.summary) {
+    pushItem({ type: 'summary' }, 110)
+  }
+
+  // 3. Skills & Interests
+  if (skills && skills.length > 0) {
+    const skillsH = 35 + skills.length * 20
+    pushItem({ type: 'skills' }, skillsH)
+  }
+
+  // 4. Experiences
+  experience.forEach((exp) => {
+    const expH = 45 + (exp.highlights?.length || 0) * 20 + 15
+    const isFirst = !currentPage.some((i) => i.type === 'experience')
+    pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
+  })
+
+  // 5. Custom Sections (e.g. Open Source, Projects)
+  const openSourceSections = (customSections || []).filter(
+    (s) => s.title.toLowerCase().includes('open source') || s.title.toLowerCase().includes('project')
+  )
+  openSourceSections.forEach((sec) => {
+    const secH = 35 + sec.items.length * 20 + 10
+    pushItem({ type: 'customSection', data: sec }, secH)
+  })
+
+  // 6. Education
+  if (education && education.length > 0) {
+    const eduH = 40 + education.length * 35
+    pushItem({ type: 'education' }, eduH)
+  }
+
+  // 7. Remaining Custom Sections (e.g. Certifications, Awards, Languages, References)
+  const remainingSections = (customSections || []).filter((s) => !openSourceSections.includes(s))
+  remainingSections.forEach((sec) => {
+    const secH = 35 + sec.items.length * 20 + 10
+    pushItem({ type: 'customSection', data: sec }, secH)
+  })
+
+  if (currentPage.length > 0) {
+    pages.push(currentPage)
+  }
+
+  return (
+    <div className="flex flex-col gap-8 print:gap-0">
+      {pages.map((pageItems, pageIdx) => {
+        const isLastPage = pageIdx === pages.length - 1
+
+        return (
+          <div
+            key={pageIdx}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 text-black font-serif text-[13px] leading-normal box-border shadow-md print:shadow-none relative"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+          >
+            {pageItems.map((item, itemIdx) => {
+              if (item.type === 'header') {
+                return (
+                  <header key={itemIdx} className="text-center border-b border-black pb-3 mb-4">
+                    {basics.photoUrl && (
+                      <img
+                        src={basics.photoUrl}
+                        alt={basics.fullName}
+                        className="w-16 h-16 rounded-full object-cover border border-zinc-400 mx-auto mb-2.5 shadow-xs shrink-0"
+                      />
+                    )}
+                    <h1 className="text-2xl font-bold uppercase tracking-wider">{basics.fullName}</h1>
+                    {basics.headline && <p className="italic text-sm mt-0.5">{basics.headline}</p>}
+                    <p className="text-xs mt-1">
+                      {[basics.email, basics.phone, basics.location].filter(Boolean).join(' | ')}
+                    </p>
+                  </header>
+                )
+              }
+
+              if (item.type === 'summary') {
+                return (
+                  <section key={itemIdx} className="mb-4">
+                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-1.5 tracking-wider">
+                      Professional Summary
+                    </h2>
+                    <p className="text-justify leading-relaxed">{basics.summary}</p>
+                  </section>
+                )
+              }
+
+              if (item.type === 'skills') {
+                return (
+                  <section key={itemIdx} className="mb-4">
+                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-1.5 tracking-wider">
+                      Skills & Expertise
+                    </h2>
+                    <div className="space-y-0.5">
+                      {skills.map((s, idx) => (
+                        <div key={idx}>
+                          <b>{s.category}:</b> {s.items.join(', ')}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )
+              }
+
+              if (item.type === 'experience') {
+                const exp = item.data
+                const showSectionHeader = item.isFirstOnPage
+
+                return (
+                  <section key={itemIdx} className={showSectionHeader ? 'mb-4 mt-2' : 'mb-3'}>
+                    {showSectionHeader && (
+                      <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-2 tracking-wider">
+                        Experience {pages.length > 1 && pageIdx > 0 ? '(Continued)' : ''}
+                      </h2>
+                    )}
+                    <div>
+                      <div className="flex justify-between font-bold">
+                        <span>{exp.company}</span>
+                        <span className="font-normal text-xs">
+                          {exp.startDate} — {exp.endDate}
+                        </span>
+                      </div>
+                      <div className="italic text-xs text-zinc-700">{exp.position}</div>
+                      {exp.highlights?.length > 0 && (
+                        <ul className="list-disc ml-5 mt-1 space-y-0.5 text-zinc-800">
+                          {exp.highlights.map((h, hIdx) => (
+                            <li key={hIdx}>{h}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </section>
+                )
+              }
+
+              if (item.type === 'education') {
+                return (
+                  <section key={itemIdx} className="mb-4 mt-2">
+                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-2 tracking-wider">
+                      Education
+                    </h2>
+                    <div className="space-y-2">
+                      {education.map((ed) => (
+                        <div key={ed.id || ed.institution} className="flex justify-between">
+                          <div>
+                            <b>{ed.institution}</b>
+                            {ed.degree ? ` — ${ed.degree}` : ''}
+                          </div>
+                          <div className="text-xs">{ed.endDate}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )
+              }
+
+              if (item.type === 'customSection') {
+                const sec = item.data
+                return (
+                  <section key={itemIdx} className="mb-4 mt-2">
+                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-1.5 tracking-wider">
+                      {sec.title}
+                    </h2>
+                    <ul className="list-disc ml-5 space-y-0.5 text-zinc-800">
+                      {sec.items.map((it, idx) => (
+                        <li key={idx}>{it}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              }
+
+              return null
+            })}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

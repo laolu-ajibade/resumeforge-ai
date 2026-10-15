@@ -1,0 +1,753 @@
+import {
+  ResumeData,
+  ReviewResponse,
+  TemplateId,
+  ReviewPersona,
+  PersonaReviewResponse,
+  SkillTranslationResult,
+} from "../types";
+import { z } from "zod";
+import zlib from "zlib";
+
+export function extractJSON(text: string): any {
+  let clean = text.trim();
+  if (clean.startsWith("```json")) {
+    clean = clean
+      .replace(/^```json\s*/, "")
+      .replace(/```\s*$/, "")
+      .trim();
+  } else if (clean.startsWith("```")) {
+    clean = clean
+      .replace(/^```\s*/, "")
+      .replace(/```\s*$/, "")
+      .trim();
+  }
+  const first = clean.indexOf("{");
+  const last = clean.lastIndexOf("}");
+  if (first !== -1 && last !== -1 && last > first) {
+    clean = clean.slice(first, last + 1);
+  }
+  return JSON.parse(clean);
+}
+
+export async function extractTextFromPdf(bytes: Buffer): Promise<string> {
+  try {
+    const { extractText } = require("unpdf");
+    const res = await extractText(new Uint8Array(bytes));
+    const pages = Array.isArray(res.text) ? res.text : [res.text];
+    const fullText = pages.filter(Boolean).join("\n\n").trim();
+    if (fullText.length > 20) {
+      return fullText;
+    }
+  } catch (err) {
+    console.warn("unpdf extraction error:", err);
+  }
+
+  try {
+    const raw = bytes.toString("latin1");
+    const matches = raw.match(/\(([^()]{2,})\)Tj/g) || [];
+    if (matches.length > 0) {
+      const extracted = matches.map(m => m.slice(1, -3)).join(" ");
+      if (extracted.trim().length > 20) return extracted;
+    }
+  } catch {}
+
+  return "";
+}
+
+/**
+ * High-performance zero-dependency docx text extraction from word/document.xml
+ */
+export function extractTextFromDocx(bytes: Buffer): string {
+  try {
+    let offset = 0;
+    while (offset < bytes.length - 30) {
+      if (
+        bytes[offset] === 0x50 &&
+        bytes[offset + 1] === 0x4b &&
+        bytes[offset + 2] === 0x03 &&
+        bytes[offset + 3] === 0x04
+      ) {
+        const compressionMethod = bytes.readUInt16LE(offset + 8);
+        const compressedSize = bytes.readUInt32LE(offset + 18);
+        const nameLen = bytes.readUInt16LE(offset + 26);
+        const extraLen = bytes.readUInt16LE(offset + 28);
+        const name = bytes.toString("utf8", offset + 30, offset + 30 + nameLen);
+        const dataStart = offset + 30 + nameLen + extraLen;
+
+        if (
+          name === "word/document.xml" &&
+          dataStart + compressedSize <= bytes.length
+        ) {
+          const compressedData = bytes.slice(
+            dataStart,
+            dataStart + compressedSize,
+          );
+          let xml = "";
+          if (compressionMethod === 8) {
+            xml = zlib.inflateRawSync(compressedData).toString("utf8");
+          } else if (compressionMethod === 0) {
+            xml = compressedData.toString("utf8");
+          }
+          if (xml) {
+            const formatted = xml
+              .replace(/<w:p.*?>/gi, "\n")
+              .replace(/<w:br.*?>/gi, "\n")
+              .replace(/<w:tab\/>/gi, "\t")
+              .replace(/<[^>]+>/g, "")
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">")
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/\n\s*\n+/g, "\n\n")
+              .trim();
+            return formatted;
+          }
+        }
+        offset = dataStart + compressedSize;
+      } else {
+        offset++;
+      }
+    }
+  } catch (err) {
+    console.warn("DOCX extraction warning:", err);
+  }
+  return "";
+}
+
+/**
+ * Reusable AI JSON caller with multi-provider routing (OpenRouter / Gemini)
+ * and seamless fallback handling.
+ */
+async function callAIJson({
+  prompt,
+  systemPrompt,
+  pdfBytes,
+  fileData,
+}: {
+  prompt: string;
+  systemPrompt: string;
+  pdfBytes?: Buffer;
+  fileData?: { mimeType: string; bytes: Buffer };
+}): Promise<any> {
+  const provider = (process.env.API_PROVIDER || "gemini").toLowerCase();
+  const openrouterKey = process.env.OPENROUTER_API_KEY;
+  const geminiKey = process.env.GEMINI_KEY;
+  const primaryGeminiModel =
+    process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
+  const fallbackGeminiModel = "gemini-3.1-flash-lite";
+  const openrouterModel =
+    process.env.OPENROUTER_TEXT_MODEL || "openrouter/free";
+
+  // Helper for Gemini calls with timeout
+  async function queryGemini(model: string): Promise<any> {
+    const parts: any[] = [];
+    if (fileData) {
+      parts.push({
+        inlineData: {
+          mimeType: fileData.mimeType,
+          data: fileData.bytes.toString("base64"),
+        },
+      });
+    } else if (pdfBytes) {
+      parts.push({
+        inlineData: {
+          mimeType: "application/pdf",
+          data: pdfBytes.toString("base64"),
+        },
+      });
+    }
+    parts.push({ text: `${systemPrompt}\n\n${prompt}` });
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        }),
+        signal: AbortSignal.timeout(20000),
+      },
+    );
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gemini ${model} returned ${res.status}: ${errText}`);
+    }
+
+    const j = await res.json();
+    const out = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    return extractJSON(out);
+  }
+
+  // 1. If Gemini key exists, try Gemini models first (fastest & highest reliability)
+  if (geminiKey && provider !== "openrouter") {
+    try {
+      return await queryGemini(primaryGeminiModel);
+    } catch (err: any) {
+      console.warn(
+        `Primary Gemini model (${primaryGeminiModel}) failed:`,
+        err.message,
+      );
+      try {
+        console.info(
+          `Retrying with backup Gemini model (${fallbackGeminiModel})...`,
+        );
+        return await queryGemini(fallbackGeminiModel);
+      } catch (backupErr: any) {
+        console.warn(
+          `Backup Gemini model (${fallbackGeminiModel}) failed:`,
+          backupErr.message,
+        );
+      }
+    }
+  }
+
+  // 2. OpenRouter provider or secondary fallback
+  if (openrouterKey) {
+    try {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${openrouterKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: openrouterModel,
+          messages: [
+            {
+              role: "system",
+              content: `${systemPrompt} You MUST output raw JSON starting with '{' and ending with '}'.`,
+            },
+            { role: "user", content: prompt },
+          ],
+          response_format: { type: "json_object" },
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+
+      if (res.ok) {
+        const j = await res.json();
+        const text = j.choices?.[0]?.message?.content || "{}";
+        return extractJSON(text);
+      } else {
+        const errText = await res.text();
+        console.warn(`OpenRouter error (${res.status}): ${errText}`);
+      }
+    } catch (e: any) {
+      console.warn("OpenRouter request failed:", e.message);
+    }
+  }
+
+  // 3. Last attempt with Gemini if provider was originally openrouter but it failed
+  if (geminiKey && provider === "openrouter") {
+    try {
+      return await queryGemini(primaryGeminiModel);
+    } catch (err: any) {
+      console.warn("Fallback to Gemini failed:", err.message);
+    }
+  }
+
+  throw new Error(
+    "AI parsing service is temporarily unavailable. Please try again or use manual paste.",
+  );
+}
+
+export async function generateResumeUpdate({
+  data,
+  message,
+}: {
+  data: ResumeData;
+  message: string;
+}): Promise<ResumeData> {
+  const prompt = `Current Resume JSON:
+${JSON.stringify(data).slice(0, 10000)}
+
+User instruction:
+${message}
+
+Update the resume JSON strictly according to the instruction. Return ONLY valid JSON adhering to the exact same schema. Preserve existing IDs and structure unless asked to modify or add items.`;
+
+  return callAIJson({
+    prompt,
+    systemPrompt:
+      "You are an expert resume editor and career advisor. You must return ONLY raw, valid JSON conforming to the resume schema. Do not include markdown formatting or commentary.",
+  });
+}
+
+const VALID_TEMPLATE_IDS = new Set<TemplateId>([
+  "timeline",
+  "cupertino",
+  "harvard",
+  "sapphire",
+  "monogram",
+  "split",
+  "gold",
+  "emerald",
+  "connected",
+  "nordic",
+  "banner",
+  "modern",
+]);
+
+function normalizeTemplateId(id?: string): TemplateId {
+  if (!id) return "cupertino";
+  const clean = id.toLowerCase().trim();
+  if (VALID_TEMPLATE_IDS.has(clean as TemplateId)) return clean as TemplateId;
+  if (
+    clean.includes("banner") ||
+    clean.includes("header") ||
+    clean.includes("band")
+  )
+    return "banner";
+  if (clean.includes("time") || clean.includes("sidebar")) return "timeline";
+  if (clean.includes("sapphire") || clean.includes("frame")) return "sapphire";
+  if (clean.includes("mono") || clean.includes("initial")) return "monogram";
+  if (clean.includes("split") || clean.includes("rail")) return "split";
+  if (clean.includes("connect")) return "connected";
+  if (clean.includes("nordic") || clean.includes("scandi")) return "nordic";
+  if (
+    clean.includes("modern") ||
+    clean.includes("shade") ||
+    clean.includes("strip")
+  )
+    return "modern";
+  if (clean.includes("gold") || clean.includes("amber")) return "gold";
+  if (clean.includes("emerald") || clean.includes("green")) return "emerald";
+  if (
+    clean.includes("harvard") ||
+    clean.includes("serif") ||
+    clean.includes("academic") ||
+    clean.includes("classic")
+  )
+    return "harvard";
+  return "cupertino";
+}
+
+export async function parseResumeDocument({
+  bytes,
+  isPdf,
+  isImage,
+  imageMime,
+  isDocx,
+  textSnippet,
+}: {
+  bytes?: Buffer;
+  isPdf?: boolean;
+  isImage?: boolean;
+  imageMime?: string;
+  isDocx?: boolean;
+  textSnippet?: string;
+}): Promise<ResumeData> {
+  let textContent = textSnippet || "";
+
+  if (isPdf && bytes && !textContent) {
+    try {
+      textContent = await extractTextFromPdf(bytes);
+    } catch {}
+  } else if (isDocx && bytes && !textContent) {
+    try {
+      textContent = extractTextFromDocx(bytes);
+    } catch {}
+  }
+
+  const hasVisual = Boolean(bytes && (isPdf || isImage));
+  if (!hasVisual && (!textContent || textContent.trim().length < 20)) {
+    throw new Error(
+      "Could not extract readable resume text from this file. Please ensure it contains selectable text, or use Option B to paste your resume text directly.",
+    );
+  }
+
+  const prompt = `You are a world-class high-precision verbatim resume transcription and layout detection engine.
+Transcribe this document VERBATIM into clean JSON according to the resume schema.
+
+CRITICAL RULES:
+1. VERBATIM EXTRACTION (DO NOT REWRITE OR SUMMARIZE):
+- DO NOT rewrite, paraphrase, summarize, or alter any words.
+- For multi-column layouts, read sidebars, timeline nodes, and main content accurately without splitting or truncating bullet points.
+- Preserve every single word and punctuation mark of all bullet points verbatim.
+- Extract contact details: Full Name, Professional Headline/Job Title, Email, Phone, Location, and Professional Summary.
+
+2. EXPERIENCE & EDUCATION:
+- For each work experience entry, extract:
+  * "id": stable string ID ('exp-1', 'exp-2', etc.)
+  * "company": Company name
+  * "position": Job title or role
+  * "startDate" and "endDate": Verbatim dates (e.g. "07/2014", "Current", "September 2010 to June 2014")
+  * "highlights": Array of all achievement bullet points verbatim
+- For each education entry, extract:
+  * "id": stable string ID ('edu-1', 'edu-2', etc.)
+  * "institution": University or College name
+  * "degree": Degree, qualification, or certification (e.g. "NVQ Level 3: Health And Social Care", "B.S. in Computer Science")
+  * "endDate": Completion year or date range
+
+3. SKILLS & CUSTOM SECTIONS:
+- Group skills into logical categories (e.g. "Core Competencies", "Technical Skills", "Care Management", "Languages").
+- If there are additional sections (e.g. "Certifications", "Languages", "Volunteer", "Key Achievements", "References"), capture them in "customSections" with "title" and "items" array.
+
+4. DYNAMIC TEMPLATE ARCHETYPE & PALETTE DETECTION:
+Analyze the document's visual structure, column layout, and dominant color palette. Set:
+- "templateId" to the BEST matching archetype from:
+  * "banner": Full-width colored top header band/banner across the top with candidate name and contact info.
+  * "timeline": Left sidebar, dark slate background, or vertical timeline node dots.
+  * "sapphire": Royal blue banner/border, framed 2-column layout.
+  * "monogram": Executive initials monogram badge (e.g. circular initials logo like DW or AM) with split grid.
+  * "split": Dedicated left-rail section headers column with clean horizontal dividers.
+  * "connected": Milestone nodes or vertical connecting line linking roles.
+  * "nordic": Scandinavian typography, dark/charcoal right or left sidebar for skills & credentials.
+  * "modern": Shaded horizontal background bars/strips for section headers (e.g. WORK HISTORY, SKILLS, EDUCATION).
+  * "cupertino": Apple-inspired clean modern sans-serif single-column.
+  * "harvard": Ivy League academic traditional serif single-column with centered header and horizontal divider rules.
+  * "gold": Warm amber/gold accent bars and serif elegance.
+  * "emerald": Deep forest green section headers, traditional corporate single-column.
+- "sidebarColor": Dominant hex color of the sidebar if one exists (e.g. "#1e293b", "#384950", "#18181b").
+- "accentColor": Dominant theme or accent hex color used in headers, banners, or dividing lines (e.g. "#0284c7", "#1e293b", "#0d9488", "#c25e36", "#b45309", "#065f46").
+
+Target JSON Structure:
+{
+  "meta": {
+    "templateId": "banner",
+    "sidebarColor": "#384950",
+    "accentColor": "#1e293b"
+  },
+  "basics": {
+    "fullName": "",
+    "headline": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "summary": "",
+    "photoUrl": ""
+  },
+  "experience": [
+    {
+      "id": "exp-1",
+      "company": "",
+      "position": "",
+      "startDate": "",
+      "endDate": "",
+      "highlights": [""]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "institution": "",
+      "degree": "",
+      "endDate": ""
+    }
+  ],
+  "skills": [
+    {
+      "category": "Core Competencies",
+      "items": [""]
+    }
+  ],
+  "customSections": [
+    {
+      "id": "sec-1",
+      "title": "",
+      "items": [""]
+    }
+  ]
+}${textContent ? `\n\nExtracted Text Content:\n${textContent.slice(0, 30000)}` : ""}`;
+
+  let fileData: { mimeType: string; bytes: Buffer } | undefined;
+  if (bytes) {
+    if (isImage) {
+      fileData = { mimeType: imageMime || "image/png", bytes };
+    } else if (isPdf) {
+      fileData = { mimeType: "application/pdf", bytes };
+    }
+  }
+
+  const raw = await callAIJson({
+    prompt,
+    systemPrompt:
+      "You are a high-precision verbatim resume extraction and layout detection engine. Return ONLY valid JSON adhering strictly to the schema without markdown codeblocks or commentary.",
+    fileData,
+    pdfBytes: isPdf ? bytes : undefined,
+  });
+
+  // Normalize and sanitize parsed data
+  const normalizedTemplateId = normalizeTemplateId(raw?.meta?.templateId);
+  const normalized: ResumeData = {
+    meta: {
+      templateId: normalizedTemplateId,
+      sidebarColor: raw?.meta?.sidebarColor || undefined,
+      accentColor: raw?.meta?.accentColor || undefined,
+    },
+    basics: {
+      fullName: String(raw?.basics?.fullName || "").trim(),
+      headline: String(raw?.basics?.headline || "").trim(),
+      email: String(raw?.basics?.email || "").trim(),
+      phone: String(raw?.basics?.phone || "").trim(),
+      location: String(raw?.basics?.location || "").trim(),
+      summary: String(raw?.basics?.summary || "").trim(),
+      photoUrl: raw?.basics?.photoUrl
+        ? String(raw.basics.photoUrl).trim()
+        : undefined,
+    },
+    experience: Array.isArray(raw?.experience)
+      ? raw.experience.map((exp: any, i: number) => ({
+          id: String(exp.id || `exp-${i + 1}`),
+          company: String(exp.company || "").trim(),
+          position: String(exp.position || "").trim(),
+          startDate: String(exp.startDate || "").trim(),
+          endDate: String(exp.endDate || "").trim(),
+          highlights: Array.isArray(exp.highlights)
+            ? exp.highlights.map((h: any) => String(h).trim()).filter(Boolean)
+            : [],
+        }))
+      : [],
+    education: Array.isArray(raw?.education)
+      ? raw.education.map((edu: any, i: number) => ({
+          id: String(edu.id || `edu-${i + 1}`),
+          institution: String(edu.institution || "").trim(),
+          degree: String(edu.degree || "").trim(),
+          endDate: String(edu.endDate || "").trim(),
+        }))
+      : [],
+    skills: Array.isArray(raw?.skills)
+      ? raw.skills.map((sk: any, i: number) => {
+          if (typeof sk === "string") {
+            return { category: "Skills", items: [sk] };
+          }
+          return {
+            category: String(sk.category || `Category ${i + 1}`).trim(),
+            items: Array.isArray(sk.items)
+              ? sk.items.map((item: any) => String(item).trim()).filter(Boolean)
+              : [],
+          };
+        })
+      : [],
+    customSections: Array.isArray(raw?.customSections)
+      ? raw.customSections.map((sec: any, i: number) => ({
+          id: String(sec.id || `sec-${i + 1}`),
+          title: String(sec.title || "Additional Information").trim(),
+          items: Array.isArray(sec.items)
+            ? sec.items.map((item: any) => String(item).trim()).filter(Boolean)
+            : [],
+        }))
+      : [],
+  };
+
+  return normalized;
+}
+
+export async function reviewResumeDocument({
+  data,
+}: {
+  data: ResumeData;
+}): Promise<ReviewResponse> {
+  const prompt = `You are a world-class executive recruiter, resume strategist, and ATS expert.
+Analyze the following resume JSON and generate an itemized, highly actionable critique and improvement recommendations.
+
+RESUME DATA:
+${JSON.stringify(data, null, 2)}
+
+TASK:
+1. Provide an Audit Summary with score estimates (0-100) for overall quality, metric quantifiability, clarity, and ATS readability, plus 2-3 key strengths and top priorities.
+2. Generate 4 to 8 concrete, high-impact suggestions across summary, work experience bullets, and skills.
+
+CRITICAL SUGGESTION REQUIREMENTS:
+- 'originalText' MUST be an EXACT, verbatim character substring found in the resume (such as an exact bullet point or the exact summary text). If it doesn't match verbatim, the user's UI cannot perform surgical replacement.
+- 'suggestedText' MUST be the complete, drop-in replacement for 'originalText' with enhanced metrics, active verbs, and compelling business impact.
+- 'entityId' should match the ID of the experience ('exp-1', etc.) or 'basics' or 'skills'.
+- 'field' should be 'highlights', 'summary', or 'headline'.
+- 'category' must be one of: 'metric', 'action-verb', 'clarity', 'conciseness', 'ats'.
+
+Return ONLY valid JSON matching this exact schema:
+{
+  "audit": {
+    "overallScore": 82,
+    "metricScore": 75,
+    "clarityScore": 88,
+    "atsScore": 90,
+    "keyStrengths": [
+      "Strong leadership trajectory across engineering squads",
+      "Clear technical stack alignment"
+    ],
+    "topPriorities": [
+      "Quantify bullet points with latency, revenue, or efficiency percentages",
+      "Strengthen opening verbs in second role"
+    ]
+  },
+  "suggestions": [
+    {
+      "id": "sug-1",
+      "section": "experience",
+      "entityId": "exp-1",
+      "field": "highlights",
+      "category": "metric",
+      "title": "Quantify serverless cloud migration impact",
+      "explanation": "Adding specific dollar savings or infrastructure reduction percentage highlights commercial awareness.",
+      "originalText": "Led migration from monolithic architecture to serverless microservices, reducing AWS spend by 32%.",
+      "suggestedText": "Spearheaded migration of core services from monolith to serverless microservices, cutting annual AWS spend by 32% ($180K savings) while improving uptime to 99.99%."
+    }
+  ]
+}`;
+
+  return callAIJson({
+    prompt,
+    systemPrompt:
+      "You are an expert resume reviewer and career strategist. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+  });
+}
+
+export const PersonaReviewSchema = z.object({
+  persona: z.enum(["roast", "boast"]),
+  headline: z.string(),
+  critique: z.string(),
+  punchline: z.string(),
+  improvedBullet: z.string(),
+  metricsAdded: z.boolean(),
+  gainScore: z.number(),
+  personaTag: z.string(),
+});
+
+export async function reviewPersonaBullet({
+  bullet,
+  persona,
+}: {
+  bullet: string;
+  persona: ReviewPersona;
+}): Promise<PersonaReviewResponse> {
+  const isRoast = persona === "roast";
+
+  const systemPrompt = isRoast
+    ? `You are the legendary "Tough Love" at ResumeForge AI — a blunt, hilarious, fitness/gym-themed executive career drill sergeant.
+Your philosophy: weak bullet points are "skipping leg day", "lifting peanut weights", or "dropping the barbell on their chest". You ruthlessly call out vague claims, missing percentages, and lack of metrics, while passionately demanding real quantifiable gains, dollar figures, and latency drops.
+Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a supercharged, high-impact bullet point packed with believable metrics. Return ONLY valid JSON adhering strictly to the schema.`
+    : `You are the electrifying "Hype Machine" at ResumeForge AI — an aggressively supportive, legendary hype coach who treats the user like an absolute industry titan and corporate rockstar.
+Your philosophy: this candidate is a walking powerhouse who carries whole engineering departments. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable FAANG-level achievement.
+Always deliver an electrifying hype critique, a confidence-boosting punchline, and a diamond-grade, metrics-driven bullet point. Return ONLY valid JSON adhering strictly to the schema.`;
+
+  const prompt = `Analyze this resume bullet point in ${isRoast ? "ROAST (Tough Love)" : "BOAST (Hype Machine)"} style:
+
+BULLET POINT:
+"${bullet}"
+
+JSON SCHEMA:
+{
+  "persona": "${persona}",
+  "headline": "${isRoast ? "Skipping Leg Day Alert 🦵" : "Pure Hall-of-Famer Energy 🏆"}",
+  "critique": "${isRoast ? "Blunt, humorous gym-themed critique demanding metrics" : "Electrifying, swagger-filled hype critique"}",
+  "punchline": "${isRoast ? "Short punchy fitness one-liner" : "Short punchy hype one-liner"}",
+  "improvedBullet": "Complete drop-in upgraded bullet with strong action verbs and quantified impact",
+  "metricsAdded": true,
+  "gainScore": 88,
+  "personaTag": "${isRoast ? "💪 Tough Love" : "🚀 Hype Machine"}"
+}
+
+Return ONLY valid JSON matching this exact structure.`;
+
+  const raw = await callAIJson({
+    prompt,
+    systemPrompt:
+      "You are a specialized career persona AI. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+  });
+
+  const parsed = PersonaReviewSchema.safeParse(raw);
+  if (parsed.success) {
+    return parsed.data as unknown as PersonaReviewResponse;
+  }
+
+  return {
+    persona,
+    headline: String(
+      raw?.headline ||
+        (isRoast ? "Skipping Leg Day Alert 🦵" : "Powerhouse Move 🏆"),
+    ),
+    critique: String(
+      raw?.critique ||
+        (isRoast
+          ? "This bullet point needs heavier metrics and measurable gains!"
+          : "Incredible foundational experience with immense potential!"),
+    ),
+    punchline: String(
+      raw?.punchline ||
+        (isRoast
+          ? "No metrics, no gains."
+          : "Built like a future industry giant."),
+    ),
+    improvedBullet: String(raw?.improvedBullet || bullet),
+    metricsAdded: Boolean(raw?.metricsAdded ?? true),
+    gainScore:
+      typeof raw?.gainScore === "number"
+        ? Math.min(100, Math.max(0, raw.gainScore))
+        : isRoast
+          ? 45
+          : 95,
+    personaTag: isRoast ? "💪 Tough Love" : "🚀 Hype Machine",
+  };
+}
+
+export const SkillTranslationSchema = z.object({
+  original: z.string(),
+  translated: z.string(),
+  metricsAdded: z.boolean(),
+  actionVerb: z.string(),
+  businessImpact: z.string(),
+  suggestedSkills: z.array(z.string()),
+});
+
+export async function translateInformalSkill({
+  text,
+}: {
+  text: string;
+}): Promise<SkillTranslationResult> {
+  const prompt = `You are an elite executive career strategist and technical recruiter.
+Translate this informal, casual, or raw jargon into a recruiter-ready, high-impact bullet point suitable for a top-tier resume.
+
+INPUT JARGON:
+"${text}"
+
+TASK:
+1. "original": Exact original input.
+2. "translated": High-impact, executive-grade bullet point beginning with a powerful action verb, articulating the engineering or commercial complexity, and injecting realistic quantifiable metrics (percentage, latency, revenue, or team scale).
+3. "metricsAdded": true if quantifiable metrics or scale were added.
+4. "actionVerb": The primary opening verb (e.g. "Spearheaded", "Engineered", "Orchestrated", "Overhauled", "Architected").
+5. "businessImpact": A concise summary phrase of the value delivered (e.g. "Cost Reduction & High Availability", "Sprint Velocity & Code Quality").
+6. "suggestedSkills": 3 to 5 relevant technical/functional skills or tool tags associated with this work.
+
+Return ONLY valid JSON matching this schema:
+{
+  "original": "${text}",
+  "translated": "Architected low-latency distributed caching layer using Redis and Go, slashing median API response times by 68% (from 210ms to 67ms) across 15M daily requests.",
+  "metricsAdded": true,
+  "actionVerb": "Architected",
+  "businessImpact": "Latency Reduction & System Throughput",
+  "suggestedSkills": ["Go", "Redis", "Distributed Systems", "Performance Tuning"]
+}`;
+
+  const raw = await callAIJson({
+    prompt,
+    systemPrompt:
+      "You are a high-precision career jargon translation engine. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+  });
+
+  const parsed = SkillTranslationSchema.safeParse(raw);
+  if (parsed.success) {
+    return parsed.data as unknown as SkillTranslationResult;
+  }
+
+  return {
+    original: text,
+    translated: String(
+      raw?.translated ||
+        `Spearheaded initiatives to optimize ${text}, delivering measurable improvements in workflow efficiency.`,
+    ),
+    metricsAdded: Boolean(raw?.metricsAdded ?? true),
+    actionVerb: String(raw?.actionVerb || "Spearheaded"),
+    businessImpact: String(raw?.businessImpact || "Operational Efficiency"),
+    suggestedSkills: Array.isArray(raw?.suggestedSkills)
+      ? raw.suggestedSkills.map(String)
+      : ["Leadership", "Problem Solving"],
+  };
+}

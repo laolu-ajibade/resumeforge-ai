@@ -1,0 +1,145 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+
+interface ResumePreviewModalProps {
+  isOpen: boolean
+  onClose: () => void
+  templateName: string
+  fullName: string
+  onExport: () => void
+  isExporting: boolean
+  children: React.ReactNode
+}
+
+export function ResumePreviewModal({
+  isOpen,
+  onClose,
+  templateName,
+  fullName,
+  onExport,
+  isExporting,
+  children
+}: ResumePreviewModalProps) {
+  const [zoomScale, setZoomScale] = useState<number>(100)
+
+  // Listen for Escape key to close
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
+  if (!isOpen) return null
+
+  return (
+    <div className="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex flex-col overflow-hidden animate-fadeIn">
+      {/* Top Floating Action Bar */}
+      <header className="h-14 bg-zinc-900/90 border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between shrink-0 z-10 text-white">
+        {/* Left: Document Info */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+            <span className="text-sm font-bold text-white tracking-tight">
+              {fullName || 'Resume'}
+            </span>
+          </div>
+          <span className="text-xs bg-zinc-800 text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-700 font-medium">
+            {templateName}
+          </span>
+        </div>
+
+        {/* Center: Zoom Controls */}
+        <div className="flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-full px-3 py-1 text-xs font-medium text-zinc-300">
+          <button
+            onClick={() => setZoomScale((prev) => Math.max(prev - 10, 50))}
+            className="hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer"
+            title="Zoom Out"
+          >
+            −
+          </button>
+          <span className="text-[11px] w-9 text-center font-bold text-white">{zoomScale}%</span>
+          <button
+            onClick={() => setZoomScale((prev) => Math.min(prev + 10, 150))}
+            className="hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer"
+            title="Zoom In"
+          >
+            +
+          </button>
+          <div className="w-px h-3 bg-zinc-700" />
+          <button
+            onClick={() => setZoomScale(100)}
+            className="text-[11px] hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer text-zinc-400"
+          >
+            100%
+          </button>
+          <button
+            onClick={() => {
+              const viewport = document.getElementById('preview-modal-viewport')
+              if (viewport) {
+                const fit = Math.min(Math.round(((viewport.clientWidth - 64) / 816) * 100), 100)
+                setZoomScale(Math.max(fit, 50))
+              }
+            }}
+            className="text-[11px] hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer text-zinc-400"
+            title="Fit to screen"
+          >
+            Fit
+          </button>
+        </div>
+
+        {/* Right: Print, Export & Close */}
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => window.print()}
+            className="border border-zinc-700 hover:border-zinc-500 bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
+            title="Print resume directly"
+          >
+            <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span className="hidden sm:inline">Print</span>
+          </button>
+
+          <button
+            onClick={onExport}
+            disabled={isExporting}
+            className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>{isExporting ? 'Exporting...' : 'Export PDF'}</span>
+          </button>
+
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full border border-zinc-700 hover:bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white text-sm font-bold transition cursor-pointer ml-1"
+            title="Close preview (Esc)"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      {/* Main Preview Viewport */}
+      <div
+        id="preview-modal-viewport"
+        className="flex-1 overflow-auto p-6 sm:p-10 flex flex-col items-center justify-start relative no-scrollbar"
+        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        onClick={onClose}
+      >
+        <div
+          className="transition-transform duration-150 origin-top shadow-2xl rounded-sm my-auto"
+          style={{ transform: `scale(${zoomScale / 100})` }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}

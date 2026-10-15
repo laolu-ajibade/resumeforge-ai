@@ -1,0 +1,255 @@
+import { ResumeData } from '../types'
+
+type PageItem =
+  | { type: 'header' }
+  | { type: 'summary' }
+  | { type: 'skills' }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean }
+  | { type: 'education' }
+  | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
+
+export function Modern({ data }: { data: ResumeData }) {
+  const { basics, experience, education, skills, customSections, meta } = data
+  const accentBarColor = meta.accentColor || '#1e293b'
+
+  // Dynamic Page Packing Algorithm
+  const PAGE_CAPACITY = 820
+  const pages: PageItem[][] = []
+  let currentPage: PageItem[] = []
+  let currentHeight = 0
+
+  function pushItem(item: PageItem, height: number) {
+    if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
+      pages.push(currentPage)
+      currentPage = []
+      currentHeight = 0
+    }
+    currentPage.push(item)
+    currentHeight += height
+  }
+
+  // 1. Header (Centered Name & Contact)
+  pushItem({ type: 'header' }, 90)
+
+  // 2. Summary
+  if (basics.summary) {
+    pushItem({ type: 'summary' }, 110)
+  }
+
+  // 3. Experience
+  experience.forEach((exp) => {
+    const expH = 45 + (exp.highlights?.length || 0) * 22 + 15
+    const isFirst = !currentPage.some((i) => i.type === 'experience')
+    pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
+  })
+
+  // 4. Skills
+  if (skills && skills.length > 0) {
+    const skillsH = 40 + skills.length * 24
+    pushItem({ type: 'skills' }, skillsH)
+  }
+
+  // 5. Education
+  if (education && education.length > 0) {
+    const eduH = 45 + education.length * 36
+    pushItem({ type: 'education' }, eduH)
+  }
+
+  // 6. Custom Sections
+  ;(customSections || []).forEach((sec) => {
+    const secH = 35 + sec.items.length * 22 + 10
+    pushItem({ type: 'customSection', data: sec }, secH)
+  })
+
+  if (currentPage.length > 0) {
+    pages.push(currentPage)
+  }
+
+  const totalPages = Math.max(pages.length, 1)
+
+  return (
+    <div className="flex flex-col gap-8 print:gap-0 font-sans text-zinc-900">
+      {pages.map((pageItems, pageIdx) => {
+        const isFirstPage = pageIdx === 0
+        const isLastPage = pageIdx === totalPages - 1
+
+        return (
+          <div
+            key={pageIdx}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 flex flex-col justify-between shadow-lg print:shadow-none box-border"
+            style={{
+              pageBreakAfter: isLastPage ? 'auto' : 'always',
+              breakAfter: isLastPage ? 'auto' : 'page'
+            }}
+          >
+            <div className="flex flex-col gap-6">
+              {pageItems.map((item, idx) => {
+                if (item.type === 'header' && isFirstPage) {
+                  return (
+                    <header key="header" className="flex flex-col items-center text-center pb-3 border-b border-zinc-200">
+                      {basics.photoUrl && (
+                        <img
+                          src={basics.photoUrl}
+                          alt={basics.fullName}
+                          className="w-16 h-16 rounded-full object-cover border-2 border-zinc-300 mb-2 shadow-xs shrink-0"
+                        />
+                      )}
+                      <h1 className="text-3xl font-extrabold uppercase tracking-wide text-zinc-900">
+                        {basics.fullName || 'DOM WEBSTER'}
+                      </h1>
+                      {basics.headline && (
+                        <p className="text-xs font-semibold tracking-wider uppercase text-zinc-600 mt-1">
+                          {basics.headline}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-2.5 text-xs text-zinc-600">
+                        {basics.email && <span>{basics.email}</span>}
+                        {basics.phone && (
+                          <>
+                            <span className="text-zinc-300">•</span>
+                            <span>{basics.phone}</span>
+                          </>
+                        )}
+                        {basics.location && (
+                          <>
+                            <span className="text-zinc-300">•</span>
+                            <span>{basics.location}</span>
+                          </>
+                        )}
+                      </div>
+                    </header>
+                  )
+                }
+
+                if (item.type === 'summary') {
+                  return (
+                    <section key="summary" className="flex flex-col gap-2">
+                      <div className="bg-zinc-100 py-1 px-3 border-y border-zinc-200 flex items-center justify-between">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                          Professional Summary
+                        </h2>
+                      </div>
+                      <p className="text-xs text-zinc-700 leading-relaxed px-1">
+                        {basics.summary}
+                      </p>
+                    </section>
+                  )
+                }
+
+                if (item.type === 'experience') {
+                  const exp = item.data
+                  return (
+                    <section key={exp.id} className="flex flex-col gap-2">
+                      {item.isFirstOnPage && (
+                        <div className="bg-zinc-100 py-1 px-3 border-y border-zinc-200 flex items-center justify-between">
+                          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                            Work History
+                          </h2>
+                        </div>
+                      )}
+                      <div className="flex items-baseline justify-between gap-2 px-1">
+                        <div>
+                          <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
+                          <p className="text-xs italic text-zinc-600">{exp.company}</p>
+                        </div>
+                        <span className="text-xs font-medium text-zinc-500">
+                          {exp.startDate} — {exp.endDate}
+                        </span>
+                      </div>
+                      <ul className="flex flex-col gap-1.5 pl-5 list-disc text-xs text-zinc-700 leading-relaxed">
+                        {exp.highlights?.map((hl, hIdx) => (
+                          <li key={hIdx} className="pl-0.5">
+                            {hl}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )
+                }
+
+                if (item.type === 'skills') {
+                  return (
+                    <section key="skills" className="flex flex-col gap-2">
+                      <div className="bg-zinc-100 py-1 px-3 border-y border-zinc-200 flex items-center justify-between">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                          Skills
+                        </h2>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-8 gap-y-2 px-1">
+                        {skills.map((sk, sIdx) => (
+                          <div key={sIdx} className="flex flex-col gap-1">
+                            <span className="text-[11px] font-bold text-zinc-800 uppercase tracking-wide">
+                              {sk.category}
+                            </span>
+                            <ul className="grid grid-cols-2 gap-x-2 gap-y-1 list-disc pl-4 text-[11px] text-zinc-600">
+                              {sk.items.map((itemStr, iIdx) => (
+                                <li key={iIdx}>{itemStr}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )
+                }
+
+                if (item.type === 'education') {
+                  return (
+                    <section key="education" className="flex flex-col gap-2">
+                      <div className="bg-zinc-100 py-1 px-3 border-y border-zinc-200 flex items-center justify-between">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                          Education
+                        </h2>
+                      </div>
+                      <div className="flex flex-col gap-3 px-1">
+                        {education.map((edu) => (
+                          <div key={edu.id} className="flex items-baseline justify-between text-xs">
+                            <div>
+                              <span className="font-bold text-zinc-900">{edu.degree}</span>
+                              <span className="text-zinc-600"> — {edu.institution}</span>
+                            </div>
+                            {edu.endDate && (
+                              <span className="font-medium text-zinc-500">{edu.endDate}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )
+                }
+
+                if (item.type === 'customSection') {
+                  return (
+                    <section key={`custom-${idx}`} className="flex flex-col gap-2">
+                      <div className="bg-zinc-100 py-1 px-3 border-y border-zinc-200 flex items-center justify-between">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                          {item.data.title}
+                        </h2>
+                      </div>
+                      <ul className="flex flex-col gap-1.5 pl-5 list-disc text-xs text-zinc-700 leading-relaxed px-1">
+                        {item.data.items.map((entry, eIdx) => (
+                          <li key={eIdx}>{entry}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  )
+                }
+
+                return null
+              })}
+            </div>
+
+            {/* Bottom Page Footer */}
+            <footer className="pt-3 border-t border-zinc-100 flex items-center justify-between text-[10px] text-zinc-400">
+              <span>{basics.fullName}</span>
+              <span>
+                Page {pageIdx + 1} of {totalPages}
+              </span>
+            </footer>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
