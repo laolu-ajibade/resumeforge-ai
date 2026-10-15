@@ -33,29 +33,45 @@ export function ResumePreviewModal({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
 
+  // Auto-fit zoom scale on open or viewport resize
+  useEffect(() => {
+    if (!isOpen) return
+    function fitModal() {
+      const viewport = document.getElementById('preview-modal-viewport')
+      if (viewport && viewport.clientWidth > 0) {
+        const padding = viewport.clientWidth < 640 ? 24 : 64
+        const fit = Math.min(Math.round(((viewport.clientWidth - padding) / 816) * 100), 100)
+        setZoomScale(Math.max(fit, 30))
+      }
+    }
+    fitModal()
+    window.addEventListener('resize', fitModal)
+    return () => window.removeEventListener('resize', fitModal)
+  }, [isOpen])
+
   if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex flex-col overflow-hidden animate-fadeIn">
       {/* Top Floating Action Bar */}
-      <header className="h-14 bg-zinc-900/90 border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between shrink-0 z-10 text-white">
+      <header className="h-14 bg-zinc-900/90 border-b border-zinc-800 px-3 sm:px-6 flex items-center justify-between shrink-0 z-10 text-white gap-2">
         {/* Left: Document Info */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <span className="text-sm font-bold text-white tracking-tight">
+            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate max-w-[120px] sm:max-w-none">
               {fullName || 'Resume'}
             </span>
           </div>
-          <span className="text-xs bg-zinc-800 text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-700 font-medium">
+          <span className="hidden md:inline-flex text-xs bg-zinc-800 text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-700 font-medium">
             {templateName}
           </span>
         </div>
 
         {/* Center: Zoom Controls */}
-        <div className="flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-full px-3 py-1 text-xs font-medium text-zinc-300">
+        <div className="hidden sm:flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-full px-3 py-1 text-xs font-medium text-zinc-300">
           <button
-            onClick={() => setZoomScale((prev) => Math.max(prev - 10, 50))}
+            onClick={() => setZoomScale((prev) => Math.max(prev - 10, 30))}
             className="hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer"
             title="Zoom Out"
           >
@@ -80,8 +96,9 @@ export function ResumePreviewModal({
             onClick={() => {
               const viewport = document.getElementById('preview-modal-viewport')
               if (viewport) {
-                const fit = Math.min(Math.round(((viewport.clientWidth - 64) / 816) * 100), 100)
-                setZoomScale(Math.max(fit, 50))
+                const padding = viewport.clientWidth < 640 ? 24 : 64
+                const fit = Math.min(Math.round(((viewport.clientWidth - padding) / 816) * 100), 100)
+                setZoomScale(Math.max(fit, 30))
               }
             }}
             className="text-[11px] hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer text-zinc-400"
@@ -92,10 +109,10 @@ export function ResumePreviewModal({
         </div>
 
         {/* Right: Print, Export & Close */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             onClick={() => window.print()}
-            className="border border-zinc-700 hover:border-zinc-500 bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
+            className="border border-zinc-700 hover:border-zinc-500 bg-zinc-800 hover:bg-zinc-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
             title="Print resume directly"
           >
             <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -107,7 +124,7 @@ export function ResumePreviewModal({
           <button
             onClick={onExport}
             disabled={isExporting}
-            className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />

@@ -58,7 +58,7 @@ export function XpTrackerCompact() {
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute right-0 top-11 z-50 w-80 sm:w-96 bg-white border border-[#e0c0b1] rounded-2xl shadow-xl p-4 sm:p-5 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute left-0 top-11 z-50 w-80 sm:w-96 bg-white border border-[#e0c0b1] rounded-2xl shadow-xl p-4 sm:p-5 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#f2edeb] pb-3">
               <div className="flex items-center gap-2">

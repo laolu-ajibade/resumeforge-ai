@@ -212,29 +212,39 @@ export function TemplateGalleryModal({
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 md:p-8 bg-black/60 backdrop-blur-sm animate-fadeIn">
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/50">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-              <h2 className="text-lg font-bold text-zinc-900">Choose Resume Template</h2>
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-zinc-50/50 shrink-0">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
+                <h2 className="text-base sm:text-lg font-bold text-zinc-900">Choose Resume Template</h2>
+              </div>
+              <p className="text-xs text-zinc-500 mt-0.5 hidden sm:block">
+                Select a design from our global collection. Your resume data transfers automatically.
+              </p>
             </div>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Select a design from our global collection. Your resume data transfers automatically.
-            </p>
+            {/* Close Button on Mobile */}
+            <button
+              onClick={onClose}
+              className="md:hidden w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-black text-sm font-semibold transition cursor-pointer shrink-0"
+              title="Close modal (Esc)"
+            >
+              ✕
+            </button>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between md:justify-end gap-3">
             {/* Filter buttons */}
-            <div className="flex bg-zinc-200/70 p-0.5 rounded-lg text-xs font-medium text-zinc-700">
+            <div className="flex bg-zinc-200/70 p-0.5 rounded-lg text-xs font-medium text-zinc-700 overflow-x-auto no-scrollbar max-w-full">
               <button
                 onClick={() => setFilter('all')}
-                className={`px-3 py-1 rounded-md transition ${
+                className={`px-2.5 sm:px-3 py-1 rounded-md transition whitespace-nowrap ${
                   filter === 'all' ? 'bg-white text-black shadow-xs font-semibold' : 'hover:text-black'
                 }`}
               >
@@ -242,7 +252,7 @@ export function TemplateGalleryModal({
               </button>
               <button
                 onClick={() => setFilter('two-column')}
-                className={`px-3 py-1 rounded-md transition ${
+                className={`px-2.5 sm:px-3 py-1 rounded-md transition whitespace-nowrap ${
                   filter === 'two-column' ? 'bg-white text-black shadow-xs font-semibold' : 'hover:text-black'
                 }`}
               >
@@ -250,7 +260,7 @@ export function TemplateGalleryModal({
               </button>
               <button
                 onClick={() => setFilter('single-column')}
-                className={`px-3 py-1 rounded-md transition ${
+                className={`px-2.5 sm:px-3 py-1 rounded-md transition whitespace-nowrap ${
                   filter === 'single-column' ? 'bg-white text-black shadow-xs font-semibold' : 'hover:text-black'
                 }`}
               >
@@ -258,10 +268,10 @@ export function TemplateGalleryModal({
               </button>
             </div>
 
-            {/* Close Button */}
+            {/* Close Button on Desktop */}
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-black text-sm font-semibold transition cursor-pointer"
+              className="hidden md:flex w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 items-center justify-center text-zinc-500 hover:text-black text-sm font-semibold transition cursor-pointer shrink-0"
               title="Close modal (Esc)"
             >
               ✕
@@ -270,7 +280,7 @@ export function TemplateGalleryModal({
         </div>
 
         {/* Templates Grid Container */}
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 no-scrollbar bg-zinc-100/50">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 no-scrollbar bg-zinc-100/50">
           {filteredTemplates.map((template) => {
             const isActive = currentTemplateId === template.id
 

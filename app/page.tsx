@@ -103,13 +103,16 @@ export default function Page() {
   const [isParsing, setIsParsing] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-  const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('editor')
+  const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
   const [zoomScale, setZoomScale] = useState<number>(100)
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false)
   const templateDropdownRef = useRef<HTMLDivElement>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+
+  // Derived mobile/tablet sidebar visibility state
+  const isSidebarOpen = !isEditorCollapsed && mobileTab === 'editor'
 
   // Close template dropdown on outside click
   useEffect(() => {
@@ -122,9 +125,27 @@ export default function Page() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
+  // Auto-fit preview zoom scale based on viewport width
+  const autoFitPreview = () => {
+    const pane = document.getElementById('preview-pane')
+    if (pane && pane.clientWidth > 0) {
+      const padding = pane.clientWidth < 640 ? 24 : 48
+      const fit = Math.min(Math.round(((pane.clientWidth - padding) / 816) * 100), 100)
+      setZoomScale(Math.max(fit, 30))
+    }
+  }
+
+  // Auto-fit preview zoom scale on viewport resize or when switching to preview
+  useEffect(() => {
+    autoFitPreview()
+    window.addEventListener('resize', autoFitPreview)
+    return () => window.removeEventListener('resize', autoFitPreview)
+  }, [mobileTab, isEditorCollapsed])
+
   function handleSelectTab(tab: TabType) {
     setActiveTab(tab)
     if (isEditorCollapsed) setIsEditorCollapsed(false)
+    if (mobileTab !== 'editor') setMobileTab('editor')
   }
 
   // Trigger AI Review / Audit
@@ -546,28 +567,32 @@ export default function Page() {
   return (
     <div className="flex flex-col h-screen bg-[#fdf8f6] text-[#1d1b1a] font-body antialiased overflow-hidden">
       {/* Top App Navbar */}
-      <header className="h-14 bg-white border-b border-[#e0c0b1]/60 px-4 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs">
+      <header className="h-14 bg-white border-b border-[#e0c0b1]/60 px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs gap-2">
         {/* Left: Brand & Status */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2">
             <img
               src="/logo.png"
               alt="ResumeForge AI Logo"
-              className="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0"
+              className="w-9 h-9 sm:w-11 sm:h-11 object-contain shrink-0"
             />
             <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold font-display tracking-tight text-[#1d1b1a]">ResumeForge AI</h1>
+              <h1 className="text-xs sm:text-sm font-bold font-display tracking-tight text-[#1d1b1a] hidden xs:inline">
+                ResumeForge AI
+              </h1>
             </div>
           </div>
           <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-[#f0fdf4] px-2.5 py-0.5 rounded-full border border-emerald-200/80">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Saved
           </span>
-          <XpTrackerCompact />
+          <div className="hidden sm:block">
+            <XpTrackerCompact />
+          </div>
         </div>
 
-        {/* Center: Top Navigation Modes */}
-        <div className="hidden md:flex items-center gap-8 text-xs font-semibold font-display">
+        {/* Center: Top Navigation Modes (Desktop only) */}
+        <div className="hidden lg:flex items-center gap-8 text-xs font-semibold font-display">
           <button
             onClick={() => {
               setActiveTab('basics')
@@ -585,23 +610,8 @@ export default function Page() {
           </button>
         </div>
 
-        {/* Right: History, Mobile Toggle & Export */}
-        <div className="flex items-center gap-2.5">
-          {/* Mobile / Tablet Editor vs Preview Switcher */}
-          <div className="flex lg:hidden bg-[#f2edeb] p-0.5 rounded-lg text-xs font-semibold text-[#584237]">
-            <button
-              onClick={() => setMobileTab('editor')}
-              className={`px-2.5 py-1 rounded-md transition ${mobileTab === 'editor' ? 'bg-white text-[#1d1b1a] shadow-xs' : 'hover:text-[#1d1b1a]'}`}
-            >
-              Editor
-            </button>
-            <button
-              onClick={() => setMobileTab('preview')}
-              className={`px-2.5 py-1 rounded-md transition ${mobileTab === 'preview' ? 'bg-white text-[#1d1b1a] shadow-xs' : 'hover:text-[#1d1b1a]'}`}
-            >
-              Preview
-            </button>
-          </div>
+        {/* Right: History, Preview & Avatar */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 
           <div className="hidden sm:flex items-center gap-1.5">
             {/* Undo button */}
@@ -613,7 +623,7 @@ export default function Page() {
                 className="px-2 py-1 hover:bg-white rounded hover:text-[#1d1b1a] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-1 font-medium"
               >
                 <span>↺</span>
-                <span>Undo</span>
+                <span className="hidden md:inline">Undo</span>
                 {history.length > 0 && <span className="text-[10px] text-[#8c7164]">({history.length})</span>}
               </button>
               <div className="w-px h-3 bg-[#e0c0b1]/60 mx-0.5" />
@@ -648,7 +658,7 @@ export default function Page() {
           {/* Preview Modal Trigger */}
           <button
             onClick={() => setIsPreviewOpen(true)}
-            className="border border-[#e0c0b1]/80 hover:bg-[#f8f3f0] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#1d1b1a] transition flex items-center gap-1.5 shadow-2xs cursor-pointer shrink-0"
+            className="hidden lg:flex border border-[#e0c0b1]/80 hover:bg-[#f8f3f0] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#1d1b1a] transition items-center gap-1.5 shadow-2xs cursor-pointer shrink-0"
             title="Preview full resume distraction-free"
           >
             <svg className="w-3.5 h-3.5 text-[#8c7164]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -658,11 +668,11 @@ export default function Page() {
             <span>Preview</span>
           </button>
 
-          {/* Export Button */}
+          {/* Export Button (Desktop only; on tablet/mobile it lives in bottom bar) */}
           <button
             onClick={onExport}
             disabled={isExporting}
-            className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden lg:flex bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition disabled:opacity-50 items-center gap-1.5 cursor-pointer shrink-0"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -671,7 +681,7 @@ export default function Page() {
           </button>
 
           {/* User Avatar */}
-          <div className="w-8 h-8 rounded-full ring-2 ring-[#e0c0b1] overflow-hidden shrink-0 bg-[#32302f] flex items-center justify-center text-white text-[11px] font-bold font-display shadow-2xs">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full ring-2 ring-[#e0c0b1] overflow-hidden shrink-0 bg-[#32302f] flex items-center justify-center text-white text-[10px] sm:text-[11px] font-bold font-display shadow-2xs">
             {data.basics.fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) || 'AM'}
           </div>
         </div>
@@ -679,11 +689,11 @@ export default function Page() {
 
       {/* Main Workspace Body */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Leftmost Sub-Column: Category Navigation Strip */}
+        {/* Leftmost Sub-Column: Category Navigation Strip (Hidden on mobile < md) */}
         <aside
           className={`${
-            mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'
-          } w-44 xl:w-48 shrink-0 bg-white border-r border-[#ece7e5] flex-col justify-between p-3 gap-1 z-10 select-none`}
+            isSidebarOpen ? 'hidden md:flex' : 'hidden lg:flex'
+          } w-44 xl:w-48 shrink-0 bg-white border-r border-[#ece7e5] flex-col justify-between p-3 pb-20 lg:pb-3 gap-1 z-10 select-none`}
         >
           <div className="flex flex-col gap-1">
             {/* Navigation Items */}
@@ -842,9 +852,9 @@ export default function Page() {
         {/* Center Sub-Column: Editor Form / Review Content Panel */}
         <div
           className={`${
-            mobileTab === 'editor' ? 'flex' : 'hidden lg:flex'
+            isSidebarOpen ? 'flex' : 'hidden lg:flex'
           } ${
-            isEditorCollapsed ? 'hidden lg:hidden' : 'w-full md:w-[380px] lg:w-[420px] xl:w-[460px] 2xl:w-[480px]'
+            isEditorCollapsed ? 'lg:hidden' : 'w-full md:flex-1 lg:flex-initial lg:w-[420px] xl:w-[460px] 2xl:w-[480px]'
           } shrink-0 bg-white border-r border-[#ece7e5] flex-col h-full z-10 transition-all`}
         >
           {/* Content Panel Header */}
@@ -852,7 +862,11 @@ export default function Page() {
             <div className="p-4 border-b border-[#ece7e5] bg-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
                 <button
-                  onClick={() => setIsEditorCollapsed(true)}
+                  onClick={() => {
+                    setIsEditorCollapsed(true)
+                    setMobileTab('preview')
+                    setTimeout(() => autoFitPreview(), 50)
+                  }}
                   className="p-1.5 rounded-lg text-[#8c7164] hover:text-[#1d1b1a] hover:bg-[#f8f3f0] transition cursor-pointer border border-transparent hover:border-[#e0c0b1]"
                   title="Collapse editor panel"
                 >
@@ -860,30 +874,27 @@ export default function Page() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                   </svg>
                 </button>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#FBB85A] animate-pulse" />
-                    <h2 className="text-base font-bold font-display text-[#1d1b1a]">AI Review & Roast</h2>
-                  </div>
-                  <p className="text-xs text-[#8c7164] mt-0.5">Tough love audit: metrics, quality & ATS readiness</p>
-                </div>
               </div>
               <button
                 onClick={onReview}
                 disabled={isAuditing}
-                className="bg-[#1d1b1a] hover:bg-[#382d28] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="bg-[#1d1b1a] hover:bg-[#382d28] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <svg className={`w-3.5 h-3.5 text-[#FBB85A] ${isAuditing ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="#FBB85A" stroke="#FBB85A" />
                 </svg>
-                <span>{isAuditing ? 'Roasting...' : 'Roast Resume'}</span>
+                <span>{isAuditing ? 'Roasting...' : 'Roast'}</span>
               </button>
             </div>
           ) : (
             <div className="p-3 px-4 border-b border-[#ece7e5] bg-white flex items-center justify-between shrink-0">
               {/* Collapse Editor Button */}
               <button
-                onClick={() => setIsEditorCollapsed(true)}
+                onClick={() => {
+                  setIsEditorCollapsed(true)
+                  setMobileTab('preview')
+                  setTimeout(() => autoFitPreview(), 50)
+                }}
                 className="flex items-center gap-1.5 text-xs font-semibold text-[#584237] hover:text-[#1d1b1a] py-1 px-2 rounded-lg hover:bg-[#f8f3f0] transition cursor-pointer border border-transparent hover:border-[#e0c0b1]"
                 title="Collapse editor panel to expand preview"
               >
@@ -989,6 +1000,105 @@ export default function Page() {
             </div>
           )}
 
+          {/* Mobile Category Navigation Bar (Visible only on screens < md) */}
+          <div className="md:hidden flex items-center gap-1.5 p-2 bg-[#fdf8f6] border-b border-[#ece7e5] overflow-x-auto no-scrollbar shrink-0">
+            <button
+              onClick={() => handleSelectTab('basics')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'basics'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>Basics</span>
+            </button>
+            <button
+              onClick={() => handleSelectTab('experience')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'experience'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>Experience</span>
+              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                activeTab === 'experience' ? 'bg-[#1d1b1a]/15 text-[#1d1b1a]' : 'bg-[#f2edeb] text-[#8c7164]'
+              }`}>
+                {data.experience.length}
+              </span>
+            </button>
+            <button
+              onClick={() => handleSelectTab('education')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'education'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>Education</span>
+              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                activeTab === 'education' ? 'bg-[#1d1b1a]/15 text-[#1d1b1a]' : 'bg-[#f2edeb] text-[#8c7164]'
+              }`}>
+                {data.education.length}
+              </span>
+            </button>
+            <button
+              onClick={() => handleSelectTab('skills')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'skills'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>Skills</span>
+              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                activeTab === 'skills' ? 'bg-[#1d1b1a]/15 text-[#1d1b1a]' : 'bg-[#f2edeb] text-[#8c7164]'
+              }`}>
+                {data.skills.length}
+              </span>
+            </button>
+            <button
+              onClick={() => handleSelectTab('sections')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'sections'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>Sections</span>
+              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                activeTab === 'sections' ? 'bg-[#1d1b1a]/15 text-[#1d1b1a]' : 'bg-[#f2edeb] text-[#8c7164]'
+              }`}>
+                {(data.customSections || []).length}
+              </span>
+            </button>
+            <button
+              onClick={() => handleSelectTab('review')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'review'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>AI Review</span>
+              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                activeTab === 'review' ? 'bg-[#1d1b1a]/15 text-[#1d1b1a]' : 'bg-[#f2edeb] text-[#8c7164]'
+              }`}>
+                {unappliedCount}
+              </span>
+            </button>
+            <button
+              onClick={() => handleSelectTab('import')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'import'
+                  ? 'bg-[#FBB85A] text-[#1d1b1a] shadow-xs font-bold'
+                  : 'bg-white text-[#584237] hover:text-[#1d1b1a] border border-[#ece7e5]'
+              }`}
+            >
+              <span>Import</span>
+            </button>
+          </div>
+
           {/* Feedback alerts */}
           {errorMsg && (
             <div className="m-3 mb-0 bg-red-50 text-red-600 text-xs px-3 py-2 rounded-xl border border-red-200 flex items-start justify-between">
@@ -1009,7 +1119,7 @@ export default function Page() {
 
           {/* Scrollable Tab Content Body */}
           <div
-            className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 no-scrollbar"
+            className="flex-1 overflow-y-auto p-4 pb-24 lg:pb-4 flex flex-col gap-4 no-scrollbar"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {/* TAB 1: BASICS */}
@@ -1099,7 +1209,7 @@ export default function Page() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-semibold text-[#1d1b1a] mb-1.5 block font-display">Email</label>
                     <input
@@ -1190,7 +1300,7 @@ export default function Page() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="text-[11px] font-semibold text-[#584237] block mb-1 font-display">Position</label>
                         <input
@@ -1209,7 +1319,7 @@ export default function Page() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="text-[11px] font-semibold text-[#584237] block mb-1 font-display">Start Date</label>
                         <input
@@ -1309,7 +1419,7 @@ export default function Page() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="text-[11px] font-semibold text-[#584237] block mb-1 font-display">Degree</label>
                         <input
@@ -1520,23 +1630,14 @@ export default function Page() {
                     </p>
                   </div>
 
-                  {auditSummary.roast.isSolid && (
-                    <div className="flex items-center gap-1.5 text-[11px] text-emerald-800 font-medium bg-[#f0fdf4] px-2.5 py-1.5 rounded-lg border border-emerald-200/80">
-                      <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>Quality Verified: High-impact substance without unnecessary bloat or nitpicking.</span>
-                    </div>
-                  )}
                 </div>
               )}
-              {/* Bento Hero Card: AI Strength & Optimization */}
+              {/* Bento Hero Card: AI Optimization */}
               <div className="bg-white rounded-2xl border border-[#ece7e5] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
                 {/* Header Tag & Top 2% Badge */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#9d4300]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FBB85A] animate-pulse" />
-                    AI STRENGTH & OPTIMIZATION
+                    AI OPTIMIZATION
                   </div>
                   <span className="bg-[#f0fdf4] text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full border border-emerald-200/80 font-display">
                     Top 2%
@@ -1550,9 +1651,6 @@ export default function Page() {
                       <h3 className="text-2xl font-bold font-display text-[#1d1b1a] tracking-tight">
                         {auditSummary ? `${auditSummary.atsScore}% ATS Match` : '98% ATS Match'}
                       </h3>
-                      <span className="bg-[#fef3c7] text-[#92400e] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded font-display">
-                        High Impact
-                      </span>
                     </div>
                     <p className="text-xs text-[#584237] mt-0.5">
                       Optimized for top recruiter & executive filtering criteria
@@ -1562,7 +1660,7 @@ export default function Page() {
                 </div>
 
                 {/* 4 KPI Score Tiles */}
-                <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[#f2edeb]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#f2edeb]">
                   <div className="bg-[#f8f3f0] rounded-xl p-2.5 text-center">
                     <div className="text-base font-bold font-display text-[#1d1b1a]">
                       {auditSummary ? auditSummary.overallScore : 85}
@@ -1616,7 +1714,6 @@ export default function Page() {
                 <div className="flex items-center justify-between text-xs pt-1">
                   <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-[#584237] font-display">
                     <span>RECOMMENDATIONS ({unappliedCount})</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FBB85A]" />
                   </div>
                   {suggestions.length > 0 && (
                     <button
@@ -1831,23 +1928,23 @@ export default function Page() {
               </div>
             </div>
           )}
+          </div>
         </div>
-      </div>
 
         {/* Right Panel: Live Resume Preview */}
         <div
           id="preview-pane"
           className={`${
-            mobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
-          } flex-1 overflow-auto bg-[#f8f3f0] p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-start relative no-scrollbar select-none`}
+            isSidebarOpen ? 'hidden lg:flex' : 'flex'
+          } flex-1 overflow-auto bg-[#f8f3f0] p-2 sm:p-6 lg:p-8 pb-24 lg:pb-8 flex flex-col items-center justify-start relative no-scrollbar select-none w-full`}
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {/* Top Floating Controls Bar */}
           <div className="mb-4 sticky top-0 z-20 flex items-center justify-center">
             {/* Zoom Controls Pill */}
-            <div className="bg-white/95 backdrop-blur-xs border border-[#e0c0b1] rounded-full px-3 py-1 shadow-xs flex items-center gap-2 text-xs font-semibold text-[#584237]">
+            <div className="bg-white/95 backdrop-blur-xs border border-[#e0c0b1] rounded-full px-2.5 sm:px-3 py-1 shadow-xs flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#584237]">
               <button
-                onClick={() => setZoomScale((prev) => Math.max(prev - 10, 50))}
+                onClick={() => setZoomScale((prev) => Math.max(prev - 10, 30))}
                 className="hover:text-[#1d1b1a] px-1.5 py-0.5 rounded hover:bg-[#f8f3f0] transition cursor-pointer font-bold"
                 title="Zoom Out"
               >
@@ -1863,15 +1960,7 @@ export default function Page() {
               </button>
               <div className="w-px h-3 bg-[#e0c0b1]/60" />
               <button
-                onClick={() => {
-                  const pane = document.getElementById('preview-pane')
-                  if (pane) {
-                    const fit = Math.min(Math.round(((pane.clientWidth - 48) / 816) * 100), 100)
-                    setZoomScale(Math.max(fit, 50))
-                  } else {
-                    setZoomScale(100)
-                  }
-                }}
+                onClick={autoFitPreview}
                 className="text-[11px] hover:text-[#1d1b1a] px-1.5 py-0.5 rounded hover:bg-[#f8f3f0] transition cursor-pointer text-[#8c7164] font-medium"
                 title="Fit to available preview width"
               >
@@ -1892,8 +1981,106 @@ export default function Page() {
         </div>
       </div>
 
-      {/* Floating Roast Button (Bottom-Right Corner) */}
-      <div className="fixed bottom-6 right-6 z-30 print:hidden">
+      {/* Mobile & Tablet Bottom Navigation Bar (Screens < lg) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#ece7e5] px-2 pt-1 pb-2 shadow-lg shadow-black/5 flex items-end justify-around select-none h-16">
+        {/* Tab 1: Resume */}
+        <button
+          type="button"
+          onClick={() => {
+            setIsEditorCollapsed(true)
+            setMobileTab('preview')
+            setTimeout(() => autoFitPreview(), 50)
+          }}
+          className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${
+            !isSidebarOpen ? 'text-[#ea580c] font-bold' : 'text-[#8c7164] hover:text-[#1d1b1a]'
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span className="text-[10px] font-display mt-0.5">Resume</span>
+        </button>
+
+        {/* Tab 2: Templates */}
+        <button
+          type="button"
+          onClick={() => setIsGalleryOpen(true)}
+          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#8c7164] hover:text-[#1d1b1a] transition cursor-pointer"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+          </svg>
+          <span className="text-[10px] font-display mt-0.5">Templates</span>
+        </button>
+
+        {/* Tab 3: Raised Center Button (Sidebar Open/Close) */}
+        <div className="flex flex-col items-center justify-center flex-1 relative -top-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (isSidebarOpen) {
+                setIsEditorCollapsed(true)
+                setMobileTab('preview')
+                setTimeout(() => autoFitPreview(), 50)
+              } else {
+                setIsEditorCollapsed(false)
+                setMobileTab('editor')
+              }
+            }}
+            className="w-12 h-12 rounded-full bg-[#ea580c] active:bg-[#c2410c] text-white flex items-center justify-center shadow-md ring-4 ring-white transition cursor-pointer active:scale-95"
+            title={isSidebarOpen ? 'Close Sidebar (View Resume)' : 'Open Sidebar (Edit Resume)'}
+          >
+            {isSidebarOpen ? (
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            )}
+          </button>
+          <span className="text-[10px] font-bold font-display text-[#ea580c] mt-0.5">
+            {isSidebarOpen ? 'Close' : 'Sidebar'}
+          </span>
+        </div>
+
+        {/* Tab 4: AI Roast */}
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('review')
+            setIsEditorCollapsed(false)
+            setMobileTab('editor')
+            onReview()
+          }}
+          disabled={isAuditing}
+          className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${
+            isSidebarOpen && activeTab === 'review' ? 'text-[#ea580c] font-bold' : 'text-[#8c7164] hover:text-[#1d1b1a]'
+          }`}
+        >
+          <svg className={`w-5 h-5 ${isAuditing ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+          </svg>
+          <span className="text-[10px] font-display mt-0.5">{isAuditing ? 'Roasting' : 'Roast'}</span>
+        </button>
+
+        {/* Tab 5: Export */}
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={isExporting}
+          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#8c7164] hover:text-[#1d1b1a] transition cursor-pointer disabled:opacity-50"
+        >
+          <svg className={`w-5 h-5 ${isExporting ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span className="text-[10px] font-display mt-0.5">{isExporting ? 'Exporting' : 'Export'}</span>
+        </button>
+      </nav>
+
+      {/* Floating Roast Button (Desktop only: screens >= lg) */}
+      <div className="hidden lg:block fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 print:hidden">
         <button
           type="button"
           onClick={() => {
@@ -1903,7 +2090,7 @@ export default function Page() {
             onReview()
           }}
           disabled={isAuditing}
-          className="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1d1b1a] hover:bg-[#382d28] text-white text-xs font-bold font-display shadow-lg shadow-black/20 hover:shadow-black/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+          className="group flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-[#1d1b1a] hover:bg-[#382d28] text-white text-[11px] sm:text-xs font-bold font-display shadow-lg shadow-black/20 hover:shadow-black/30 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
           title="Roast My Resume (Tough Love Review)"
         >
           {/* Stylized Flame Badge SVG (Flat vector solid fire/ember, no gradients, no emoji) */}
