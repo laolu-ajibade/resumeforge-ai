@@ -18,7 +18,7 @@ import { ResumePreviewModal } from './components/ResumePreviewModal'
 import { HelpGuideModal } from './components/HelpGuideModal'
 import { FeedbackWidget } from './components/FeedbackWidget'
 import { XpTrackerCompact } from './components/XpTracker'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import {
   ResumeData,
   ResumeSuggestion,
@@ -716,6 +716,48 @@ export default function Page() {
     })
   }
 
+  function toggleExperienceVisibility(id: string) {
+    set({
+      ...data,
+      experience: data.experience.map((exp) =>
+        exp.id === id ? { ...exp, hidden: !exp.hidden } : exp
+      )
+    })
+  }
+
+  function toggleEducationVisibility(id: string) {
+    set({
+      ...data,
+      education: data.education.map((edu) =>
+        edu.id === id ? { ...edu, hidden: !edu.hidden } : edu
+      )
+    })
+  }
+
+  function toggleSkillVisibility(idx: number) {
+    set({
+      ...data,
+      skills: data.skills.map((s, i) =>
+        i === idx ? { ...s, hidden: !s.hidden } : s
+      )
+    })
+  }
+
+  function toggleSectionVisibility(sectionKey: 'experience' | 'education' | 'skills') {
+    const currentHidden = data.meta.hiddenSections || []
+    const isHidden = currentHidden.includes(sectionKey)
+    const nextHidden = isHidden
+      ? currentHidden.filter((k) => k !== sectionKey)
+      : [...currentHidden, sectionKey]
+    set({
+      ...data,
+      meta: {
+        ...data.meta,
+        hiddenSections: nextHidden
+      }
+    })
+  }
+
   function addCustomSection() {
     const newId = `sec-${Date.now()}`
     set({
@@ -765,6 +807,27 @@ export default function Page() {
     }
     set({ ...data, customSections: next })
   }
+
+  // Filter out hidden sections and hidden items from preview and export
+  const displayData = useMemo<ResumeData>(() => {
+    const isExpSectionHidden = (data.meta.hiddenSections || []).includes('experience')
+    const isEduSectionHidden = (data.meta.hiddenSections || []).includes('education')
+    const isSkillsSectionHidden = (data.meta.hiddenSections || []).includes('skills')
+
+    return {
+      ...data,
+      experience: isExpSectionHidden
+        ? []
+        : data.experience.filter((exp) => !exp.hidden),
+      education: isEduSectionHidden
+        ? []
+        : data.education.filter((edu) => !edu.hidden),
+      skills: isSkillsSectionHidden
+        ? []
+        : data.skills.filter((s) => !s.hidden),
+      customSections: (data.customSections || []).filter((cs) => !cs.hidden),
+    }
+  }, [data])
 
   const unappliedCount = suggestions.filter((s) => !s.applied && !s.dismissed).length
 
@@ -1062,15 +1125,26 @@ export default function Page() {
                 </svg>
                 <span>Experience</span>
               </div>
-              <span
-                className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
-                  activeTab === "experience"
-                    ? "bg-[#2855D9] text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
-                }`}
-              >
-                {data.experience.length}
-              </span>
+              <div className="flex items-center gap-1">
+                {(data.meta.hiddenSections || []).includes('experience') && (
+                  <span title="Section Hidden" className="inline-flex">
+                    <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    </svg>
+                  </span>
+                )}
+                <span
+                  className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                    activeTab === "experience"
+                      ? "bg-[#2855D9] text-white"
+                      : (data.meta.hiddenSections || []).includes('experience')
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-[#DFE7F1] text-[#526176]"
+                  }`}
+                >
+                  {data.experience.length}
+                </span>
+              </div>
             </button>
 
             <button
@@ -1097,15 +1171,26 @@ export default function Page() {
                 </svg>
                 <span>Education</span>
               </div>
-              <span
-                className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
-                  activeTab === "education"
-                    ? "bg-[#2855D9] text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
-                }`}
-              >
-                {data.education.length}
-              </span>
+              <div className="flex items-center gap-1">
+                {(data.meta.hiddenSections || []).includes('education') && (
+                  <span title="Section Hidden" className="inline-flex">
+                    <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    </svg>
+                  </span>
+                )}
+                <span
+                  className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                    activeTab === "education"
+                      ? "bg-[#2855D9] text-white"
+                      : (data.meta.hiddenSections || []).includes('education')
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-[#DFE7F1] text-[#526176]"
+                  }`}
+                >
+                  {data.education.length}
+                </span>
+              </div>
             </button>
 
             <button
@@ -1132,15 +1217,26 @@ export default function Page() {
                 </svg>
                 <span>Skills</span>
               </div>
-              <span
-                className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
-                  activeTab === "skills"
-                    ? "bg-[#2855D9] text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
-                }`}
-              >
-                {data.skills.length}
-              </span>
+              <div className="flex items-center gap-1">
+                {(data.meta.hiddenSections || []).includes('skills') && (
+                  <span title="Section Hidden" className="inline-flex">
+                    <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    </svg>
+                  </span>
+                )}
+                <span
+                  className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                    activeTab === "skills"
+                      ? "bg-[#2855D9] text-white"
+                      : (data.meta.hiddenSections || []).includes('skills')
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-[#DFE7F1] text-[#526176]"
+                  }`}
+                >
+                  {data.skills.length}
+                </span>
+              </div>
             </button>
 
             <button
@@ -1820,15 +1916,46 @@ export default function Page() {
             {activeTab === "experience" && (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
-                    WORK HISTORY ({data.experience.length})
-                  </span>
-                  <button
-                    onClick={addExperience}
-                    className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>+</span> Add Role
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                      WORK HISTORY ({data.experience.length})
+                    </span>
+                    {(data.meta.hiddenSections || []).includes('experience') && (
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        Section Hidden
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleSectionVisibility('experience')}
+                      className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
+                        (data.meta.hiddenSections || []).includes('experience')
+                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                          : 'bg-white text-[#526176] border-[#DFE6F0] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                      }`}
+                      title={(data.meta.hiddenSections || []).includes('experience') ? 'Show entire Experience section on resume' : 'Hide entire Experience section from resume'}
+                      aria-label={(data.meta.hiddenSections || []).includes('experience') ? 'Show entire Experience section on resume' : 'Hide entire Experience section from resume'}
+                    >
+                      {(data.meta.hiddenSections || []).includes('experience') ? (
+                        <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                        </svg>
+                      ) : (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      onClick={addExperience}
+                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>+</span> Add Role
+                    </button>
+                  </div>
                 </div>
 
                 {data.experience.length === 0 ? (
@@ -1839,25 +1966,58 @@ export default function Page() {
                   data.experience.map((exp, expIdx) => (
                     <div
                       key={exp.id || expIdx}
-                      className="border border-[#DFE6F0] rounded-2xl p-4 bg-white flex flex-col gap-3 relative shadow-2xs transition"
+                      className={`border border-[#DFE6F0] rounded-2xl p-4 bg-white flex flex-col gap-3 relative shadow-2xs transition ${
+                        exp.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                      }`}
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
-                        <div className="flex items-center gap-2 truncate max-w-[280px]">
+                        <div className="flex items-center gap-2 truncate max-w-[260px]">
                           <span className="text-[#526176] cursor-grab">⠿</span>
                           <span className="text-xs font-bold text-[#152747] truncate">
                             {exp.position || "Untitled"}{" "}
                             {exp.company ? `@ ${exp.company}` : ""}
                           </span>
+                          {exp.hidden && (
+                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                              Hidden
+                            </span>
+                          )}
                         </div>
-                        <button
-                          onClick={() => deleteExperience(exp.id)}
-                          className="text-xs text-[#BA1A1A] hover:text-[#93000A] font-medium px-1 py-0.5 transition cursor-pointer flex items-center gap-1"
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                          Delete
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleExperienceVisibility(exp.id)}
+                            className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
+                              exp.hidden
+                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
+                                : 'text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                            }`}
+                            title={exp.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                            aria-label={exp.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                          >
+                            {exp.hidden ? (
+                              <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                              </svg>
+                            ) : (
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              </svg>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteExperience(exp.id)}
+                            className="text-xs text-[#BA1A1A] hover:text-[#93000A] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer flex items-center gap-1"
+                            title="Delete this role"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Delete
+                          </button>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1975,15 +2135,46 @@ export default function Page() {
             {activeTab === "education" && (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
-                    Education ({data.education.length})
-                  </span>
-                  <button
-                    onClick={addEducation}
-                    className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>+</span> Add Education
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                      Education ({data.education.length})
+                    </span>
+                    {(data.meta.hiddenSections || []).includes('education') && (
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        Section Hidden
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleSectionVisibility('education')}
+                      className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
+                        (data.meta.hiddenSections || []).includes('education')
+                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                          : 'bg-white text-[#526176] border-[#DFE6F0] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                      }`}
+                      title={(data.meta.hiddenSections || []).includes('education') ? 'Show entire Education section on resume' : 'Hide entire Education section from resume'}
+                      aria-label={(data.meta.hiddenSections || []).includes('education') ? 'Show entire Education section on resume' : 'Hide entire Education section from resume'}
+                    >
+                      {(data.meta.hiddenSections || []).includes('education') ? (
+                        <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                        </svg>
+                      ) : (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      onClick={addEducation}
+                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>+</span> Add Education
+                    </button>
+                  </div>
                 </div>
 
                 {data.education.length === 0 ? (
@@ -1994,18 +2185,53 @@ export default function Page() {
                   data.education.map((edu, eduIdx) => (
                     <div
                       key={edu.id || eduIdx}
-                      className="border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition"
+                      className={`border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition ${
+                        edu.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                      }`}
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
-                        <span className="text-xs font-bold font-display text-[#152747] truncate max-w-[280px]">
-                          {edu.institution || "New School"}
-                        </span>
-                        <button
-                          onClick={() => deleteEducation(edu.id)}
-                          className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1 py-0.5 transition cursor-pointer"
-                        >
-                          Delete
-                        </button>
+                        <div className="flex items-center gap-2 truncate max-w-[260px]">
+                          <span className="text-xs font-bold font-display text-[#152747] truncate">
+                            {edu.institution || "New School"}
+                          </span>
+                          {edu.hidden && (
+                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                              Hidden
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleEducationVisibility(edu.id)}
+                            className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
+                              edu.hidden
+                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
+                                : 'text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                            }`}
+                            title={edu.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                            aria-label={edu.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                          >
+                            {edu.hidden ? (
+                              <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                              </svg>
+                            ) : (
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              </svg>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteEducation(edu.id)}
+                            className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            title="Delete education entry"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
 
                       <div>
@@ -2061,15 +2287,46 @@ export default function Page() {
             {activeTab === "skills" && (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
-                    Skill Groups ({data.skills.length})
-                  </span>
-                  <button
-                    onClick={addSkillCategory}
-                    className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>+</span> Add Group
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                      Skill Groups ({data.skills.length})
+                    </span>
+                    {(data.meta.hiddenSections || []).includes('skills') && (
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        Section Hidden
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleSectionVisibility('skills')}
+                      className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
+                        (data.meta.hiddenSections || []).includes('skills')
+                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                          : 'bg-white text-[#526176] border-[#DFE6F0] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                      }`}
+                      title={(data.meta.hiddenSections || []).includes('skills') ? 'Show entire Skills section on resume' : 'Hide entire Skills section from resume'}
+                      aria-label={(data.meta.hiddenSections || []).includes('skills') ? 'Show entire Skills section on resume' : 'Hide entire Skills section from resume'}
+                    >
+                      {(data.meta.hiddenSections || []).includes('skills') ? (
+                        <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                        </svg>
+                      ) : (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      onClick={addSkillCategory}
+                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>+</span> Add Group
+                    </button>
+                  </div>
                 </div>
 
                 {data.skills.length === 0 ? (
@@ -2080,18 +2337,53 @@ export default function Page() {
                   data.skills.map((s, sIdx) => (
                     <div
                       key={sIdx}
-                      className="border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition"
+                      className={`border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition ${
+                        s.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                      }`}
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
-                        <span className="text-xs font-bold font-display text-[#152747]">
-                          {s.category || "Category"}
-                        </span>
-                        <button
-                          onClick={() => deleteSkillCategory(sIdx)}
-                          className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1 py-0.5 transition cursor-pointer"
-                        >
-                          Delete
-                        </button>
+                        <div className="flex items-center gap-2 truncate max-w-[260px]">
+                          <span className="text-xs font-bold font-display text-[#152747] truncate">
+                            {s.category || "Category"}
+                          </span>
+                          {s.hidden && (
+                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                              Hidden
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleSkillVisibility(sIdx)}
+                            className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
+                              s.hidden
+                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
+                                : 'text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                            }`}
+                            title={s.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                            aria-label={s.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                          >
+                            {s.hidden ? (
+                              <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                              </svg>
+                            ) : (
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              </svg>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteSkillCategory(sIdx)}
+                            className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            title="Delete skill group"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
 
                       <div>
@@ -2974,7 +3266,7 @@ export default function Page() {
             style={{ transform: `scale(${zoomScale / 100})` }}
           >
             <div id="resume" className="h-fit">
-              <ActiveTemplate data={data} />
+              <ActiveTemplate data={displayData} />
             </div>
           </div>
         </div>
@@ -3302,7 +3594,7 @@ export default function Page() {
         onExport={onExport}
         isExporting={isExporting}
       >
-        <ActiveTemplate data={data} />
+        <ActiveTemplate data={displayData} />
       </ResumePreviewModal>
 
       {/* Help & Guides Quick Briefing Modal */}

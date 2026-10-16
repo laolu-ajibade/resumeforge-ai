@@ -31,21 +31,25 @@ export type ResumeData = {
     startDate: string
     endDate: string
     highlights: string[]
+    hidden?: boolean
   }[]
   education: {
     id: string
     institution: string
     degree: string
     endDate: string
+    hidden?: boolean
   }[]
   skills: {
     category: string
     items: string[]
+    hidden?: boolean
   }[]
   customSections?: {
     id?: string
     title: string
     items: string[]
+    hidden?: boolean
   }[]
   meta: {
     templateId: TemplateId
@@ -53,6 +57,7 @@ export type ResumeData = {
     accentColor?: string
     primaryColor?: string
     textColor?: string
+    hiddenSections?: ('experience' | 'education' | 'skills' | string)[]
   }
 }
 
