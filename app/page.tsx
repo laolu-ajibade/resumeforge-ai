@@ -794,16 +794,16 @@ export default function Page() {
   return (
     <div className="flex flex-col h-screen bg-[#F5F8FC] text-[#152747] font-body antialiased overflow-hidden">
       {/* Top App Navbar */}
-      <header className="h-14 bg-white border-b border-[#DFE6F0] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs gap-2">
+      <header className="h-16 bg-white border-b border-[#DFE6F0] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs gap-2">
         {/* Left: Brand & Status */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="ResumeForge AI Logo"
-              className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
+              className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-2xs"
             />
-            <span className="text-sm sm:text-base font-bold font-display tracking-tight text-[#152747]">
+            <span className="text-base sm:text-lg font-bold font-display tracking-tight text-[#152747]">
               ResumeForge AI
             </span>
           </div>

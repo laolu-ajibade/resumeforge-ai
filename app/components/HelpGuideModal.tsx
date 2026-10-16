@@ -27,14 +27,24 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
     >
       <div
         className="bg-white rounded-3xl border border-[#DFE6F0] w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="p-4 sm:p-6 border-b border-[#DFE6F0] flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#E8EEFF] border border-[#B9C9FF] text-[#2855D9] flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
               </svg>
             </div>
             <div>
@@ -47,7 +57,8 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                 </span>
               </div>
               <p className="text-xs text-[#526176] mt-0.5">
-                How ResumeForge AI transforms raw experience into executive, ATS-optimized resumes.
+                How ResumeForge AI transforms raw experience into executive,
+                ATS-optimized resumes.
               </p>
             </div>
           </div>
@@ -68,7 +79,11 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
               <span>APPLICATION PURPOSE</span>
             </div>
             <p className="text-xs sm:text-sm text-[#152747] leading-relaxed font-medium">
-              <strong className="text-[#2855D9]">ResumeForge AI</strong> is an executive resume studio designed to eliminate ATS rejection and career fluff. It bridges raw career history with ATS-tailored typography, 100% fact-grounded AI auditing, and flawless headless PDF compilation.
+              <strong className="text-[#2855D9]">ResumeForge AI</strong> is a
+              resume editor designed to eliminate ATS rejection and career
+              fluff. It bridges raw career history with ATS-tailored typography,
+              100% fact-grounded AI auditing, and flawless headless PDF
+              compilation.
             </p>
           </div>
 
@@ -89,7 +104,10 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   </h3>
                 </div>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Start fresh or click <strong className="text-[#152747]">Import</strong> to upload existing PDF, Word DOCX, or image resumes. The parser extracts content verbatim with zero hallucination.
+                  Start fresh or click{" "}
+                  <strong className="text-[#152747]">Import</strong> to upload
+                  existing PDF, Word DOCX, or image resumes. The parser extracts
+                  content verbatim with zero hallucination.
                 </p>
               </div>
 
@@ -104,7 +122,12 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   </h3>
                 </div>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Choose from <strong className="text-[#152747]">12 typographic archetypes</strong> in single or two-column layouts. Resumes dynamically pack onto Letter sheets without awkward page splits.
+                  Choose from{" "}
+                  <strong className="text-[#152747]">
+                    12 typographic archetypes
+                  </strong>{" "}
+                  in single or two-column layouts. Resumes dynamically pack onto
+                  Letter sheets without awkward page splits.
                 </p>
               </div>
 
@@ -119,7 +142,11 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   </h3>
                 </div>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Run a real-time <strong className="text-[#152747]">ATS Audit</strong> (Overall, Metrics, Clarity, ATS Match). Apply surgical 1-click suggestions or trigger a humorous <strong className="text-[#152747]">Tough Love Roast</strong>.
+                  Run a real-time{" "}
+                  <strong className="text-[#152747]">ATS Audit</strong>{" "}
+                  (Overall, Metrics, Clarity, ATS Match). Apply surgical 1-click
+                  suggestions or trigger a humorous{" "}
+                  <strong className="text-[#152747]">Tough Love Roast</strong>.
                 </p>
               </div>
 
@@ -134,7 +161,10 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   </h3>
                 </div>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Review your live Letter preview with auto-fit zoom, then click <strong className="text-[#152747]">Export PDF</strong> to compile a 1:1 headless Chromium Letter document ready for applications.
+                  Review your live Letter preview with auto-fit zoom, then click{" "}
+                  <strong className="text-[#152747]">Export PDF</strong> to
+                  compile a 1:1 headless Chromium Letter document ready for
+                  applications.
                 </p>
               </div>
             </div>
@@ -154,7 +184,8 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   <span className="text-[#526176]">Top navigation bar</span>
                 </div>
                 <span className="text-[#152747] font-medium text-right">
-                  Compiles exact unscaled Letter DOM into print-ready PDF via headless Chrome.
+                  Compiles exact unscaled Letter DOM into print-ready PDF via
+                  headless Chrome.
                 </span>
               </div>
 
@@ -166,19 +197,21 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   <span className="text-[#526176]">Preview dock & Review</span>
                 </div>
                 <span className="text-[#152747] font-medium text-right">
-                  Applies all actionable metric/verb improvements with an instant undo backup.
+                  Applies all actionable metric/verb improvements with an
+                  instant undo backup.
                 </span>
               </div>
 
               <div className="py-2.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
                   <span className="bg-[#F5F8FC] border border-[#DFE6F0] text-[#526176] font-bold px-2 py-0.5 rounded text-[11px] shrink-0 font-mono">
-                    ↺  ↻
+                    ↺ ↻
                   </span>
                   <span className="text-[#526176]">Undo / Redo</span>
                 </div>
                 <span className="text-[#152747] font-medium text-right">
-                  25-step undo history buffer. Roll back any change with zero data loss.
+                  25-step undo history buffer. Roll back any change with zero
+                  data loss.
                 </span>
               </div>
 
@@ -190,7 +223,8 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   <span className="text-[#526176]">Top toolbar</span>
                 </div>
                 <span className="text-[#152747] font-medium text-right">
-                  Automatic live local persistence to your browser storage on every keystroke.
+                  Automatic live local persistence to your browser storage on
+                  every keystroke.
                 </span>
               </div>
 
@@ -202,7 +236,8 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
                   <span className="text-[#526176]">Bottom / Preview dock</span>
                 </div>
                 <span className="text-[#152747] font-medium text-right">
-                  A humorous reality check pointing out vague claims, missing metrics, and buzzwords.
+                  A humorous reality check pointing out vague claims, missing
+                  metrics, and buzzwords.
                 </span>
               </div>
             </div>
@@ -212,7 +247,11 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
         {/* Modal Footer */}
         <div className="p-4 px-6 border-t border-[#DFE6F0] bg-white flex items-center justify-between shrink-0">
           <span className="text-[11px] text-[#526176]">
-            Press <kbd className="px-1.5 py-0.5 bg-[#F0F4F9] border border-[#DFE6F0] rounded text-[10px] font-mono text-[#152747]">Esc</kbd> anytime to close
+            Press{" "}
+            <kbd className="px-1.5 py-0.5 bg-[#F0F4F9] border border-[#DFE6F0] rounded text-[10px] font-mono text-[#152747]">
+              Esc
+            </kbd>{" "}
+            anytime to close
           </span>
           <button
             onClick={onClose}
@@ -223,5 +262,5 @@ export function HelpGuideModal({ isOpen, onClose }: HelpGuideModalProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }
