@@ -118,13 +118,15 @@ export function WelcomePage({
         <div className="flex flex-col gap-4 sm:gap-6 text-center items-center max-w-3xl mx-auto pt-2 sm:pt-4">
 
           {/* Headline & Value Proposition */}
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
-            Forge Resumes Engineered for Modern ATS
-          </h1>
+          <div className="flex flex-col gap-2.5 sm:gap-3">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
+              Forge Resumes Engineered for Modern ATS
+            </h1>
 
-          <p className="text-sm sm:text-base text-[#526176] max-w-2xl leading-relaxed">
-            Tailor your experience to any target job, eliminate fluff with instant ATS metric audits, and export pixel-perfect Letter PDFs in seconds.
-          </p>
+            <p className="text-sm sm:text-base text-[#526176] max-w-2xl mx-auto leading-relaxed">
+              Tailor your experience to any target job, eliminate fluff with instant ATS metric audits, and export pixel-perfect Letter PDFs in seconds.
+            </p>
+          </div>
 
           {/* Returning User Draft Banner (Context-aware continuity card) */}
           {hasExistingResume && (
