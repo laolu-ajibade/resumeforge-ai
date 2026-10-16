@@ -145,13 +145,12 @@ async function callAIJson({
       "gemini-2.0-flash",
       "gemini-1.5-flash",
       "gemini-2.0-flash-lite",
-      "gemini-1.5-pro"
-    ])
+      "gemini-1.5-pro",
+    ]),
   ).filter(Boolean);
   const openrouterModel =
     process.env.OPENROUTER_TEXT_MODEL || "openrouter/free";
-  const deepseekModel =
-    process.env.DEEPSEEK_TEXT_MODEL || "deepseek-chat";
+  const deepseekModel = process.env.DEEPSEEK_TEXT_MODEL || "deepseek-chat";
 
   const failureReasons: string[] = [];
 
@@ -333,19 +332,21 @@ async function callAIJson({
   }
 
   const demandOverload = failureReasons.find(
-    (r) =>
+    r =>
       r.includes("503") ||
       r.includes("high demand") ||
-      r.includes("UNAVAILABLE")
+      r.includes("UNAVAILABLE"),
   );
   if (demandOverload) {
     throw new Error(
-      `AI service is temporarily unavailable due to high provider demand (503). Upstream message: ${demandOverload}. Please retry in a few moments.`
+      `AI service is temporarily unavailable due to high provider demand (503). Upstream message: ${demandOverload}. Please retry in a few moments.`,
     );
   }
 
   const primaryFailure = failureReasons[0] || "No response from AI provider";
-  throw new Error(`AI service request failed: ${primaryFailure}. Please retry.`);
+  throw new Error(
+    `AI service request failed: ${primaryFailure}. Please retry.`,
+  );
 }
 
 export async function generateResumeUpdate({
@@ -635,7 +636,8 @@ export async function reviewResumeDocument({
 }: {
   data: ResumeData;
 }): Promise<ReviewResponse> {
-  const candidateHeadline = data.basics?.headline || data.experience?.[0]?.position || "Professional";
+  const candidateHeadline =
+    data.basics?.headline || data.experience?.[0]?.position || "Professional";
 
   const prompt = `You are a world-class executive recruiter, ATS compliance specialist, and "Tough Love" resume auditor.
 Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
@@ -716,7 +718,7 @@ Return ONLY valid JSON matching this exact schema:
     typeof raw.audit.atsScore !== "number"
   ) {
     throw new Error(
-      "AI review could not generate valid ATS scores for this resume. Please retry."
+      "AI review could not generate valid ATS scores for this resume. Please retry.",
     );
   }
 
@@ -740,7 +742,8 @@ Return ONLY valid JSON matching this exact schema:
       : undefined;
 
   const benchmarkLabel =
-    typeof raw.audit.benchmarkLabel === "string" && raw.audit.benchmarkLabel.trim()
+    typeof raw.audit.benchmarkLabel === "string" &&
+    raw.audit.benchmarkLabel.trim()
       ? raw.audit.benchmarkLabel.trim()
       : `Target: ${candidateHeadline} ATS Benchmark`;
 
@@ -760,7 +763,7 @@ Return ONLY valid JSON matching this exact schema:
       roast,
     },
     suggestions: Array.isArray(raw.suggestions) ? raw.suggestions : [],
-   };
+  };
 }
 
 export const PersonaReviewSchema = z.object({
@@ -873,7 +876,7 @@ INPUT JARGON:
 
 TASK:
 1. "original": Exact original input.
-2. "translated": High-impact, executive-grade bullet point beginning with a powerful action verb, articulating the operational, business, or commercial complexity, and injecting realistic quantifiable metrics (percentage growth, cost savings, customer retention, cycle time, or team scale).
+2. "translated": High-impact, modernbullet point beginning with a powerful action verb, articulating the operational, business, or commercial complexity, and injecting realistic quantifiable metrics (percentage growth, cost savings, customer retention, cycle time, or team scale).
 3. "metricsAdded": true if quantifiable metrics or scale were added.
 4. "actionVerb": The primary opening verb (e.g. "Spearheaded", "Orchestrated", "Overhauled", "Accelerated", "Streamlined").
 5. "businessImpact": A concise summary phrase of the value delivered (e.g. "Cost Reduction & Efficiency", "Client Retention & Service Quality").
@@ -943,7 +946,7 @@ export async function transcribeAudio({
                 },
               },
               {
-                text: "Transcribe the spoken words in this audio verbatim into clear English text. If the audio contains speech, transcribe it accurately. If silent or unintelligible, return an empty string. Output ONLY raw JSON conforming to: {\"text\": \"transcribed words\"}",
+                text: 'Transcribe the spoken words in this audio verbatim into clear English text. If the audio contains speech, transcribe it accurately. If silent or unintelligible, return an empty string. Output ONLY raw JSON conforming to: {"text": "transcribed words"}',
               },
             ],
           },
@@ -953,7 +956,7 @@ export async function transcribeAudio({
         },
       }),
       signal: AbortSignal.timeout(15000),
-    }
+    },
   );
 
   if (!res.ok) {
@@ -966,4 +969,3 @@ export async function transcribeAudio({
   const parsed = extractJSON(out);
   return String(parsed?.text || "").trim();
 }
-

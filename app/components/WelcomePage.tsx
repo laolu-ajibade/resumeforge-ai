@@ -1,0 +1,342 @@
+"use client";
+
+import React, { useRef } from "react";
+import { TemplateId } from "../types";
+import { TEMPLATES_CATALOG } from "./TemplateGalleryModal";
+
+interface WelcomePageProps {
+  onStartBuilding: () => void;
+  onViewTemplates: () => void;
+  onSelectTemplate: (templateId: TemplateId) => void;
+  onImportFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  isParsing?: boolean;
+  hasExistingResume?: boolean;
+  candidateName?: string;
+}
+
+export function WelcomePage({
+  onStartBuilding,
+  onViewTemplates,
+  onSelectTemplate,
+  onImportFile,
+  isParsing = false,
+  hasExistingResume = false,
+  candidateName = "",
+}: WelcomePageProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Curated showcase templates (2 two-column, 2 single-column)
+  const featuredTemplates = TEMPLATES_CATALOG.filter(t =>
+    ["cupertino", "timeline", "harvard", "sapphire"].includes(t.id),
+  );
+
+  return (
+    <div className="h-screen overflow-y-auto bg-[#F5F8FC] text-[#152747] font-body flex flex-col">
+      {/* Hidden File Input for Direct Upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md"
+        className="hidden"
+        onChange={onImportFile}
+      />
+
+      {/* Top Navigation */}
+      <header className="h-16 bg-white border-b border-[#DFE6F0] px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
+        <div
+          onClick={() => {
+            if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex items-center gap-2.5 cursor-pointer group"
+          title="ResumeForge AI Home"
+        >
+          <img
+            src="/logo.png"
+            alt="ResumeForge AI"
+            className="w-9 h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
+          />
+          <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition">
+            ResumeForge AI
+          </span>
+        </div>
+
+        {/* Center: Top Navigation Modes (Desktop only segmented pill) */}
+        <div className="hidden lg:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
+          <button
+            onClick={onStartBuilding}
+            className="px-4 py-1 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+          >
+            Studio
+          </button>
+          <button
+            onClick={onViewTemplates}
+            className="px-4 py-1 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+          >
+            Templates
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {hasExistingResume && (
+            <button
+              onClick={onStartBuilding}
+              className="text-xs font-semibold text-[#526176] hover:text-[#152747] transition px-3 py-1.5 rounded-lg hover:bg-[#F0F4F9] hidden sm:block cursor-pointer"
+            >
+              Resume Draft
+            </button>
+          )}
+          <button
+            onClick={onStartBuilding}
+            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>Open Studio</span>
+            <svg
+              className="w-3.5 h-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-14 flex flex-col gap-12">
+
+        {/* Hero Title & Value Proposition */}
+        <div className="flex flex-col gap-4 text-center items-center max-w-3xl mx-auto pt-2 sm:pt-4">
+          <h1 className="text-2xl sm:text-4xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
+            Forge Resumes Engineered for Modern ATS
+          </h1>
+
+          <p className="text-sm sm:text-base text-[#526176] max-w-2xl leading-relaxed">
+            Real-time dual-pane editor with 12 curated typographic layouts,
+            instant metric audits, and pixel-perfect Letter PDF export.
+          </p>
+
+          {/* Action CTAs */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 pt-3 w-full sm:w-auto">
+            <button
+              onClick={onStartBuilding}
+              className="w-full sm:w-auto bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-3 rounded-xl text-sm font-bold font-display shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Start Building</span>
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M14 5l7 7m0 0l-7 7m7-7H3"
+                />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              disabled={isParsing}
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full sm:w-auto bg-white hover:bg-[#F0F4F9] text-[#152747] border border-[#DFE6F0] px-5 py-3 rounded-xl text-sm font-bold font-display transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <svg
+                className="w-4 h-4 text-[#526176]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                />
+              </svg>
+              <span>
+                {isParsing ? "Importing..." : "Upload Existing Resume"}
+              </span>
+            </button>
+          </div>
+
+          <p className="text-[11px] text-[#526176] pt-1">
+            Zero sign-up required. Documents remain securely stored in your
+            browser.
+          </p>
+        </div>
+
+        {/* 4-Step Process */}
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#526176] font-display">
+              Workflow Overview
+            </h2>
+            <span className="text-[11px] text-[#526176]">4 Simple Steps</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs flex flex-col gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
+                1
+              </span>
+              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+                Input
+              </h3>
+              <p className="text-xs text-[#526176] leading-relaxed">
+                Start fresh or upload PDF, Word DOCX, or image files for
+                verbatim text extraction.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs flex flex-col gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
+                2
+              </span>
+              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+                Select Template
+              </h3>
+              <p className="text-xs text-[#526176] leading-relaxed">
+                Choose from 12 curated templates optimized for different career
+                paths.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs flex flex-col gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
+                3
+              </span>
+              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+                Audit & Polish
+              </h3>
+              <p className="text-xs text-[#526176] leading-relaxed">
+                Get real-time ATS scoring, missing metric detection, and
+                AI-powered rewrite suggestions to optimize your content.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs flex flex-col gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
+                4
+              </span>
+              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+                Compile Letter PDF
+              </h3>
+              <p className="text-xs text-[#526176] leading-relaxed">
+                Export clean, unscaled Letter PDFs ready for submission to any
+                ATS portal.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Featured Template Templates */}
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#526176] font-display">
+              Curated Templates
+            </h2>
+            <button
+              onClick={onViewTemplates}
+              className="text-xs font-bold text-[#2855D9] hover:text-[#2148BC] flex items-center gap-1 cursor-pointer"
+            >
+              <span>View all 12 Templates</span>
+              <svg
+                className="w-3.5 h-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {featuredTemplates.map(template => (
+              <div
+                key={template.id}
+                className="bg-white border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition group"
+              >
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8] font-display">
+                      {template.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xs font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition">
+                    {template.name}
+                  </h3>
+
+                  <p className="text-[11px] text-[#526176] line-clamp-2 leading-relaxed">
+                    {template.description}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectTemplate(template.id)}
+                  className="w-full bg-[#F5F8FC] hover:bg-[#2855D9] text-[#152747] hover:text-white border border-[#DFE6F0] hover:border-[#2855D9] py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer text-center"
+                >
+                  Use Template
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Call to Action */}
+        <div className="bg-[#152747] text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+          <div className="flex flex-col gap-1 text-center sm:text-left">
+            <h3 className="text-lg font-bold font-display">
+              Ready to engineer your resume?
+            </h3>
+            <p className="text-xs text-[#C8D3E1]">
+              Launch the live studio, pick a layout, and export your
+              application-ready PDF.
+            </p>
+          </div>
+
+          <button
+            onClick={onStartBuilding}
+            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-2.5 rounded-xl text-xs font-bold font-display shadow-xs transition shrink-0 cursor-pointer"
+          >
+            Launch Studio
+          </button>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-[#DFE6F0] bg-white py-6 px-4 sm:px-8 text-center text-xs text-[#526176]">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo.png"
+              alt="ResumeForge AI"
+              className="w-5 h-5 rounded object-contain"
+            />
+            <span className="font-bold text-[#152747]">ResumeForge AI</span>
+          </div>
+          <span>
+            Made with ❤️ by D'Maker Inc. <br /> All rights reserved. Copyright ©{" "}
+            {new Date().getFullYear()}.
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -189,6 +189,264 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
   }
 ]
 
+export function TemplateMockup({ templateId }: { templateId: TemplateId }) {
+  if (templateId === 'timeline') {
+    return (
+      <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden shadow-xs">
+        <div className="w-[30%] bg-[#384950] p-1.5 flex flex-col gap-1.5">
+          <div className="w-5 h-5 rounded-full bg-zinc-300 self-center" />
+          <div className="h-1 bg-white/40 rounded w-full" />
+          <div className="h-0.5 bg-white/20 rounded w-4/5" />
+          <div className="h-0.5 bg-white/20 rounded w-3/4" />
+          <div className="mt-1 h-1 bg-white/40 rounded w-2/3" />
+          <div className="h-0.5 bg-white/20 rounded w-full" />
+          <div className="h-0.5 bg-white/20 rounded w-4/5" />
+        </div>
+        <div className="w-[70%] bg-white p-2 flex flex-col gap-1.5">
+          <div className="h-2 bg-zinc-800 rounded w-2/3" />
+          <div className="h-1 bg-zinc-300 rounded w-1/3 mb-1" />
+          <div className="h-1 bg-zinc-400 rounded w-full" />
+          <div className="h-0.5 bg-zinc-200 rounded w-full" />
+          <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
+          <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
+          <div className="h-0.5 bg-zinc-200 rounded w-full" />
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'sapphire') {
+    return (
+      <div className="w-full h-full border-2 border-sky-600 rounded p-1 flex flex-col gap-1 bg-white">
+        <div className="flex justify-between items-center px-1">
+          <div className="h-2 bg-zinc-800 rounded w-1/2" />
+          <div className="w-4 h-4 rounded bg-sky-100 border border-sky-300" />
+        </div>
+        <div className="h-3.5 bg-sky-600 rounded flex items-center px-1.5 gap-2">
+          <div className="h-1 bg-white rounded w-1/3" />
+          <div className="h-1 bg-white rounded w-1/3" />
+        </div>
+        <div className="flex-1 flex gap-2 pt-1 px-1">
+          <div className="w-3/5 flex flex-col gap-1">
+            <div className="h-1.5 bg-sky-700 rounded w-3/4" />
+            <div className="h-0.5 bg-zinc-300 rounded w-full" />
+            <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
+          </div>
+          <div className="w-2/5 flex flex-col gap-1 border-l border-zinc-200 pl-1.5">
+            <div className="h-1.5 bg-sky-700 rounded w-2/3" />
+            <div className="h-0.5 bg-zinc-300 rounded w-full" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'monogram') {
+    return (
+      <div className="w-full h-full flex flex-col rounded border border-zinc-200 overflow-hidden bg-white">
+        <div className="bg-[#1e293b] p-2 flex items-center justify-between text-white">
+          <div className="flex items-center gap-1.5">
+            <div className="w-5 h-5 border border-white/60 flex items-center justify-center text-[8px] font-bold">
+              JS
+            </div>
+            <div className="h-2 bg-white rounded w-20" />
+          </div>
+          <div className="h-1 bg-white/40 rounded w-12" />
+        </div>
+        <div className="flex-1 p-2 flex gap-2">
+          <div className="w-2/3 flex flex-col gap-1">
+            <div className="h-1.5 bg-[#1e293b] rounded w-1/2" />
+            <div className="h-0.5 bg-zinc-300 rounded w-full" />
+            <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
+          </div>
+          <div className="w-1/3 flex flex-col gap-1 border-l border-zinc-200 pl-1.5">
+            <div className="h-1.5 bg-zinc-600 rounded w-3/4" />
+            <div className="h-0.5 bg-zinc-300 rounded w-full" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'split') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col gap-1.5 bg-white border border-zinc-200 rounded">
+        <div className="flex items-center gap-2 border-b pb-1.5">
+          <div className="w-5 h-5 rounded-full bg-zinc-200" />
+          <div className="h-2 bg-zinc-900 rounded w-1/3" />
+        </div>
+        <div className="flex gap-2 text-[6px]">
+          <div className="w-1/3 flex flex-col gap-2 font-bold text-zinc-700">
+            <div className="h-1.5 bg-zinc-800 rounded w-full" />
+            <div className="h-1.5 bg-zinc-800 rounded w-full mt-2" />
+          </div>
+          <div className="w-2/3 flex flex-col gap-1 border-l border-dashed border-zinc-300 pl-2">
+            <div className="h-1 bg-zinc-300 rounded w-full" />
+            <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
+            <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
+            <div className="h-0.5 bg-zinc-200 rounded w-full" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'connected') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
+        <div className="flex items-center gap-1.5 pb-1 border-b border-sky-100">
+          <div className="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[7px] font-bold">
+            JS
+          </div>
+          <div className="h-2 bg-sky-700 rounded w-24" />
+        </div>
+        <div className="flex-1 flex gap-2 pt-1">
+          <div className="w-6 flex flex-col items-center">
+            <div className="w-2 h-2 rounded-full border-2 border-sky-500 bg-white" />
+            <div className="w-0.5 flex-1 bg-sky-300 my-0.5" />
+            <div className="w-2 h-2 rounded-full border-2 border-sky-500 bg-white" />
+          </div>
+          <div className="flex-1 flex flex-col gap-1">
+            <div className="h-1.5 bg-sky-800 rounded w-1/2" />
+            <div className="h-0.5 bg-zinc-300 rounded w-full" />
+            <div className="h-1.5 bg-sky-800 rounded w-2/5 mt-1.5" />
+            <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'nordic') {
+    return (
+      <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden">
+        <div className="w-[68%] bg-white p-2 flex flex-col gap-1.5">
+          <div className="h-2 bg-zinc-800 rounded w-2/3" />
+          <div className="h-1 bg-zinc-400 rounded w-full mt-1" />
+          <div className="h-0.5 bg-zinc-200 rounded w-full" />
+          <div className="h-0.5 bg-zinc-200 rounded w-4/5" />
+          <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
+          <div className="h-0.5 bg-zinc-200 rounded w-full" />
+        </div>
+        <div className="w-[32%] bg-[#27272a] p-1.5 flex flex-col gap-1.5 text-white">
+          <div className="w-5 h-5 rounded-full bg-zinc-500 self-center" />
+          <div className="h-1 bg-zinc-400 rounded w-full" />
+          <div className="h-0.5 bg-zinc-600 rounded w-full" />
+          <div className="h-1 bg-zinc-400 rounded w-3/4 mt-1" />
+          <div className="h-0.5 bg-zinc-600 rounded w-full" />
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'cupertino') {
+    return (
+      <div className="w-full h-full p-2.5 flex flex-col gap-1.5 bg-white border border-zinc-200 rounded">
+        <div className="h-2.5 bg-zinc-900 rounded w-1/2" />
+        <div className="h-1 bg-zinc-400 rounded w-1/3 mb-1" />
+        <div className="h-px bg-zinc-200 w-full" />
+        <div className="h-1.5 bg-zinc-800 rounded w-1/4 mt-1" />
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+        <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
+        <div className="h-1.5 bg-zinc-800 rounded w-1/4 mt-1" />
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+      </div>
+    )
+  }
+
+  if (templateId === 'harvard') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col items-center gap-1 bg-white border border-zinc-200 rounded font-serif">
+        <div className="h-2 bg-zinc-900 rounded w-1/2 mt-1" />
+        <div className="h-0.5 bg-zinc-400 rounded w-2/3" />
+        <div className="w-full border-t border-b border-black py-0.5 my-1">
+          <div className="h-0.5 bg-zinc-300 rounded w-full" />
+        </div>
+        <div className="w-full flex flex-col gap-1 px-1">
+          <div className="h-1 bg-black rounded w-1/4" />
+          <div className="h-0.5 bg-zinc-300 rounded w-full" />
+          <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'gold') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
+        <div className="h-2 bg-zinc-900 rounded w-1/2" />
+        <div className="h-1 bg-amber-600 rounded w-1/3" />
+        <div className="h-0.5 bg-amber-500 w-full my-0.5" />
+        <div className="h-1.5 bg-amber-700 rounded w-1/4" />
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+        <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
+        <div className="flex gap-2 mt-1">
+          <div className="w-1/2 h-1 bg-amber-100 rounded" />
+          <div className="w-1/2 h-1 bg-amber-100 rounded" />
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'emerald') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
+        <div className="h-2 bg-emerald-950 rounded w-1/2" />
+        <div className="h-0.5 bg-emerald-700 rounded w-2/3 mb-1" />
+        <div className="h-px bg-emerald-200 w-full" />
+        <div className="h-1.5 bg-emerald-800 rounded w-1/4 mt-0.5" />
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+        <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
+        <div className="h-1.5 bg-emerald-800 rounded w-1/4 mt-1" />
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+      </div>
+    )
+  }
+
+  if (templateId === 'banner') {
+    return (
+      <div className="w-full h-full flex flex-col rounded border border-zinc-200 overflow-hidden bg-white">
+        <div className="h-7 bg-[#1e293b] p-1.5 flex flex-col justify-center">
+          <div className="h-2 bg-white rounded w-1/2" />
+          <div className="h-0.5 bg-white/70 rounded w-1/3 mt-0.5" />
+        </div>
+        <div className="flex-1 p-1.5 grid grid-cols-12 gap-1.5">
+          <div className="col-span-4 border-r border-zinc-200 pr-1 flex flex-col gap-1">
+            <div className="h-1 bg-zinc-400 rounded w-full" />
+            <div className="h-0.5 bg-zinc-200 rounded w-full" />
+            <div className="h-0.5 bg-zinc-200 rounded w-4/5" />
+          </div>
+          <div className="col-span-8 flex flex-col gap-1">
+            <div className="h-1 bg-zinc-700 rounded w-1/3" />
+            <div className="h-0.5 bg-zinc-200 rounded w-full" />
+            <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (templateId === 'modern') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
+        <div className="h-2 bg-zinc-900 rounded w-1/2 self-center" />
+        <div className="h-0.5 bg-zinc-400 rounded w-1/3 self-center mb-1" />
+        <div className="h-2 bg-zinc-100 border-y border-zinc-200 flex items-center px-1">
+          <div className="h-1 bg-zinc-700 rounded w-1/4" />
+        </div>
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+        <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
+        <div className="h-2 bg-zinc-100 border-y border-zinc-200 flex items-center px-1 mt-0.5">
+          <div className="h-1 bg-zinc-700 rounded w-1/4" />
+        </div>
+        <div className="h-0.5 bg-zinc-300 rounded w-full" />
+      </div>
+    )
+  }
+
+  return null
+}
+
 interface Props {
   isOpen: boolean
   onClose: () => void
@@ -299,236 +557,7 @@ export function TemplateGalleryModal({
               >
                 {/* Visual Thumbnail Representation */}
                 <div className="w-full h-44 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
-                  {/* Miniature Layout Representation based on ID */}
-                  {template.id === 'timeline' && (
-                    <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden shadow-xs">
-                      <div className="w-[30%] bg-[#384950] p-1.5 flex flex-col gap-1.5">
-                        <div className="w-5 h-5 rounded-full bg-zinc-300 self-center" />
-                        <div className="h-1 bg-white/40 rounded w-full" />
-                        <div className="h-0.5 bg-white/20 rounded w-4/5" />
-                        <div className="h-0.5 bg-white/20 rounded w-3/4" />
-                        <div className="mt-1 h-1 bg-white/40 rounded w-2/3" />
-                        <div className="h-0.5 bg-white/20 rounded w-full" />
-                        <div className="h-0.5 bg-white/20 rounded w-4/5" />
-                      </div>
-                      <div className="w-[70%] bg-white p-2 flex flex-col gap-1.5">
-                        <div className="h-2 bg-zinc-800 rounded w-2/3" />
-                        <div className="h-1 bg-zinc-300 rounded w-1/3 mb-1" />
-                        <div className="h-1 bg-zinc-400 rounded w-full" />
-                        <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                        <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
-                        <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
-                        <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'sapphire' && (
-                    <div className="w-full h-full border-2 border-sky-600 rounded p-1 flex flex-col gap-1 bg-white">
-                      <div className="flex justify-between items-center px-1">
-                        <div className="h-2 bg-zinc-800 rounded w-1/2" />
-                        <div className="w-4 h-4 rounded bg-sky-100 border border-sky-300" />
-                      </div>
-                      <div className="h-3.5 bg-sky-600 rounded flex items-center px-1.5 gap-2">
-                        <div className="h-1 bg-white rounded w-1/3" />
-                        <div className="h-1 bg-white rounded w-1/3" />
-                      </div>
-                      <div className="flex-1 flex gap-2 pt-1 px-1">
-                        <div className="w-3/5 flex flex-col gap-1">
-                          <div className="h-1.5 bg-sky-700 rounded w-3/4" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-                        </div>
-                        <div className="w-2/5 flex flex-col gap-1 border-l border-zinc-200 pl-1.5">
-                          <div className="h-1.5 bg-sky-700 rounded w-2/3" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'monogram' && (
-                    <div className="w-full h-full flex flex-col rounded border border-zinc-200 overflow-hidden bg-white">
-                      <div className="bg-[#1e293b] p-2 flex items-center justify-between text-white">
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-5 h-5 border border-white/60 flex items-center justify-center text-[8px] font-bold">
-                            JS
-                          </div>
-                          <div className="h-2 bg-white rounded w-20" />
-                        </div>
-                        <div className="h-1 bg-white/40 rounded w-12" />
-                      </div>
-                      <div className="flex-1 p-2 flex gap-2">
-                        <div className="w-2/3 flex flex-col gap-1">
-                          <div className="h-1.5 bg-[#1e293b] rounded w-1/2" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-                        </div>
-                        <div className="w-1/3 flex flex-col gap-1 border-l border-zinc-200 pl-1.5">
-                          <div className="h-1.5 bg-zinc-600 rounded w-3/4" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'split' && (
-                    <div className="w-full h-full p-2 flex flex-col gap-1.5 bg-white border border-zinc-200 rounded">
-                      <div className="flex items-center gap-2 border-b pb-1.5">
-                        <div className="w-5 h-5 rounded-full bg-zinc-200" />
-                        <div className="h-2 bg-zinc-900 rounded w-1/3" />
-                      </div>
-                      <div className="flex gap-2 text-[6px]">
-                        <div className="w-1/3 flex flex-col gap-2 font-bold text-zinc-700">
-                          <div className="h-1.5 bg-zinc-800 rounded w-full" />
-                          <div className="h-1.5 bg-zinc-800 rounded w-full mt-2" />
-                        </div>
-                        <div className="w-2/3 flex flex-col gap-1 border-l border-dashed border-zinc-300 pl-2">
-                          <div className="h-1 bg-zinc-300 rounded w-full" />
-                          <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
-                          <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
-                          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'connected' && (
-                    <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-                      <div className="flex items-center gap-1.5 pb-1 border-b border-sky-100">
-                        <div className="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[7px] font-bold">
-                          JS
-                        </div>
-                        <div className="h-2 bg-sky-700 rounded w-24" />
-                      </div>
-                      <div className="flex-1 flex gap-2 pt-1">
-                        <div className="w-6 flex flex-col items-center">
-                          <div className="w-2 h-2 rounded-full border-2 border-sky-500 bg-white" />
-                          <div className="w-0.5 flex-1 bg-sky-300 my-0.5" />
-                          <div className="w-2 h-2 rounded-full border-2 border-sky-500 bg-white" />
-                        </div>
-                        <div className="flex-1 flex flex-col gap-1">
-                          <div className="h-1.5 bg-sky-800 rounded w-1/2" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                          <div className="h-1.5 bg-sky-800 rounded w-2/5 mt-1.5" />
-                          <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'nordic' && (
-                    <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden">
-                      <div className="w-[68%] bg-white p-2 flex flex-col gap-1.5">
-                        <div className="h-2 bg-zinc-800 rounded w-2/3" />
-                        <div className="h-1 bg-zinc-400 rounded w-full mt-1" />
-                        <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                        <div className="h-0.5 bg-zinc-200 rounded w-4/5" />
-                        <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
-                        <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                      </div>
-                      <div className="w-[32%] bg-[#27272a] p-1.5 flex flex-col gap-1.5 text-white">
-                        <div className="w-5 h-5 rounded-full bg-zinc-500 self-center" />
-                        <div className="h-1 bg-zinc-400 rounded w-full" />
-                        <div className="h-0.5 bg-zinc-600 rounded w-full" />
-                        <div className="h-1 bg-zinc-400 rounded w-3/4 mt-1" />
-                        <div className="h-0.5 bg-zinc-600 rounded w-full" />
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'cupertino' && (
-                    <div className="w-full h-full p-2.5 flex flex-col gap-1.5 bg-white border border-zinc-200 rounded">
-                      <div className="h-2.5 bg-zinc-900 rounded w-1/2" />
-                      <div className="h-1 bg-zinc-400 rounded w-1/3 mb-1" />
-                      <div className="h-px bg-zinc-200 w-full" />
-                      <div className="h-1.5 bg-zinc-800 rounded w-1/4 mt-1" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-                      <div className="h-1.5 bg-zinc-800 rounded w-1/4 mt-1" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                    </div>
-                  )}
-
-                  {template.id === 'harvard' && (
-                    <div className="w-full h-full p-2 flex flex-col items-center gap-1 bg-white border border-zinc-200 rounded font-serif">
-                      <div className="h-2 bg-zinc-900 rounded w-1/2 mt-1" />
-                      <div className="h-0.5 bg-zinc-400 rounded w-2/3" />
-                      <div className="w-full border-t border-b border-black py-0.5 my-1">
-                        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                      </div>
-                      <div className="w-full flex flex-col gap-1 px-1">
-                        <div className="h-1 bg-black rounded w-1/4" />
-                        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                        <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'gold' && (
-                    <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-                      <div className="h-2 bg-zinc-900 rounded w-1/2" />
-                      <div className="h-1 bg-amber-600 rounded w-1/3" />
-                      <div className="h-0.5 bg-amber-500 w-full my-0.5" />
-                      <div className="h-1.5 bg-amber-700 rounded w-1/4" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-                      <div className="flex gap-2 mt-1">
-                        <div className="w-1/2 h-1 bg-amber-100 rounded" />
-                        <div className="w-1/2 h-1 bg-amber-100 rounded" />
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'emerald' && (
-                    <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-                      <div className="h-2 bg-emerald-950 rounded w-1/2" />
-                      <div className="h-0.5 bg-emerald-700 rounded w-2/3 mb-1" />
-                      <div className="h-px bg-emerald-200 w-full" />
-                      <div className="h-1.5 bg-emerald-800 rounded w-1/4 mt-0.5" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-                      <div className="h-1.5 bg-emerald-800 rounded w-1/4 mt-1" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                    </div>
-                  )}
-
-                  {template.id === 'banner' && (
-                    <div className="w-full h-full flex flex-col rounded border border-zinc-200 overflow-hidden bg-white">
-                      <div className="h-7 bg-[#1e293b] p-1.5 flex flex-col justify-center">
-                        <div className="h-2 bg-white rounded w-1/2" />
-                        <div className="h-0.5 bg-white/70 rounded w-1/3 mt-0.5" />
-                      </div>
-                      <div className="flex-1 p-1.5 grid grid-cols-12 gap-1.5">
-                        <div className="col-span-4 border-r border-zinc-200 pr-1 flex flex-col gap-1">
-                          <div className="h-1 bg-zinc-400 rounded w-full" />
-                          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                          <div className="h-0.5 bg-zinc-200 rounded w-4/5" />
-                        </div>
-                        <div className="col-span-8 flex flex-col gap-1">
-                          <div className="h-1 bg-zinc-700 rounded w-1/3" />
-                          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-                          <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {template.id === 'modern' && (
-                    <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-                      <div className="h-2 bg-zinc-900 rounded w-1/2 self-center" />
-                      <div className="h-0.5 bg-zinc-400 rounded w-1/3 self-center mb-1" />
-                      <div className="h-2 bg-zinc-100 border-y border-zinc-200 flex items-center px-1">
-                        <div className="h-1 bg-zinc-700 rounded w-1/4" />
-                      </div>
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                      <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-                      <div className="h-2 bg-zinc-100 border-y border-zinc-200 flex items-center px-1 mt-0.5">
-                        <div className="h-1 bg-zinc-700 rounded w-1/4" />
-                      </div>
-                      <div className="h-0.5 bg-zinc-300 rounded w-full" />
-                    </div>
-                  )}
+                  <TemplateMockup templateId={template.id} />
 
                   {/* Active Badge Overlay */}
                   {isActive && (

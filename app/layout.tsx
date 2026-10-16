@@ -161,7 +161,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="m-0 bg-[#f5f8fc] text-[#152747] overflow-hidden font-body">{children}</body>
+      <body className="m-0 bg-[#f5f8fc] text-[#152747] overflow-x-hidden font-body">{children}</body>
     </html>
   )
 }

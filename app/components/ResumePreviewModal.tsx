@@ -39,14 +39,30 @@ export function ResumePreviewModal({
     function fitModal() {
       const viewport = document.getElementById('preview-modal-viewport')
       if (viewport && viewport.clientWidth > 0) {
-        const padding = viewport.clientWidth < 640 ? 24 : 64
-        const fit = Math.min(Math.round(((viewport.clientWidth - padding) / 816) * 100), 100)
-        setZoomScale(Math.max(fit, 30))
+        const padding = viewport.clientWidth < 640 ? 16 : viewport.clientWidth < 1024 ? 32 : 64
+        const availableWidth = Math.max(viewport.clientWidth - padding, 200)
+        const fit = Math.min(Math.round((availableWidth / 816) * 100), 100)
+        setZoomScale(Math.max(fit, 25))
       }
     }
     fitModal()
+    const timer = setTimeout(fitModal, 50)
+
+    const viewport = document.getElementById('preview-modal-viewport')
+    let ro: ResizeObserver | null = null
+    if (viewport && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(fitModal)
+      ro.observe(viewport)
+    }
+
     window.addEventListener('resize', fitModal)
-    return () => window.removeEventListener('resize', fitModal)
+    window.addEventListener('orientationchange', fitModal)
+    return () => {
+      clearTimeout(timer)
+      if (ro) ro.disconnect()
+      window.removeEventListener('resize', fitModal)
+      window.removeEventListener('orientationchange', fitModal)
+    }
   }, [isOpen])
 
   if (!isOpen) return null
@@ -95,10 +111,11 @@ export function ResumePreviewModal({
           <button
             onClick={() => {
               const viewport = document.getElementById('preview-modal-viewport')
-              if (viewport) {
-                const padding = viewport.clientWidth < 640 ? 24 : 64
-                const fit = Math.min(Math.round(((viewport.clientWidth - padding) / 816) * 100), 100)
-                setZoomScale(Math.max(fit, 30))
+              if (viewport && viewport.clientWidth > 0) {
+                const padding = viewport.clientWidth < 640 ? 16 : viewport.clientWidth < 1024 ? 32 : 64
+                const availableWidth = Math.max(viewport.clientWidth - padding, 200)
+                const fit = Math.min(Math.round((availableWidth / 816) * 100), 100)
+                setZoomScale(Math.max(fit, 25))
               }
             }}
             className="text-[11px] hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer text-zinc-400"
@@ -145,16 +162,25 @@ export function ResumePreviewModal({
       {/* Main Preview Viewport */}
       <div
         id="preview-modal-viewport"
-        className="flex-1 overflow-auto p-6 sm:p-10 flex flex-col items-center justify-start relative no-scrollbar"
+        className="flex-1 overflow-auto p-3 sm:p-8 flex flex-col items-center justify-start relative no-scrollbar"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         onClick={onClose}
       >
         <div
-          className="transition-transform duration-150 origin-top shadow-2xl rounded-sm my-auto"
-          style={{ transform: `scale(${zoomScale / 100})` }}
-          onClick={(e) => e.stopPropagation()}
+          className="flex justify-center transition-[width] duration-150 my-auto"
+          style={{ width: `${Math.round(816 * (zoomScale / 100))}px` }}
         >
-          {children}
+          <div
+            className="transition-transform duration-150 origin-top shadow-2xl rounded-sm shrink-0"
+            style={{
+              transform: `scale(${zoomScale / 100})`,
+              transformOrigin: 'top center',
+              width: '816px'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {children}
+          </div>
         </div>
       </div>
     </div>

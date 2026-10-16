@@ -1,98 +1,99 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useStore } from '../store'
-import { SkillTranslationResult } from '../types'
+import { useState } from "react";
+import { useStore } from "../store";
+import { SkillTranslationResult } from "../types";
 const PRESET_JARGON = [
-  'handled customer complaints and made them happy',
-  'organized messy team files and saved everyone time',
-  'ran weekly sales calls and closed more deals',
-  'cut down office supply costs and renegotiated vendor contracts'
-]
+  "handled customer complaints and made them happy",
+  "organized messy team files and saved everyone time",
+  "ran weekly sales calls and closed more deals",
+  "cut down office supply costs and renegotiated vendor contracts",
+];
 
 export function SkillTranslator() {
-  const { data, set, addXp } = useStore()
-  const [jargonInput, setJargonInput] = useState(PRESET_JARGON[0])
-  const [isLoading, setIsLoading] = useState(false)
-  const [translationResult, setTranslationResult] = useState<SkillTranslationResult | null>(null)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const [addedToExperience, setAddedToExperience] = useState(false)
-  const [skillsAdded, setSkillsAdded] = useState(false)
+  const { data, set, addXp } = useStore();
+  const [jargonInput, setJargonInput] = useState(PRESET_JARGON[0]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [translationResult, setTranslationResult] =
+    useState<SkillTranslationResult | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [addedToExperience, setAddedToExperience] = useState(false);
+  const [skillsAdded, setSkillsAdded] = useState(false);
 
   async function handleTranslate() {
-    if (!jargonInput.trim()) return
-    setIsLoading(true)
-    setErrorMessage(null)
-    setAddedToExperience(false)
-    setSkillsAdded(false)
+    if (!jargonInput.trim()) return;
+    setIsLoading(true);
+    setErrorMessage(null);
+    setAddedToExperience(false);
+    setSkillsAdded(false);
 
     try {
-      const res = await fetch('/api/translate-skill', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: jargonInput.trim() })
-      })
+      const res = await fetch("/api/translate-skill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: jargonInput.trim() }),
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err.error || 'Failed to translate skill.')
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to translate skill.");
       }
 
-      const result: SkillTranslationResult = await res.json()
-      setTranslationResult(result)
-      addXp(10, 'Translated Raw Jargon')
+      const result: SkillTranslationResult = await res.json();
+      setTranslationResult(result);
+      addXp(10, "Translated Raw Jargon");
     } catch (e: any) {
-      setErrorMessage(e.message || 'Translation failed.')
+      setErrorMessage(e.message || "Translation failed.");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }
 
   function handleAddToExperience() {
-    if (!translationResult || data.experience.length === 0) return
-    const bullet = translationResult.translated
+    if (!translationResult || data.experience.length === 0) return;
+    const bullet = translationResult.translated;
 
-    const nextExp = [...data.experience]
+    const nextExp = [...data.experience];
     nextExp[0] = {
       ...nextExp[0],
-      highlights: [bullet, ...nextExp[0].highlights]
-    }
+      highlights: [bullet, ...nextExp[0].highlights],
+    };
 
-    set({ ...data, experience: nextExp })
-    setAddedToExperience(true)
-    addXp(15, 'Added Translated Bullet to Experience')
+    set({ ...data, experience: nextExp });
+    setAddedToExperience(true);
+    addXp(15, "Added Translated Bullet to Experience");
   }
 
   function handleAddSkills() {
-    if (!translationResult || !translationResult.suggestedSkills) return
-    const newItems = translationResult.suggestedSkills
+    if (!translationResult || !translationResult.suggestedSkills) return;
+    const newItems = translationResult.suggestedSkills;
 
-    const nextSkills = [...data.skills]
+    const nextSkills = [...data.skills];
     if (nextSkills.length > 0) {
-      const existing = new Set(nextSkills[0].items.map((s) => s.toLowerCase()))
-      const toAdd = newItems.filter((item) => !existing.has(item.toLowerCase()))
+      const existing = new Set(nextSkills[0].items.map(s => s.toLowerCase()));
+      const toAdd = newItems.filter(item => !existing.has(item.toLowerCase()));
       nextSkills[0] = {
         ...nextSkills[0],
-        items: [...nextSkills[0].items, ...toAdd]
-      }
+        items: [...nextSkills[0].items, ...toAdd],
+      };
     } else {
       nextSkills.push({
-        category: 'Core Competencies',
-        items: newItems
-      })
+        category: "Core Competencies",
+        items: newItems,
+      });
     }
 
-    set({ ...data, skills: nextSkills })
-    setSkillsAdded(true)
-    addXp(10, 'Imported AI Suggested Skills')
+    set({ ...data, skills: nextSkills });
+    setSkillsAdded(true);
+    addXp(10, "Imported AI Suggested Skills");
   }
 
   function handleCopy() {
-    if (!translationResult) return
-    navigator.clipboard.writeText(translationResult.translated)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    if (!translationResult) return;
+    navigator.clipboard.writeText(translationResult.translated);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -108,12 +109,15 @@ export function SkillTranslator() {
       </div>
 
       <p className="text-xs text-[#526176] leading-relaxed">
-        Type raw informal thoughts, casual jargon, or quick task notes. The AI translates it into an executive-grade, metrics-driven bullet point.
+        Type raw informal thoughts, casual jargon, or quick task notes. The AI
+        translates it into an Modern, metrics-driven bullet point.
       </p>
 
       {/* Preset Chips */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-semibold text-[#7A899E]">Try informal examples:</span>
+        <span className="text-[11px] font-semibold text-[#7A899E]">
+          Try informal examples:
+        </span>
         <div className="flex flex-wrap gap-1.5">
           {PRESET_JARGON.map((sample, idx) => (
             <button
@@ -137,11 +141,11 @@ export function SkillTranslator() {
           <input
             type="text"
             value={jargonInput}
-            onChange={(e) => setJargonInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                handleTranslate()
+            onChange={e => setJargonInput(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleTranslate();
               }
             }}
             placeholder="e.g. handled customer escalations, organized team onboarding..."
@@ -190,7 +194,9 @@ export function SkillTranslator() {
           <div className="flex flex-col gap-2">
             <div className="text-[11px] text-[#526176] bg-white/70 px-3 py-1.5 rounded-lg border border-[#DFE6F0]">
               <span className="font-semibold text-[#152747]">Original: </span>
-              <span className="italic">&quot;{translationResult.original}&quot;</span>
+              <span className="italic">
+                &quot;{translationResult.original}&quot;
+              </span>
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-[#99E0D6] shadow-2xs">
@@ -225,7 +231,7 @@ export function SkillTranslator() {
                   onClick={handleAddSkills}
                   className="text-[10px] font-bold text-[#0D9488] hover:underline cursor-pointer disabled:opacity-50"
                 >
-                  {skillsAdded ? 'Added ✓' : '+ Add to Resume'}
+                  {skillsAdded ? "Added ✓" : "+ Add to Resume"}
                 </button>
               </div>
               <div className="flex flex-wrap gap-1">
@@ -248,7 +254,7 @@ export function SkillTranslator() {
               onClick={handleCopy}
               className="px-3 py-1.5 rounded-lg border border-[#DFE6F0] bg-white hover:bg-[#F0F4F9] text-xs font-semibold text-[#152747] transition cursor-pointer"
             >
-              {copied ? 'Copied ✓' : 'Copy'}
+              {copied ? "Copied ✓" : "Copy"}
             </button>
             <button
               type="button"
@@ -256,11 +262,15 @@ export function SkillTranslator() {
               onClick={handleAddToExperience}
               className="px-3.5 py-1.5 rounded-lg bg-[#2855D9] hover:bg-[#2148BC] text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1"
             >
-              <span>{addedToExperience ? 'Added to Resume ✓' : 'Add to Experience (+15 XP)'}</span>
+              <span>
+                {addedToExperience
+                  ? "Added to Resume ✓"
+                  : "Add to Experience (+15 XP)"}
+              </span>
             </button>
           </div>
         </div>
       )}
     </div>
-  )
+  );
 }

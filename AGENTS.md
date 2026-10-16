@@ -9,12 +9,14 @@
 > **State Management:** Zustand 4.5.5 with `persist` middleware (`localStorage: resume_builder_user_state_v1`), 25-step undo buffer, XP gamification  
 > **AI Engine:** Google Gemini 3.5 Flash Lite (`@google/genai` / REST) with multimodal vision & audio ingestion, plus OpenRouter fallback  
 > **Audio & Voice Engine:** Client-side HTML5 Web Audio (`AudioContext`, `ScriptProcessorNode`, zero-dependency PCM -> WAV `encodeWAV`) + `POST /api/transcribe` bridge  
-> **PDF Engine:** Puppeteer 22 (Headless Chrome PDF rendering) + `unpdf` 1.8 (Verbatim text extraction)  
+> **PDF Engine:** Puppeteer 22 (Headless Chrome PDF rendering) + `unpdf` 1.8 (Verbatim text extraction)
 
 ---
 
 ## MANDATORY: Check When Done — NEVER SKIP THIS
+
 AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
+
 1. **No Magic Strings Allowed** — Keep shared constants, template IDs, and storage keys defined in `app/types.ts` or localized configuration maps.
 2. **Types & Interfaces in `app/types.ts`** — Every exported domain interface, type alias, or DTO (`ResumeData`, `ResumeSuggestion`, `AuditSummary`, `TemplateId`, `UserRank`, `ReviewPersona`, `ISpeechRecognition*`) must live in `app/types.ts`.
 3. **Scan Related Files** — When modifying data models, update:
@@ -39,12 +41,13 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 
 ## 1. Project Purpose, Scope, and Domain Context
 
-**ResumeForge AI** is a high-performance, real-time resume engineering studio. It bridges the gap between raw unstructured career records and high-impact, ATS-optimized, executive-grade resumes.
+**ResumeForge AI** is a high-performance, real-time resume engineering studio. It bridges the gap between raw unstructured career records and high-impact, ATS-optimized, resumes.
 
 ### Core Domain Workflows
-1. **Multimodal Verbatim Ingestion (`/api/parse`):** Ingests PDFs (`.pdf`), Images (`.png`, `.jpg`, `.jpeg`, `.webp` via Gemini vision API), Word documents (`.docx` via zero-dependency XML inflation), plain text (`.txt`, `.md`), and raw pasted text. Extracts complete resumes verbatim without truncating bullet points, auto-detecting layout archetypes across all 12 templates and extracting sidebar/accent theme colors.
+
+1. **Multimodal Verbatim Ingestion (`/api/parse`):** Ingests PDFs (`.pdf`), Images (`.png`, `.jpg`, `.jpeg`, `.webp` via Gemini vision API), Word documents (`.docx` via zero-dependency XML inflation), plain text (`.txt`, `.md`), and raw pasted text. Extracts complete resumes verbatim without truncating bullet points, auto-detecting layout templates across all 12 templates and extracting sidebar/accent theme colors.
 2. **Real-Time Dual-Pane Customization:** High-density left-hand collapsible editor sidebar synchronized reactively with an 816px × 1056px Letter canvas live preview.
-3. **Curated Typographic Templates:** 12 curated layout archetypes across single-column and two-column formats with dynamic multi-page capacity packing.
+3. **Curated Typographic Templates:** 12 curated layout templates across single-column and two-column formats with dynamic multi-page capacity packing.
 4. **AI Review & Audit Hub (`/api/review`):** Audits resumes across four core dimensions (Overall, Metric Quantifiability, Structural Clarity, ATS Readability) and outputs concrete, before-and-after suggestions with surgical 1-click in-place application.
 5. **Tough Love Roast (`/api/review`):** Generates satirical, humorous, and high-impact career reality checks with an executive punchline. Styled in solid `#EA580B` and gated to only appear when the user explicitly triggers a roast.
 6. **Persona Reviewer (`/api/persona-review`):** Offers dual-persona single-bullet reviews ('roast' tough love vs 'boast' executive hype), rating bullet gains (`gainScore%`) and producing upgraded, metric-dense revisions.
@@ -177,130 +180,134 @@ resume-next/
 ## 4. Domain Data Models & Type Contracts (`app/types.ts`)
 
 ### 4.1 Template Identifiers
+
 ```typescript
 export type TemplateId =
-  | 'timeline'
-  | 'cupertino'
-  | 'harvard'
-  | 'sapphire'
-  | 'monogram'
-  | 'split'
-  | 'gold'
-  | 'emerald'
-  | 'connected'
-  | 'nordic'
-  | 'banner'
-  | 'modern'
+  | "timeline"
+  | "cupertino"
+  | "harvard"
+  | "sapphire"
+  | "monogram"
+  | "split"
+  | "gold"
+  | "emerald"
+  | "connected"
+  | "nordic"
+  | "banner"
+  | "modern";
 ```
 
 ### 4.2 Canonical Resume Schema (`ResumeData`)
+
 ```typescript
 export type ResumeData = {
   basics: {
-    fullName: string
-    headline: string
-    email: string
-    phone: string
-    location: string
-    summary: string
-    photoUrl?: string
-  }
+    fullName: string;
+    headline: string;
+    email: string;
+    phone: string;
+    location: string;
+    summary: string;
+    photoUrl?: string;
+  };
   experience: {
-    id: string
-    company: string
-    position: string
-    startDate: string
-    endDate: string
-    highlights: string[]
-  }[]
+    id: string;
+    company: string;
+    position: string;
+    startDate: string;
+    endDate: string;
+    highlights: string[];
+  }[];
   education: {
-    id: string
-    institution: string
-    degree: string
-    endDate: string
-  }[]
+    id: string;
+    institution: string;
+    degree: string;
+    endDate: string;
+  }[];
   skills: {
-    category: string
-    items: string[]
-  }[]
+    category: string;
+    items: string[];
+  }[];
   customSections?: {
-    id?: string
-    title: string
-    items: string[]
-  }[]
+    id?: string;
+    title: string;
+    items: string[];
+  }[];
   meta: {
-    templateId: TemplateId
-    sidebarColor?: string
-    accentColor?: string
-  }
-}
+    templateId: TemplateId;
+    sidebarColor?: string;
+    accentColor?: string;
+  };
+};
 ```
 
 ### 4.3 AI Audit, Roast & Suggestion Contracts
+
 ```typescript
 export type ResumeRoast = {
-  headline: string
-  verdict: string
-  critique: string
-  punchline: string
-  isSolid: boolean
-}
+  headline: string;
+  verdict: string;
+  critique: string;
+  punchline: string;
+  isSolid: boolean;
+};
 
 export type ResumeSuggestion = {
-  id: string
-  section: 'basics' | 'experience' | 'education' | 'skills'
-  entityId?: string // e.g. 'exp-1', 'edu-1'
-  field?: string // e.g. 'summary', 'headline', 'highlights'
-  category: 'metric' | 'action-verb' | 'clarity' | 'conciseness' | 'ats'
-  title: string
-  explanation: string
-  originalText: string // Exact verbatim substring in existing resume for surgical replacement
-  suggestedText: string // Drop-in replacement string
-  applied?: boolean
-  dismissed?: boolean
-}
+  id: string;
+  section: "basics" | "experience" | "education" | "skills";
+  entityId?: string; // e.g. 'exp-1', 'edu-1'
+  field?: string; // e.g. 'summary', 'headline', 'highlights'
+  category: "metric" | "action-verb" | "clarity" | "conciseness" | "ats";
+  title: string;
+  explanation: string;
+  originalText: string; // Exact verbatim substring in existing resume for surgical replacement
+  suggestedText: string; // Drop-in replacement string
+  applied?: boolean;
+  dismissed?: boolean;
+};
 
 export type AuditSummary = {
-  overallScore: number // 0 - 100
-  metricScore: number // 0 - 100
-  clarityScore: number // 0 - 100
-  atsScore: number // 0 - 100
-  keyStrengths: string[]
-  topPriorities: string[]
-  roast?: ResumeRoast
-}
+  overallScore: number; // 0 - 100
+  metricScore: number; // 0 - 100
+  clarityScore: number; // 0 - 100
+  atsScore: number; // 0 - 100
+  keyStrengths: string[];
+  topPriorities: string[];
+  roast?: ResumeRoast;
+};
 
 export type ReviewResponse = {
-  audit: AuditSummary
-  suggestions: ResumeSuggestion[]
-}
+  audit: AuditSummary;
+  suggestions: ResumeSuggestion[];
+};
 ```
 
 ### 4.4 Gamification, Persona & Translation Contracts
-```typescript
-export type UserRank = 'Lightweight' | 'Middleweight' | 'Heavyweight'
 
-export type ReviewPersona = 'roast' | 'boast'
+```typescript
+export type UserRank = "Lightweight" | "Middleweight" | "Heavyweight";
+
+export type ReviewPersona = "roast" | "boast";
 
 export type PersonaReviewResponse = {
-  persona: ReviewPersona
-  headline: string
-  critique: string
-  punchline: string
-  improvedBullet: string
-  metricsAdded: boolean
-  gainScore: number
-  personaTag: string
-}
+  persona: ReviewPersona;
+  headline: string;
+  critique: string;
+  punchline: string;
+  improvedBullet: string;
+  metricsAdded: boolean;
+  gainScore: number;
+  personaTag: string;
+};
 
 export type SkillTranslationResult = {
-  original: string
-  translated: string
-  metricsAdded: boolean
-  actionVerb: string
-  businessImpact: string
-  suggestedSkills: string[]
-}
+  original: string;
+  translated: string;
+  metricsAdded: boolean;
+  actionVerb: string;
+  businessImpact: string;
+  suggestedSkills: string[];
+};
 ```
 
 ---
@@ -308,6 +315,7 @@ export type SkillTranslationResult = {
 ## 5. State Management & Mutation Engine (`app/store.ts`)
 
 ### 5.1 Store Architecture & Durability
+
 - **Storage Strategy:** Uses Zustand's `persist` middleware backed by `window.localStorage` with key `resume_builder_user_state_v1`.
 - **Hydration Safe Pattern:** An explicit `hasHydrated` boolean is set inside `onRehydrateStorage`. `app/page.tsx` checks `mounted` before rendering to prevent SSR hydration mismatches.
 - **Undo Buffer:** Maintains up to 25 historical snapshots in `history: ResumeData[]`. Invoking `undo()` rolls back to the immediate previous state.
@@ -318,7 +326,9 @@ export type SkillTranslationResult = {
   - `addXp(amount, actionName)` triggers level progression and awards rank advances.
 
 ### 5.2 Surgical Suggestion Application (`applySuggestion`)
+
 When a user clicks "Apply with AI" on a suggestion card, `applySuggestion(id)` executes a 5-tier fallback search to replace the text in-place:
+
 1. **Tier 1 (Targeted Experience):** Looks up `experience[entityId]`. Searches `highlights` for substring or full match with `originalText`.
 2. **Tier 2 (Experience Broad Sweep):** Scans all experience highlights across the entire document for `originalText`.
 3. **Tier 3 (Basics Field Match):** If `section === 'basics'`, checks `summary` or `headline` and replaces the exact phrase with `suggestedText`.
@@ -331,23 +341,25 @@ When a user clicks "Apply with AI" on a suggestion card, `applySuggestion(id)` e
 
 ### 6.1 Template Catalog
 
-| Template ID | Name | Category | Primary Style & Structure |
-|---|---|---|---|
-| `timeline` | Executive Timeline | Two-Column | Dark slate sidebar (`#384950`), circular avatar monogram, timeline milestone nodes |
-| `sapphire` | Sapphire Frame | Two-Column | Royal blue framed border, vibrant full-width contact band, split content grid |
-| `monogram` | Navy Monogram | Two-Column | Deep navy header block, prominent initials monogram, two-column split layout |
-| `split` | Corporate Split | Two-Column | High-contrast slate sidebar, clean divider border, executive layout |
-| `connected` | Connected Minimal | Two-Column | Sleek vertical divider lines, compact skill tags, clean modern styling |
-| `nordic` | Nordic Minimal | Two-Column | Scandinavian typography, muted grey left column, clean spacing |
-| `cupertino` | Cupertino Clean | Single-Column | Apple-inspired modern sans-serif, prominent skills pills, clean divider lines |
-| `harvard` | Harvard Classic | Single-Column | Ivy League academic serif layout, horizontal divider rules, standard ATS format |
-| `gold` | Golden Ratio | Single-Column | Warm amber/gold accent borders, high-density executive format |
-| `emerald` | Emerald Serif | Single-Column | Forest green header accents, elegant serif typography, classic structure |
-| `banner` | Modern Banner | Two-Column | Full-width colored header band, horizontal contact pills, clean split grid |
-| `modern` | Executive Shaded Bar | Single-Column | Shaded horizontal background strips for section headers, corporate ATS format |
+| Template ID | Name                 | Category      | Primary Style & Structure                                                          |
+| ----------- | -------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `timeline`  | Executive Timeline   | Two-Column    | Dark slate sidebar (`#384950`), circular avatar monogram, timeline milestone nodes |
+| `sapphire`  | Sapphire Frame       | Two-Column    | Royal blue framed border, vibrant full-width contact band, split content grid      |
+| `monogram`  | Navy Monogram        | Two-Column    | Deep navy header block, prominent initials monogram, two-column split layout       |
+| `split`     | Corporate Split      | Two-Column    | High-contrast slate sidebar, clean divider border, executive layout                |
+| `connected` | Connected Minimal    | Two-Column    | Sleek vertical divider lines, compact skill tags, clean modern styling             |
+| `nordic`    | Nordic Minimal       | Two-Column    | Scandinavian typography, muted grey left column, clean spacing                     |
+| `cupertino` | Cupertino Clean      | Single-Column | Apple-inspired modern sans-serif, prominent skills pills, clean divider lines      |
+| `harvard`   | Harvard Classic      | Single-Column | Ivy League academic serif layout, horizontal divider rules, standard ATS format    |
+| `gold`      | Golden Ratio         | Single-Column | Warm amber/gold accent borders, high-density executive format                      |
+| `emerald`   | Emerald Serif        | Single-Column | Forest green header accents, elegant serif typography, classic structure           |
+| `banner`    | Modern Banner        | Two-Column    | Full-width colored header band, horizontal contact pills, clean split grid         |
+| `modern`    | Executive Shaded Bar | Single-Column | Shaded horizontal background strips for section headers, corporate ATS format      |
 
 ### 6.2 Dynamic Multi-Page Capacity Packing Algorithm
+
 Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] min-h-[1056px] box-border`). To prevent awkward page splits or overflowing content, single-column templates (`cupertino`, `harvard`, `gold`, `emerald`, `modern`) implement dynamic capacity packing:
+
 - **Printable Budget:** `PAGE_CAPACITY = 820` (pixels of safe printable content height per sheet).
 - **Height Estimations:**
   - Header: `80px`
@@ -364,37 +376,44 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
 ## 7. API Route Handlers & Integration Contracts
 
 ### 7.1 `POST /api/parse`
+
 - **Purpose:** Ingests uploaded documents or pasted text and transcribes them into structured `ResumeData`.
 - **Inputs:** Multipart `FormData` with `file` (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.docx`, `.txt`, `.md`), or JSON `{ text: string }`.
 - **Pipeline:** Verbatim text extraction via `unpdf` (PDFs), zero-dependency XML inflation (Word `.docx`), or Gemini vision API (images). Auto-detects template layout and sidebar/accent theme colors.
 
 ### 7.2 `POST /api/review`
+
 - **Purpose:** Multi-metric resume audit and Tough Love Roast generation.
 - **Inputs:** `{ data: ResumeData }`.
 - **Outputs:** `{ audit: AuditSummary, suggestions: ResumeSuggestion[] }`.
 - **Roast Object:** Returns `headline`, `verdict`, `critique`, `punchline`, and `isSolid` boolean.
 
 ### 7.3 `POST /api/chat`
+
 - **Purpose:** Conversational resume editor for freeform natural language prompts.
 - **Inputs:** `{ data: ResumeData, message: string }`.
 - **Outputs:** Complete updated `ResumeData` object.
 
 ### 7.4 `POST /api/transcribe`
+
 - **Purpose:** Transcribes spoken audio into plain text via Gemini multimodal audio processing.
 - **Inputs:** Binary `audio/wav` payload in HTTP request body.
 - **Pipeline:** Validates audio buffer length, encodes to Base64, and prompts Gemini `gemini-3.5-flash-lite` with `inlineData: { mimeType: 'audio/wav', data }`. Returns `{ text: string }`. Completely avoids browser speech-API privacy blocks (e.g. Brave).
 
 ### 7.5 `POST /api/persona-review`
+
 - **Purpose:** Reviews and supercharges a single bullet point through a chosen persona.
 - **Inputs:** `{ bullet: string, persona: 'roast' | 'boast' }`.
 - **Outputs:** `{ persona, headline, critique, punchline, improvedBullet, metricsAdded, gainScore, personaTag }`.
 
 ### 7.6 `POST /api/translate-skill`
-- **Purpose:** Translates informal phrasing into executive-grade resume bullets and skill tags.
+
+- **Purpose:** Translates informal phrasing into modern resume bullets and skill tags.
 - **Inputs:** `{ text: string }`.
 - **Outputs:** `{ original, translated, metricsAdded, actionVerb, businessImpact, suggestedSkills }`.
 
 ### 7.7 `POST /api/export`
+
 - **Purpose:** Compiles HTML into a print-ready Letter PDF using headless Chromium (Puppeteer).
 - **Inputs:** `{ html: string }` (The unscaled `outerHTML` of `#resume`).
 - **Configuration:** Injects Tailwind CDN, `@page { size: letter; margin: 0; }`, and executes with `waitUntil: 'networkidle0'`.
@@ -404,6 +423,7 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
 ## 8. UI Architecture & Responsive Layout Rules
 
 ### 8.1 Desktop, Tablet & Mobile Layout
+
 - **Navbar:** Header housing avatar branding (`/logo.png`), autosave indicator, XP tracker badge (`XpTrackerCompact`), template selector dropdown, dynamic palette pickers, Template Gallery trigger, Undo, Reset, Full-screen Preview, and Export PDF buttons.
 - **Responsive Left Sidebar:** 2-column layout with category navigation strip (`w-44 xl:w-48`) and collapsible editor panel (`w-full lg:w-[420px] xl:w-[460px] 2xl:w-[500px]`) with no visible scrollbar (`no-scrollbar`).
 - **Mobile/Tablet Elevated Bottom Bar:** For screens `< lg` (1024px), a 5-tab elevated dock (`<nav className="lg:hidden fixed bottom-0 ...">`) houses:
@@ -414,17 +434,20 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
   5. `Export`: Downloads the PDF letter export.
 
 ### 8.2 Tough Love Roast Card (`#EA580B` Solid Palette)
+
 - **Visual Styling:** Container uses flat solid `bg-[#EA580B]`, `border-2 border-[#c2410c]`, white typography, and zero color gradients.
 - **Punchline Box:** Inset solid white card (`bg-white text-[#1a1614]`) with `#EA580B` uppercase category tag and dark italicized quote.
 - **Conditional Visibility:** Controlled by `hasRoasted` state in `app/page.tsx`. Only renders after the user has explicitly clicked a "Roast" button.
 
 ### 8.3 Voice Dictation Architecture
+
 - **Microphone Action:** Embedded inside the right edge of the Custom AI Request text box.
 - **Audio Capture:** Uses browser `AudioContext` and `getUserMedia` to record raw PCM audio.
 - **Zero-Dependency WAV Encoder:** `encodeWAV()` converts Float32 PCM samples into a standard 16-bit mono WAV buffer in-memory.
 - **Backend Bridge:** Posts WAV blob to `/api/transcribe`, streaming the transcribed prompt directly into `setChat()`.
 
 ### 8.4 Canvas Zoom & Export Isolation Invariant
+
 - **Container Structure:**
   ```html
   <div id="preview-pane">
@@ -443,7 +466,9 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
 ## 9. Verification & Quality Assurance Commands
 
 Before finishing any task, run:
+
 ```bash
 npx tsc --noEmit
 ```
+
 Expected output: Exits cleanly with code 0 and zero error messages.
