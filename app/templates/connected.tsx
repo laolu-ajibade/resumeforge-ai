@@ -9,7 +9,9 @@ type PageItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Connected({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#0284c7'
+  const textColor = meta?.textColor || '#18181b'
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(/\s+/)
@@ -78,35 +80,39 @@ export function Connected({ data }: { data: ResumeData }) {
         return (
           <div
             key={pageIdx}
-            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 text-zinc-900 box-border shadow-md print:shadow-none relative flex flex-col justify-between"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 box-border shadow-md print:shadow-none relative flex flex-col justify-between"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             <div>
               {pageItems.map((item, idx) => {
                 if (item.type === 'header') {
                   return (
-                    <div key={idx} className="flex items-center gap-5 pb-5 mb-5 border-b border-sky-100">
+                    <div key={idx} className="flex items-center gap-5 pb-5 mb-5 border-b" style={{ borderColor: `${primaryColor}25` }}>
                       {basics.photoUrl ? (
                         <img
                           src={basics.photoUrl}
                           alt={basics.fullName}
-                          className="w-14 h-14 rounded-full border-2 border-sky-500 object-cover shrink-0 shadow-xs"
+                          className="w-14 h-14 rounded-full border-2 object-cover shrink-0 shadow-xs"
+                          style={{ borderColor: primaryColor }}
                         />
                       ) : (
-                        <div className="w-14 h-14 rounded-full border-2 border-sky-500 bg-sky-50 flex items-center justify-center text-sky-700 font-bold text-lg tracking-wider shrink-0">
+                        <div
+                          className="w-14 h-14 rounded-full border-2 flex items-center justify-center font-bold text-lg tracking-wider shrink-0"
+                          style={{ borderColor: primaryColor, backgroundColor: `${primaryColor}15`, color: primaryColor }}
+                        >
                           {getInitials(basics.fullName)}
                         </div>
                       )}
                       <div className="flex-1">
-                        <h1 className="text-3xl font-extrabold text-sky-600 tracking-tight">
+                        <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: primaryColor }}>
                           {basics.fullName}
                         </h1>
                         {basics.headline && (
-                          <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mt-0.5">
+                          <p className="text-xs font-semibold uppercase tracking-wide mt-0.5 opacity-80">
                             {basics.headline}
                           </p>
                         )}
-                        <p className="text-xs text-zinc-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                        <p className="text-xs opacity-70 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
                           <span>{basics.email}</span>
                           {basics.phone && <span>| {basics.phone}</span>}
                           {basics.location && <span>| {basics.location}</span>}
@@ -119,11 +125,11 @@ export function Connected({ data }: { data: ResumeData }) {
                 if (item.type === 'summary') {
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-1.5 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-sky-500" />
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-1.5 flex items-center gap-2" style={{ color: primaryColor }}>
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
                         Professional Summary
                       </h2>
-                      <p className="text-xs text-zinc-700 leading-relaxed text-justify pl-4">
+                      <p className="text-xs leading-relaxed text-justify pl-4 opacity-90">
                         {basics.summary}
                       </p>
                     </div>
@@ -135,8 +141,8 @@ export function Connected({ data }: { data: ResumeData }) {
                   return (
                     <div key={idx} className="mb-4">
                       {item.isFirstOnPage && (
-                        <h2 className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-3 flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-sky-500" />
+                        <h2 className="text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: primaryColor }}>
+                          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
                           Work History
                         </h2>
                       )}
@@ -144,25 +150,31 @@ export function Connected({ data }: { data: ResumeData }) {
                       {/* Connected Timeline Row */}
                       <div className="relative pl-6">
                         {/* Timeline Node & Line */}
-                        <div className="absolute left-1 top-1 w-2.5 h-2.5 rounded-full border-2 border-sky-500 bg-white z-10" />
-                        <div className="absolute left-2 top-3 bottom-0 w-0.5 bg-sky-200" />
+                        <div
+                          className="absolute left-1 top-1 w-2.5 h-2.5 rounded-full border-2 bg-white z-10"
+                          style={{ borderColor: primaryColor }}
+                        />
+                        <div
+                          className="absolute left-2 top-3 bottom-0 w-0.5"
+                          style={{ backgroundColor: `${primaryColor}30` }}
+                        />
 
                         <div className="flex justify-between items-baseline">
-                          <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                          <span className="text-[11px] font-semibold text-sky-700 whitespace-nowrap">
+                          <h3 className="text-xs font-bold">{exp.position}</h3>
+                          <span className="text-[11px] font-semibold whitespace-nowrap" style={{ color: primaryColor }}>
                             {exp.startDate} – {exp.endDate}
                           </span>
                         </div>
-                        <div className="text-xs font-medium text-zinc-600 mb-1.5">{exp.company}</div>
+                        <div className="text-xs font-medium opacity-75 mb-1.5">{exp.company}</div>
 
                         {exp.highlights && exp.highlights.length > 0 && (
                           <ul className="space-y-1 mb-2">
                             {exp.highlights.map((h, hIdx) => (
                               <li
                                 key={hIdx}
-                                className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                                className="text-xs leading-relaxed flex items-start gap-2 opacity-90"
                               >
-                                <span className="text-sky-500 font-bold mt-0.5">•</span>
+                                <span className="font-bold mt-0.5" style={{ color: primaryColor }}>•</span>
                                 <span>{h}</span>
                               </li>
                             ))}
@@ -176,14 +188,14 @@ export function Connected({ data }: { data: ResumeData }) {
                 if (item.type === 'skills') {
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-sky-500" />
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2" style={{ color: primaryColor }}>
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
                         Skills
                       </h2>
                       <div className="grid grid-cols-2 gap-x-6 gap-y-2 pl-4">
                         {skills.map((sk, sIdx) => (
-                          <div key={sIdx} className="text-xs text-zinc-700">
-                            <span className="font-semibold text-zinc-900">{sk.category}: </span>
+                          <div key={sIdx} className="text-xs opacity-90">
+                            <span className="font-semibold">{sk.category}: </span>
                             <span>{sk.items.join(', ')}</span>
                           </div>
                         ))}
@@ -195,18 +207,18 @@ export function Connected({ data }: { data: ResumeData }) {
                 if (item.type === 'education') {
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-sky-500" />
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2" style={{ color: primaryColor }}>
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
                         Education
                       </h2>
                       <div className="space-y-2 pl-4">
                         {education.map((edu) => (
                           <div key={edu.id} className="text-xs flex justify-between items-baseline">
                             <div>
-                              <span className="font-bold text-zinc-900">{edu.degree}</span>
-                              <span className="text-zinc-600"> — {edu.institution}</span>
+                              <span className="font-bold">{edu.degree}</span>
+                              <span className="opacity-75"> — {edu.institution}</span>
                             </div>
-                            <span className="text-[11px] text-zinc-400">{edu.endDate}</span>
+                            <span className="text-[11px] opacity-60">{edu.endDate}</span>
                           </div>
                         ))}
                       </div>
@@ -218,17 +230,17 @@ export function Connected({ data }: { data: ResumeData }) {
                   const sec = item.data
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-sky-600 uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-sky-500" />
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2" style={{ color: primaryColor }}>
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: primaryColor }} />
                         {sec.title}
                       </h2>
                       <ul className="space-y-1 pl-4">
                         {sec.items.map((it, itIdx) => (
                           <li
                             key={itIdx}
-                            className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                            className="text-xs leading-relaxed flex items-start gap-2 opacity-90"
                           >
-                            <span className="text-sky-500 font-bold mt-0.5">•</span>
+                            <span className="font-bold mt-0.5" style={{ color: primaryColor }}>•</span>
                             <span>{it}</span>
                           </li>
                         ))}
@@ -241,7 +253,7 @@ export function Connected({ data }: { data: ResumeData }) {
             </div>
 
             {/* Footer */}
-            <div className="pt-4 border-t border-sky-100 flex justify-between items-center text-[10px] text-zinc-400">
+            <div className="pt-4 border-t flex justify-between items-center text-[10px] opacity-50" style={{ borderColor: `${primaryColor}20` }}>
               <span>{basics.email}</span>
               <span>Page {pageIdx + 1} of {pages.length}</span>
             </div>

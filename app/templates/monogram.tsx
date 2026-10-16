@@ -10,7 +10,9 @@ type SidebarItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Monogram({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#1e293b'
+  const textColor = meta?.textColor || '#1e293b'
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(/\s+/)
@@ -103,12 +105,15 @@ export function Monogram({ data }: { data: ResumeData }) {
           <div
             key={pageIdx}
             className="resume-page w-[816px] min-h-[1056px] bg-white box-border shadow-md print:shadow-none relative flex flex-col justify-between"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             <div>
               {/* Deep Navy Header Banner */}
               {isFirstPage ? (
-                <div className="bg-[#1e293b] text-white px-10 py-7 flex items-center justify-between">
+                <div
+                  className="text-white px-10 py-7 flex items-center justify-between"
+                  style={{ backgroundColor: primaryColor }}
+                >
                   <div className="flex items-center gap-4">
                     {basics.photoUrl ? (
                       <img
@@ -139,7 +144,10 @@ export function Monogram({ data }: { data: ResumeData }) {
                   </div>
                 </div>
               ) : (
-                <div className="bg-[#1e293b] text-white px-10 py-3 flex items-center justify-between text-xs">
+                <div
+                  className="text-white px-10 py-3 flex items-center justify-between text-xs"
+                  style={{ backgroundColor: primaryColor }}
+                >
                   <span className="font-serif italic font-medium">{basics.fullName}</span>
                   <span className="text-slate-400">Page {pageIdx + 1}</span>
                 </div>
@@ -153,10 +161,10 @@ export function Monogram({ data }: { data: ResumeData }) {
                     if (item.type === 'summary') {
                       return (
                         <div key={idx} className="mb-1">
-                          <h2 className="text-xs font-serif font-bold italic text-[#1e293b] border-b border-slate-200 pb-1 mb-2 tracking-wide text-base">
+                          <h2 className="font-serif font-bold italic border-b border-slate-200 pb-1 mb-2 tracking-wide text-base">
                             Professional Summary
                           </h2>
-                          <p className="text-xs text-zinc-700 leading-relaxed text-justify font-sans">
+                          <p className="text-xs opacity-85 leading-relaxed text-justify font-sans">
                             {basics.summary}
                           </p>
                         </div>
@@ -168,17 +176,17 @@ export function Monogram({ data }: { data: ResumeData }) {
                       return (
                         <div key={idx} className="flex flex-col gap-1">
                           {item.isFirst && (
-                            <h2 className="text-xs font-serif font-bold italic text-[#1e293b] border-b border-slate-200 pb-1 mb-2 tracking-wide text-base">
+                            <h2 className="font-serif font-bold italic border-b border-slate-200 pb-1 mb-2 tracking-wide text-base">
                               Work History
                             </h2>
                           )}
                           <div className="flex justify-between items-baseline">
-                            <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                            <span className="text-[11px] text-zinc-500 font-sans whitespace-nowrap">
+                            <h3 className="text-xs font-bold">{exp.position}</h3>
+                            <span className="text-[11px] opacity-70 font-sans whitespace-nowrap">
                               {exp.startDate} – {exp.endDate}
                             </span>
                           </div>
-                          <div className="text-xs font-semibold text-[#1e293b] mb-1 font-serif italic">
+                          <div className="text-xs font-semibold opacity-90 mb-1 font-serif italic">
                             {exp.company}
                           </div>
                           {exp.highlights && exp.highlights.length > 0 && (
@@ -186,9 +194,9 @@ export function Monogram({ data }: { data: ResumeData }) {
                               {exp.highlights.map((h, hIdx) => (
                                 <li
                                   key={hIdx}
-                                  className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                                  className="text-xs opacity-85 leading-relaxed flex items-start gap-2"
                                 >
-                                  <span className="text-[#1e293b] font-bold mt-0.5">•</span>
+                                  <span className="font-bold mt-0.5 opacity-80">•</span>
                                   <span>{h}</span>
                                 </li>
                               ))}
@@ -208,16 +216,16 @@ export function Monogram({ data }: { data: ResumeData }) {
                       const sk = item.data
                       return (
                         <div key={idx} className="flex flex-col gap-1.5">
-                          <h2 className="text-xs font-serif font-bold italic text-[#1e293b] border-b border-slate-200 pb-1 tracking-wide text-sm">
+                          <h2 className="font-serif font-bold italic border-b border-slate-200 pb-1 tracking-wide text-sm">
                             {sk.category || 'Skills'}
                           </h2>
                           <ul className="space-y-1 font-sans">
                             {sk.items.map((it, itIdx) => (
                               <li
                                 key={itIdx}
-                                className="text-xs text-zinc-700 flex items-center gap-1.5"
+                                className="text-xs opacity-85 flex items-center gap-1.5"
                               >
-                                <span className="text-slate-400">▪</span>
+                                <span className="opacity-60">▪</span>
                                 <span>{it}</span>
                               </li>
                             ))}
@@ -229,14 +237,14 @@ export function Monogram({ data }: { data: ResumeData }) {
                     if (item.type === 'education') {
                       return (
                         <div key={idx} className="flex flex-col gap-2">
-                          <h2 className="text-xs font-serif font-bold italic text-[#1e293b] border-b border-slate-200 pb-1 tracking-wide text-sm">
+                          <h2 className="font-serif font-bold italic border-b border-slate-200 pb-1 tracking-wide text-sm">
                             Education
                           </h2>
                           {education.map((edu) => (
                             <div key={edu.id} className="text-xs font-sans">
-                              <div className="font-bold text-zinc-900">{edu.degree}</div>
-                              <div className="text-[#1e293b] font-serif italic">{edu.institution}</div>
-                              <div className="text-[11px] text-zinc-500">{edu.endDate}</div>
+                              <div className="font-bold">{edu.degree}</div>
+                              <div className="font-serif italic opacity-90">{edu.institution}</div>
+                              <div className="text-[11px] opacity-70">{edu.endDate}</div>
                             </div>
                           ))}
                         </div>
@@ -247,16 +255,16 @@ export function Monogram({ data }: { data: ResumeData }) {
                       const sec = item.data
                       return (
                         <div key={idx} className="flex flex-col gap-1.5">
-                          <h2 className="text-xs font-serif font-bold italic text-[#1e293b] border-b border-slate-200 pb-1 tracking-wide text-sm">
+                          <h2 className="font-serif font-bold italic border-b border-slate-200 pb-1 tracking-wide text-sm">
                             {sec.title}
                           </h2>
                           <ul className="space-y-1 font-sans">
                             {sec.items.map((it, itIdx) => (
                               <li
                                 key={itIdx}
-                                className="text-xs text-zinc-700 flex items-start gap-1.5"
+                                className="text-xs opacity-85 flex items-start gap-1.5"
                               >
-                                <span className="text-slate-400 mt-0.5">▪</span>
+                                <span className="opacity-60 mt-0.5">▪</span>
                                 <span>{it}</span>
                               </li>
                             ))}

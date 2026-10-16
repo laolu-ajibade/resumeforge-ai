@@ -51,7 +51,24 @@ export type ResumeData = {
     templateId: TemplateId
     sidebarColor?: string
     accentColor?: string
+    primaryColor?: string
+    textColor?: string
   }
+}
+
+export const TEMPLATE_DEFAULT_COLORS: Record<TemplateId, { primary: string; text: string }> = {
+  timeline: { primary: '#384950', text: '#1e293b' },
+  sapphire: { primary: '#0284c7', text: '#18181b' },
+  monogram: { primary: '#1e293b', text: '#1e293b' },
+  split: { primary: '#18181b', text: '#18181b' },
+  connected: { primary: '#0284c7', text: '#18181b' },
+  nordic: { primary: '#27272a', text: '#18181b' },
+  cupertino: { primary: '#2563eb', text: '#1d1d1f' },
+  harvard: { primary: '#000000', text: '#000000' },
+  gold: { primary: '#b45309', text: '#18181b' },
+  emerald: { primary: '#065f46', text: '#18181b' },
+  banner: { primary: '#1e293b', text: '#1e293b' },
+  modern: { primary: '#1e293b', text: '#1e293b' }
 }
 
 export type ResumeSuggestion = {
@@ -113,10 +130,10 @@ export const RANK_CONFIGS: Record<UserRank, RankInfo> = {
     label: 'Lightweight',
     minPercent: 0,
     maxPercent: 30,
-    color: '#b45309',
-    badgeBg: 'bg-amber-100',
-    badgeText: 'text-amber-900',
-    border: 'border-amber-300',
+    color: '#2855D9',
+    badgeBg: 'bg-[#E8EEFF]',
+    badgeText: 'text-[#2448B8]',
+    border: 'border-[#B9C9FF]',
     icon: '🏋️‍♂️',
     description: 'Foundation phase: Building core career reps & structural basics',
     nextRank: 'Middleweight'
@@ -126,10 +143,10 @@ export const RANK_CONFIGS: Record<UserRank, RankInfo> = {
     label: 'Middleweight',
     minPercent: 31,
     maxPercent: 70,
-    color: '#d97706',
-    badgeBg: 'bg-orange-100',
-    badgeText: 'text-orange-950',
-    border: 'border-orange-300',
+    color: '#0D9488',
+    badgeBg: 'bg-[#DDF5F1]',
+    badgeText: 'text-[#115E59]',
+    border: 'border-[#99E0D6]',
     icon: '🥊',
     description: 'Impact phase: Packing quantifiable metrics & high-powered verbs',
     nextRank: 'Heavyweight'
@@ -139,10 +156,10 @@ export const RANK_CONFIGS: Record<UserRank, RankInfo> = {
     label: 'Heavyweight',
     minPercent: 71,
     maxPercent: 100,
-    color: '#059669',
-    badgeBg: 'bg-emerald-100',
-    badgeText: 'text-emerald-950',
-    border: 'border-emerald-300',
+    color: '#152747',
+    badgeBg: 'bg-[#E8EEF6]',
+    badgeText: 'text-[#152747]',
+    border: 'border-[#C8D3E1]',
     icon: '⚡',
     description: 'Executive elite: top-tier industry authority & undeniable market power'
   }

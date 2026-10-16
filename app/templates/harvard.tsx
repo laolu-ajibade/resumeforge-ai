@@ -9,7 +9,9 @@ type PageItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Harvard({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#000000'
+  const textColor = meta?.textColor || '#000000'
 
   // Dynamic Page Packing Algorithm
   const PAGE_CAPACITY = 820
@@ -82,22 +84,23 @@ export function Harvard({ data }: { data: ResumeData }) {
         return (
           <div
             key={pageIdx}
-            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 text-black font-serif text-[13px] leading-normal box-border shadow-md print:shadow-none relative"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 font-serif text-[13px] leading-normal box-border shadow-md print:shadow-none relative"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             {pageItems.map((item, itemIdx) => {
               if (item.type === 'header') {
                 return (
-                  <header key={itemIdx} className="text-center border-b border-black pb-3 mb-4">
+                  <header key={itemIdx} className="text-center pb-3 mb-4 border-b" style={{ borderColor: primaryColor }}>
                     {basics.photoUrl && (
                       <img
                         src={basics.photoUrl}
                         alt={basics.fullName}
-                        className="w-16 h-16 rounded-full object-cover border border-zinc-400 mx-auto mb-2.5 shadow-xs shrink-0"
+                        className="w-16 h-16 rounded-full object-cover border mx-auto mb-2.5 shadow-xs shrink-0"
+                        style={{ borderColor: primaryColor }}
                       />
                     )}
-                    <h1 className="text-2xl font-bold uppercase tracking-wider">{basics.fullName}</h1>
-                    {basics.headline && <p className="italic text-sm mt-0.5">{basics.headline}</p>}
+                    <h1 className="text-2xl font-bold uppercase tracking-wider" style={{ color: primaryColor }}>{basics.fullName}</h1>
+                    {basics.headline && <p className="italic text-sm mt-0.5 opacity-80">{basics.headline}</p>}
                     <p className="text-xs mt-1">
                       {[basics.email, basics.phone, basics.location].filter(Boolean).join(' | ')}
                     </p>
@@ -108,10 +111,10 @@ export function Harvard({ data }: { data: ResumeData }) {
               if (item.type === 'summary') {
                 return (
                   <section key={itemIdx} className="mb-4">
-                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-1.5 tracking-wider">
+                    <h2 className="text-xs font-bold uppercase border-b pb-0.5 mb-1.5 tracking-wider" style={{ borderColor: `${primaryColor}60` }}>
                       Professional Summary
                     </h2>
-                    <p className="text-justify leading-relaxed">{basics.summary}</p>
+                    <p className="text-justify leading-relaxed opacity-90">{basics.summary}</p>
                   </section>
                 )
               }
@@ -119,10 +122,10 @@ export function Harvard({ data }: { data: ResumeData }) {
               if (item.type === 'skills') {
                 return (
                   <section key={itemIdx} className="mb-4">
-                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-1.5 tracking-wider">
+                    <h2 className="text-xs font-bold uppercase border-b pb-0.5 mb-1.5 tracking-wider" style={{ borderColor: `${primaryColor}60` }}>
                       Skills & Expertise
                     </h2>
-                    <div className="space-y-0.5">
+                    <div className="space-y-0.5 opacity-90">
                       {skills.map((s, idx) => (
                         <div key={idx}>
                           <b>{s.category}:</b> {s.items.join(', ')}
@@ -140,20 +143,20 @@ export function Harvard({ data }: { data: ResumeData }) {
                 return (
                   <section key={itemIdx} className={showSectionHeader ? 'mb-4 mt-2' : 'mb-3'}>
                     {showSectionHeader && (
-                      <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-2 tracking-wider">
+                      <h2 className="text-xs font-bold uppercase border-b pb-0.5 mb-2 tracking-wider" style={{ borderColor: `${primaryColor}60` }}>
                         Experience {pages.length > 1 && pageIdx > 0 ? '(Continued)' : ''}
                       </h2>
                     )}
                     <div>
                       <div className="flex justify-between font-bold">
                         <span>{exp.company}</span>
-                        <span className="font-normal text-xs">
+                        <span className="font-normal text-xs opacity-75">
                           {exp.startDate} — {exp.endDate}
                         </span>
                       </div>
-                      <div className="italic text-xs text-zinc-700">{exp.position}</div>
+                      <div className="italic text-xs opacity-80">{exp.position}</div>
                       {exp.highlights?.length > 0 && (
-                        <ul className="list-disc ml-5 mt-1 space-y-0.5 text-zinc-800">
+                        <ul className="list-disc ml-5 mt-1 space-y-0.5 opacity-90">
                           {exp.highlights.map((h, hIdx) => (
                             <li key={hIdx}>{h}</li>
                           ))}
@@ -167,17 +170,17 @@ export function Harvard({ data }: { data: ResumeData }) {
               if (item.type === 'education') {
                 return (
                   <section key={itemIdx} className="mb-4 mt-2">
-                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-2 tracking-wider">
+                    <h2 className="text-xs font-bold uppercase border-b pb-0.5 mb-2 tracking-wider" style={{ borderColor: `${primaryColor}60` }}>
                       Education
                     </h2>
-                    <div className="space-y-2">
+                    <div className="space-y-2 opacity-90">
                       {education.map((ed) => (
                         <div key={ed.id || ed.institution} className="flex justify-between">
                           <div>
                             <b>{ed.institution}</b>
                             {ed.degree ? ` — ${ed.degree}` : ''}
                           </div>
-                          <div className="text-xs">{ed.endDate}</div>
+                          <div className="text-xs opacity-75">{ed.endDate}</div>
                         </div>
                       ))}
                     </div>
@@ -189,10 +192,10 @@ export function Harvard({ data }: { data: ResumeData }) {
                 const sec = item.data
                 return (
                   <section key={itemIdx} className="mb-4 mt-2">
-                    <h2 className="text-xs font-bold uppercase border-b border-black pb-0.5 mb-1.5 tracking-wider">
+                    <h2 className="text-xs font-bold uppercase border-b pb-0.5 mb-1.5 tracking-wider" style={{ borderColor: `${primaryColor}60` }}>
                       {sec.title}
                     </h2>
-                    <ul className="list-disc ml-5 space-y-0.5 text-zinc-800">
+                    <ul className="list-disc ml-5 space-y-0.5 opacity-90">
                       {sec.items.map((it, idx) => (
                         <li key={idx}>{it}</li>
                       ))}

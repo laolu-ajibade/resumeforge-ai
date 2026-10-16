@@ -8,7 +8,9 @@ type PageItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Split({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#18181b'
+  const textColor = meta?.textColor || '#18181b'
 
   const PAGE_CAPACITY = 820
   const pages: PageItem[][] = []
@@ -68,23 +70,29 @@ export function Split({ data }: { data: ResumeData }) {
         return (
           <div
             key={pageIdx}
-            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 text-zinc-900 box-border shadow-md print:shadow-none relative flex flex-col justify-between"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 box-border shadow-md print:shadow-none relative flex flex-col justify-between"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             <div>
               {/* Header */}
               {isFirstPage ? (
-                <div className="mb-6 pb-4 border-b-2 border-zinc-900 flex items-center justify-between">
+                <div
+                  className="mb-6 pb-4 border-b-2 flex items-center justify-between"
+                  style={{ borderColor: primaryColor }}
+                >
                   <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 uppercase">
+                    <h1
+                      className="text-3xl font-extrabold tracking-tight uppercase"
+                      style={{ color: primaryColor }}
+                    >
                       {basics.fullName}
                     </h1>
                     {basics.headline && (
-                      <p className="text-sm font-semibold text-zinc-600 mt-1 uppercase tracking-wide">
+                      <p className="text-sm font-semibold opacity-80 mt-1 uppercase tracking-wide">
                         {basics.headline}
                       </p>
                     )}
-                    <p className="text-xs text-zinc-500 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                    <p className="text-xs opacity-70 mt-2 flex flex-wrap gap-x-4 gap-y-1">
                       <span>{basics.email}</span>
                       {basics.phone && <span>• {basics.phone}</span>}
                       {basics.location && <span>• {basics.location}</span>}
@@ -99,8 +107,8 @@ export function Split({ data }: { data: ResumeData }) {
                   )}
                 </div>
               ) : (
-                <div className="mb-6 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs text-zinc-500">
-                  <span className="font-bold text-zinc-800 uppercase">{basics.fullName}</span>
+                <div className="mb-6 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs opacity-70">
+                  <span className="font-bold uppercase">{basics.fullName}</span>
                   <span>Page {pageIdx + 1}</span>
                 </div>
               )}
@@ -111,10 +119,10 @@ export function Split({ data }: { data: ResumeData }) {
                   if (item.type === 'summary') {
                     return (
                       <div key={idx} className="grid grid-cols-12 gap-6">
-                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider text-zinc-900 pt-0.5">
+                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider pt-0.5">
                           Professional Summary
                         </div>
-                        <div className="col-span-9 border-l border-zinc-200 pl-6 text-xs text-zinc-700 leading-relaxed text-justify">
+                        <div className="col-span-9 border-l border-zinc-200 pl-6 text-xs opacity-90 leading-relaxed text-justify">
                           {basics.summary}
                         </div>
                       </div>
@@ -125,25 +133,25 @@ export function Split({ data }: { data: ResumeData }) {
                     const exp = item.data
                     return (
                       <div key={idx} className="grid grid-cols-12 gap-6">
-                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider text-zinc-900 pt-0.5">
+                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider pt-0.5">
                           {item.isFirstOnPage ? 'Work History' : ''}
                         </div>
                         <div className="col-span-9 border-l border-zinc-200 pl-6">
                           <div className="flex justify-between items-baseline mb-0.5">
-                            <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                            <span className="text-[11px] font-medium text-zinc-500 whitespace-nowrap">
+                            <h3 className="text-xs font-bold">{exp.position}</h3>
+                            <span className="text-[11px] font-medium opacity-70 whitespace-nowrap">
                               {exp.startDate} – {exp.endDate}
                             </span>
                           </div>
-                          <div className="text-xs font-medium text-zinc-600 mb-2">{exp.company}</div>
+                          <div className="text-xs font-medium opacity-80 mb-2">{exp.company}</div>
                           {exp.highlights && exp.highlights.length > 0 && (
                             <ul className="space-y-1">
                               {exp.highlights.map((h, hIdx) => (
                                 <li
                                   key={hIdx}
-                                  className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                                  className="text-xs opacity-90 leading-relaxed flex items-start gap-2"
                                 >
-                                  <span className="text-zinc-400 mt-0.5">•</span>
+                                  <span className="opacity-60 mt-0.5">•</span>
                                   <span>{h}</span>
                                 </li>
                               ))}
@@ -157,13 +165,13 @@ export function Split({ data }: { data: ResumeData }) {
                   if (item.type === 'skills') {
                     return (
                       <div key={idx} className="grid grid-cols-12 gap-6">
-                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider text-zinc-900 pt-0.5">
+                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider pt-0.5">
                           Skills
                         </div>
                         <div className="col-span-9 border-l border-zinc-200 pl-6 flex flex-col gap-2">
                           {skills.map((sk, sIdx) => (
-                            <div key={sIdx} className="text-xs text-zinc-700">
-                              <span className="font-semibold text-zinc-900">{sk.category}: </span>
+                            <div key={sIdx} className="text-xs opacity-90">
+                              <span className="font-semibold">{sk.category}: </span>
                               <span>{sk.items.join(', ')}</span>
                             </div>
                           ))}
@@ -175,17 +183,17 @@ export function Split({ data }: { data: ResumeData }) {
                   if (item.type === 'education') {
                     return (
                       <div key={idx} className="grid grid-cols-12 gap-6">
-                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider text-zinc-900 pt-0.5">
+                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider pt-0.5">
                           Education
                         </div>
                         <div className="col-span-9 border-l border-zinc-200 pl-6 flex flex-col gap-2">
                           {education.map((edu) => (
                             <div key={edu.id} className="text-xs flex justify-between items-baseline">
                               <div>
-                                <span className="font-bold text-zinc-900">{edu.degree}</span>
-                                <span className="text-zinc-500"> — {edu.institution}</span>
+                                <span className="font-bold">{edu.degree}</span>
+                                <span className="opacity-70"> — {edu.institution}</span>
                               </div>
-                              <span className="text-[11px] text-zinc-400">{edu.endDate}</span>
+                              <span className="text-[11px] opacity-60">{edu.endDate}</span>
                             </div>
                           ))}
                         </div>
@@ -197,7 +205,7 @@ export function Split({ data }: { data: ResumeData }) {
                     const sec = item.data
                     return (
                       <div key={idx} className="grid grid-cols-12 gap-6">
-                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider text-zinc-900 pt-0.5">
+                        <div className="col-span-3 text-xs font-bold uppercase tracking-wider pt-0.5">
                           {sec.title}
                         </div>
                         <div className="col-span-9 border-l border-zinc-200 pl-6">
@@ -205,9 +213,9 @@ export function Split({ data }: { data: ResumeData }) {
                             {sec.items.map((it, itIdx) => (
                               <li
                                 key={itIdx}
-                                className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                                className="text-xs opacity-90 leading-relaxed flex items-start gap-2"
                               >
-                                <span className="text-zinc-400 mt-0.5">•</span>
+                                <span className="opacity-60 mt-0.5">•</span>
                                 <span>{it}</span>
                               </li>
                             ))}

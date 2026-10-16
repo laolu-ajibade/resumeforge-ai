@@ -111,14 +111,14 @@ export function PersonaReviewer() {
       </div>
 
       {/* Persona Toggle Segmented Switch */}
-      <div className="bg-[#f8f3f0] p-1 rounded-xl flex items-center gap-1 border border-[#e0c0b1]/50">
+      <div className="bg-[#E8EEF6] p-1 rounded-xl flex items-center gap-1 border border-[#DFE6F0]">
         <button
           type="button"
           onClick={() => setSelectedPersona('roast')}
           className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold font-display transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             isRoast
-              ? 'bg-red-500 text-white shadow-xs scale-101'
-              : 'text-[#584237] hover:text-[#1d1b1a]'
+              ? 'bg-[#BA1A1A] text-white shadow-xs'
+              : 'text-[#526176] hover:text-[#152747]'
           }`}
         >
           <span>Tough Love (Roast)</span>
@@ -128,8 +128,8 @@ export function PersonaReviewer() {
           onClick={() => setSelectedPersona('boast')}
           className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold font-display transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             !isRoast
-              ? 'bg-amber-500 text-white shadow-xs scale-101'
-              : 'text-[#584237] hover:text-[#1d1b1a]'
+              ? 'bg-[#2855D9] text-white shadow-xs'
+              : 'text-[#526176] hover:text-[#152747]'
           }`}
         >
           <span>Hype Machine (Boast)</span>
@@ -140,15 +140,10 @@ export function PersonaReviewer() {
       <div
         className={`p-3 rounded-xl border text-xs leading-relaxed transition ${
           isRoast
-            ? 'bg-red-50/70 border-red-200 text-red-950'
-            : 'bg-amber-50/70 border-amber-200 text-amber-950'
+            ? 'bg-[#FFEBE9] border-[#BA1A1A]/30 text-[#93000A]'
+            : 'bg-[#E8EEFF] border-[#B9C9FF] text-[#2448B8]'
         }`}
       >
-        {/* <span className="font-bold font-display block mb-0.5">
-          {isRoast
-            ? 'Tough Love Prompt Active'
-            : 'Hype Machine Prompt Active'}
-        </span> */}
         <p className="text-[11px] opacity-90">
           {isRoast
             ? 'Blunt, humorous critique demanding heavier numbers, metrics, and zero fluff.'
@@ -159,14 +154,14 @@ export function PersonaReviewer() {
       {/* Quick Select from Existing Bullets or Presets */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="font-semibold text-[#584237]">Try a sample bullet point:</span>
+          <span className="font-semibold text-[#526176]">Try a sample bullet point:</span>
           {existingBullets.length > 0 && (
             <select
               onChange={(e) => {
                 if (e.target.value) setBulletText(e.target.value)
               }}
               defaultValue=""
-              className="text-[11px] bg-[#f8f3f0] border border-[#e0c0b1] rounded-lg px-2 py-0.5 text-[#1d1b1a] cursor-pointer"
+              className="text-[11px] bg-[#F5F8FC] border border-[#DFE6F0] rounded-lg px-2 py-0.5 text-[#152747] cursor-pointer"
             >
               <option value="" disabled>Pick from your resume...</option>
               {existingBullets.slice(0, 6).map((b, i) => (
@@ -183,7 +178,7 @@ export function PersonaReviewer() {
               key={idx}
               type="button"
               onClick={() => setBulletText(sample)}
-              className="text-[10px] bg-[#f8f3f0] hover:bg-[#f2edeb] border border-[#e0c0b1] px-2 py-1 rounded-md text-[#584237] hover:text-[#1d1b1a] transition cursor-pointer text-left truncate max-w-full"
+              className="text-[10px] bg-[#F0F4F9] hover:bg-[#E8EEF6] border border-[#DFE6F0] px-2 py-1 rounded-md text-[#526176] hover:text-[#152747] transition cursor-pointer text-left truncate max-w-full"
             >
               &quot;{sample}&quot;
             </button>
@@ -193,7 +188,7 @@ export function PersonaReviewer() {
 
       {/* Input Textarea */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold font-display text-[#1d1b1a]">
+        <label className="text-xs font-bold font-display text-[#152747]">
           Bullet Point to Review
         </label>
         <textarea
@@ -201,7 +196,7 @@ export function PersonaReviewer() {
           value={bulletText}
           onChange={(e) => setBulletText(e.target.value)}
           placeholder="e.g. Managed client support operations and resolved escalations..."
-          className="w-full bg-[#fdf8f6] border border-[#e0c0b1] rounded-xl p-3 text-xs text-[#1d1b1a] focus:bg-white focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/20 transition placeholder:text-[#8c7164]/60"
+          className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl p-3 text-xs text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition placeholder:text-[#7A899E]"
         />
       </div>
 
@@ -212,8 +207,8 @@ export function PersonaReviewer() {
         onClick={handleReview}
         className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold font-display shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50 disabled:cursor-not-allowed ${
           isRoast
-            ? 'bg-red-600 hover:bg-red-700 text-white'
-            : 'bg-amber-500 hover:bg-amber-600 text-white'
+            ? 'bg-[#BA1A1A] hover:bg-[#93000A] text-white'
+            : 'bg-[#2855D9] hover:bg-[#2148BC] text-white'
         }`}
       >
         {isLoading ? (
@@ -230,7 +225,7 @@ export function PersonaReviewer() {
       </button>
 
       {errorMessage && (
-        <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+        <div className="p-2.5 rounded-xl bg-[#FFEBE9] border border-[#BA1A1A]/30 text-[#93000A] text-xs font-medium">
           {errorMessage}
         </div>
       )}
@@ -240,8 +235,8 @@ export function PersonaReviewer() {
         <div
           className={`mt-2 rounded-2xl p-4 sm:p-5 border flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-3 duration-300 ${
             reviewResult.persona === 'roast'
-              ? 'bg-[#fff5f5] border-red-200'
-              : 'bg-[#fffbeb] border-amber-200'
+              ? 'bg-[#FFEBE9] border-[#BA1A1A]/30'
+              : 'bg-[#E8EEFF] border-[#B9C9FF]'
           }`}
         >
           {/* Header & Persona Badge */}
@@ -249,48 +244,48 @@ export function PersonaReviewer() {
             <span
               className={`text-xs font-bold font-display px-2.5 py-1 rounded-full border ${
                 reviewResult.persona === 'roast'
-                  ? 'bg-red-100 text-red-900 border-red-300'
-                  : 'bg-amber-100 text-amber-950 border-amber-300'
+                  ? 'bg-[#FFEBE9] text-[#93000A] border-[#BA1A1A]/40'
+                  : 'bg-[#E8EEFF] text-[#2448B8] border-[#B9C9FF]'
               }`}
             >
               {reviewResult.personaTag}
             </span>
-            <div className="flex items-center gap-1.5 text-xs font-bold font-display text-[#1d1b1a]">
+            <div className="flex items-center gap-1.5 text-xs font-bold font-display text-[#152747]">
               <span>Gains Rating:</span>
-              <span className="text-emerald-700 font-extrabold">{reviewResult.gainScore}%</span>
+              <span className="text-[#0D9488] font-extrabold">{reviewResult.gainScore}%</span>
             </div>
           </div>
 
           {/* Headline & Punchline */}
           <div>
-            <h4 className="text-sm font-bold font-display text-[#1d1b1a] tracking-tight">
+            <h4 className="text-sm font-bold font-display text-[#152747] tracking-tight">
               {reviewResult.headline}
             </h4>
-            <p className="text-xs text-[#584237] mt-1 leading-relaxed italic">
+            <p className="text-xs text-[#526176] mt-1 leading-relaxed italic">
               &quot;{reviewResult.punchline}&quot;
             </p>
           </div>
 
           {/* Persona Critique */}
-          <div className="bg-white/80 rounded-xl p-3 border border-[#ece7e5] text-xs text-[#1d1b1a] leading-relaxed">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c7164] block mb-1 font-display">
+          <div className="bg-white rounded-xl p-3 border border-[#DFE6F0] text-xs text-[#152747] leading-relaxed">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A899E] block mb-1 font-display">
               The Critique
             </span>
             {reviewResult.critique}
           </div>
 
           {/* Supercharged Improved Bullet Point */}
-          <div className="bg-emerald-50/90 border border-emerald-300 rounded-xl p-3 flex flex-col gap-1.5">
+          <div className="bg-[#DDF5F1] border border-[#99E0D6] rounded-xl p-3 flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 font-display flex items-center gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#115E59] font-display flex items-center gap-1">
                 <span>⚡</span>
                 <span>Supercharged Recruiter-Ready Revision</span>
               </span>
-              <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-semibold text-[#115E59] bg-[#E1F6F1] px-2 py-0.5 rounded-md">
                 Metrics Injected ✓
               </span>
             </div>
-            <p className="text-xs font-medium text-emerald-950 leading-relaxed">
+            <p className="text-xs font-medium text-[#115E59] leading-relaxed">
               &quot;{reviewResult.improvedBullet}&quot;
             </p>
           </div>
@@ -300,7 +295,7 @@ export function PersonaReviewer() {
             <button
               type="button"
               onClick={handleCopy}
-              className="px-3 py-1.5 rounded-lg border border-[#e0c0b1] bg-white hover:bg-[#f8f3f0] text-xs font-semibold font-display text-[#1d1b1a] transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[#DFE6F0] bg-white hover:bg-[#F0F4F9] text-xs font-semibold font-display text-[#152747] transition cursor-pointer"
             >
               {copied ? 'Copied ✓' : 'Copy'}
             </button>
@@ -308,7 +303,7 @@ export function PersonaReviewer() {
               type="button"
               disabled={applied}
               onClick={handleApplyToResume}
-              className="px-3.5 py-1.5 rounded-lg bg-[#FBB85A] hover:bg-[#f5a638] text-xs font-bold font-display text-[#1d1b1a] shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-lg bg-[#2855D9] hover:bg-[#2148BC] text-xs font-bold font-display text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span>{applied ? 'Applied to Resume ✓' : 'Apply to Resume (+15 XP)'}</span>
             </button>

@@ -6,6 +6,7 @@ import { ResumeData, ResumeSuggestion, AuditSummary, RESUME_STORAGE_KEY } from '
 type Store = {
   data: ResumeData
   history: ResumeData[]
+  redoHistory: ResumeData[]
   suggestions: ResumeSuggestion[]
   auditSummary: AuditSummary | null
   isAuditing: boolean
@@ -15,6 +16,7 @@ type Store = {
   setHasHydrated: (val: boolean) => void
   set: (d: ResumeData) => void
   undo: () => void
+  redo: () => void
   setSuggestions: (suggestions: ResumeSuggestion[]) => void
   setAuditSummary: (summary: AuditSummary | null) => void
   setIsAuditing: (isAuditing: boolean) => void
@@ -142,6 +144,7 @@ export const useStore = create<Store>()(
     (set, get) => ({
       data: initialData,
       history: [],
+      redoHistory: [],
       suggestions: initialSuggestions,
       auditSummary: initialAuditSummary,
       isAuditing: false,
@@ -154,6 +157,7 @@ export const useStore = create<Store>()(
         set({
           data: initialData,
           history: [],
+          redoHistory: [],
           suggestions: initialSuggestions,
           auditSummary: initialAuditSummary,
           xp: 35,
@@ -178,6 +182,7 @@ export const useStore = create<Store>()(
   set: (nextData) =>
     set((state) => ({
       history: [...state.history.slice(-25), state.data],
+      redoHistory: [],
       data: nextData
     })),
 
@@ -187,7 +192,19 @@ export const useStore = create<Store>()(
       const previous = state.history[state.history.length - 1]
       return {
         data: previous,
-        history: state.history.slice(0, -1)
+        history: state.history.slice(0, -1),
+        redoHistory: [...state.redoHistory.slice(-25), state.data]
+      }
+    }),
+
+  redo: () =>
+    set((state) => {
+      if (state.redoHistory.length === 0) return state
+      const next = state.redoHistory[state.redoHistory.length - 1]
+      return {
+        data: next,
+        redoHistory: state.redoHistory.slice(0, -1),
+        history: [...state.history.slice(-25), state.data]
       }
     }),
 

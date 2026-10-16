@@ -11,7 +11,9 @@ type SidebarItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Nordic({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.sidebarColor || '#27272a'
+  const textColor = meta?.textColor || '#18181b'
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(/\s+/)
@@ -111,23 +113,23 @@ export function Nordic({ data }: { data: ResumeData }) {
             style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
           >
             {/* Left Main Column (68% - 555px) */}
-            <div className="w-[555px] p-10 flex flex-col justify-between">
+            <div className="w-[555px] p-10 flex flex-col justify-between" style={{ color: textColor }}>
               <div>
                 {/* Header (Page 1) */}
                 {isFirstPage ? (
                   <div className="mb-6 pb-4 border-b border-zinc-200">
-                    <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight">
+                    <h1 className="text-3xl font-extrabold tracking-tight">
                       {basics.fullName}
                     </h1>
                     {basics.headline && (
-                      <p className="text-sm font-semibold text-zinc-600 mt-1 uppercase tracking-wide">
+                      <p className="text-sm font-semibold mt-1 uppercase tracking-wide opacity-80">
                         {basics.headline}
                       </p>
                     )}
                   </div>
                 ) : (
-                  <div className="mb-4 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs text-zinc-500">
-                    <span className="font-bold text-zinc-800">{basics.fullName}</span>
+                  <div className="mb-4 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs opacity-75">
+                    <span className="font-bold">{basics.fullName}</span>
                     <span>Page {pageIdx + 1}</span>
                   </div>
                 )}
@@ -138,10 +140,10 @@ export function Nordic({ data }: { data: ResumeData }) {
                     if (item.type === 'summary') {
                       return (
                         <div key={idx} className="mb-2">
-                          <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider mb-1.5 border-b border-zinc-200 pb-1">
+                          <h2 className="text-xs font-bold uppercase tracking-wider mb-1.5 border-b border-zinc-200 pb-1">
                             Professional Summary
                           </h2>
-                          <p className="text-xs text-zinc-700 leading-relaxed text-justify">
+                          <p className="text-xs leading-relaxed text-justify opacity-90">
                             {basics.summary}
                           </p>
                         </div>
@@ -153,25 +155,25 @@ export function Nordic({ data }: { data: ResumeData }) {
                       return (
                         <div key={idx} className="flex flex-col gap-1">
                           {item.isFirst && (
-                            <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider mb-2 border-b border-zinc-200 pb-1">
+                            <h2 className="text-xs font-bold uppercase tracking-wider mb-2 border-b border-zinc-200 pb-1">
                               Work History
                             </h2>
                           )}
                           <div className="flex justify-between items-baseline">
-                            <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                            <span className="text-[11px] font-medium text-zinc-500 whitespace-nowrap">
+                            <h3 className="text-xs font-bold">{exp.position}</h3>
+                            <span className="text-[11px] font-medium opacity-60 whitespace-nowrap">
                               {exp.startDate} – {exp.endDate}
                             </span>
                           </div>
-                          <div className="text-xs font-medium text-zinc-600 mb-1">{exp.company}</div>
+                          <div className="text-xs font-medium opacity-75 mb-1">{exp.company}</div>
                           {exp.highlights && exp.highlights.length > 0 && (
                             <ul className="space-y-1">
                               {exp.highlights.map((h, hIdx) => (
                                 <li
                                   key={hIdx}
-                                  className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                                  className="text-xs leading-relaxed flex items-start gap-2 opacity-90"
                                 >
-                                  <span className="text-zinc-400 mt-0.5">•</span>
+                                  <span className="opacity-40 mt-0.5">•</span>
                                   <span>{h}</span>
                                 </li>
                               ))}
@@ -186,14 +188,14 @@ export function Nordic({ data }: { data: ResumeData }) {
               </div>
 
               {/* Left Column Footer */}
-              <div className="pt-3 border-t border-zinc-100 flex justify-between text-[10px] text-zinc-400">
+              <div className="pt-3 border-t border-zinc-100 flex justify-between text-[10px] opacity-40">
                 <span>{basics.email}</span>
                 <span>Page {pageIdx + 1} of {totalPages}</span>
               </div>
             </div>
 
-            {/* Right Dark Charcoal Sidebar (32% - 261px) */}
-            <div className="w-[261px] bg-[#27272a] text-white p-7 flex flex-col justify-between">
+            {/* Right Sidebar (32% - 261px) */}
+            <div className="w-[261px] text-white p-7 flex flex-col justify-between" style={{ backgroundColor: primaryColor }}>
               <div className="flex flex-col gap-6">
                 {isFirstPage && (
                   basics.photoUrl ? (

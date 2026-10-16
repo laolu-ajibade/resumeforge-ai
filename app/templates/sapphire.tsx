@@ -10,7 +10,9 @@ type SidebarItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Sapphire({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#0284c7'
+  const textColor = meta?.textColor || '#18181b'
 
   const MAIN_PAGE_CAPACITY = 760
   const SIDEBAR_PAGE_CAPACITY = 760
@@ -97,21 +99,24 @@ export function Sapphire({ data }: { data: ResumeData }) {
           <div
             key={pageIdx}
             className="resume-page w-[816px] min-h-[1056px] bg-white p-6 box-border shadow-md print:shadow-none relative"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             {/* Outer Sapphire Border Frame */}
-            <div className="w-full h-full min-h-[1008px] border-[3px] border-[#0284c7] p-6 flex flex-col justify-between box-border">
+            <div
+              className="w-full h-full min-h-[1008px] border-[3px] p-6 flex flex-col justify-between box-border"
+              style={{ borderColor: primaryColor }}
+            >
               <div>
                 {/* Header (Page 1) */}
                 {isFirstPage ? (
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-3">
                       <div>
-                        <h1 className="text-3xl font-extrabold text-zinc-900 tracking-tight">
+                        <h1 className="text-3xl font-extrabold tracking-tight">
                           {basics.fullName}
                         </h1>
                         {basics.headline && (
-                          <p className="text-sm font-semibold text-[#0284c7] mt-0.5 tracking-wide uppercase">
+                          <p className="text-sm font-semibold mt-0.5 tracking-wide uppercase" style={{ color: primaryColor }}>
                             {basics.headline}
                           </p>
                         )}
@@ -120,13 +125,17 @@ export function Sapphire({ data }: { data: ResumeData }) {
                         <img
                           src={basics.photoUrl}
                           alt={basics.fullName}
-                          className="w-16 h-16 rounded-full object-cover border-2 border-[#0284c7] shadow-sm shrink-0"
+                          className="w-16 h-16 rounded-full object-cover border-2 shadow-sm shrink-0"
+                          style={{ borderColor: primaryColor }}
                         />
                       )}
                     </div>
 
                     {/* Full-width Royal Blue Contact Banner */}
-                    <div className="bg-[#0284c7] text-white px-4 py-2.5 rounded flex flex-wrap items-center justify-between text-xs font-medium">
+                    <div
+                      className="text-white px-4 py-2.5 rounded flex flex-wrap items-center justify-between text-xs font-medium"
+                      style={{ backgroundColor: primaryColor }}
+                    >
                       <div className="flex items-center gap-1.5">
                         <span>✉</span>
                         <span>{basics.email}</span>
@@ -146,9 +155,9 @@ export function Sapphire({ data }: { data: ResumeData }) {
                     </div>
                   </div>
                 ) : (
-                  <div className="mb-4 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs text-zinc-500">
-                    <span className="font-semibold text-zinc-800">{basics.fullName}</span>
-                    <span className="text-[#0284c7] font-medium">Page {pageIdx + 1}</span>
+                  <div className="mb-4 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs opacity-70">
+                    <span className="font-semibold opacity-90">{basics.fullName}</span>
+                    <span className="font-medium" style={{ color: primaryColor }}>Page {pageIdx + 1}</span>
                   </div>
                 )}
 
@@ -160,11 +169,11 @@ export function Sapphire({ data }: { data: ResumeData }) {
                       if (item.type === 'summary') {
                         return (
                           <div key={idx} className="mb-2">
-                            <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                              <span className="w-2 h-2 bg-[#0284c7]" />
+                            <h2 className="text-xs font-bold uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                              <span className="w-2 h-2 shrink-0" style={{ backgroundColor: primaryColor }} />
                               Professional Summary
                             </h2>
-                            <p className="text-xs text-zinc-700 leading-relaxed text-justify">
+                            <p className="text-xs opacity-90 leading-relaxed text-justify">
                               {basics.summary}
                             </p>
                           </div>
@@ -176,26 +185,26 @@ export function Sapphire({ data }: { data: ResumeData }) {
                         return (
                           <div key={idx} className="flex flex-col gap-1">
                             {item.isFirst && (
-                              <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                <span className="w-2 h-2 bg-[#0284c7]" />
+                              <h2 className="text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                                <span className="w-2 h-2 shrink-0" style={{ backgroundColor: primaryColor }} />
                                 Work History
                               </h2>
                             )}
                             <div className="flex justify-between items-baseline">
-                              <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                              <span className="text-[11px] font-medium text-zinc-500 whitespace-nowrap">
+                              <h3 className="text-xs font-bold">{exp.position}</h3>
+                              <span className="text-[11px] font-medium opacity-60 whitespace-nowrap">
                                 {exp.startDate} – {exp.endDate}
                               </span>
                             </div>
-                            <div className="text-xs font-medium text-[#0284c7] mb-1">{exp.company}</div>
+                            <div className="text-xs font-medium mb-1" style={{ color: primaryColor }}>{exp.company}</div>
                             {exp.highlights && exp.highlights.length > 0 && (
                               <ul className="space-y-1">
                                 {exp.highlights.map((h, hIdx) => (
                                   <li
                                     key={hIdx}
-                                    className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                                    className="text-xs opacity-90 leading-relaxed flex items-start gap-2"
                                   >
-                                    <span className="w-1.5 h-1.5 bg-[#0284c7] mt-1 shrink-0" />
+                                    <span className="w-1.5 h-1.5 mt-1 shrink-0" style={{ backgroundColor: primaryColor }} />
                                     <span>{h}</span>
                                   </li>
                                 ))}
@@ -215,17 +224,17 @@ export function Sapphire({ data }: { data: ResumeData }) {
                         const sk = item.data
                         return (
                           <div key={idx} className="flex flex-col gap-1.5">
-                            <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 bg-[#0284c7]" />
+                            <h2 className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="w-2 h-2 shrink-0" style={{ backgroundColor: primaryColor }} />
                               {sk.category || 'Skills'}
                             </h2>
                             <ul className="space-y-1">
                               {sk.items.map((it, itIdx) => (
                                 <li
                                   key={itIdx}
-                                  className="text-xs text-zinc-700 flex items-center gap-1.5"
+                                  className="text-xs opacity-90 flex items-center gap-1.5"
                                 >
-                                  <span className="text-[#0284c7] font-bold">•</span>
+                                  <span className="font-bold" style={{ color: primaryColor }}>•</span>
                                   <span>{it}</span>
                                 </li>
                               ))}
@@ -237,15 +246,15 @@ export function Sapphire({ data }: { data: ResumeData }) {
                       if (item.type === 'education') {
                         return (
                           <div key={idx} className="flex flex-col gap-2">
-                            <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 bg-[#0284c7]" />
+                            <h2 className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="w-2 h-2 shrink-0" style={{ backgroundColor: primaryColor }} />
                               Education
                             </h2>
                             {education.map((edu) => (
                               <div key={edu.id} className="text-xs">
-                                <div className="font-bold text-zinc-900">{edu.degree}</div>
-                                <div className="text-[#0284c7] font-medium">{edu.institution}</div>
-                                <div className="text-[11px] text-zinc-500">{edu.endDate}</div>
+                                <div className="font-bold">{edu.degree}</div>
+                                <div className="font-medium" style={{ color: primaryColor }}>{edu.institution}</div>
+                                <div className="text-[11px] opacity-60">{edu.endDate}</div>
                               </div>
                             ))}
                           </div>
@@ -256,17 +265,17 @@ export function Sapphire({ data }: { data: ResumeData }) {
                         const sec = item.data
                         return (
                           <div key={idx} className="flex flex-col gap-1.5">
-                            <h2 className="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 bg-[#0284c7]" />
+                            <h2 className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="w-2 h-2 shrink-0" style={{ backgroundColor: primaryColor }} />
                               {sec.title}
                             </h2>
                             <ul className="space-y-1">
                               {sec.items.map((it, itIdx) => (
                                 <li
                                   key={itIdx}
-                                  className="text-xs text-zinc-700 flex items-start gap-1.5"
+                                  className="text-xs opacity-90 flex items-start gap-1.5"
                                 >
-                                  <span className="text-[#0284c7] font-bold mt-0.5">•</span>
+                                  <span className="font-bold mt-0.5" style={{ color: primaryColor }}>•</span>
                                   <span>{it}</span>
                                 </li>
                               ))}

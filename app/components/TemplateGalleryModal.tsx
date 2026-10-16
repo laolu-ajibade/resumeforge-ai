@@ -212,27 +212,27 @@ export function TemplateGalleryModal({
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 md:p-8 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 md:p-8 bg-[#152747]/60 backdrop-blur-xs animate-fadeIn font-display">
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden border border-zinc-200"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden border border-[#DFE6F0]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-zinc-50/50 shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#DFE6F0] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#FAF8FF] shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-                <h2 className="text-base sm:text-lg font-bold text-zinc-900">Choose Resume Template</h2>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2855D9] shrink-0" />
+                <h2 className="text-base sm:text-lg font-bold text-[#152747]">Choose Resume Template</h2>
               </div>
-              <p className="text-xs text-zinc-500 mt-0.5 hidden sm:block">
+              <p className="text-xs text-[#526176] mt-0.5 hidden sm:block">
                 Select a design from our global collection. Your resume data transfers automatically.
               </p>
             </div>
             {/* Close Button on Mobile */}
             <button
               onClick={onClose}
-              className="md:hidden w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-black text-sm font-semibold transition cursor-pointer shrink-0"
+              className="md:hidden w-8 h-8 rounded-full border border-[#DFE6F0] hover:bg-[#F0F4F9] flex items-center justify-center text-[#526176] hover:text-[#152747] text-sm font-semibold transition cursor-pointer shrink-0"
               title="Close modal (Esc)"
             >
               ✕
@@ -241,27 +241,27 @@ export function TemplateGalleryModal({
 
           <div className="flex items-center justify-between md:justify-end gap-3">
             {/* Filter buttons */}
-            <div className="flex bg-zinc-200/70 p-0.5 rounded-lg text-xs font-medium text-zinc-700 overflow-x-auto no-scrollbar max-w-full">
+            <div className="flex bg-[#E8EEF6] p-0.5 rounded-xl text-xs font-semibold text-[#526176] overflow-x-auto no-scrollbar max-w-full">
               <button
                 onClick={() => setFilter('all')}
-                className={`px-2.5 sm:px-3 py-1 rounded-md transition whitespace-nowrap ${
-                  filter === 'all' ? 'bg-white text-black shadow-xs font-semibold' : 'hover:text-black'
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
+                  filter === 'all' ? 'bg-[#152747] text-white shadow-xs font-bold' : 'hover:text-[#152747]'
                 }`}
               >
                 All ({TEMPLATES_CATALOG.length})
               </button>
               <button
                 onClick={() => setFilter('two-column')}
-                className={`px-2.5 sm:px-3 py-1 rounded-md transition whitespace-nowrap ${
-                  filter === 'two-column' ? 'bg-white text-black shadow-xs font-semibold' : 'hover:text-black'
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
+                  filter === 'two-column' ? 'bg-[#152747] text-white shadow-xs font-bold' : 'hover:text-[#152747]'
                 }`}
               >
                 Two-Column ({TEMPLATES_CATALOG.filter((t) => t.category === 'two-column').length})
               </button>
               <button
                 onClick={() => setFilter('single-column')}
-                className={`px-2.5 sm:px-3 py-1 rounded-md transition whitespace-nowrap ${
-                  filter === 'single-column' ? 'bg-white text-black shadow-xs font-semibold' : 'hover:text-black'
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
+                  filter === 'single-column' ? 'bg-[#152747] text-white shadow-xs font-bold' : 'hover:text-[#152747]'
                 }`}
               >
                 Single-Column ({TEMPLATES_CATALOG.filter((t) => t.category === 'single-column').length})
@@ -271,7 +271,7 @@ export function TemplateGalleryModal({
             {/* Close Button on Desktop */}
             <button
               onClick={onClose}
-              className="hidden md:flex w-8 h-8 rounded-full border border-zinc-200 hover:bg-zinc-100 items-center justify-center text-zinc-500 hover:text-black text-sm font-semibold transition cursor-pointer shrink-0"
+              className="hidden md:flex w-8 h-8 rounded-full border border-[#DFE6F0] hover:bg-[#F0F4F9] items-center justify-center text-[#526176] hover:text-[#152747] text-sm font-semibold transition cursor-pointer shrink-0"
               title="Close modal (Esc)"
             >
               ✕
@@ -280,7 +280,7 @@ export function TemplateGalleryModal({
         </div>
 
         {/* Templates Grid Container */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 no-scrollbar bg-zinc-100/50">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 no-scrollbar bg-[#F5F8FC]">
           {filteredTemplates.map((template) => {
             const isActive = currentTemplateId === template.id
 
@@ -291,14 +291,14 @@ export function TemplateGalleryModal({
                   onSelectTemplate(template.id)
                   onClose()
                 }}
-                className={`group cursor-pointer rounded-xl border bg-white p-3.5 transition-all duration-200 flex flex-col justify-between hover:shadow-lg ${
+                className={`group cursor-pointer rounded-2xl border bg-white p-4 transition-all duration-200 flex flex-col justify-between hover:shadow-lg ${
                   isActive
-                    ? 'border-blue-600 ring-2 ring-blue-500/30 shadow-md'
-                    : 'border-zinc-200 hover:border-zinc-400'
+                    ? 'border-[#2855D9] ring-2 ring-[#2855D9]/25 shadow-md'
+                    : 'border-[#DFE6F0] hover:border-[#B9C9FF]'
                 }`}
               >
                 {/* Visual Thumbnail Representation */}
-                <div className="w-full h-44 rounded-lg bg-[#FAFAFA] border border-zinc-200 overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                <div className="w-full h-44 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   {/* Miniature Layout Representation based on ID */}
                   {template.id === 'timeline' && (
                     <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden shadow-xs">
@@ -532,7 +532,7 @@ export function TemplateGalleryModal({
 
                   {/* Active Badge Overlay */}
                   {isActive && (
-                    <div className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1">
+                    <div className="absolute top-2.5 right-2.5 bg-[#2855D9] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1">
                       <span>✓</span> Active
                     </div>
                   )}
@@ -541,22 +541,22 @@ export function TemplateGalleryModal({
                 {/* Card Meta Details */}
                 <div className="mt-3 flex flex-col gap-1">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-zinc-900 group-hover:text-blue-600 transition">
+                    <h3 className="text-sm font-bold text-[#152747] group-hover:text-[#2855D9] transition">
                       {template.name}
                     </h3>
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8]">
                       {template.badge}
                     </span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 line-clamp-1">{template.subtitle}</p>
-                  <p className="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed mt-0.5">
+                  <p className="text-[11px] text-[#526176] line-clamp-1">{template.subtitle}</p>
+                  <p className="text-[11px] text-[#7A899E] line-clamp-2 leading-relaxed mt-0.5">
                     {template.description}
                   </p>
                 </div>
 
                 {/* Action Button */}
-                <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between">
-                  <span className="text-[10px] font-medium text-zinc-400 capitalize">
+                <div className="mt-3 pt-2.5 border-t border-[#DFE6F0] flex items-center justify-between">
+                  <span className="text-[10px] font-medium text-[#7A899E] capitalize">
                     {template.category.replace('-', ' ')}
                   </span>
                   <button
@@ -565,10 +565,10 @@ export function TemplateGalleryModal({
                       onSelectTemplate(template.id)
                       onClose()
                     }}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       isActive
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-zinc-100 hover:bg-black hover:text-white text-zinc-800'
+                        ? 'bg-[#2855D9] text-white shadow-xs'
+                        : 'bg-[#F0F4F9] hover:bg-[#152747] hover:text-white text-[#152747]'
                     }`}
                   >
                     {isActive ? 'Current' : 'Use Template'}
@@ -580,11 +580,11 @@ export function TemplateGalleryModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-zinc-200 bg-white flex items-center justify-between text-xs text-zinc-500">
+        <div className="px-6 py-3.5 border-t border-[#DFE6F0] bg-white flex items-center justify-between text-xs text-[#526176]">
           <span>Click any card to immediately apply to your resume</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-medium transition cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#2855D9] hover:bg-[#2148BC] text-white font-bold transition shadow-xs cursor-pointer"
           >
             Done
           </button>

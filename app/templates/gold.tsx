@@ -9,7 +9,9 @@ type PageItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Gold({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#b45309'
+  const textColor = meta?.textColor || '#18181b'
 
   const PAGE_CAPACITY = 820
   const pages: PageItem[][] = []
@@ -71,8 +73,8 @@ export function Gold({ data }: { data: ResumeData }) {
         return (
           <div
             key={pageIdx}
-            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 text-zinc-900 box-border shadow-md print:shadow-none relative flex flex-col justify-between"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 box-border shadow-md print:shadow-none relative flex flex-col justify-between"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             <div>
               {pageItems.map((item, idx) => {
@@ -83,18 +85,19 @@ export function Gold({ data }: { data: ResumeData }) {
                         <img
                           src={basics.photoUrl}
                           alt={basics.fullName}
-                          className="w-16 h-16 rounded-full object-cover border-2 border-[#b45309] mx-auto mb-2 shadow-xs shrink-0"
+                          className="w-16 h-16 rounded-full object-cover border-2 mx-auto mb-2 shadow-xs shrink-0"
+                          style={{ borderColor: primaryColor }}
                         />
                       )}
-                      <h1 className="text-3xl font-medium tracking-wide text-[#b45309] uppercase">
+                      <h1 className="text-3xl font-medium tracking-wide uppercase" style={{ color: primaryColor }}>
                         {basics.fullName}
                       </h1>
-                      <div className="w-full border-t border-[#b45309] my-2" />
-                      <p className="text-xs text-zinc-600 font-sans tracking-wide">
+                      <div className="w-full border-t my-2" style={{ borderColor: primaryColor }} />
+                      <p className="text-xs font-sans tracking-wide opacity-75">
                         {[basics.location, basics.phone, basics.email].filter(Boolean).join('  •  ')}
                       </p>
                       {basics.headline && (
-                        <p className="text-xs font-semibold text-zinc-800 uppercase tracking-wider mt-1 font-sans">
+                        <p className="text-xs font-semibold uppercase tracking-wider mt-1 font-sans opacity-90">
                           {basics.headline}
                         </p>
                       )}
@@ -105,10 +108,10 @@ export function Gold({ data }: { data: ResumeData }) {
                 if (item.type === 'summary') {
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-[#b45309] uppercase tracking-wider mb-1.5 pb-0.5 border-b border-[#fde68a]">
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-1.5 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}40` }}>
                         Professional Summary
                       </h2>
-                      <p className="text-xs text-zinc-700 leading-relaxed font-sans text-justify">
+                      <p className="text-xs leading-relaxed font-sans text-justify opacity-90">
                         {basics.summary}
                       </p>
                     </div>
@@ -120,25 +123,25 @@ export function Gold({ data }: { data: ResumeData }) {
                   return (
                     <div key={idx} className="mb-4">
                       {item.isFirstOnPage && (
-                        <h2 className="text-xs font-bold text-[#b45309] uppercase tracking-wider mb-2 pb-0.5 border-b border-[#fde68a]">
+                        <h2 className="text-xs font-bold uppercase tracking-wider mb-2 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}40` }}>
                           Work History
                         </h2>
                       )}
                       <div className="flex justify-between items-baseline">
-                        <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                        <span className="text-[11px] text-zinc-500 font-sans whitespace-nowrap">
+                        <h3 className="text-xs font-bold">{exp.position}</h3>
+                        <span className="text-[11px] font-sans whitespace-nowrap opacity-60">
                           {exp.startDate} – {exp.endDate}
                         </span>
                       </div>
-                      <div className="text-xs italic text-[#b45309] mb-1 font-medium">{exp.company}</div>
+                      <div className="text-xs italic mb-1 font-medium" style={{ color: primaryColor }}>{exp.company}</div>
                       {exp.highlights && exp.highlights.length > 0 && (
                         <ul className="space-y-1 font-sans">
                           {exp.highlights.map((h, hIdx) => (
                             <li
                               key={hIdx}
-                              className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                              className="text-xs leading-relaxed flex items-start gap-2 opacity-90"
                             >
-                              <span className="text-[#b45309] mt-0.5">•</span>
+                              <span className="mt-0.5" style={{ color: primaryColor }}>•</span>
                               <span>{h}</span>
                             </li>
                           ))}
@@ -151,13 +154,13 @@ export function Gold({ data }: { data: ResumeData }) {
                 if (item.type === 'skills') {
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-[#b45309] uppercase tracking-wider mb-2 pb-0.5 border-b border-[#fde68a]">
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-2 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}40` }}>
                         Skills
                       </h2>
                       <div className="grid grid-cols-2 gap-x-6 gap-y-2 font-sans">
                         {skills.map((sk, sIdx) => (
-                          <div key={sIdx} className="text-xs text-zinc-700">
-                            <span className="font-semibold text-zinc-900">{sk.category}: </span>
+                          <div key={sIdx} className="text-xs opacity-90">
+                            <span className="font-semibold">{sk.category}: </span>
                             <span>{sk.items.join(', ')}</span>
                           </div>
                         ))}
@@ -169,17 +172,17 @@ export function Gold({ data }: { data: ResumeData }) {
                 if (item.type === 'education') {
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-[#b45309] uppercase tracking-wider mb-2 pb-0.5 border-b border-[#fde68a]">
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-2 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}40` }}>
                         Education
                       </h2>
                       <div className="space-y-2 font-sans">
                         {education.map((edu) => (
                           <div key={edu.id} className="text-xs flex justify-between items-baseline">
                             <div>
-                              <span className="font-bold text-zinc-900">{edu.degree}</span>
-                              <span className="text-zinc-600"> — {edu.institution}</span>
+                              <span className="font-bold">{edu.degree}</span>
+                              <span className="opacity-75"> — {edu.institution}</span>
                             </div>
-                            <span className="text-[11px] text-zinc-400">{edu.endDate}</span>
+                            <span className="text-[11px] opacity-60">{edu.endDate}</span>
                           </div>
                         ))}
                       </div>
@@ -191,16 +194,16 @@ export function Gold({ data }: { data: ResumeData }) {
                   const sec = item.data
                   return (
                     <div key={idx} className="mb-5">
-                      <h2 className="text-xs font-bold text-[#b45309] uppercase tracking-wider mb-2 pb-0.5 border-b border-[#fde68a]">
+                      <h2 className="text-xs font-bold uppercase tracking-wider mb-2 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}40` }}>
                         {sec.title}
                       </h2>
                       <ul className="space-y-1 font-sans">
                         {sec.items.map((it, itIdx) => (
                           <li
                             key={itIdx}
-                            className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2"
+                            className="text-xs leading-relaxed flex items-start gap-2 opacity-90"
                           >
-                            <span className="text-[#b45309] mt-0.5">•</span>
+                            <span className="mt-0.5" style={{ color: primaryColor }}>•</span>
                             <span>{it}</span>
                           </li>
                         ))}
@@ -213,7 +216,7 @@ export function Gold({ data }: { data: ResumeData }) {
             </div>
 
             {/* Footer */}
-            <div className="pt-4 border-t border-zinc-100 flex justify-between items-center text-[10px] text-zinc-400 font-sans">
+            <div className="pt-4 border-t border-zinc-100 flex justify-between items-center text-[10px] opacity-50 font-sans">
               <span>{basics.email}</span>
               <span>Page {pageIdx + 1} of {pages.length}</span>
             </div>

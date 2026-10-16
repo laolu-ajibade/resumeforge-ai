@@ -9,7 +9,9 @@ type PageItem =
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
 export function Cupertino({ data }: { data: ResumeData }) {
-  const { basics, experience, education, skills, customSections } = data
+  const { basics, experience, education, skills, customSections, meta } = data
+  const primaryColor = meta?.primaryColor || meta?.accentColor || '#1d1d1f'
+  const textColor = meta?.textColor || '#1d1d1f'
 
   // Dynamic Page Packing Algorithm
   const PAGE_CAPACITY = 820 // safe printable content height in px
@@ -82,16 +84,16 @@ export function Cupertino({ data }: { data: ResumeData }) {
         return (
           <div
             key={pageIdx}
-            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 text-[#1d1d1f] font-sans text-sm box-border shadow-md print:shadow-none relative"
-            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 font-sans text-sm box-border shadow-md print:shadow-none relative"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             {pageItems.map((item, itemIdx) => {
               if (item.type === 'header') {
                 return (
                   <header key={itemIdx} className="mb-5 flex items-center justify-between">
                     <div>
-                      <h1 className="text-3xl font-bold tracking-tight text-black">{basics.fullName}</h1>
-                      <p className="text-zinc-500 mt-1.5 text-xs font-medium">
+                      <h1 className="text-3xl font-bold tracking-tight" style={{ color: primaryColor }}>{basics.fullName}</h1>
+                      <p className="opacity-70 mt-1.5 text-xs font-medium">
                         {[basics.headline, basics.email, basics.phone, basics.location]
                           .filter(Boolean)
                           .join(' • ')}
@@ -111,10 +113,10 @@ export function Cupertino({ data }: { data: ResumeData }) {
               if (item.type === 'summary') {
                 return (
                   <section key={itemIdx} className="mb-5 border-t border-zinc-200 pt-3.5">
-                    <h2 className="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2">
+                    <h2 className="text-xs font-semibold tracking-wider uppercase opacity-60 mb-2">
                       Summary
                     </h2>
-                    <p className="text-zinc-700 leading-relaxed text-[13px] text-justify">{basics.summary}</p>
+                    <p className="opacity-90 leading-relaxed text-[13px] text-justify">{basics.summary}</p>
                   </section>
                 )
               }
@@ -122,13 +124,13 @@ export function Cupertino({ data }: { data: ResumeData }) {
               if (item.type === 'skills') {
                 return (
                   <section key={itemIdx} className="mb-5 border-t border-zinc-200 pt-3.5">
-                    <h2 className="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2">
+                    <h2 className="text-xs font-semibold tracking-wider uppercase opacity-60 mb-2">
                       Skills
                     </h2>
-                    <div className="text-zinc-600 text-[13px] space-y-1">
+                    <div className="opacity-90 text-[13px] space-y-1">
                       {skills.map((s, idx) => (
                         <p key={idx}>
-                          <b className="text-black">{s.category}:</b> {s.items.join(', ')}
+                          <b className="font-semibold">{s.category}:</b> {s.items.join(', ')}
                         </p>
                       ))}
                     </div>
@@ -143,21 +145,21 @@ export function Cupertino({ data }: { data: ResumeData }) {
                 return (
                   <section key={itemIdx} className={showSectionHeader ? 'mb-4 border-t border-zinc-200 pt-3.5' : 'mb-4'}>
                     {showSectionHeader && (
-                      <h2 className="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-3">
+                      <h2 className="text-xs font-semibold tracking-wider uppercase opacity-60 mb-3">
                         Experience {pages.length > 1 && pageIdx > 0 ? '(Continued)' : ''}
                       </h2>
                     )}
                     <div>
-                      <div className="flex justify-between font-semibold text-black">
+                      <div className="flex justify-between font-semibold">
                         <span>
                           {exp.position} • {exp.company}
                         </span>
-                        <span className="text-xs font-normal text-zinc-500">
+                        <span className="text-xs font-normal opacity-70">
                           {exp.startDate} — {exp.endDate}
                         </span>
                       </div>
                       {exp.highlights?.length > 0 && (
-                        <ul className="list-disc ml-4 mt-1 text-zinc-600 text-[13px] space-y-1">
+                        <ul className="list-disc ml-4 mt-1 opacity-90 text-[13px] space-y-1">
                           {exp.highlights.map((h, hIdx) => (
                             <li key={hIdx}>{h}</li>
                           ))}
@@ -171,17 +173,17 @@ export function Cupertino({ data }: { data: ResumeData }) {
               if (item.type === 'education') {
                 return (
                   <section key={itemIdx} className="mb-5 border-t border-zinc-200 pt-3.5">
-                    <h2 className="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-3">
+                    <h2 className="text-xs font-semibold tracking-wider uppercase opacity-60 mb-3">
                       Education
                     </h2>
                     <div className="space-y-3">
                       {education.map((ed) => (
-                        <div key={ed.id || ed.institution} className="flex justify-between text-black">
+                        <div key={ed.id || ed.institution} className="flex justify-between">
                           <span>
                             <b>{ed.institution}</b>
                             {ed.degree ? `, ${ed.degree}` : ''}
                           </span>
-                          <span className="text-xs text-zinc-500">{ed.endDate}</span>
+                          <span className="text-xs opacity-70">{ed.endDate}</span>
                         </div>
                       ))}
                     </div>
@@ -193,13 +195,13 @@ export function Cupertino({ data }: { data: ResumeData }) {
                 const sec = item.data
                 return (
                   <section key={itemIdx} className="mb-5 border-t border-zinc-200 pt-3.5">
-                    <h2 className="text-xs font-semibold tracking-wider uppercase text-zinc-400 mb-2">
+                    <h2 className="text-xs font-semibold tracking-wider uppercase opacity-60 mb-2">
                       {sec.title}
                     </h2>
-                    <ul className="text-zinc-600 text-[13px] space-y-1">
+                    <ul className="opacity-90 text-[13px] space-y-1">
                       {sec.items.map((it, idx) => (
                         <li key={idx} className="flex items-start">
-                          <span className="text-zinc-400 mr-1.5">•</span>
+                          <span className="opacity-60 mr-1.5">•</span>
                           <span>{it}</span>
                         </li>
                       ))}

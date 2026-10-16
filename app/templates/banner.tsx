@@ -11,7 +11,8 @@ type SidebarItem =
 
 export function Banner({ data }: { data: ResumeData }) {
   const { basics, experience, education, skills, customSections, meta } = data
-  const bannerColor = meta.accentColor || '#1e293b'
+  const bannerColor = meta?.primaryColor || meta?.accentColor || '#1e293b'
+  const textColor = meta?.textColor || '#27272a'
 
   const MAIN_PAGE_CAPACITY = 760
   const SIDEBAR_PAGE_CAPACITY = 760
@@ -87,7 +88,7 @@ export function Banner({ data }: { data: ResumeData }) {
   const totalPages = Math.max(mainPages.length, sidebarPages.length, 1)
 
   return (
-    <div className="flex flex-col gap-8 print:gap-0 font-sans text-zinc-800">
+    <div className="flex flex-col gap-8 print:gap-0 font-sans">
       {Array.from({ length: totalPages }).map((_, pageIdx) => {
         const pageMain = mainPages[pageIdx] || []
         const pageSidebar = sidebarPages[pageIdx] || []
@@ -100,7 +101,8 @@ export function Banner({ data }: { data: ResumeData }) {
             className="resume-page w-[816px] min-h-[1056px] bg-white flex flex-col justify-between shadow-lg print:shadow-none box-border"
             style={{
               pageBreakAfter: isLastPage ? 'auto' : 'always',
-              breakAfter: isLastPage ? 'auto' : 'page'
+              breakAfter: isLastPage ? 'auto' : 'page',
+              color: textColor
             }}
           >
             <div>
@@ -210,14 +212,14 @@ export function Banner({ data }: { data: ResumeData }) {
                           <div className="flex flex-col gap-3 pt-1">
                             {education.map((edu) => (
                               <div key={edu.id} className="flex flex-col">
-                                <span className="text-xs font-bold text-zinc-900 leading-tight">
+                                <span className="text-xs font-bold leading-tight">
                                   {edu.degree}
                                 </span>
-                                <span className="text-[11px] text-zinc-600 mt-0.5">
+                                <span className="text-[11px] opacity-75 mt-0.5">
                                   {edu.institution}
                                 </span>
                                 {edu.endDate && (
-                                  <span className="text-[10px] text-zinc-400 font-medium">
+                                  <span className="text-[10px] opacity-60 font-medium">
                                     {edu.endDate}
                                   </span>
                                 )}
@@ -239,7 +241,7 @@ export function Banner({ data }: { data: ResumeData }) {
                           </h2>
                           <ul className="flex flex-col gap-1.5 pt-1">
                             {item.data.items.map((entry, eIdx) => (
-                              <li key={eIdx} className="text-[11px] text-zinc-600 flex items-start gap-1.5">
+                              <li key={eIdx} className="text-[11px] opacity-80 flex items-start gap-1.5">
                                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1 shrink-0" />
                                 <span>{entry}</span>
                               </li>
@@ -265,7 +267,7 @@ export function Banner({ data }: { data: ResumeData }) {
                           >
                             Professional Summary
                           </h2>
-                          <p className="text-xs text-zinc-700 leading-relaxed pt-1">
+                          <p className="text-xs opacity-90 leading-relaxed pt-1">
                             {basics.summary}
                           </p>
                         </div>
@@ -286,17 +288,17 @@ export function Banner({ data }: { data: ResumeData }) {
                           )}
                           <div className="flex items-baseline justify-between gap-2 mt-1">
                             <div>
-                              <h3 className="text-xs font-bold text-zinc-900">{exp.position}</h3>
-                              <p className="text-xs font-medium text-zinc-600">{exp.company}</p>
+                              <h3 className="text-xs font-bold">{exp.position}</h3>
+                              <p className="text-xs font-medium opacity-80">{exp.company}</p>
                             </div>
-                            <span className="text-[11px] text-zinc-500 font-medium shrink-0">
+                            <span className="text-[11px] opacity-70 font-medium shrink-0">
                               {exp.startDate} — {exp.endDate}
                             </span>
                           </div>
 
                           <ul className="flex flex-col gap-1.5 mt-1 pl-1">
                             {exp.highlights?.map((hl, hIdx) => (
-                              <li key={hIdx} className="text-xs text-zinc-700 leading-relaxed flex items-start gap-2">
+                              <li key={hIdx} className="text-xs opacity-85 leading-relaxed flex items-start gap-2">
                                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
                                 <span>{hl}</span>
                               </li>

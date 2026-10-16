@@ -96,31 +96,31 @@ export function SkillTranslator() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-[#ece7e5] p-4 sm:p-5 shadow-xs flex flex-col gap-4">
+    <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-4 font-display">
       {/* Header Tag */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#9d4300]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#2855D9]">
+            <span className="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse" />
             AI SKILL TRANSLATION
           </div>
         </div>
       </div>
 
-      <p className="text-xs text-[#584237] leading-relaxed">
+      <p className="text-xs text-[#526176] leading-relaxed">
         Type raw informal thoughts, casual jargon, or quick task notes. The AI translates it into an executive-grade, metrics-driven bullet point.
       </p>
 
       {/* Preset Chips */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-semibold text-[#8c7164]">Try informal examples:</span>
+        <span className="text-[11px] font-semibold text-[#7A899E]">Try informal examples:</span>
         <div className="flex flex-wrap gap-1.5">
           {PRESET_JARGON.map((sample, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setJargonInput(sample)}
-              className="text-[10px] bg-[#f8f3f0] hover:bg-[#f2edeb] border border-[#e0c0b1] px-2.5 py-1 rounded-md text-[#584237] hover:text-[#1d1b1a] transition cursor-pointer text-left truncate"
+              className="text-[10px] bg-[#F0F4F9] hover:bg-[#E8EEF6] border border-[#DFE6F0] px-2.5 py-1 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer text-left truncate"
             >
               &quot;{sample}&quot;
             </button>
@@ -130,7 +130,7 @@ export function SkillTranslator() {
 
       {/* Input */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-bold font-display text-[#1d1b1a]">
+        <label className="text-xs font-bold text-[#152747]">
           Raw Informal Jargon
         </label>
         <div className="relative">
@@ -145,16 +145,16 @@ export function SkillTranslator() {
               }
             }}
             placeholder="e.g. handled customer escalations, organized team onboarding..."
-            className="w-full bg-[#fdf8f6] border border-[#e0c0b1] rounded-xl px-3.5 py-2.5 text-xs text-[#1d1b1a] focus:bg-white focus:outline-none focus:border-[#FBB85A] focus:ring-2 focus:ring-[#FBB85A]/20 transition placeholder:text-[#8c7164]/60 pr-24"
+            className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3.5 py-2.5 text-xs text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition placeholder:text-[#7A899E] pr-28"
           />
           <button
             type="button"
             disabled={isLoading || !jargonInput.trim()}
             onClick={handleTranslate}
-            className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-3 rounded-lg text-xs font-bold font-display shadow-2xs transition disabled:opacity-50 cursor-pointer flex items-center gap-1 active:scale-98"
+            className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 rounded-lg text-xs font-bold shadow-2xs transition disabled:opacity-50 cursor-pointer flex items-center gap-1 active:scale-98"
           >
             {isLoading ? (
-              <div className="w-3.5 h-3.5 border-2 border-[#1d1b1a]/40 border-t-[#1d1b1a] rounded-full animate-spin" />
+              <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
             ) : (
               <span>Translate →</span>
             )}
@@ -163,24 +163,24 @@ export function SkillTranslator() {
       </div>
 
       {errorMessage && (
-        <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+        <div className="p-2.5 rounded-xl bg-[#FFEBE9] border border-[#BA1A1A]/30 text-[#93000A] text-xs font-medium">
           {errorMessage}
         </div>
       )}
 
       {/* Translated Result Card */}
       {translationResult && (
-        <div className="mt-1 rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-[#f0fdf4] flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-3 duration-300">
+        <div className="mt-1 rounded-2xl p-4 sm:p-5 border border-[#99E0D6] bg-[#DDF5F1] flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-3 duration-300">
           {/* Metadata Badges */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-display">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#0D9488] text-white">
               Recruiter-Ready
             </span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 font-display">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8]">
               Action Verb: {translationResult.actionVerb}
             </span>
             {translationResult.metricsAdded && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-display">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#FFF4DF] text-[#7C4510]">
                 Metrics Added ✓
               </span>
             )}
@@ -188,16 +188,16 @@ export function SkillTranslator() {
 
           {/* Original vs Translated Comparison */}
           <div className="flex flex-col gap-2">
-            <div className="text-[11px] text-[#8c7164] bg-[#f8f3f0] px-3 py-1.5 rounded-lg border border-[#ece7e5]">
-              <span className="font-semibold text-[#584237]">Original: </span>
+            <div className="text-[11px] text-[#526176] bg-white/70 px-3 py-1.5 rounded-lg border border-[#DFE6F0]">
+              <span className="font-semibold text-[#152747]">Original: </span>
               <span className="italic">&quot;{translationResult.original}&quot;</span>
             </div>
 
-            <div className="bg-white rounded-xl p-3 border border-emerald-300 shadow-2xs">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block mb-1 font-display">
+            <div className="bg-white rounded-xl p-3 border border-[#99E0D6] shadow-2xs">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0D9488] block mb-1">
                 High-Impact Translated Bullet
               </span>
-              <p className="text-xs font-medium text-emerald-950 leading-relaxed">
+              <p className="text-xs font-medium text-[#115E59] leading-relaxed">
                 &quot;{translationResult.translated}&quot;
               </p>
             </div>
@@ -205,25 +205,25 @@ export function SkillTranslator() {
 
           {/* Business Impact & Suggested Skills */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div className="bg-[#f8f3f0] p-2.5 rounded-xl border border-[#ece7e5]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c7164] block mb-0.5 font-display">
+            <div className="bg-white/80 p-2.5 rounded-xl border border-[#DFE6F0]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A899E] block mb-0.5">
                 Business Impact
               </span>
-              <span className="font-bold text-[#1d1b1a] text-xs">
+              <span className="font-bold text-[#152747] text-xs">
                 {translationResult.businessImpact}
               </span>
             </div>
 
-            <div className="bg-[#f8f3f0] p-2.5 rounded-xl border border-[#ece7e5]">
+            <div className="bg-white/80 p-2.5 rounded-xl border border-[#DFE6F0]">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#8c7164] font-display">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A899E]">
                   Identified Skills
                 </span>
                 <button
                   type="button"
                   disabled={skillsAdded}
                   onClick={handleAddSkills}
-                  className="text-[10px] font-bold text-emerald-700 hover:underline cursor-pointer disabled:opacity-50"
+                  className="text-[10px] font-bold text-[#0D9488] hover:underline cursor-pointer disabled:opacity-50"
                 >
                   {skillsAdded ? 'Added ✓' : '+ Add to Resume'}
                 </button>
@@ -232,7 +232,7 @@ export function SkillTranslator() {
                 {translationResult.suggestedSkills.map((sk, i) => (
                   <span
                     key={i}
-                    className="text-[10px] font-medium bg-white px-1.5 py-0.5 rounded border border-[#e0c0b1] text-[#1d1b1a]"
+                    className="text-[10px] font-medium bg-[#F5F8FC] px-1.5 py-0.5 rounded border border-[#DFE6F0] text-[#152747]"
                   >
                     {sk}
                   </span>
@@ -242,11 +242,11 @@ export function SkillTranslator() {
           </div>
 
           {/* Actions */}
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-[#f2edeb]">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-[#99E0D6]/60">
             <button
               type="button"
               onClick={handleCopy}
-              className="px-3 py-1.5 rounded-lg border border-[#e0c0b1] bg-white hover:bg-[#f8f3f0] text-xs font-semibold font-display text-[#1d1b1a] transition cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-[#DFE6F0] bg-white hover:bg-[#F0F4F9] text-xs font-semibold text-[#152747] transition cursor-pointer"
             >
               {copied ? 'Copied ✓' : 'Copy'}
             </button>
@@ -254,7 +254,7 @@ export function SkillTranslator() {
               type="button"
               disabled={addedToExperience}
               onClick={handleAddToExperience}
-              className="px-3.5 py-1.5 rounded-lg bg-[#FBB85A] hover:bg-[#f5a638] text-xs font-bold font-display text-[#1d1b1a] shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1"
+              className="px-3.5 py-1.5 rounded-lg bg-[#2855D9] hover:bg-[#2148BC] text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1"
             >
               <span>{addedToExperience ? 'Added to Resume ✓' : 'Add to Experience (+15 XP)'}</span>
             </button>

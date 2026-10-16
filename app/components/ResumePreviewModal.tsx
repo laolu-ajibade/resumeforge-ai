@@ -124,7 +124,7 @@ export function ResumePreviewModal({
           <button
             onClick={onExport}
             disabled={isExporting}
-            className="bg-[#FBB85A] hover:bg-[#f5a638] text-[#1d1b1a] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer font-display"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />

@@ -2,7 +2,8 @@ import { ResumeData } from '../types'
 
 export function Timeline({ data }: { data: ResumeData }) {
   const { basics, experience, education, skills, customSections, meta } = data
-  const sidebarColor = meta?.sidebarColor || '#384950'
+  const sidebarColor = meta?.primaryColor || meta?.sidebarColor || meta?.accentColor || '#384950'
+  const textColor = meta?.textColor || '#1e293b'
 
   // Extract initials for the avatar badge (e.g. "Akinola Olawale Hammed" -> "AO")
   const initials = basics.fullName
@@ -101,37 +102,37 @@ export function Timeline({ data }: { data: ResumeData }) {
         </div>
 
         {/* Right Main Column */}
-        <div className="flex-1 p-8 pl-9 flex flex-col text-slate-800">
+        <div className="flex-1 p-8 pl-9 flex flex-col" style={{ color: textColor }}>
           {/* Header */}
           <div className="mb-5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-wide text-slate-900 uppercase leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-wide uppercase leading-tight">
               {basics.fullName}
             </h1>
             {basics.headline && (
-              <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase mt-0.5">
+              <p className="text-xs font-semibold tracking-wider opacity-70 uppercase mt-0.5">
                 {basics.headline}
               </p>
             )}
 
             {/* Contact details */}
             {(basics.phone || basics.email || basics.location) && (
-              <div className="flex flex-col gap-1 mt-2.5 text-xs text-slate-600 font-medium border-b border-slate-200 pb-3">
+              <div className="flex flex-col gap-1 mt-2.5 text-xs opacity-80 font-medium border-b border-slate-200 pb-3">
                 <div className="flex flex-wrap items-center gap-4">
                   {basics.phone && (
                     <span className="flex items-center gap-1.5">
-                      <span className="text-slate-400">📞</span>
+                      <span className="opacity-60">📞</span>
                       <span>{basics.phone}</span>
                     </span>
                   )}
                   {basics.email && (
                     <span className="flex items-center gap-1.5">
-                      <span className="text-slate-400">✉</span>
+                      <span className="opacity-60">✉</span>
                       <span>{basics.email}</span>
                     </span>
                   )}
                 </div>
                 {basics.location && (
-                  <div className="text-slate-600 text-[11px] font-medium tracking-wide uppercase mt-0.5">
+                  <div className="text-[11px] font-medium tracking-wide uppercase mt-0.5 opacity-80">
                     {basics.location}
                   </div>
                 )}
@@ -142,10 +143,10 @@ export function Timeline({ data }: { data: ResumeData }) {
           {/* Professional Summary */}
           {basics.summary && (
             <div className="mb-6">
-              <h2 className="text-xs font-bold tracking-widest uppercase text-slate-700 border-b border-slate-200 pb-1 mb-2">
+              <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-2">
                 Summary
               </h2>
-              <p className="text-[12.5px] text-slate-600 leading-relaxed text-justify">
+              <p className="text-[12.5px] opacity-85 leading-relaxed text-justify">
                 {basics.summary}
               </p>
             </div>
@@ -154,7 +155,7 @@ export function Timeline({ data }: { data: ResumeData }) {
           {/* Experience (Timeline Style) */}
           {page1Exp.length > 0 && (
             <div>
-              <h2 className="text-xs font-bold tracking-widest uppercase text-slate-700 border-b border-slate-200 pb-1 mb-4">
+              <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                 Experience
               </h2>
               <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
@@ -164,18 +165,18 @@ export function Timeline({ data }: { data: ResumeData }) {
                     <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
 
                     <div className="flex justify-between items-baseline mb-0.5">
-                      <h3 className="font-bold text-[13.5px] text-slate-900">{exp.position}</h3>
-                      <span className="text-xs font-semibold text-slate-500">
+                      <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
+                      <span className="text-xs font-semibold opacity-70">
                         {exp.startDate} – {exp.endDate}
                       </span>
                     </div>
 
                     {exp.company && (
-                      <div className="text-xs font-medium text-slate-600 mb-1.5">{exp.company}</div>
+                      <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
                     )}
 
                     {exp.highlights?.length > 0 && (
-                      <ul className="list-disc ml-4 space-y-1 text-slate-600 text-[12px] leading-relaxed">
+                      <ul className="list-disc ml-4 space-y-1 opacity-85 text-[12px] leading-relaxed">
                         {exp.highlights.map((h, idx) => (
                           <li key={idx}>{h}</li>
                         ))}
@@ -190,7 +191,7 @@ export function Timeline({ data }: { data: ResumeData }) {
           {/* If NOT multi-page, show Education directly here */}
           {!isMultiPage && education.length > 0 && (
             <div className="mt-6">
-              <h2 className="text-xs font-bold tracking-widest uppercase text-slate-700 border-b border-slate-200 pb-1 mb-4">
+              <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                 Education
               </h2>
               <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-4">
@@ -198,10 +199,10 @@ export function Timeline({ data }: { data: ResumeData }) {
                   <div key={edu.id || edu.institution} className="relative">
                     <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
                     <div className="flex justify-between items-baseline">
-                      <h3 className="font-bold text-[13px] text-slate-900">{edu.degree}</h3>
-                      <span className="text-xs font-semibold text-slate-500">{edu.endDate}</span>
+                      <h3 className="font-bold text-[13px]">{edu.degree}</h3>
+                      <span className="text-xs font-semibold opacity-70">{edu.endDate}</span>
                     </div>
-                    <div className="text-xs text-slate-600">{edu.institution}</div>
+                    <div className="text-xs opacity-80">{edu.institution}</div>
                   </div>
                 ))}
               </div>
@@ -223,11 +224,11 @@ export function Timeline({ data }: { data: ResumeData }) {
           />
 
           {/* Right Main Column for Page 2 */}
-          <div className="flex-1 p-8 pl-9 flex flex-col text-slate-800">
+          <div className="flex-1 p-8 pl-9 flex flex-col" style={{ color: textColor }}>
             {/* Experience (Continued on Page 2 if applicable) */}
             {page2Exp.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-xs font-bold tracking-widest uppercase text-slate-700 border-b border-slate-200 pb-1 mb-4">
+                <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                   Experience (Continued)
                 </h2>
                 <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
@@ -235,16 +236,16 @@ export function Timeline({ data }: { data: ResumeData }) {
                     <div key={exp.id || `${exp.company}-${exp.position}`} className="relative group">
                       <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
                       <div className="flex justify-between items-baseline mb-0.5">
-                        <h3 className="font-bold text-[13.5px] text-slate-900">{exp.position}</h3>
-                        <span className="text-xs font-semibold text-slate-500">
+                        <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
+                        <span className="text-xs font-semibold opacity-70">
                           {exp.startDate} – {exp.endDate}
                         </span>
                       </div>
                       {exp.company && (
-                        <div className="text-xs font-medium text-slate-600 mb-1.5">{exp.company}</div>
+                        <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
                       )}
                       {exp.highlights?.length > 0 && (
-                        <ul className="list-disc ml-4 space-y-1 text-slate-600 text-[12px] leading-relaxed">
+                        <ul className="list-disc ml-4 space-y-1 opacity-85 text-[12px] leading-relaxed">
                           {exp.highlights.map((h, idx) => (
                             <li key={idx}>{h}</li>
                           ))}
@@ -259,7 +260,7 @@ export function Timeline({ data }: { data: ResumeData }) {
             {/* Education (Timeline Style) */}
             {education.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-xs font-bold tracking-widest uppercase text-slate-700 border-b border-slate-200 pb-1 mb-4">
+                <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                   Education
                 </h2>
                 <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
@@ -267,10 +268,10 @@ export function Timeline({ data }: { data: ResumeData }) {
                     <div key={edu.id || edu.institution} className="relative">
                       <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
                       <div className="flex justify-between items-baseline mb-0.5">
-                        <h3 className="font-bold text-[13.5px] text-slate-900">{edu.degree}</h3>
-                        <span className="text-xs font-semibold text-slate-500">{edu.endDate}</span>
+                        <h3 className="font-bold text-[13.5px]">{edu.degree}</h3>
+                        <span className="text-xs font-semibold opacity-70">{edu.endDate}</span>
                       </div>
-                      <div className="text-xs font-medium text-slate-600">{edu.institution}</div>
+                      <div className="text-xs font-medium opacity-80">{edu.institution}</div>
                     </div>
                   ))}
                 </div>
@@ -282,14 +283,14 @@ export function Timeline({ data }: { data: ResumeData }) {
               <div className="space-y-6">
                 {mainCustomSections.map((sec, i) => (
                   <div key={i}>
-                    <h2 className="text-xs font-bold tracking-widest uppercase text-slate-700 border-b border-slate-200 pb-1 mb-4">
+                    <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                       {sec.title}
                     </h2>
                     <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-4">
                       {sec.items.map((item, j) => (
                         <div key={j} className="relative">
                           <div className="absolute -left-[27px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
-                          <div className="text-[12.5px] text-slate-700 leading-relaxed">
+                          <div className="text-[12.5px] opacity-90 leading-relaxed">
                             {item}
                           </div>
                         </div>
