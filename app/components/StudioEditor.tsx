@@ -149,7 +149,15 @@ export function StudioEditor() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
-  const [zoomScale, setZoomScale] = useState<number>(100)
+  const [zoomScale, setZoomScale] = useState<number>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth > 0) {
+      const width = window.innerWidth
+      const padding = width < 640 ? 20 : width < 1024 ? 36 : 48
+      const availableWidth = Math.max(width - (width < 1024 ? padding : padding + 628), 200)
+      return Math.max(Math.min(Math.round((availableWidth / 816) * 100), 100), 25)
+    }
+    return 100
+  })
   const [resumeHeight, setResumeHeight] = useState<number>(1056)
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false)
   const templateDropdownRef = useRef<HTMLDivElement>(null)
@@ -211,33 +219,33 @@ export function StudioEditor() {
   // Auto-fit preview zoom scale based on viewport width
   const autoFitPreview = () => {
     const pane = document.getElementById('preview-pane')
-    if (pane && pane.clientWidth > 0) {
-      const padding = pane.clientWidth < 640 ? 16 : pane.clientWidth < 1024 ? 32 : 48
-      const availableWidth = Math.max(pane.clientWidth - padding, 200)
-      const fit = Math.min(Math.round((availableWidth / 816) * 100), 100)
-      setZoomScale(Math.max(fit, 25))
-    }
+    const width = (pane && pane.clientWidth > 0)
+      ? pane.clientWidth
+      : (typeof window !== 'undefined' ? window.innerWidth : 816)
+
+    const isSmall = width < 640
+    const isMedium = width < 1024
+    const padding = isSmall ? 20 : isMedium ? 36 : 48
+    const availableWidth = Math.max(width - padding, 200)
+    const fit = Math.min(Math.round((availableWidth / 816) * 100), 100)
+    setZoomScale(Math.max(fit, 25))
   }
 
   // Auto-fit preview zoom scale on viewport resize, device orientation change, or tab switch
   useEffect(() => {
-    const pane = document.getElementById('preview-pane')
-    if (!pane) return
+    if (!mounted) return
 
     const updateFit = () => {
-      if (pane.clientWidth > 0) {
-        const padding = pane.clientWidth < 640 ? 16 : pane.clientWidth < 1024 ? 32 : 48
-        const availableWidth = Math.max(pane.clientWidth - padding, 200)
-        const fit = Math.min(Math.round((availableWidth / 816) * 100), 100)
-        setZoomScale(Math.max(fit, 25))
-      }
+      autoFitPreview()
     }
 
     updateFit()
-    const timer = setTimeout(updateFit, 60)
+    const timer = setTimeout(updateFit, 50)
+    const timer2 = setTimeout(updateFit, 200)
 
+    const pane = document.getElementById('preview-pane')
     let ro: ResizeObserver | null = null
-    if (typeof ResizeObserver !== 'undefined') {
+    if (pane && typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => {
         updateFit()
       })
@@ -249,11 +257,12 @@ export function StudioEditor() {
 
     return () => {
       clearTimeout(timer)
+      clearTimeout(timer2)
       if (ro) ro.disconnect()
       window.removeEventListener('resize', updateFit)
       window.removeEventListener('orientationchange', updateFit)
     }
-  }, [mobileTab, isEditorCollapsed])
+  }, [mounted, mobileTab, isEditorCollapsed])
 
 
   function handleSelectTab(tab: TabType) {
@@ -1122,7 +1131,7 @@ export function StudioEditor() {
       </header>
 
       {/* Main Workspace Body */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 flex min-w-0 overflow-hidden relative">
         {/* Leftmost Sub-Column: Category Navigation Strip (Hidden on mobile < md) */}
         <aside
           className={`${
@@ -3253,7 +3262,7 @@ export function StudioEditor() {
           id="preview-pane"
           className={`${
             isSidebarOpen ? "hidden lg:flex" : "flex"
-          } flex-1 overflow-auto bg-[#F5F8FC] p-2 sm:p-6 lg:p-8 pb-24 lg:pb-8 flex flex-col items-center justify-start relative no-scrollbar select-none w-full`}
+          } flex-1 min-w-0 overflow-auto bg-[#F5F8FC] p-2 sm:p-6 lg:p-8 pb-24 lg:pb-8 flex flex-col items-center justify-start relative no-scrollbar select-none w-full`}
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {/* Top Floating Controls Bar */}
