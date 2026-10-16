@@ -1,5 +1,11 @@
 import { ResumeData } from '../types'
 
+type MainSectionItem =
+  | { type: 'summary' }
+  | { type: 'experience'; data: ResumeData['experience'][0] }
+  | { type: 'education' }
+  | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
+
 export function Timeline({ data }: { data: ResumeData }) {
   const { basics, experience, education, skills, customSections, meta } = data
   const sidebarColor = meta?.primaryColor || meta?.sidebarColor || meta?.accentColor || '#384950'
@@ -26,283 +32,291 @@ export function Timeline({ data }: { data: ResumeData }) {
     return !t.includes('language') && !t.includes('reference')
   })
 
-  // Determine if this is a multi-page resume (more than 1 experience + education, or long summary)
-  const isMultiPage = experience.length >= 2 && (education.length > 0 || mainCustomSections.length > 0)
-  const page1Exp = isMultiPage && experience.length > 2 ? experience.slice(0, 2) : experience
-  const page2Exp = isMultiPage && experience.length > 2 ? experience.slice(2) : []
+  // Dynamic capacity packing for Right Main Column
+  // Letter page height: 1056px, printable safe height: ~820px
+  const PAGE_CAPACITY = 820
+  const mainPages: MainSectionItem[][] = []
+  let currentMain: MainSectionItem[] = []
+  let currentMainHeight = 135 // Page 1 header + contact height
+
+  // 1. Summary
+  if (basics.summary) {
+    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
+    currentMain.push({ type: 'summary' })
+    currentMainHeight += sumH
+  }
+
+  // 2. Experience items
+  experience.forEach((exp) => {
+    const isFirstExpOnThisPage = !currentMain.some((i) => i.type === 'experience')
+    const expH = (isFirstExpOnThisPage ? 35 : 0) + 50 + (exp.highlights?.length || 0) * 22 + 15
+    if (currentMainHeight + expH > PAGE_CAPACITY && currentMain.length > 0) {
+      mainPages.push(currentMain)
+      currentMain = []
+      currentMainHeight = 0 // page 2+ starts at 0
+    }
+    currentMain.push({ type: 'experience', data: exp })
+    currentMainHeight += (currentMain.filter((i) => i.type === 'experience').length === 1 ? 35 : 0) + 50 + (exp.highlights?.length || 0) * 22 + 15
+  })
+
+  // 3. Education block
+  if (education && education.length > 0) {
+    const eduH = 40 + education.length * 42
+    if (currentMainHeight + eduH > PAGE_CAPACITY && currentMain.length > 0) {
+      mainPages.push(currentMain)
+      currentMain = []
+      currentMainHeight = 0
+    }
+    currentMain.push({ type: 'education' })
+    currentMainHeight += eduH
+  }
+
+  // 4. Main custom sections
+  mainCustomSections.forEach((sec) => {
+    const secH = 35 + sec.items.length * 24 + 10
+    if (currentMainHeight + secH > PAGE_CAPACITY && currentMain.length > 0) {
+      mainPages.push(currentMain)
+      currentMain = []
+      currentMainHeight = 0
+    }
+    currentMain.push({ type: 'customSection', data: sec })
+    currentMainHeight += secH
+  })
+
+  if (currentMain.length > 0) {
+    mainPages.push(currentMain)
+  }
+
+  const totalPages = Math.max(mainPages.length, 1)
 
   return (
     <div className="flex flex-col gap-8 print:gap-0">
-      {/* ================= PAGE 1 ================= */}
-      <div
-        className="resume-page w-[816px] min-h-[1056px] bg-white flex shadow-md print:shadow-none box-border relative overflow-hidden"
-        style={{ breakAfter: isMultiPage ? 'page' : 'auto' }}
-      >
-        {/* Left Dark Sidebar */}
-        <div
-          className="w-[250px] shrink-0 p-8 flex flex-col gap-6 text-white"
-          style={{ backgroundColor: sidebarColor }}
-        >
-          {/* Circular Photo / Monogram Badge */}
-          <div className="flex justify-center pt-2">
-            {basics.photoUrl ? (
-              <img
-                src={basics.photoUrl}
-                alt={basics.fullName}
-                className="w-24 h-24 rounded-full border-2 border-white/40 object-cover shadow-inner"
-              />
-            ) : (
-              <div className="w-24 h-24 rounded-full border-2 border-white/30 flex items-center justify-center text-3xl font-light tracking-wider bg-white/10 text-white shadow-inner">
-                {initials}
-              </div>
-            )}
-          </div>
+      {mainPages.map((pageItems, pageIdx) => {
+        const isFirstPage = pageIdx === 0
+        const isLastPage = pageIdx === totalPages - 1
 
-          {/* Skills */}
-          {skills && skills.length > 0 && (
-            <div className="mt-2">
-              <h2 className="text-xs font-bold tracking-widest uppercase text-white/90 border-b border-white/20 pb-1.5 mb-3">
-                Skills
-              </h2>
-              <div className="space-y-3">
-                {skills.map((cat, i) => (
-                  <div key={i}>
-                    {skills.length > 1 && (
-                      <div className="text-[11px] font-semibold text-white/70 uppercase tracking-wider mb-1">
-                        {cat.category}
+        const hasSummary = pageItems.some((i) => i.type === 'summary')
+        const expItemsOnPage = pageItems.filter(
+          (i): i is { type: 'experience'; data: ResumeData['experience'][0] } => i.type === 'experience'
+        )
+        const hasEducation = pageItems.some((i) => i.type === 'education')
+        const customSecsOnPage = pageItems.filter(
+          (i): i is { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] } =>
+            i.type === 'customSection'
+        )
+
+        return (
+          <div
+            key={pageIdx}
+            className="resume-page w-[816px] min-h-[1056px] bg-white flex shadow-md print:shadow-none box-border relative overflow-hidden"
+            style={{ breakAfter: isLastPage ? 'auto' : 'page' }}
+          >
+            {/* Left Dark Sidebar */}
+            <div
+              className="w-[250px] shrink-0 p-8 flex flex-col gap-6 text-white"
+              style={{ backgroundColor: sidebarColor }}
+            >
+              {isFirstPage ? (
+                <>
+                  {/* Circular Photo / Monogram Badge */}
+                  <div className="flex justify-center pt-2">
+                    {basics.photoUrl ? (
+                      <img
+                        src={basics.photoUrl}
+                        alt={basics.fullName}
+                        className="w-24 h-24 rounded-full border-2 border-white/40 object-cover shadow-inner"
+                      />
+                    ) : (
+                      <div className="w-24 h-24 rounded-full border-2 border-white/30 flex items-center justify-center text-3xl font-light tracking-wider bg-white/10 text-white shadow-inner">
+                        {initials}
                       </div>
                     )}
-                    <ul className="text-slate-200 text-[12.5px] leading-relaxed space-y-1">
-                      {cat.items.map((item, j) => (
-                        <li key={j} className="flex items-start">
-                          <span className="text-white/40 mr-1.5">•</span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* Sidebar Custom Sections (Languages, References) */}
-          {sidebarCustomSections.map((sec, i) => (
-            <div key={i} className="mt-1">
-              <h2 className="text-xs font-bold tracking-widest uppercase text-white/90 border-b border-white/20 pb-1.5 mb-2">
-                {sec.title}
-              </h2>
-              <ul className="text-slate-200 text-[12.5px] leading-relaxed space-y-1">
-                {sec.items.map((item, j) => (
-                  <li key={j}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Right Main Column */}
-        <div className="flex-1 p-8 pl-9 flex flex-col" style={{ color: textColor }}>
-          {/* Header */}
-          <div className="mb-5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-wide uppercase leading-tight">
-              {basics.fullName}
-            </h1>
-            {basics.headline && (
-              <p className="text-xs font-semibold tracking-wider opacity-70 uppercase mt-0.5">
-                {basics.headline}
-              </p>
-            )}
-
-            {/* Contact details */}
-            {(basics.phone || basics.email || basics.location) && (
-              <div className="flex flex-col gap-1 mt-2.5 text-xs opacity-80 font-medium border-b border-slate-200 pb-3">
-                <div className="flex flex-wrap items-center gap-4">
-                  {basics.phone && (
-                    <span className="flex items-center gap-1.5">
-                      <span className="opacity-60">📞</span>
-                      <span>{basics.phone}</span>
-                    </span>
-                  )}
-                  {basics.email && (
-                    <span className="flex items-center gap-1.5">
-                      <span className="opacity-60">✉</span>
-                      <span>{basics.email}</span>
-                    </span>
-                  )}
-                </div>
-                {basics.location && (
-                  <div className="text-[11px] font-medium tracking-wide uppercase mt-0.5 opacity-80">
-                    {basics.location}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Professional Summary */}
-          {basics.summary && (
-            <div className="mb-6">
-              <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-2">
-                Summary
-              </h2>
-              <p className="text-[12.5px] opacity-85 leading-relaxed text-justify">
-                {basics.summary}
-              </p>
-            </div>
-          )}
-
-          {/* Experience (Timeline Style) */}
-          {page1Exp.length > 0 && (
-            <div>
-              <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
-                Experience
-              </h2>
-              <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
-                {page1Exp.map((exp) => (
-                  <div key={exp.id || `${exp.company}-${exp.position}`} className="relative group">
-                    {/* Timeline Node Circle */}
-                    <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
-
-                    <div className="flex justify-between items-baseline mb-0.5">
-                      <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
-                      <span className="text-xs font-semibold opacity-70">
-                        {exp.startDate} – {exp.endDate}
-                      </span>
+                  {/* Skills Section with Generous Category Spacing */}
+                  {skills && skills.length > 0 && (
+                    <div className="mt-2">
+                      <h2 className="text-xs font-bold tracking-widest uppercase text-white/90 border-b border-white/20 pb-1.5 mb-4">
+                        Skills
+                      </h2>
+                      <div className="space-y-6">
+                        {skills.map((cat, i) => (
+                          <div key={i} className="flex flex-col gap-2">
+                            {skills.length > 1 && (
+                              <div className="text-[11.5px] font-bold text-white/85 uppercase tracking-wider pb-1 border-b border-white/10">
+                                {cat.category}
+                              </div>
+                            )}
+                            <ul className="text-slate-200 text-[12.5px] leading-relaxed space-y-1.5">
+                              {cat.items.map((item, j) => (
+                                <li key={j} className="flex items-start">
+                                  <span className="text-white/40 mr-2 text-[10px] select-none">•</span>
+                                  <span className="leading-snug">{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
                     </div>
+                  )}
 
-                    {exp.company && (
-                      <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
-                    )}
-
-                    {exp.highlights?.length > 0 && (
-                      <ul className="list-disc ml-4 space-y-1 opacity-85 text-[12px] leading-relaxed">
-                        {exp.highlights.map((h, idx) => (
-                          <li key={idx}>{h}</li>
+                  {/* Sidebar Custom Sections (Languages, References) */}
+                  {sidebarCustomSections.map((sec, i) => (
+                    <div key={i} className="mt-2">
+                      <h2 className="text-xs font-bold tracking-widest uppercase text-white/90 border-b border-white/20 pb-1.5 mb-3">
+                        {sec.title}
+                      </h2>
+                      <ul className="text-slate-200 text-[12.5px] leading-relaxed space-y-1.5">
+                        {sec.items.map((item, j) => (
+                          <li key={j} className="flex items-start">
+                            <span className="text-white/40 mr-2 text-[10px] select-none">•</span>
+                            <span className="leading-snug">{item}</span>
+                          </li>
                         ))}
                       </ul>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* If NOT multi-page, show Education directly here */}
-          {!isMultiPage && education.length > 0 && (
-            <div className="mt-6">
-              <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
-                Education
-              </h2>
-              <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-4">
-                {education.map((edu) => (
-                  <div key={edu.id || edu.institution} className="relative">
-                    <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
-                    <div className="flex justify-between items-baseline">
-                      <h3 className="font-bold text-[13px]">{edu.degree}</h3>
-                      <span className="text-xs font-semibold opacity-70">{edu.endDate}</span>
-                    </div>
-                    <div className="text-xs opacity-80">{edu.institution}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ================= PAGE 2 (If multi-page) ================= */}
-      {isMultiPage && (
-        <div
-          className="resume-page w-[816px] min-h-[1056px] bg-white flex shadow-md print:shadow-none box-border relative overflow-hidden"
-          style={{ breakAfter: 'auto' }}
-        >
-          {/* Continued Left Dark Sidebar for visual balance */}
-          <div
-            className="w-[250px] shrink-0 p-8 flex flex-col gap-6 text-white"
-            style={{ backgroundColor: sidebarColor }}
-          />
-
-          {/* Right Main Column for Page 2 */}
-          <div className="flex-1 p-8 pl-9 flex flex-col" style={{ color: textColor }}>
-            {/* Experience (Continued on Page 2 if applicable) */}
-            {page2Exp.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
-                  Experience (Continued)
-                </h2>
-                <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
-                  {page2Exp.map((exp) => (
-                    <div key={exp.id || `${exp.company}-${exp.position}`} className="relative group">
-                      <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
-                      <div className="flex justify-between items-baseline mb-0.5">
-                        <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
-                        <span className="text-xs font-semibold opacity-70">
-                          {exp.startDate} – {exp.endDate}
-                        </span>
-                      </div>
-                      {exp.company && (
-                        <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
-                      )}
-                      {exp.highlights?.length > 0 && (
-                        <ul className="list-disc ml-4 space-y-1 opacity-85 text-[12px] leading-relaxed">
-                          {exp.highlights.map((h, idx) => (
-                            <li key={idx}>{h}</li>
-                          ))}
-                        </ul>
-                      )}
                     </div>
                   ))}
-                </div>
-              </div>
-            )}
+                </>
+              ) : null}
+            </div>
 
-            {/* Education (Timeline Style) */}
-            {education.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
-                  Education
-                </h2>
-                <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
-                  {education.map((edu) => (
-                    <div key={edu.id || edu.institution} className="relative">
-                      <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
-                      <div className="flex justify-between items-baseline mb-0.5">
-                        <h3 className="font-bold text-[13.5px]">{edu.degree}</h3>
-                        <span className="text-xs font-semibold opacity-70">{edu.endDate}</span>
+            {/* Right Main Column */}
+            <div className="flex-1 p-8 pl-9 flex flex-col" style={{ color: textColor }}>
+              {/* Header (First page only) */}
+              {isFirstPage && (
+                <div className="mb-5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-wide uppercase leading-tight">
+                    {basics.fullName}
+                  </h1>
+                  {basics.headline && (
+                    <p className="text-xs font-semibold tracking-wider opacity-70 uppercase mt-0.5">
+                      {basics.headline}
+                    </p>
+                  )}
+
+                  {/* Contact details */}
+                  {(basics.phone || basics.email || basics.location) && (
+                    <div className="flex flex-col gap-1 mt-2.5 text-xs opacity-80 font-medium border-b border-slate-200 pb-3">
+                      <div className="flex flex-wrap items-center gap-4">
+                        {basics.phone && (
+                          <span className="flex items-center gap-1.5">
+                            <span className="opacity-60">📞</span>
+                            <span>{basics.phone}</span>
+                          </span>
+                        )}
+                        {basics.email && (
+                          <span className="flex items-center gap-1.5">
+                            <span className="opacity-60">✉</span>
+                            <span>{basics.email}</span>
+                          </span>
+                        )}
                       </div>
-                      <div className="text-xs font-medium opacity-80">{edu.institution}</div>
+                      {basics.location && (
+                        <div className="text-[11px] font-medium tracking-wide uppercase mt-0.5 opacity-80">
+                          {basics.location}
+                        </div>
+                      )}
                     </div>
-                  ))}
+                  )}
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Additional Sections / Other Experience */}
-            {mainCustomSections.length > 0 && (
-              <div className="space-y-6">
-                {mainCustomSections.map((sec, i) => (
-                  <div key={i}>
+              {/* Professional Summary */}
+              {hasSummary && basics.summary && (
+                <div className="mb-6">
+                  <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-2">
+                    Summary
+                  </h2>
+                  <p className="text-[12.5px] opacity-85 leading-relaxed text-justify">
+                    {basics.summary}
+                  </p>
+                </div>
+              )}
+
+              {/* Experience (Timeline Style) */}
+              {expItemsOnPage.length > 0 && (
+                <div className="mb-6">
+                  <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
+                    {pageIdx > 0 && !hasSummary ? 'Experience (Continued)' : 'Experience'}
+                  </h2>
+                  <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
+                    {expItemsOnPage.map((item) => {
+                      const exp = item.data
+                      return (
+                        <div key={exp.id || `${exp.company}-${exp.position}`} className="relative group">
+                          {/* Timeline Node Circle */}
+                          <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
+
+                          <div className="flex justify-between items-baseline mb-0.5">
+                            <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
+                            <span className="text-xs font-semibold opacity-70">
+                              {exp.startDate} – {exp.endDate}
+                            </span>
+                          </div>
+
+                          {exp.company && (
+                            <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
+                          )}
+
+                          {exp.highlights?.length > 0 && (
+                            <ul className="list-disc ml-4 space-y-1 opacity-85 text-[12px] leading-relaxed">
+                              {exp.highlights.map((h, idx) => (
+                                <li key={idx}>{h}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Education (Timeline Style) */}
+              {hasEducation && education && education.length > 0 && (
+                <div className="mt-2 mb-6">
+                  <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
+                    Education
+                  </h2>
+                  <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-4">
+                    {education.map((edu) => (
+                      <div key={edu.id || edu.institution} className="relative">
+                        <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
+                        <div className="flex justify-between items-baseline">
+                          <h3 className="font-bold text-[13px]">{edu.degree}</h3>
+                          <span className="text-xs font-semibold opacity-70">{edu.endDate}</span>
+                        </div>
+                        <div className="text-xs opacity-80">{edu.institution}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Additional Custom Sections */}
+              {customSecsOnPage.map((item, idx) => {
+                const sec = item.data
+                return (
+                  <div key={sec.id || idx} className="mt-2 mb-6">
                     <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                       {sec.title}
                     </h2>
                     <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-4">
-                      {sec.items.map((item, j) => (
+                      {sec.items.map((line, j) => (
                         <div key={j} className="relative">
                           <div className="absolute -left-[27px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
-                          <div className="text-[12.5px] opacity-90 leading-relaxed">
-                            {item}
-                          </div>
+                          <div className="text-[12.5px] opacity-90 leading-relaxed">{line}</div>
                         </div>
                       ))}
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
+                )
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })}
     </div>
   )
 }
