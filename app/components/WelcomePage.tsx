@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react";
 import { TemplateId } from "../types";
-import { TEMPLATES_CATALOG } from "./TemplateGalleryModal";
+import { TEMPLATES_CATALOG, TemplateMockup } from "./TemplateGalleryModal";
 
 interface WelcomePageProps {
   onStartBuilding: () => void;
@@ -353,28 +353,37 @@ export function WelcomePage({
             {featuredTemplates.map(template => (
               <div
                 key={template.id}
-                className="bg-white border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition group"
+                onClick={() => onSelectTemplate(template.id)}
+                className="bg-white border border-[#DFE6F0] hover:border-[#2855D9] rounded-2xl p-3 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-xs transition cursor-pointer group"
               >
-                <div className="flex flex-col gap-2">
+                {/* Visual Thumbnail Representation */}
+                <div className="w-full h-32 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                  <TemplateMockup templateId={template.id} />
+                </div>
+
+                {/* Card Meta Details */}
+                <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8] font-display">
+                    <h3 className="text-xs font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition truncate">
+                      {template.name}
+                    </h3>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8] font-display shrink-0 ml-1">
                       {template.badge}
                     </span>
                   </div>
 
-                  <h3 className="text-xs font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition">
-                    {template.name}
-                  </h3>
-
-                  <p className="text-[11px] text-[#526176] line-clamp-2 leading-relaxed">
-                    {template.description}
+                  <p className="text-[11px] text-[#526176] line-clamp-1 leading-relaxed">
+                    {template.subtitle || template.description}
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => onSelectTemplate(template.id)}
-                  className="w-full bg-[#F5F8FC] hover:bg-[#2855D9] text-[#152747] hover:text-white border border-[#DFE6F0] hover:border-[#2855D9] py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer text-center"
+                  onClick={e => {
+                    e.stopPropagation();
+                    onSelectTemplate(template.id);
+                  }}
+                  className="w-full bg-[#F5F8FC] group-hover:bg-[#2855D9] text-[#152747] group-hover:text-white border border-[#DFE6F0] group-hover:border-[#2855D9] py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer text-center"
                 >
                   Use Template
                 </button>
