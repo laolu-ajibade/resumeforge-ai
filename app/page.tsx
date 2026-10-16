@@ -161,6 +161,32 @@ export default function Page() {
   const processorRef = useRef<ScriptProcessorNode | null>(null)
   const audioChunksRef = useRef<Float32Array[]>([])
 
+  // Dynamic Auto-save status tracking
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved')
+  const isInitialMount = useRef(true)
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+
+    setSaveStatus('saving')
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current)
+    }
+
+    saveTimeoutRef.current = setTimeout(() => {
+      setSaveStatus('saved')
+    }, 600)
+
+    return () => {
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
+    }
+  }, [data])
+
   // Derived mobile/tablet sidebar visibility state
   const isSidebarOpen = !isEditorCollapsed && mobileTab === 'editor'
 
@@ -779,9 +805,6 @@ export default function Page() {
               ResumeForge AI
             </span>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0D9488] bg-[#DDF5F1] px-2.5 py-0.5 rounded-full border border-[#99E0D6]">
-            Saved
-          </span>
           <div className="hidden sm:block">
             <XpTrackerCompact />
           </div>
@@ -812,6 +835,34 @@ export default function Page() {
 
         {/* Right: History, Preview & Avatar */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Dynamic Auto-save Status Indicator (Linear/Figma style) */}
+          <div
+            className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs transition-colors"
+            title={saveStatus === 'saving' ? 'Saving changes locally...' : 'All changes saved to your browser'}
+          >
+            {saveStatus === 'saving' ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-[#2855D9] animate-pulse shrink-0" />
+                <span className="text-[11px] font-semibold text-[#526176] hidden sm:inline">Saving...</span>
+              </>
+            ) : (
+              <>
+                <svg
+                  className="w-3.5 h-3.5 text-[#0D9488] shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span className="text-[11px] font-semibold text-[#0D9488] hidden sm:inline">Saved</span>
+              </>
+            )}
+          </div>
+
           <div className="hidden sm:flex items-center gap-1.5">
             {/* Undo / Redo / Reset buttons */}
             <div className="flex items-center bg-[#F5F8FC] border border-[#DFE6F0] rounded-lg p-0.5 text-xs text-[#526176]">
