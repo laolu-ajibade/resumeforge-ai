@@ -126,6 +126,7 @@ export default function Page() {
     setAuditSummary,
     setIsAuditing,
     applySuggestion,
+    applyAllSuggestions,
     dismissSuggestion,
     clearSuggestions
   } = useStore()
@@ -200,9 +201,9 @@ export default function Page() {
     if (mobileTab !== 'editor') setMobileTab('editor')
   }
 
-  // Trigger AI Review / Audit
-  async function onReview() {
-    setHasRoasted(true)
+  // Trigger AI Review / Audit (isRoast = true ONLY when explicitly requested via Roast button)
+  async function onReview(isRoast = false) {
+    setHasRoasted(isRoast)
     setIsAuditing(true)
     setErrorMsg(null)
     setSuccessMsg(null)
@@ -219,9 +220,23 @@ export default function Page() {
       }
 
       const result = await res.json()
-      setAuditSummary(result.audit || null)
-      setSuggestions(result.suggestions || [])
-      setSuccessMsg(`Audit complete! Generated ${result.suggestions?.length || 0} improvement suggestions.`)
+      if (
+        !result?.audit ||
+        typeof result.audit.overallScore !== 'number' ||
+        typeof result.audit.metricScore !== 'number' ||
+        typeof result.audit.clarityScore !== 'number' ||
+        typeof result.audit.atsScore !== 'number'
+      ) {
+        throw new Error('AI review failed to produce valid audit scores. Please retry.')
+      }
+
+      setAuditSummary(result.audit)
+      setSuggestions(Array.isArray(result.suggestions) ? result.suggestions : [])
+      setSuccessMsg(
+        isRoast
+          ? 'Roast ready! Brace yourself for executive feedback.'
+          : `Audit complete! Generated ${result.suggestions?.length || 0} improvement suggestions.`
+      )
       setTimeout(() => setSuccessMsg(null), 4000)
     } catch (err: any) {
       setErrorMsg(err.message || 'Audit error')
@@ -1142,7 +1157,7 @@ export default function Page() {
                     : "bg-[#DDF5F1] text-[#0D9488]"
                 }`}
               >
-                {unappliedCount > 0 ? unappliedCount : "1"}
+                {unappliedCount}
               </span>
             </button>
           </div>
@@ -1518,10 +1533,10 @@ export default function Page() {
           {/* Feedback alerts */}
           {errorMsg && (
             <div className="m-3 mb-0 bg-red-50 text-red-600 text-xs px-3 py-2 rounded-xl border border-red-200 flex items-start justify-between">
-              <span className="truncate pr-1">{errorMsg}</span>
+              <span className="break-words pr-2">{errorMsg}</span>
               <button
                 onClick={() => setErrorMsg(null)}
-                className="font-bold hover:text-red-800"
+                className="font-bold hover:text-red-800 text-sm leading-none shrink-0"
               >
                 ×
               </button>
@@ -1754,7 +1769,7 @@ export default function Page() {
                   </span>
                   <button
                     onClick={addExperience}
-                    className="border border-[#C8D3E1] hover:bg-[#F0F4F9] text-[#152747] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+                    className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
                   >
                     <span>+</span> Add Role
                   </button>
@@ -2154,6 +2169,33 @@ export default function Page() {
             {/* TAB 5: AI REVIEW & ROAST */}
             {activeTab === "review" && (
               <div className="flex flex-col gap-4">
+                {/* Audit Error Notification */}
+                {errorMsg && (
+                  <div className="bg-[#FFF8F5] text-[#9A3412] border border-[#FFD8B0] rounded-2xl p-4 text-xs flex flex-col gap-2 shadow-xs">
+                    <div className="flex items-center justify-between font-bold text-[#C2410C]">
+                      <span className="flex items-center gap-1.5 font-display text-[11px] uppercase tracking-wider">
+                        <svg className="w-4 h-4 text-[#EA580B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        AI Audit Error
+                      </span>
+                      <button
+                        onClick={() => setErrorMsg(null)}
+                        className="text-[#9A3412] hover:text-[#C2410C] font-bold px-1 cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <p className="leading-relaxed text-[#152747]">{errorMsg}</p>
+                    <button
+                      type="button"
+                      onClick={() => onReview(hasRoasted)}
+                      className="self-start mt-1 bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg font-bold font-display text-[11px] transition active:scale-95 cursor-pointer shadow-xs"
+                    >
+                      Retry Audit
+                    </button>
+                  </div>
+                )}
                 {/* Tough Love Roast Card (Only shows if Roast button was clicked) */}
                 {hasRoasted &&
                   (isAuditing && !auditSummary?.roast ? (
@@ -2203,7 +2245,7 @@ export default function Page() {
                           </span>
                         </div>
                         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full font-display bg-[#DDF5F1] text-[#0F766E] border border-[#99E0D6]">
-                          {auditSummary.roast.verdict || "Heavyweight Impact"}
+                          {auditSummary.roast.verdict}
                         </span>
                       </div>
 
@@ -2229,110 +2271,228 @@ export default function Page() {
                     </div>
                   ) : null)}
 
-                {/* Bento Hero Card: AI Optimization */}
-                <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
-                  {/* Header Tag & Top 2% Badge */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#2855D9]">
-                      AI OPTIMIZATION
-                    </div>
-                    <span className="bg-[#DDF5F1] text-[#0F766E] text-[11px] font-bold px-2 py-0.5 rounded-full border border-[#99E0D6] font-display flex items-center gap-1">
-                      <svg className="w-3 h-3 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                {/* When NO audit has run yet and not currently auditing */}
+                {!auditSummary && !isAuditing && (
+                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-6 text-center flex flex-col items-center gap-3.5 shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-[#E8EEFF] border border-[#B9C9FF] text-[#2855D9] flex items-center justify-center">
+                      <svg
+                        className="w-6 h-6"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <path d="m9 15 2 2 4-4" />
                       </svg>
-                      Top 2% of applicants in Operations Leadership
-                    </span>
-                  </div>
-
-                  {/* Big Metric Headline & Radial Gauge */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-2xl font-bold font-display text-[#152747] tracking-tight">
-                          {auditSummary
-                            ? `${auditSummary.atsScore}% ATS Match`
-                            : "92% ATS Match"}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-[#526176] mt-0.5">
-                        Optimized for top recruiter & executive filtering criteria
+                    </div>
+                    <div className="flex flex-col gap-1 max-w-sm">
+                      <h3 className="text-base font-bold font-display text-[#152747]">
+                        No AI Review Results Yet
+                      </h3>
+                      <p className="text-xs text-[#526176] leading-relaxed">
+                        Run a fact-based ATS audit to inspect this resume for quantifiable metrics, action verb strength, and ATS parsing readiness.
                       </p>
                     </div>
-                    <RadialGauge
-                      score={auditSummary ? auditSummary.atsScore : 92}
-                    />
-                  </div>
-
-                  {/* 4 KPI Score Tiles */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#F0F4F9]">
-                    <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                      <div className="text-base font-bold font-display text-[#152747]">
-                        {auditSummary ? auditSummary.overallScore : 88}
-                      </div>
-                      <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
-                        OVERALL
-                      </div>
-                    </div>
-                    <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                      <div className="text-base font-bold font-display text-[#152747]">
-                        {auditSummary ? `${auditSummary.metricScore}%` : "90%"}
-                      </div>
-                      <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
-                        METRICS
-                      </div>
-                    </div>
-                    <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                      <div className="text-base font-bold font-display text-[#152747]">
-                        {auditSummary ? `${auditSummary.clarityScore}%` : "89%"}
-                      </div>
-                      <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
-                        CLARITY
-                      </div>
-                    </div>
-                    <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                      <div className="text-base font-bold font-display text-[#152747]">
-                        {auditSummary ? `${auditSummary.atsScore}%` : "92%"}
-                      </div>
-                      <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
-                        ATS
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Key Strengths Detected Box */}
-                  <div className="bg-[#DDF5F1]/50 border border-[#99E0D6] rounded-xl p-3 text-xs flex flex-col gap-1.5">
-                    <div className="flex items-center gap-1.5 text-[#0F766E] font-bold text-[11px] uppercase tracking-wide font-display">
+                    <button
+                      type="button"
+                      onClick={() => onReview(false)}
+                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-4 py-2 rounded-xl text-xs font-bold font-display flex items-center gap-2 transition active:scale-95 cursor-pointer shadow-xs"
+                    >
                       <svg
-                        className="w-3.5 h-3.5 text-[#0D9488]"
-                        fill="none"
+                        className="w-4 h-4"
                         viewBox="0 0 24 24"
+                        fill="none"
                         stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                      <span>Run AI Review</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* While auditing without existing summary */}
+                {isAuditing && !auditSummary && (
+                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-6 text-center flex flex-col items-center gap-3 shadow-xs animate-pulse">
+                    <div className="w-10 h-10 rounded-full bg-[#E8EEFF] text-[#2855D9] flex items-center justify-center">
+                      <svg
+                        className="w-5 h-5 animate-spin"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
                       >
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          strokeWidth={2.5}
-                          d="M5 13l4 4L19 7"
+                          d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"
                         />
                       </svg>
-                      KEY STRENGTHS DETECTED
                     </div>
-                    <ul className="space-y-1 text-[#115E59] text-xs pl-5 list-disc marker:text-[#0D9488]">
-                      {(auditSummary?.keyStrengths &&
-                      auditSummary.keyStrengths.length > 0
-                        ? auditSummary.keyStrengths
-                        : [
-                            "Exceptional use of hard metrics including dollar savings, cycle time reductions, and high retention rates.",
-                            "Clear upward career trajectory demonstrated from Senior Program Manager to Director of Operations.",
-                          ]
-                      ).map((str, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          {str}
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="text-xs font-bold text-[#152747] font-display">
+                      Auditing resume against ATS standards...
+                    </p>
+                    <p className="text-[11px] text-[#526176]">
+                      Analyzing metrics, action verbs, and structural readability.
+                    </p>
                   </div>
-                </div>
+                )}
+
+                {/* Bento Hero Card: AI Optimization (Rendered ONLY with real auditSummary) */}
+                {auditSummary && (
+                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
+                    {/* Header Tag & Dynamic Target Badge */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#2855D9]">
+                        AI OPTIMIZATION
+                      </div>
+                      <span className="bg-[#DDF5F1] text-[#0F766E] text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#99E0D6] font-display flex items-center gap-1">
+                        <svg
+                          className="w-3 h-3 text-[#0D9488]"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2.5}
+                            d="M5 13l4 4L19 7"
+                          />
+                        </svg>
+                        {auditSummary.benchmarkLabel ||
+                          (data.basics.headline
+                            ? `Target: ${data.basics.headline}`
+                            : "ATS Benchmark Audit")}
+                      </span>
+                    </div>
+
+                    {/* Big Metric Headline & Radial Gauge */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-2xl font-bold font-display text-[#152747] tracking-tight">
+                            {auditSummary.atsScore}% ATS Match
+                          </h3>
+                        </div>
+                        <p className="text-xs text-[#526176] mt-0.5">
+                          {auditSummary.atsScore >= 85
+                            ? "High alignment with automated recruiter and ATS filtering criteria."
+                            : auditSummary.atsScore >= 70
+                              ? "Moderate ATS alignment. Action verb and metric enhancements recommended."
+                              : "Identified ATS gaps. Review itemized suggestions below to optimize pass rate."}
+                        </p>
+                      </div>
+                      <RadialGauge score={auditSummary.atsScore} />
+                    </div>
+
+                    {/* 4 KPI Score Tiles */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#F0F4F9]">
+                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
+                        <div className="text-base font-bold font-display text-[#152747]">
+                          {auditSummary.overallScore}
+                        </div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                          OVERALL
+                        </div>
+                      </div>
+                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
+                        <div className="text-base font-bold font-display text-[#152747]">
+                          {auditSummary.metricScore}%
+                        </div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                          METRICS
+                        </div>
+                      </div>
+                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
+                        <div className="text-base font-bold font-display text-[#152747]">
+                          {auditSummary.clarityScore}%
+                        </div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                          CLARITY
+                        </div>
+                      </div>
+                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
+                        <div className="text-base font-bold font-display text-[#152747]">
+                          {auditSummary.atsScore}%
+                        </div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                          ATS
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Key Strengths Detected Box */}
+                    {auditSummary.keyStrengths &&
+                      auditSummary.keyStrengths.length > 0 && (
+                        <div className="bg-[#DDF5F1]/50 border border-[#99E0D6] rounded-xl p-3 text-xs flex flex-col gap-1.5">
+                          <div className="flex items-center gap-1.5 text-[#0F766E] font-bold text-[11px] uppercase tracking-wide font-display">
+                            <svg
+                              className="w-3.5 h-3.5 text-[#0D9488]"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2.5}
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                            KEY STRENGTHS DETECTED
+                          </div>
+                          <ul className="space-y-1 text-[#115E59] text-xs pl-5 list-disc marker:text-[#0D9488]">
+                            {auditSummary.keyStrengths.map((str, idx) => (
+                              <li key={idx} className="leading-relaxed">
+                                {str}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                    {/* Top Priorities Detected Box */}
+                    {auditSummary.topPriorities &&
+                      auditSummary.topPriorities.length > 0 && (
+                        <div className="bg-[#FFF8F5] border border-[#FFD8B0] rounded-xl p-3 text-xs flex flex-col gap-1.5">
+                          <div className="flex items-center gap-1.5 text-[#C2410C] font-bold text-[11px] uppercase tracking-wide font-display">
+                            <svg
+                              className="w-3.5 h-3.5 text-[#EA580B]"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2.5}
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                              />
+                            </svg>
+                            TOP ATS PRIORITIES
+                          </div>
+                          <ul className="space-y-1 text-[#9A3412] text-xs pl-5 list-disc marker:text-[#EA580B]">
+                            {auditSummary.topPriorities.map((item, idx) => (
+                              <li key={idx} className="leading-relaxed">
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                  </div>
+                )}
 
                 {/* Recommendations Section */}
                 <div className="flex flex-col gap-3">
@@ -2352,7 +2512,9 @@ export default function Page() {
 
                   {suggestions.length === 0 && !isAuditing && (
                     <div className="text-center py-8 text-[#526176] text-xs border border-dashed border-[#C8D3E1] rounded-2xl p-6 bg-[#F5F8FC]">
-                      Click &quot;Re-score&quot; above to inspect your resume for improvements, quantifiable metrics, and ATS strength.
+                      {auditSummary
+                        ? "No active recommendations. Your resume passes all audited ATS criteria!"
+                        : "No recommendations yet. Click 'Run AI Review' or 'Re-score' to audit this resume."}
                     </div>
                   )}
 
@@ -2768,14 +2930,24 @@ export default function Page() {
           <button
             type="button"
             onClick={() => {
-              setActiveTab("review");
-              if (isEditorCollapsed) setIsEditorCollapsed(false);
-              if (mobileTab !== "editor") setMobileTab("editor");
-              onReview();
+              if (unappliedCount === 0 || isAuditing) return;
+              const appliedCount = applyAllSuggestions();
+              if (appliedCount > 0) {
+                setSuccessMsg(`Quick Polish applied ${appliedCount} AI recommendation${appliedCount > 1 ? "s" : ""}!`);
+                setTimeout(() => setSuccessMsg(null), 3500);
+              }
             }}
-            disabled={isAuditing}
-            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-full text-xs font-bold font-display flex items-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-            title="Quick Polish & AI Audit"
+            disabled={unappliedCount === 0 || isAuditing}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold font-display flex items-center gap-1.5 transition ${
+              unappliedCount > 0 && !isAuditing
+                ? "bg-[#2855D9] hover:bg-[#2148BC] text-white active:scale-95 cursor-pointer shadow-xs"
+                : "bg-[#DFE6F0] text-[#7A899E] cursor-not-allowed opacity-60 shadow-none"
+            }`}
+            title={
+              unappliedCount > 0
+                ? `Quick Polish: apply ${unappliedCount} pending recommendation${unappliedCount > 1 ? "s" : ""}`
+                : "No pending AI recommendations to apply"
+            }
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
@@ -2794,7 +2966,7 @@ export default function Page() {
               setActiveTab("review");
               if (isEditorCollapsed) setIsEditorCollapsed(false);
               if (mobileTab !== "editor") setMobileTab("editor");
-              onReview();
+              onReview(true);
             }}
             disabled={isAuditing}
             className="hover:bg-[#FFF4DF] text-[#152747] px-2.5 py-1.5 rounded-full text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
@@ -2813,7 +2985,7 @@ export default function Page() {
               setActiveTab("review");
               if (isEditorCollapsed) setIsEditorCollapsed(false);
               if (mobileTab !== "editor") setMobileTab("editor");
-              onReview();
+              onReview(false);
             }}
             disabled={isAuditing}
             className="hover:bg-[#F0F4F9] text-[#152747] px-2.5 py-1.5 rounded-full text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
@@ -2992,7 +3164,7 @@ export default function Page() {
             setActiveTab("review");
             setIsEditorCollapsed(false);
             setMobileTab("editor");
-            onReview();
+            onReview(true);
           }}
           disabled={isAuditing}
           className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${

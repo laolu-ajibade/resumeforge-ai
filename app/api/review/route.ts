@@ -17,6 +17,17 @@ export async function POST(req: NextRequest) {
       headers: { 'Content-Type': 'application/json' }
     })
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || 'Resume review failed' }), { status: 500 })
+    const msg = err?.message || 'Resume review failed'
+    const isOverload =
+      msg.includes('503') ||
+      msg.includes('high demand') ||
+      msg.includes('UNAVAILABLE') ||
+      msg.includes('timeout') ||
+      msg.includes('temporarily unavailable')
+
+    return new Response(JSON.stringify({ error: msg }), {
+      status: isOverload ? 503 : 500,
+      headers: { 'Content-Type': 'application/json' }
+    })
   }
 }

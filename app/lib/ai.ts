@@ -24,9 +24,10 @@ export function extractJSON(text: string): any {
   }
   const first = clean.indexOf("{");
   const last = clean.lastIndexOf("}");
-  if (first !== -1 && last !== -1 && last > first) {
-    clean = clean.slice(first, last + 1);
+  if (first === -1 || last === -1 || last <= first) {
+    throw new Error("AI provider response did not contain valid JSON object.");
   }
+  clean = clean.slice(first, last + 1);
   return JSON.parse(clean);
 }
 
@@ -133,12 +134,26 @@ async function callAIJson({
 }): Promise<any> {
   const provider = (process.env.API_PROVIDER || "gemini").toLowerCase();
   const openrouterKey = process.env.OPENROUTER_API_KEY;
+  const deepseekKey = process.env.DEEPSEEK_API_KEY;
   const geminiKey = process.env.GEMINI_KEY;
   const primaryGeminiModel =
     process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
-  const fallbackGeminiModel = "gemini-3.1-flash-lite";
+  const geminiCandidates = Array.from(
+    new Set([
+      primaryGeminiModel,
+      "gemini-3.1-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-1.5-flash",
+      "gemini-2.0-flash-lite",
+      "gemini-1.5-pro"
+    ])
+  ).filter(Boolean);
   const openrouterModel =
     process.env.OPENROUTER_TEXT_MODEL || "openrouter/free";
+  const deepseekModel =
+    process.env.DEEPSEEK_TEXT_MODEL || "deepseek-chat";
+
+  const failureReasons: string[] = [];
 
   // Helper for Gemini calls with timeout
   async function queryGemini(model: string): Promise<any> {
@@ -177,39 +192,87 @@ async function callAIJson({
 
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`Gemini ${model} returned ${res.status}: ${errText}`);
+      let parsedErr = "";
+      try {
+        const parsed = JSON.parse(errText);
+        parsedErr = parsed?.error?.message || errText;
+      } catch {
+        parsedErr = errText;
+      }
+      throw new Error(`Gemini ${model} returned ${res.status}: ${parsedErr}`);
     }
 
     const j = await res.json();
-    const out = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const out = j.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!out || !out.trim()) {
+      throw new Error(`Gemini ${model} returned an empty response.`);
+    }
     return extractJSON(out);
   }
 
-  // 1. If Gemini key exists, try Gemini models first (fastest & highest reliability)
-  if (geminiKey && provider !== "openrouter") {
-    try {
-      return await queryGemini(primaryGeminiModel);
-    } catch (err: any) {
-      console.warn(
-        `Primary Gemini model (${primaryGeminiModel}) failed:`,
-        err.message,
-      );
+  // 1. If Gemini key exists, try candidate Gemini models
+  if (geminiKey && provider !== "openrouter" && provider !== "deepseek") {
+    for (const model of geminiCandidates) {
       try {
-        console.info(
-          `Retrying with backup Gemini model (${fallbackGeminiModel})...`,
-        );
-        return await queryGemini(fallbackGeminiModel);
-      } catch (backupErr: any) {
-        console.warn(
-          `Backup Gemini model (${fallbackGeminiModel}) failed:`,
-          backupErr.message,
-        );
+        return await queryGemini(model);
+      } catch (err: any) {
+        failureReasons.push(`Gemini (${model}): ${err.message}`);
+        console.warn(`Gemini model (${model}) failed:`, err.message);
       }
     }
   }
 
-  // 2. OpenRouter provider or secondary fallback
-  if (openrouterKey) {
+  // 2. Try DeepSeek if configured
+  if (deepseekKey && !fileData && !pdfBytes) {
+    try {
+      const res = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${deepseekKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: deepseekModel,
+          messages: [
+            {
+              role: "system",
+              content: `${systemPrompt} You MUST return ONLY raw valid JSON starting with '{' and ending with '}'.`,
+            },
+            { role: "user", content: prompt },
+          ],
+          response_format: { type: "json_object" },
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+
+      if (res.ok) {
+        const j = await res.json();
+        const text = j.choices?.[0]?.message?.content;
+        if (text && text.trim()) {
+          return extractJSON(text);
+        } else {
+          failureReasons.push("DeepSeek returned an empty message content.");
+        }
+      } else {
+        const errText = await res.text();
+        let parsedErr = "";
+        try {
+          const parsed = JSON.parse(errText);
+          parsedErr = parsed?.error?.message || errText;
+        } catch {
+          parsedErr = errText;
+        }
+        failureReasons.push(`DeepSeek error (${res.status}): ${parsedErr}`);
+        console.warn(`DeepSeek error (${res.status}): ${parsedErr}`);
+      }
+    } catch (e: any) {
+      failureReasons.push(`DeepSeek request failed: ${e.message}`);
+      console.warn("DeepSeek request failed:", e.message);
+    }
+  }
+
+  // 3. OpenRouter provider or secondary fallback
+  if (openrouterKey && !fileData && !pdfBytes) {
     try {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -228,34 +291,61 @@ async function callAIJson({
           ],
           response_format: { type: "json_object" },
         }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(20000),
       });
 
       if (res.ok) {
         const j = await res.json();
-        const text = j.choices?.[0]?.message?.content || "{}";
-        return extractJSON(text);
+        const text = j.choices?.[0]?.message?.content;
+        if (text && text.trim()) {
+          return extractJSON(text);
+        } else {
+          failureReasons.push("OpenRouter returned an empty message content.");
+        }
       } else {
         const errText = await res.text();
-        console.warn(`OpenRouter error (${res.status}): ${errText}`);
+        let parsedErr = "";
+        try {
+          const parsed = JSON.parse(errText);
+          parsedErr = parsed?.error?.message || errText;
+        } catch {
+          parsedErr = errText;
+        }
+        failureReasons.push(`OpenRouter returned ${res.status}: ${parsedErr}`);
+        console.warn(`OpenRouter error (${res.status}): ${parsedErr}`);
       }
     } catch (e: any) {
+      failureReasons.push(`OpenRouter request failed: ${e.message}`);
       console.warn("OpenRouter request failed:", e.message);
     }
   }
 
-  // 3. Last attempt with Gemini if provider was originally openrouter but it failed
-  if (geminiKey && provider === "openrouter") {
-    try {
-      return await queryGemini(primaryGeminiModel);
-    } catch (err: any) {
-      console.warn("Fallback to Gemini failed:", err.message);
+  // 4. Last attempt with Gemini if other providers were primary but failed
+  if (geminiKey && (provider === "openrouter" || provider === "deepseek")) {
+    for (const model of geminiCandidates) {
+      try {
+        return await queryGemini(model);
+      } catch (err: any) {
+        failureReasons.push(`Fallback Gemini (${model}): ${err.message}`);
+        console.warn(`Fallback Gemini model (${model}) failed:`, err.message);
+      }
     }
   }
 
-  throw new Error(
-    "AI parsing service is temporarily unavailable. Please try again or use manual paste.",
+  const demandOverload = failureReasons.find(
+    (r) =>
+      r.includes("503") ||
+      r.includes("high demand") ||
+      r.includes("UNAVAILABLE")
   );
+  if (demandOverload) {
+    throw new Error(
+      `AI service is temporarily unavailable due to high provider demand (503). Upstream message: ${demandOverload}. Please retry in a few moments.`
+    );
+  }
+
+  const primaryFailure = failureReasons[0] || "No response from AI provider";
+  throw new Error(`AI service request failed: ${primaryFailure}. Please retry.`);
 }
 
 export async function generateResumeUpdate({
@@ -545,27 +635,35 @@ export async function reviewResumeDocument({
 }: {
   data: ResumeData;
 }): Promise<ReviewResponse> {
-  const prompt = `You are a world-class executive recruiter, ATS expert, and "Tough Love" resume auditor.
-Analyze the following resume JSON and generate an itemized, highly actionable critique and improvement recommendations.
+  const candidateHeadline = data.basics?.headline || data.experience?.[0]?.position || "Professional";
 
-RESUME DATA:
+  const prompt = `You are a world-class executive recruiter, ATS compliance specialist, and "Tough Love" resume auditor.
+Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
+
+RESUME DATA TO AUDIT:
 ${JSON.stringify(data, null, 2)}
 
-TASK & PHILOSOPHY:
-1. Provide an Audit Summary with score estimates (0-100) for overall quality, metric quantifiability, clarity, and ATS readability, plus 2-3 key strengths and top priorities.
-2. Provide a 'roast': A Tough Love, personality-driven, candid review of the entire resume.
-   - QUALITY OVER QUANTITY: We strictly want high-impact quality, CV standing out, and passing ATS with flying colors.
-   - ZERO NITPICKING & NO UNNECESSARY CHANGES: Ignore trivial rewrites, over-engineering, or changes that just make the CV voluminous or bloated without adding real value.
-   - HONEST & CANDID: If the resume is genuinely solid and effective, EXPLICITLY TELL THEM IT'S GOOD ("isSolid": true) and highlight why. If there is genuine fluff, missing quantifiable impact, or passive language, call it out with humorous, tough-love honesty!
-3. Generate 3 to 6 concrete, high-impact suggestions across summary, work experience bullets, and skills.
-   - Only suggest changes that deliver real business impact, strong action verbs, or critical ATS clarity. Never suggest filler.
-
-CRITICAL SUGGESTION REQUIREMENTS:
-- 'originalText' MUST be an EXACT, verbatim character substring found in the resume (such as an exact bullet point or the exact summary text). If it doesn't match verbatim, the user's UI cannot perform surgical replacement.
-- 'suggestedText' MUST be the complete, drop-in replacement for 'originalText' with enhanced metrics, active verbs, and compelling business impact.
-- 'entityId' should match the ID of the experience ('exp-1', etc.) or 'basics' or 'skills'.
-- 'field' should be 'highlights', 'summary', or 'headline'.
-- 'category' must be one of: 'metric', 'action-verb', 'clarity', 'conciseness', 'ats'.
+CORE PRINCIPLES (MANDATORY):
+1. 100% FACT-BASED & ATS-GROUNDED:
+   - Base all evaluations, scores, strengths, and recommendations STRICTLY on the actual text, roles, numbers, and achievements present in the RESUME DATA above.
+   - ZERO HALLUCINATIONS: NEVER make up or assume fake titles, past employers, degrees, or imaginary credentials that do not exist in the candidate's document.
+2. ATS READABILITY & METRICS CRITERIA:
+   - Evaluate ATS format friendliness (clear section headers, reverse chronological flow, parsing ease).
+   - Evaluate Metric Quantifiability (hard numbers, percentages, dollar values, scale of responsibility vs. vague duties).
+   - Evaluate Structural Clarity (active opening verbs, concise phrasing, XYZ bullet formula: "Accomplished [X] as measured by [Y] by doing [Z]").
+3. AUDIT SUMMARY:
+   - Provide realistic, objective score estimates (0-100) for overall quality, metric quantifiability, clarity, and ATS readability.
+   - benchmarkLabel: A concise 2-5 word label indicating the candidate's target ATS industry/role benchmark (e.g., "Target: ${candidateHeadline} ATS Benchmark").
+   - keyStrengths: 2 to 3 genuine strengths directly referencing actual achievements or metrics from this resume.
+   - topPriorities: 2 to 3 actionable, high-priority ATS improvements needed for this specific resume.
+4. TOUGH LOVE ROAST:
+   - If the user explicitly requested a roast, provide a candid, tough-love executive reality check.
+   - If the resume is legitimately strong with real quantifiable impact, state so ("isSolid": true). If it has fluff, passive voice, or missing numbers, call it out directly.
+5. RECOMMENDATIONS:
+   - Generate 2 to 5 concrete, surgical suggestions strictly for items in this resume.
+   - 'originalText' MUST be an EXACT, verbatim character substring found in the resume.
+   - 'suggestedText' MUST be a complete drop-in replacement that upgrades active verbs and quantifiable metrics while preserving the candidate's actual factual career background.
+   - Do NOT propose unnecessary or bloated rewrites for bullets that are already strong.
 
 Return ONLY valid JSON matching this exact schema:
 {
@@ -574,20 +672,19 @@ Return ONLY valid JSON matching this exact schema:
     "metricScore": 78,
     "clarityScore": 88,
     "atsScore": 91,
+    "benchmarkLabel": "Target: ${candidateHeadline} ATS Benchmark",
     "keyStrengths": [
-      "Demonstrated career progression and cross-functional leadership",
-      "Consistent emphasis on measurable cost reduction and operational impact"
+      "Evidence-based strength directly citing details from this resume"
     ],
     "topPriorities": [
-      "Quantify achievements with concrete revenue, budget, or efficiency percentages",
-      "Strengthen opening action verbs in earlier career milestones"
+      "Concrete ATS priority to fix in this resume"
     ],
     "roast": {
-      "headline": "Solid Foundation, Skip the Fluff",
-      "verdict": "Heavyweight Impact",
-      "critique": "Solid numbers and enterprise scale. Your achievements actually prove you lift real weight instead of just showing up in gym clothes. Focus on sharpening numbers instead of adding more paragraphs.",
-      "punchline": "Clean, lean, and high-impact. Keep the meat, skip the filler.",
-      "isSolid": true
+      "headline": "Verdict Headline",
+      "verdict": "Rating Label",
+      "critique": "Fact-based tough love critique",
+      "punchline": "Memorable executive punchline",
+      "isSolid": false
     }
   },
   "suggestions": [
@@ -597,10 +694,10 @@ Return ONLY valid JSON matching this exact schema:
       "entityId": "exp-1",
       "field": "highlights",
       "category": "metric",
-      "title": "Quantify operational workflow overhaul impact",
-      "explanation": "Adding concrete dollar savings and operational efficiency highlights strategic business impact.",
-      "originalText": "Led cross-departmental workflow redesign saving time and overhead.",
-      "suggestedText": "Spearheaded enterprise workflow redesign across 4 departments, reducing cycle times by 35% and delivering $240K in annual operational cost savings."
+      "title": "Quantify bullet achievement with concrete metrics",
+      "explanation": "Specific explanation referencing the candidate's actual project",
+      "originalText": "Exact verbatim string from resume",
+      "suggestedText": "Upgraded drop-in replacement string"
     }
   ]
 }`;
@@ -608,29 +705,62 @@ Return ONLY valid JSON matching this exact schema:
   const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are an expert Tough Love resume reviewer and career strategist. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+      "You are a rigorous, fact-based ATS resume auditor. Base every review point, strength, and suggestion 100% strictly on the provided resume without hallucinating or inventing details. Return ONLY valid JSON adhering strictly to the schema.",
   });
 
-  const roast = raw?.audit?.roast ? {
-    headline: String(raw.audit.roast.headline || "Tough Love Verdict"),
-    verdict: String(raw.audit.roast.verdict || "Under Review"),
-    critique: String(raw.audit.roast.critique || "Review complete."),
-    punchline: String(raw.audit.roast.punchline || "Quality over quantity."),
-    isSolid: Boolean(raw.audit.roast.isSolid),
-  } : undefined;
+  if (
+    !raw?.audit ||
+    typeof raw.audit.overallScore !== "number" ||
+    typeof raw.audit.metricScore !== "number" ||
+    typeof raw.audit.clarityScore !== "number" ||
+    typeof raw.audit.atsScore !== "number"
+  ) {
+    throw new Error(
+      "AI review could not generate valid ATS scores for this resume. Please retry."
+    );
+  }
+
+  const roast =
+    raw.audit.roast &&
+    typeof raw.audit.roast.headline === "string" &&
+    raw.audit.roast.headline.trim() &&
+    typeof raw.audit.roast.critique === "string" &&
+    raw.audit.roast.critique.trim() &&
+    typeof raw.audit.roast.verdict === "string" &&
+    raw.audit.roast.verdict.trim() &&
+    typeof raw.audit.roast.punchline === "string" &&
+    raw.audit.roast.punchline.trim()
+      ? {
+          headline: raw.audit.roast.headline.trim(),
+          verdict: raw.audit.roast.verdict.trim(),
+          critique: raw.audit.roast.critique.trim(),
+          punchline: raw.audit.roast.punchline.trim(),
+          isSolid: Boolean(raw.audit.roast.isSolid),
+        }
+      : undefined;
+
+  const benchmarkLabel =
+    typeof raw.audit.benchmarkLabel === "string" && raw.audit.benchmarkLabel.trim()
+      ? raw.audit.benchmarkLabel.trim()
+      : `Target: ${candidateHeadline} ATS Benchmark`;
 
   return {
     audit: {
-      overallScore: Number(raw?.audit?.overallScore ?? 85),
-      metricScore: Number(raw?.audit?.metricScore ?? 80),
-      clarityScore: Number(raw?.audit?.clarityScore ?? 88),
-      atsScore: Number(raw?.audit?.atsScore ?? 90),
-      keyStrengths: Array.isArray(raw?.audit?.keyStrengths) ? raw.audit.keyStrengths.map(String) : [],
-      topPriorities: Array.isArray(raw?.audit?.topPriorities) ? raw.audit.topPriorities.map(String) : [],
+      overallScore: Math.min(100, Math.max(0, raw.audit.overallScore)),
+      metricScore: Math.min(100, Math.max(0, raw.audit.metricScore)),
+      clarityScore: Math.min(100, Math.max(0, raw.audit.clarityScore)),
+      atsScore: Math.min(100, Math.max(0, raw.audit.atsScore)),
+      benchmarkLabel,
+      keyStrengths: Array.isArray(raw.audit.keyStrengths)
+        ? raw.audit.keyStrengths.map(String).filter(Boolean)
+        : [],
+      topPriorities: Array.isArray(raw.audit.topPriorities)
+        ? raw.audit.topPriorities.map(String).filter(Boolean)
+        : [],
       roast,
     },
-    suggestions: Array.isArray(raw?.suggestions) ? raw.suggestions : [],
-  };
+    suggestions: Array.isArray(raw.suggestions) ? raw.suggestions : [],
+   };
 }
 
 export const PersonaReviewSchema = z.object({

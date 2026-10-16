@@ -21,12 +21,110 @@ type Store = {
   setAuditSummary: (summary: AuditSummary | null) => void
   setIsAuditing: (isAuditing: boolean) => void
   applySuggestion: (id: string) => boolean
+  applyAllSuggestions: () => number
   dismissSuggestion: (id: string) => void
   clearSuggestions: () => void
   resetToDefault: () => void
   addXp: (amount: number, actionName?: string) => void
   setXp: (xp: number) => void
   resetXp: () => void
+}
+
+function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boolean {
+  let applied = false
+  const { section, entityId, originalText, suggestedText, field } = sug
+
+  // 1. Target Experience highlights
+  if (section === 'experience') {
+    const exp = nextData.experience.find((e) => e.id === entityId)
+    if (exp) {
+      const hIdx = exp.highlights.findIndex(
+        (h) => h.includes(originalText) || originalText.includes(h)
+      )
+      if (hIdx !== -1) {
+        exp.highlights[hIdx] = suggestedText
+        applied = true
+      } else if (field && (exp as any)[field]) {
+        ;(exp as any)[field] = suggestedText
+        applied = true
+      }
+    }
+
+    // Fallback: search across all experiences
+    if (!applied) {
+      for (const item of nextData.experience) {
+        const hIdx = item.highlights.findIndex(
+          (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
+        )
+        if (hIdx !== -1) {
+          item.highlights[hIdx] = suggestedText
+          applied = true
+          break
+        }
+      }
+    }
+  }
+
+  // 2. Target Basics (Summary, Headline, etc.)
+  if (section === 'basics') {
+    if (field && field in nextData.basics) {
+      ;(nextData.basics as any)[field] = suggestedText
+      applied = true
+    } else if (nextData.basics.summary.includes(originalText)) {
+      nextData.basics.summary = nextData.basics.summary.replace(originalText, suggestedText)
+      applied = true
+    } else if (originalText.includes(nextData.basics.summary) && nextData.basics.summary.length > 10) {
+      nextData.basics.summary = suggestedText
+      applied = true
+    } else if (nextData.basics.headline.includes(originalText)) {
+      nextData.basics.headline = suggestedText
+      applied = true
+    }
+  }
+
+  // 3. Target Education
+  if (section === 'education') {
+    const edu = nextData.education.find((e) => e.id === entityId)
+    if (edu && field && (edu as any)[field]) {
+      ;(edu as any)[field] = suggestedText
+      applied = true
+    }
+  }
+
+  // 4. Target Skills
+  if (section === 'skills') {
+    for (const s of nextData.skills) {
+      const itemIdx = s.items.findIndex(
+        (item) => item.trim() === originalText.trim() || originalText.includes(item)
+      )
+      if (itemIdx !== -1) {
+        s.items[itemIdx] = suggestedText
+        applied = true
+        break
+      }
+    }
+  }
+
+  // 5. Fallback: search anywhere in summary or experience highlights
+  if (!applied) {
+    if (nextData.basics.summary.includes(originalText)) {
+      nextData.basics.summary = nextData.basics.summary.replace(originalText, suggestedText)
+      applied = true
+    } else {
+      for (const exp of nextData.experience) {
+        const hIdx = exp.highlights.findIndex(
+          (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
+        )
+        if (hIdx !== -1) {
+          exp.highlights[hIdx] = suggestedText
+          applied = true
+          break
+        }
+      }
+    }
+  }
+
+  return applied
 }
 
 const initialData: ResumeData = {
@@ -83,70 +181,14 @@ const initialData: ResumeData = {
   }
 }
 
-const initialAuditSummary: AuditSummary = {
-  overallScore: 85,
-  metricScore: 80,
-  clarityScore: 90,
-  atsScore: 92,
-  keyStrengths: [
-    'Strong use of quantifiable metrics in key achievements such as $1.2M operating expense reduction and 34% cycle time improvement.',
-    'Clear, chronological progression from Senior Program Manager to Director of Operations.'
-  ],
-  topPriorities: [
-    'Quantify executive leadership scale and cross-departmental impact across teams.',
-    'Strengthen executive summary statement with top-line enterprise business value.'
-  ]
-}
-
-const initialSuggestions: ResumeSuggestion[] = [
-  {
-    id: 'sug-1',
-    section: 'basics',
-    field: 'summary',
-    category: 'clarity',
-    title: 'Elevate summary impact',
-    explanation:
-      'Incorporate explicit mention of cross-functional executive leadership and multi-million dollar business value to appeal to senior recruiters.',
-    originalText:
-      'Strategic operations and program leader with 8+ years of experience directing cross-functional initiatives, streamlining enterprise workflows, and delivering multi-million-dollar operational efficiencies.',
-    suggestedText:
-      'Senior Operations & Program Director with 8+ years of experience driving enterprise workflow transformations, managing cross-functional initiatives, and delivering $1.2M+ in operating efficiencies. Proven track record of scaling teams, renegotiating vendor partnerships, and achieving 98% on-time milestone delivery.'
-  },
-  {
-    id: 'sug-2',
-    section: 'experience',
-    entityId: 'exp-1',
-    category: 'metric',
-    title: 'Quantify mentoring and team leadership impact',
-    explanation:
-      'Add the scale and career progression metrics of team members mentored to highlight leadership effectiveness.',
-    originalText: 'Mentored and upskilled 14 project managers and team leads across 3 distributed regional offices, boosting retention by 25%.',
-    suggestedText:
-      'Mentored and upskilled 14 project managers and team leads across 3 distributed regional offices, reducing onboarding ramp time by 40% and facilitating 4 promotions to senior management.'
-  },
-  {
-    id: 'sug-3',
-    section: 'experience',
-    entityId: 'exp-2',
-    category: 'action-verb',
-    title: 'Enhance client onboarding bullet with active verbs and impact',
-    explanation:
-      'Strengthen the opening verb and highlight long-term customer lifetime value.',
-    originalText:
-      'Overhauled client onboarding pipeline, cutting onboarding cycle time from 45 days to 18 days and elevating customer satisfaction (CSAT) to 96%.',
-    suggestedText:
-      'Architected and streamlined end-to-end client onboarding pipeline, compressing cycle time from 45 days to 18 days while boosting 90-day client retention to 96%.'
-  }
-]
-
 export const useStore = create<Store>()(
   persist(
     (set, get) => ({
       data: initialData,
       history: [],
       redoHistory: [],
-      suggestions: initialSuggestions,
-      auditSummary: initialAuditSummary,
+      suggestions: [],
+      auditSummary: null,
       isAuditing: false,
       hasHydrated: false,
       xp: 35,
@@ -158,8 +200,8 @@ export const useStore = create<Store>()(
           data: initialData,
           history: [],
           redoHistory: [],
-          suggestions: initialSuggestions,
-          auditSummary: initialAuditSummary,
+          suggestions: [],
+          auditSummary: null,
           xp: 35,
           completedActions: ['Profile reset to defaults']
         }),
@@ -225,98 +267,8 @@ export const useStore = create<Store>()(
       const sug = state.suggestions.find((s) => s.id === id)
       if (!sug || sug.applied) return state
 
-      const { section, entityId, originalText, suggestedText, field } = sug
       const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
-
-      // 1. Target Experience highlights
-      if (section === 'experience') {
-        const exp = nextData.experience.find((e) => e.id === entityId)
-        if (exp) {
-          const hIdx = exp.highlights.findIndex(
-            (h) => h.includes(originalText) || originalText.includes(h)
-          )
-          if (hIdx !== -1) {
-            exp.highlights[hIdx] = suggestedText
-            applied = true
-          } else if (field && (exp as any)[field]) {
-            ;(exp as any)[field] = suggestedText
-            applied = true
-          }
-        }
-
-        // Fallback: search across all experiences
-        if (!applied) {
-          for (const item of nextData.experience) {
-            const hIdx = item.highlights.findIndex(
-              (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
-            )
-            if (hIdx !== -1) {
-              item.highlights[hIdx] = suggestedText
-              applied = true
-              break
-            }
-          }
-        }
-      }
-
-      // 2. Target Basics (Summary, Headline, etc.)
-      if (section === 'basics') {
-        if (field && field in nextData.basics) {
-          ;(nextData.basics as any)[field] = suggestedText
-          applied = true
-        } else if (nextData.basics.summary.includes(originalText)) {
-          nextData.basics.summary = nextData.basics.summary.replace(originalText, suggestedText)
-          applied = true
-        } else if (originalText.includes(nextData.basics.summary) && nextData.basics.summary.length > 10) {
-          nextData.basics.summary = suggestedText
-          applied = true
-        } else if (nextData.basics.headline.includes(originalText)) {
-          nextData.basics.headline = suggestedText
-          applied = true
-        }
-      }
-
-      // 3. Target Education
-      if (section === 'education') {
-        const edu = nextData.education.find((e) => e.id === entityId)
-        if (edu && field && (edu as any)[field]) {
-          ;(edu as any)[field] = suggestedText
-          applied = true
-        }
-      }
-
-      // 4. Target Skills
-      if (section === 'skills') {
-        for (const s of nextData.skills) {
-          const itemIdx = s.items.findIndex(
-            (item) => item.trim() === originalText.trim() || originalText.includes(item)
-          )
-          if (itemIdx !== -1) {
-            s.items[itemIdx] = suggestedText
-            applied = true
-            break
-          }
-        }
-      }
-
-      // 5. Fallback: search anywhere in summary or experience highlights
-      if (!applied) {
-        if (nextData.basics.summary.includes(originalText)) {
-          nextData.basics.summary = nextData.basics.summary.replace(originalText, suggestedText)
-          applied = true
-        } else {
-          for (const exp of nextData.experience) {
-            const hIdx = exp.highlights.findIndex(
-              (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
-            )
-            if (hIdx !== -1) {
-              exp.highlights[hIdx] = suggestedText
-              applied = true
-              break
-            }
-          }
-        }
-      }
+      applied = applySingleSuggestion(nextData, sug)
 
       const nextSuggestions = state.suggestions.map((s) =>
         s.id === id ? { ...s, applied: true } : s
@@ -328,6 +280,7 @@ export const useStore = create<Store>()(
         return {
           data: nextData,
           history: [...state.history.slice(-25), state.data],
+          redoHistory: [],
           suggestions: nextSuggestions,
           xp: nextXp,
           completedActions: nextActions
@@ -338,6 +291,50 @@ export const useStore = create<Store>()(
     })
 
     return applied
+  },
+
+  applyAllSuggestions: () => {
+    let appliedCount = 0
+    set((state) => {
+      const unapplied = state.suggestions.filter((s) => !s.applied && !s.dismissed)
+      if (unapplied.length === 0) return state
+
+      const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
+      const appliedIds = new Set<string>()
+
+      for (const sug of unapplied) {
+        const ok = applySingleSuggestion(nextData, sug)
+        if (ok) {
+          appliedIds.add(sug.id)
+          appliedCount++
+        }
+      }
+
+      const nextSuggestions = state.suggestions.map((s) =>
+        appliedIds.has(s.id) ? { ...s, applied: true } : s
+      )
+
+      if (appliedCount > 0) {
+        const xpGained = Math.min(35, appliedCount * 10)
+        const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + xpGained))
+        const nextActions = [
+          `Quick Polish: applied ${appliedCount} AI recommendation${appliedCount > 1 ? 's' : ''} (+${xpGained} XP)`,
+          ...(state.completedActions || []).slice(0, 19)
+        ]
+        return {
+          data: nextData,
+          history: [...state.history.slice(-25), state.data],
+          redoHistory: [],
+          suggestions: nextSuggestions,
+          xp: nextXp,
+          completedActions: nextActions
+        }
+      }
+
+      return { suggestions: nextSuggestions }
+    })
+
+    return appliedCount
   }
   }),
   {
@@ -354,6 +351,13 @@ export const useStore = create<Store>()(
     onRehydrateStorage: () => (state) => {
       if (state?.data?.basics?.headline === 'Staff Software Engineer') {
         state.resetToDefault()
+      }
+      if (
+        state?.auditSummary?.keyStrengths?.[0]?.includes('34% cycle time') ||
+        (state?.suggestions?.[0]?.id === 'sug-1' &&
+          state?.suggestions?.[0]?.originalText?.includes('Strategic operations and program leader'))
+      ) {
+        state.clearSuggestions()
       }
       state?.setHasHydrated(true)
     },

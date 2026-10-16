@@ -100,6 +100,7 @@ export type AuditSummary = {
   atsScore: number
   keyStrengths: string[]
   topPriorities: string[]
+  benchmarkLabel?: string
   roast?: ResumeRoast
 }
 
