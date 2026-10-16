@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
-import puppeteer from 'puppeteer'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
   let browser
@@ -11,10 +11,59 @@ export async function POST(req: NextRequest) {
       return new Response(JSON.stringify({ error: 'HTML content required' }), { status: 400 })
     }
 
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=medium']
-    })
+    const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)
+
+    if (isProduction) {
+      try {
+        // Attempt to launch via @sparticuz/chromium + puppeteer-core on serverless
+        // @ts-ignore - dynamically imported for serverless environment
+        const chromiumModule = await import('@sparticuz/chromium')
+        const chromium: any = chromiumModule.default || chromiumModule
+        // @ts-ignore - dynamically imported
+        const puppeteerCoreModule = await import('puppeteer-core')
+        const puppeteerCore: any = puppeteerCoreModule.default || puppeteerCoreModule
+
+        const execPath = typeof chromium.executablePath === 'function'
+          ? await chromium.executablePath()
+          : undefined
+
+        browser = await puppeteerCore.launch({
+          args: chromium.args ? [...chromium.args] : ['--no-sandbox', '--disable-setuid-sandbox'],
+          defaultViewport: chromium.defaultViewport || { width: 1280, height: 800 },
+          executablePath: execPath,
+          headless: true,
+        })
+      } catch (prodErr: any) {
+        console.warn('Serverless chromium launch failed, attempting standard puppeteer fallback:', prodErr.message)
+        try {
+          // @ts-ignore
+          const puppeteerModule = await import('puppeteer')
+          const puppeteer = puppeteerModule.default || puppeteerModule
+          browser = await puppeteer.launch({
+            headless: true,
+            args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=medium']
+          })
+        } catch (fallbackErr: any) {
+          return new Response(
+            JSON.stringify({
+              error: 'Serverless Chrome is not installed on this cloud host.',
+              code: 'CHROME_NOT_FOUND',
+              details: prodErr.message || fallbackErr.message
+            }),
+            { status: 503, headers: { 'Content-Type': 'application/json' } }
+          )
+        }
+      }
+    } else {
+      // Local development environment
+      // @ts-ignore
+      const puppeteerModule = await import('puppeteer')
+      const puppeteer = puppeteerModule.default || puppeteerModule
+      browser = await puppeteer.launch({
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=medium']
+      })
+    }
 
     const page = await browser.newPage()
 

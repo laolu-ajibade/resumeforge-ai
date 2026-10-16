@@ -506,6 +506,19 @@ export function StudioEditor() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Export failed' }))
+        if (
+          res.status === 503 ||
+          err.code === 'CHROME_NOT_FOUND' ||
+          err.error?.includes('Chrome') ||
+          err.details?.includes('Chrome')
+        ) {
+          setSuccessMsg('Opening native print dialog to save as PDF...')
+          setTimeout(() => {
+            window.print()
+            setSuccessMsg(null)
+          }, 400)
+          return
+        }
         throw new Error(err.error || 'Export failed')
       }
 
@@ -520,7 +533,15 @@ export function StudioEditor() {
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
     } catch (err: any) {
-      setErrorMsg(err.message || 'Export error')
+      if (err.message?.includes('Chrome') || err.message?.includes('chrome')) {
+        setSuccessMsg('Opening native print dialog to save as PDF...')
+        setTimeout(() => {
+          window.print()
+          setSuccessMsg(null)
+        }, 400)
+      } else {
+        setErrorMsg(err.message || 'Export error')
+      }
     } finally {
       setIsExporting(false)
     }
