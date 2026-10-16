@@ -15,6 +15,7 @@ import { Banner } from '../templates/banner'
 import { Modern } from '../templates/modern'
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from './TemplateGalleryModal'
 import { ResumePreviewModal } from './ResumePreviewModal'
+import { JobTailorModal } from './JobTailorModal'
 import { FeedbackWidget } from './FeedbackWidget'
 import { XpTrackerCompact } from './XpTracker'
 import { useState, useEffect, useRef, useMemo } from 'react'
@@ -147,6 +148,7 @@ export function StudioEditor() {
   const router = useRouter()
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [isTailorModalOpen, setIsTailorModalOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
   const [zoomScale, setZoomScale] = useState<number>(() => {
@@ -1089,6 +1091,16 @@ export function StudioEditor() {
               )}
             </button>
           </div>
+
+          {/* Quick Target Job Tailor Launcher */}
+          <button
+            onClick={() => setIsTailorModalOpen(true)}
+            className="hidden xl:flex border border-[#2855D9]/30 hover:bg-[#E8EEFF] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#2855D9] transition items-center gap-1.5 shadow-2xs cursor-pointer shrink-0"
+            title="Tailor resume to a specific job description"
+          >
+            <span>🎯</span>
+            <span>Tailor to Job</span>
+          </button>
 
           {/* Preview Modal Trigger */}
           <button
@@ -3064,6 +3076,36 @@ export function StudioEditor() {
                   })}
                 </div>
 
+                {/* Target Job Description Tailoring Banner / Launcher */}
+                <div className="p-3.5 sm:p-4 bg-[#FAFBFD] border border-[#DFE6F0] rounded-2xl flex flex-col gap-3 mt-3 shadow-xs">
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#E8EEFF] text-[#2855D9] text-base font-bold shrink-0 mt-0.5">
+                      🎯
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                        <span className="text-xs font-bold text-[#152747] font-display">
+                          Tailor to Target Job
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider bg-[#DDF5F1] text-[#115E59] rounded-md whitespace-nowrap shrink-0">
+                          ATS Boost
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#526176] leading-relaxed">
+                        Paste a target job posting to bridge keyword gaps and fine-tune your resume.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsTailorModalOpen(true)}
+                    className="w-full py-2 px-3 text-xs font-bold text-white bg-[#2855D9] hover:bg-[#1E40AF] active:bg-[#1E3A8A] rounded-xl transition cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
+                  >
+                    <span>Tailor Resume to Job Description</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
                 {/* Freeform Prompt / Chat Assistant (Bottom Docked) */}
                 <div className="border border-[#DFE6F0] rounded-2xl p-3 bg-white flex flex-col gap-2 mt-2 shadow-xs">
                   <div className="flex items-center justify-between text-xs">
@@ -3204,6 +3246,46 @@ export function StudioEditor() {
                   <div className="flex items-center justify-between text-[10px] text-[#526176] px-1">
                     <span>Press Enter to send request to Gemini</span>
                     <span>Shift + Enter for new line</span>
+                  </div>
+
+                  {/* 1-Click Prompt Presets (Hardened Resume Engineering Formula) */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#DFE6F0]/70">
+                    <span className="text-[10px] font-bold text-[#526176] uppercase tracking-wider font-display mr-0.5">
+                      Prompts:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setChat(
+                          "Rewrite my bullet points using the formula: Action Verb + Task + Measurable Result.",
+                        )
+                      }
+                      className="text-[10px] font-medium px-2 py-0.5 bg-[#F5F8FC] hover:bg-[#E8EEFF] text-[#2855D9] border border-[#C8D3E1] hover:border-[#2855D9] rounded-md transition cursor-pointer"
+                    >
+                      Action + Task + Result
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setChat(
+                          "Do a final polish: check for consistency in tense, eliminate any clichés or overused phrases (like 'team player' or 'hardworking'), and replace with powerful language.",
+                        )
+                      }
+                      className="text-[10px] font-medium px-2 py-0.5 bg-[#F5F8FC] hover:bg-[#E8EEFF] text-[#2855D9] border border-[#C8D3E1] hover:border-[#2855D9] rounded-md transition cursor-pointer"
+                    >
+                      Final Polish & Fluff Check
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setChat(
+                          "Rewrite my resume summary and skills section with authentic industry terminology so it sounds like I belong in this industry not like a generic applicant.",
+                        )
+                      }
+                      className="text-[10px] font-medium px-2 py-0.5 bg-[#F5F8FC] hover:bg-[#E8EEFF] text-[#2855D9] border border-[#C8D3E1] hover:border-[#2855D9] rounded-md transition cursor-pointer"
+                    >
+                      Industry Tone Match
+                    </button>
                   </div>
                 </div>
               </div>
@@ -3684,6 +3766,12 @@ export function StudioEditor() {
       >
         <ActiveTemplate data={displayData} />
       </ResumePreviewModal>
+
+      {/* Target Job Tailoring Modal */}
+      <JobTailorModal
+        isOpen={isTailorModalOpen}
+        onClose={() => setIsTailorModalOpen(false)}
+      />
 
       {/* Floating User Feedback Widget */}
       <FeedbackWidget title="How satisfied are you with ResumeForge?" />

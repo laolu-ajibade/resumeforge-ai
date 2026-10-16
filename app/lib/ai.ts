@@ -5,6 +5,9 @@ import {
   ReviewPersona,
   PersonaReviewResponse,
   SkillTranslationResult,
+  JobTailorRequest,
+  JobTailorResult,
+  TailoredBulletDiff,
 } from "../types";
 import { z } from "zod";
 import zlib from "zlib";
@@ -367,7 +370,7 @@ Update the resume JSON strictly according to the instruction. Return ONLY valid 
   return callAIJson({
     prompt,
     systemPrompt:
-      "You are an expert resume editor and career advisor. You must return ONLY raw, valid JSON conforming to the resume schema. Do not include markdown formatting or commentary.",
+      "You are an expert executive resume editor and career advisor. You must return ONLY raw, valid JSON conforming to the resume schema. Do not include markdown formatting or commentary. When refining or creating bullet points, strictly use the formula: Action Verb + Task + Measurable Result. Eliminate clichés, buzzwords (e.g. 'team player', 'hardworking', 'responsible for'), and ensure consistent grammatical tense.",
   });
 }
 
@@ -639,7 +642,7 @@ export async function reviewResumeDocument({
   const candidateHeadline =
     data.basics?.headline || data.experience?.[0]?.position || "Professional";
 
-  const prompt = `You are a world-class executive recruiter, ATS compliance specialist, and "Tough Love" resume auditor.
+  const prompt = `You are a discerning senior hiring manager and executive recruiter at a top-tier company in the candidate's industry, as well as an ATS compliance specialist.
 Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
 
 RESUME DATA TO AUDIT:
@@ -649,22 +652,28 @@ CORE PRINCIPLES (MANDATORY):
 1. 100% FACT-BASED & ATS-GROUNDED:
    - Base all evaluations, scores, strengths, and recommendations STRICTLY on the actual text, roles, numbers, and achievements present in the RESUME DATA above.
    - ZERO HALLUCINATIONS: NEVER make up or assume fake titles, past employers, degrees, or imaginary credentials that do not exist in the candidate's document.
-2. ATS READABILITY & METRICS CRITERIA:
+2. SENIOR HIRING MANAGER REJECTION AUDIT (BRUTAL HONESTY):
+   - Evaluate this resume through the eyes of a senior hiring manager at a top company in this industry.
+   - Highlight honestly what is weak, what is missing, and what red flags or omissions would cause an executive to reject this resume in the initial 10-second screen.
+3. FINAL POLISH & CLICHÉ ELIMINATION:
+   - Check for consistency in tense (past tense for past roles, present tense for current position).
+   - Identify any clichés or overused buzzwords (e.g., 'team player', 'hardworking', 'responsible for', 'detail-oriented', 'results-driven professional', 'self-starter') or generic statements that could apply to anyone. Replace them with specific, powerful, and concrete domain language.
+4. ATS READABILITY & BULLET FORMULA:
    - Evaluate ATS format friendliness (clear section headers, reverse chronological flow, parsing ease).
    - Evaluate Metric Quantifiability (hard numbers, percentages, dollar values, scale of responsibility vs. vague duties).
-   - Evaluate Structural Clarity (active opening verbs, concise phrasing, XYZ bullet formula: "Accomplished [X] as measured by [Y] by doing [Z]").
-3. AUDIT SUMMARY:
+   - Evaluate Structural Clarity: Every recommended bullet replacement MUST strictly follow the formula: [High-Impact Action Verb] + [Specific Task / Scope] + [Quantifiable Measurable Result / Business Impact].
+5. AUDIT SUMMARY:
    - Provide realistic, objective score estimates (0-100) for overall quality, metric quantifiability, clarity, and ATS readability.
    - benchmarkLabel: A concise 2-5 word label indicating the candidate's target ATS industry/role benchmark (e.g., "Target: ${candidateHeadline} ATS Benchmark").
    - keyStrengths: 2 to 3 genuine strengths directly referencing actual achievements or metrics from this resume.
-   - topPriorities: 2 to 3 actionable, high-priority ATS improvements needed for this specific resume.
-4. TOUGH LOVE ROAST:
+   - topPriorities: 2 to 3 actionable, high-priority ATS improvements needed for this specific resume, focusing on immediate rejection risks and metric gaps.
+6. TOUGH LOVE ROAST:
    - If the user explicitly requested a roast, provide a candid, tough-love executive reality check.
    - If the resume is legitimately strong with real quantifiable impact, state so ("isSolid": true). If it has fluff, passive voice, or missing numbers, call it out directly.
-5. RECOMMENDATIONS:
+7. RECOMMENDATIONS:
    - Generate 2 to 5 concrete, surgical suggestions strictly for items in this resume.
    - 'originalText' MUST be an EXACT, verbatim character substring found in the resume.
-   - 'suggestedText' MUST be a complete drop-in replacement that upgrades active verbs and quantifiable metrics while preserving the candidate's actual factual career background.
+   - 'suggestedText' MUST be a complete drop-in replacement upgrading active verbs and quantifiable metrics following the Action Verb + Task + Measurable Result formula while preserving the candidate's actual factual career background.
    - Do NOT propose unnecessary or bloated rewrites for bullets that are already strong.
 
 Return ONLY valid JSON matching this exact schema:
@@ -789,9 +798,9 @@ export async function reviewPersonaBullet({
   const systemPrompt = isRoast
     ? `You are the legendary "Tough Love" at ResumeForge AI — a blunt, hilarious, fitness/gym-themed executive career drill sergeant.
 Your philosophy: weak bullet points are "skipping leg day", "lifting peanut weights", or "dropping the barbell on their chest". You ruthlessly call out vague claims, missing percentages, and lack of metrics, while passionately demanding real quantifiable gains, dollar figures, time savings, and percentage growth.
-Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a supercharged, high-impact bullet point packed with believable metrics. Return ONLY valid JSON adhering strictly to the schema.`
+Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a supercharged, high-impact bullet point strictly following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result]. Return ONLY valid JSON adhering strictly to the schema.`
     : `You are the electrifying "Hype Machine" at ResumeForge AI — an aggressively supportive, legendary hype coach who treats the user like an absolute industry titan and corporate rockstar.
-Your philosophy: this candidate is a walking powerhouse who carries whole organizations. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable top-tier industry achievement.
+Your philosophy: this candidate is a walking powerhouse who carries whole organizations. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable top-tier industry achievement following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result].
 Always deliver an electrifying hype critique, a confidence-boosting punchline, and a diamond-grade, metrics-driven bullet point. Return ONLY valid JSON adhering strictly to the schema.`;
 
   const prompt = `Analyze this resume bullet point in ${isRoast ? "ROAST (Tough Love)" : "BOAST (Hype Machine)"} style:
@@ -968,4 +977,167 @@ export async function transcribeAudio({
   const out = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
   const parsed = extractJSON(out);
   return String(parsed?.text || "").trim();
+}
+
+export const JobTailorSchema = z.object({
+  matchScoreBefore: z.number(),
+  matchScoreAfter: z.number(),
+  targetRole: z.string(),
+  matchedKeywords: z.array(z.string()),
+  missingKeywords: z.array(z.string()),
+  tailoredSummary: z.string(),
+  tailoredBullets: z.array(
+    z.object({
+      id: z.string(),
+      company: z.string(),
+      position: z.string(),
+      original: z.string(),
+      suggested: z.string(),
+      rationale: z.string(),
+    })
+  ),
+  suggestedSkillsToAdd: z.array(z.string()),
+  strategicAdvice: z.string(),
+});
+
+export async function tailorResumeToJobDescription({
+  resume,
+  jobDescription,
+  targetRole,
+  companyName,
+}: JobTailorRequest): Promise<JobTailorResult> {
+  const currentRole =
+    targetRole ||
+    resume.basics.headline ||
+    resume.experience[0]?.position ||
+    "Target Role";
+  const targetCompany = companyName ? ` at ${companyName}` : "";
+
+  // Prepare a condensed version of the resume to conserve tokens
+  const condensedResume = {
+    headline: resume.basics.headline,
+    summary: resume.basics.summary,
+    experience: resume.experience.slice(0, 4).map((e) => ({
+      id: e.id,
+      company: e.company,
+      position: e.position,
+      highlights: e.highlights,
+    })),
+    skills: resume.skills.map((s) => ({
+      category: s.category,
+      items: s.items,
+    })),
+  };
+
+  const systemPrompt = `You are an elite executive recruiter, talent strategist, and Applicant Tracking System (ATS) optimization specialist.
+Your mission is to perform targeted, surgical resume tailoring against a specific job posting.
+
+CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
+1. ZERO FABRICATION:
+   - DO NOT invent technologies, tools, degrees, or employers the candidate never listed.
+   - DO NOT fabricate fake metrics, numbers, or percentages.
+   - DO NOT alter company names, job titles, or employment dates.
+   - Reframe and sharpen the candidate's ACTUAL accomplishments to highlight direct relevance to the job requirements, using high-impact action verbs and industry-standard phrasing.
+2. SANITIZE & DECONSTRUCT JOB DESCRIPTION:
+   - Completely ignore corporate boilerplate, equal opportunity (EEO) legal statements, health/401(k) benefits, and salary transparency disclosures. Focus strictly on core duties, qualifications, and technical competencies.
+3. ATS OPTIMIZATION & KEYWORD GAP ANALYSIS:
+   - Compare the job description directly with the candidate's resume.
+   - Extract the highest-priority keywords, hard skills, tools, and domain methodologies from the job description.
+   - Identify exactly which keywords are matched, and which are MISSING.
+   - If the job description requires tools or qualifications the candidate genuinely lacks, put them in "missingKeywords". DO NOT falsely claim the candidate used them.
+4. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
+   - Based on the tone, language, and values of companies like ${targetCompany || 'top industry leaders in this sector'}, rewrite the resume summary and core skills so the candidate sounds like an established, native industry insider rather than a generic outsider applicant.
+5. TAILORED PROFESSIONAL SUMMARY:
+   - Produce a sharp, 2-3 sentence executive summary tailored specifically for this role and mission, connecting the candidate's real foundation to the target challenges with authoritative industry language.
+6. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
+   - Select up to 4 of the most relevant existing bullets from the candidate's top roles.
+   - Restructure each bullet using the strict formula: [High-Impact Action Verb] + [Specific Task / Context] + [Measurable Result / Impact].
+   - For each bullet, provide:
+     * id: the exact experience id (e.g. "exp-1")
+     * company: the exact company name
+     * position: the exact position
+     * original: the verbatim original bullet from the candidate's resume
+     * suggested: the upgraded bullet incorporating relevant target keywords and metrics while staying 100% truthful
+     * rationale: 1 brief sentence explaining why this boosts ATS relevance and executive impact
+7. SUGGESTED SKILLS TO ADD:
+   - 3 to 6 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background.
+8. SCORING & STRATEGY:
+   - matchScoreBefore: Integer 0-100 indicating baseline match before tailoring.
+   - matchScoreAfter: Integer 0-100 indicating projected match after applying the tailored changes.
+   - strategicAdvice: 1-2 practical, high-value sentences advising the candidate on positioning for the interview.
+
+Return ONLY valid JSON strictly matching the schema.`;
+
+  const prompt = `TARGET ROLE: ${currentRole}${targetCompany}
+
+TARGET JOB DESCRIPTION:
+${jobDescription.slice(0, 15000)}
+
+CANDIDATE BASELINE RESUME:
+${JSON.stringify(condensedResume, null, 2)}
+
+Return ONLY valid JSON matching this schema:
+{
+  "matchScoreBefore": 48,
+  "matchScoreAfter": 88,
+  "targetRole": "${currentRole}",
+  "matchedKeywords": ["React", "TypeScript", "Performance Optimization"],
+  "missingKeywords": ["Kubernetes", "GraphQL"],
+  "tailoredSummary": "Results-driven engineering lead with extensive experience architecting...",
+  "tailoredBullets": [
+    {
+      "id": "exp-1",
+      "company": "Company Name",
+      "position": "Job Title",
+      "original": "Original bullet from resume",
+      "suggested": "Reframed bullet with strong action verb and target keywords",
+      "rationale": "Directly targets the JD requirement for distributed systems scalability."
+    }
+  ],
+  "suggestedSkillsToAdd": ["API Design", "Agile Leadership"],
+  "strategicAdvice": "Highlight your experience leading architectural overhauls during technical rounds."
+}`;
+
+  const raw = await callAIJson({
+    prompt,
+    systemPrompt,
+  });
+
+  const parsed = JobTailorSchema.safeParse(raw);
+  if (parsed.success) {
+    return parsed.data as unknown as JobTailorResult;
+  }
+
+  // Resilient fallback with sane normalization
+  return {
+    matchScoreBefore: Math.min(100, Math.max(0, Number(raw?.matchScoreBefore) || 50)),
+    matchScoreAfter: Math.min(100, Math.max(0, Number(raw?.matchScoreAfter) || 85)),
+    targetRole: String(raw?.targetRole || currentRole),
+    matchedKeywords: Array.isArray(raw?.matchedKeywords)
+      ? raw.matchedKeywords.map(String).filter(Boolean)
+      : [],
+    missingKeywords: Array.isArray(raw?.missingKeywords)
+      ? raw.missingKeywords.map(String).filter(Boolean)
+      : [],
+    tailoredSummary: String(raw?.tailoredSummary || resume.basics.summary),
+    tailoredBullets: Array.isArray(raw?.tailoredBullets)
+      ? raw.tailoredBullets
+          .map((b: any, i: number) => ({
+            id: String(b?.id || resume.experience[0]?.id || `exp-${i + 1}`),
+            company: String(b?.company || resume.experience[0]?.company || ""),
+            position: String(b?.position || resume.experience[0]?.position || ""),
+            original: String(b?.original || ""),
+            suggested: String(b?.suggested || ""),
+            rationale: String(b?.rationale || "Optimized for target job description."),
+          }))
+          .filter((b: any) => b.original && b.suggested)
+      : [],
+    suggestedSkillsToAdd: Array.isArray(raw?.suggestedSkillsToAdd)
+      ? raw.suggestedSkillsToAdd.map(String).filter(Boolean)
+      : [],
+    strategicAdvice: String(
+      raw?.strategicAdvice ||
+        "Emphasize your core relevant achievements during your interview."
+    ),
+  };
 }

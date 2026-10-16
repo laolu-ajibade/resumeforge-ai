@@ -203,6 +203,35 @@ export type SkillTranslationResult = {
   suggestedSkills: string[]
 }
 
+export type TailoredBulletDiff = {
+  id: string
+  company: string
+  position: string
+  original: string
+  suggested: string
+  rationale: string
+  applied?: boolean
+}
+
+export type JobTailorRequest = {
+  resume: ResumeData
+  jobDescription: string
+  targetRole?: string
+  companyName?: string
+}
+
+export type JobTailorResult = {
+  matchScoreBefore: number
+  matchScoreAfter: number
+  targetRole: string
+  matchedKeywords: string[]
+  missingKeywords: string[]
+  tailoredSummary: string
+  tailoredBullets: TailoredBulletDiff[]
+  suggestedSkillsToAdd: string[]
+  strategicAdvice: string
+}
+
 export const FEEDBACK_STORAGE_KEY = 'resumeforge_feedback_submitted_v1'
 export const FEEDBACK_SHAKE_SHOWN_KEY = 'resumeforge_feedback_shaken_v1'
 export const FEEDBACK_UPDATE_COUNT_KEY = 'resumeforge_feedback_update_count_v1'

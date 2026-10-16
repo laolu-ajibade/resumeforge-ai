@@ -1,7 +1,7 @@
 'use client'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { ResumeData, ResumeSuggestion, AuditSummary, RESUME_STORAGE_KEY } from './types'
+import { ResumeData, ResumeSuggestion, AuditSummary, JobTailorResult, RESUME_STORAGE_KEY } from './types'
 
 type Store = {
   data: ResumeData
@@ -28,6 +28,10 @@ type Store = {
   addXp: (amount: number, actionName?: string) => void
   setXp: (xp: number) => void
   resetXp: () => void
+  applyTailoredSummary: (summary: string) => void
+  applyTailoredBullet: (expId: string, originalText: string, suggestedText: string) => boolean
+  applyTailoredSkills: (skills: string[]) => number
+  applyAllTailored: (result: JobTailorResult) => void
 }
 
 function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boolean {
@@ -335,6 +339,179 @@ export const useStore = create<Store>()(
     })
 
     return appliedCount
+  },
+
+  applyTailoredSummary: (summary: string) => {
+    set((state) => {
+      const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
+      nextData.basics.summary = summary
+      const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 10))
+      const nextActions = [
+        'Applied Tailored Summary (+10 XP)',
+        ...(state.completedActions || []).slice(0, 19)
+      ]
+      return {
+        data: nextData,
+        history: [...state.history.slice(-25), state.data],
+        redoHistory: [],
+        xp: nextXp,
+        completedActions: nextActions
+      }
+    })
+  },
+
+  applyTailoredBullet: (expId: string, originalText: string, suggestedText: string) => {
+    let applied = false
+    set((state) => {
+      const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
+      const exp = nextData.experience.find((e) => e.id === expId)
+      if (exp) {
+        const idx = exp.highlights.findIndex(
+          (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
+        )
+        if (idx !== -1) {
+          exp.highlights[idx] = suggestedText
+          applied = true
+        }
+      }
+      if (!applied) {
+        for (const item of nextData.experience) {
+          const idx = item.highlights.findIndex(
+            (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
+          )
+          if (idx !== -1) {
+            item.highlights[idx] = suggestedText
+            applied = true
+            break
+          }
+        }
+      }
+
+      if (applied) {
+        const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 10))
+        const nextActions = [
+          'Applied Tailored Experience Highlight (+10 XP)',
+          ...(state.completedActions || []).slice(0, 19)
+        ]
+        return {
+          data: nextData,
+          history: [...state.history.slice(-25), state.data],
+          redoHistory: [],
+          xp: nextXp,
+          completedActions: nextActions
+        }
+      }
+      return state
+    })
+    return applied
+  },
+
+  applyTailoredSkills: (skillsToAdd: string[]) => {
+    let addedCount = 0
+    set((state) => {
+      if (!skillsToAdd || skillsToAdd.length === 0) return state
+      const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
+      const existingSkills = new Set<string>()
+      nextData.skills.forEach((cat) => cat.items.forEach((item) => existingSkills.add(item.toLowerCase())))
+
+      const newItems = skillsToAdd.filter((s) => s.trim() && !existingSkills.has(s.trim().toLowerCase()))
+      if (newItems.length === 0) return state
+
+      if (nextData.skills.length > 0) {
+        nextData.skills[0].items = [...nextData.skills[0].items, ...newItems]
+      } else {
+        nextData.skills.push({ category: 'Core Competencies', items: newItems })
+      }
+      addedCount = newItems.length
+
+      const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 10))
+      const nextActions = [
+        `Added ${addedCount} Target Skill${addedCount > 1 ? 's' : ''} (+10 XP)`,
+        ...(state.completedActions || []).slice(0, 19)
+      ]
+      return {
+        data: nextData,
+        history: [...state.history.slice(-25), state.data],
+        redoHistory: [],
+        xp: nextXp,
+        completedActions: nextActions
+      }
+    })
+    return addedCount
+  },
+
+  applyAllTailored: (result: JobTailorResult) => {
+    set((state) => {
+      const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
+      let modifications = 0
+
+      if (result.tailoredSummary && result.tailoredSummary.trim()) {
+        nextData.basics.summary = result.tailoredSummary.trim()
+        modifications++
+      }
+
+      if (Array.isArray(result.tailoredBullets)) {
+        for (const b of result.tailoredBullets) {
+          let appliedBullet = false
+          const exp = nextData.experience.find((e) => e.id === b.id)
+          if (exp) {
+            const idx = exp.highlights.findIndex(
+              (h) => h.trim() === b.original.trim() || h.includes(b.original) || b.original.includes(h)
+            )
+            if (idx !== -1) {
+              exp.highlights[idx] = b.suggested
+              appliedBullet = true
+              modifications++
+            }
+          }
+          if (!appliedBullet) {
+            for (const item of nextData.experience) {
+              const idx = item.highlights.findIndex(
+                (h) => h.trim() === b.original.trim() || h.includes(b.original) || b.original.includes(h)
+              )
+              if (idx !== -1) {
+                item.highlights[idx] = b.suggested
+                modifications++
+                break
+              }
+            }
+          }
+        }
+      }
+
+      if (Array.isArray(result.suggestedSkillsToAdd) && result.suggestedSkillsToAdd.length > 0) {
+        const existingSkills = new Set<string>()
+        nextData.skills.forEach((cat) => cat.items.forEach((item) => existingSkills.add(item.toLowerCase())))
+        const newItems = result.suggestedSkillsToAdd.filter(
+          (s) => s.trim() && !existingSkills.has(s.trim().toLowerCase())
+        )
+        if (newItems.length > 0) {
+          if (nextData.skills.length > 0) {
+            nextData.skills[0].items = [...nextData.skills[0].items, ...newItems]
+          } else {
+            nextData.skills.push({ category: 'Core Competencies', items: newItems })
+          }
+          modifications += newItems.length
+        }
+      }
+
+      if (modifications > 0) {
+        const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 20))
+        const nextActions = [
+          'Target Job Tailoring Applied (+20 XP)',
+          ...(state.completedActions || []).slice(0, 19)
+        ]
+        return {
+          data: nextData,
+          history: [...state.history.slice(-25), state.data],
+          redoHistory: [],
+          xp: nextXp,
+          completedActions: nextActions
+        }
+      }
+
+      return state
+    })
   }
   }),
   {

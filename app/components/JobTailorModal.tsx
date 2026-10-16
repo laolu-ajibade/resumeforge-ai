@@ -1,0 +1,579 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useStore } from "../store";
+import { JobTailorResult, TailoredBulletDiff } from "../types";
+
+interface JobTailorModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
+  const {
+    data,
+    applyTailoredSummary,
+    applyTailoredBullet,
+    applyTailoredSkills,
+    applyAllTailored,
+  } = useStore();
+
+  const [step, setStep] = useState<"input" | "review">("input");
+  const [jobDescription, setJobDescription] = useState("");
+  const [targetRole, setTargetRole] = useState(data.basics.headline || "");
+  const [companyName, setCompanyName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [tailorResult, setTailorResult] = useState<JobTailorResult | null>(null);
+
+  // Granular apply tracking
+  const [appliedSummary, setAppliedSummary] = useState(false);
+  const [appliedBullets, setAppliedBullets] = useState<Record<string, boolean>>({});
+  const [appliedSkills, setAppliedSkills] = useState(false);
+  const [allApplied, setAllApplied] = useState(false);
+
+  // Sync targetRole default with headline when modal opens
+  useEffect(() => {
+    if (isOpen && !targetRole && data.basics.headline) {
+      setTargetRole(data.basics.headline);
+    }
+  }, [isOpen, data.basics.headline, targetRole]);
+
+  // Close on Escape key
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && isOpen && !isLoading) {
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isLoading, onClose]);
+
+  if (!isOpen) return null;
+
+  async function handlePasteClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setJobDescription(text);
+      }
+    } catch {
+      // Fallback if clipboard API is blocked
+    }
+  }
+
+  async function handleSubmitTailor() {
+    if (jobDescription.trim().length < 30) {
+      setErrorMessage("Please paste a complete job description (at least 30 characters).");
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch("/api/tailor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resume: data,
+          jobDescription: jobDescription.trim(),
+          targetRole: targetRole.trim() || undefined,
+          companyName: companyName.trim() || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to analyze and tailor resume.");
+      }
+
+      const result: JobTailorResult = await res.json();
+      setTailorResult(result);
+      setAppliedSummary(false);
+      setAppliedBullets({});
+      setAppliedSkills(false);
+      setAllApplied(false);
+      setStep("review");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Tailoring failed. Please try again.";
+      setErrorMessage(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function handleApplySummary() {
+    if (!tailorResult?.tailoredSummary) return;
+    applyTailoredSummary(tailorResult.tailoredSummary);
+    setAppliedSummary(true);
+  }
+
+  function handleApplyBullet(bullet: TailoredBulletDiff, index: number) {
+    applyTailoredBullet(bullet.id, bullet.original, bullet.suggested);
+    setAppliedBullets((prev) => ({ ...prev, [`${bullet.id}-${index}`]: true }));
+  }
+
+  function handleApplySkills() {
+    if (!tailorResult?.suggestedSkillsToAdd) return;
+    applyTailoredSkills(tailorResult.suggestedSkillsToAdd);
+    setAppliedSkills(true);
+  }
+
+  function handleApplyAll() {
+    if (!tailorResult) return;
+    applyAllTailored(tailorResult);
+    setAppliedSummary(true);
+    const allB: Record<string, boolean> = {};
+    tailorResult.tailoredBullets.forEach((b, i) => {
+      allB[`${b.id}-${i}`] = true;
+    });
+    setAppliedBullets(allB);
+    setAppliedSkills(true);
+    setAllApplied(true);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A101D]/70 backdrop-blur-xs">
+      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-white rounded-2xl border border-[#DFE6F0] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#DFE6F0] bg-[#FAFBFD]">
+          <div className="flex items-center gap-3">
+            <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-[#E8EEFF] text-[#2855D9] text-base font-bold">
+              🎯
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-[#152747] font-display">
+                Tailor Resume to Target Job
+              </h2>
+              <p className="text-xs text-[#526176]">
+                {step === "input"
+                  ? "Paste the target job description to pinpoint keyword gaps and fine-tune your resume."
+                  : `Tailored alignment for ${tailorResult?.targetRole || "target role"}`}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isLoading}
+            className="p-1.5 rounded-lg text-[#526176] hover:text-[#152747] hover:bg-[#F1F5F9] transition cursor-pointer"
+            aria-label="Close dialog"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Modal Body */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {errorMessage && (
+            <div className="p-3.5 bg-[#FDF2F2] border border-[#F8B4B4] rounded-xl text-xs font-medium text-[#9B1C1C] flex items-start gap-2.5">
+              <span className="text-sm">⚠️</span>
+              <div className="flex-1">{errorMessage}</div>
+              <button
+                type="button"
+                onClick={() => setErrorMessage(null)}
+                className="text-[#9B1C1C] hover:opacity-75"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
+          {step === "input" ? (
+            /* STEP 1: Job Input Form */
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#152747] mb-1 font-display">
+                    Target Role / Job Title (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={targetRole}
+                    onChange={(e) => setTargetRole(e.target.value)}
+                    placeholder="e.g. Senior Frontend Engineer"
+                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#C8D3E1] rounded-xl text-[#152747] focus:outline-none focus:border-[#2855D9] focus:bg-white transition"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#152747] mb-1 font-display">
+                    Company Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="e.g. Stripe, Airbnb, etc."
+                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#C8D3E1] rounded-xl text-[#152747] focus:outline-none focus:border-[#2855D9] focus:bg-white transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-[#152747] font-display flex items-center gap-1.5">
+                    Job Description Content
+                    <span className="text-[11px] font-normal text-[#526176]">(Required)</span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-[#526176]">
+                      {jobDescription.length} characters
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handlePasteClipboard}
+                      className="px-2 py-0.5 text-[11px] font-semibold text-[#2855D9] bg-[#E8EEFF] hover:bg-[#D8E4FF] rounded-md transition cursor-pointer"
+                    >
+                      📋 Paste Clipboard
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  value={jobDescription}
+                  onChange={(e) => setJobDescription(e.target.value)}
+                  placeholder="Paste the full job posting here (responsibilities, required qualifications, tech stack)..."
+                  rows={9}
+                  className="w-full p-3 text-xs leading-relaxed bg-[#F8FAFC] border border-[#C8D3E1] rounded-xl text-[#152747] focus:outline-none focus:border-[#2855D9] focus:bg-white placeholder:text-[#526176]/60 transition resize-y font-mono"
+                />
+              </div>
+
+              <div className="p-3 bg-[#F0F5FA] border border-[#D5E2EE] rounded-xl text-xs text-[#334E68] space-y-1">
+                <div className="font-bold font-display text-[#152747] flex items-center gap-1.5">
+                  <span>🛡️</span> Truth-Grounded Tailoring Guarantee
+                </div>
+                <p className="text-[11px] text-[#486581] leading-relaxed">
+                  ResumeForge AI only reframes your authentic experience to elevate matching keywords. We will never invent fake companies, fabricate degrees, or introduce artificial metrics into your career records.
+                </p>
+              </div>
+            </div>
+          ) : (
+            /* STEP 2: Tailoring Review & Diff Cards */
+            tailorResult && (
+              <div className="space-y-6">
+                {/* Score Progression & Strategy Header */}
+                <div className="p-4 bg-[#F8FAFC] border border-[#DFE6F0] rounded-2xl space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <div className="px-3 py-1.5 bg-[#F1F5F9] border border-[#CBD5E1] rounded-xl text-center">
+                          <span className="block text-[10px] uppercase font-bold text-[#64748B]">Before</span>
+                          <span className="text-sm font-bold text-[#334155]">
+                            {tailorResult.matchScoreBefore}%
+                          </span>
+                        </div>
+                        <span className="text-[#94A3B8] font-bold">➔</span>
+                        <div className="px-3 py-1.5 bg-[#DDF5F1] border border-[#99E0D6] rounded-xl text-center">
+                          <span className="block text-[10px] uppercase font-bold text-[#115E59]">Target Match</span>
+                          <span className="text-sm font-bold text-[#0D9488]">
+                            {tailorResult.matchScoreAfter}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="hidden sm:block h-8 w-[1px] bg-[#DFE6F0]" />
+                      <div className="text-xs text-[#526176]">
+                        <span className="font-bold text-[#152747]">
+                          +{tailorResult.matchScoreAfter - tailorResult.matchScoreBefore}% ATS Keyword Boost
+                        </span>
+                        <p className="text-[11px] text-[#64748B]">
+                          Based on requirement density and phrasing alignment.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setStep("input")}
+                      className="text-xs text-[#2855D9] hover:underline font-semibold cursor-pointer"
+                    >
+                      ✏️ Edit Job Description
+                    </button>
+                  </div>
+
+                  {tailorResult.strategicAdvice && (
+                    <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl text-xs text-[#1E3A8A] flex items-start gap-2">
+                      <span className="text-sm">💡</span>
+                      <div>
+                        <span className="font-bold">Interview Strategy: </span>
+                        {tailorResult.strategicAdvice}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Keyword Gap Breakdown */}
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold text-[#152747] uppercase tracking-wide font-display">
+                    ATS Keyword Analysis
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="p-3 bg-white border border-[#DFE6F0] rounded-xl">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#115E59] mb-2 font-display">
+                        <span>✓</span> Matched in Your Resume ({tailorResult.matchedKeywords.length})
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {tailorResult.matchedKeywords.length > 0 ? (
+                          tailorResult.matchedKeywords.map((kw) => (
+                            <span
+                              key={kw}
+                              className="px-2 py-0.5 text-[11px] font-medium bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6] rounded-md"
+                            >
+                              {kw}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[11px] text-[#64748B] italic">No exact matches yet</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-white border border-[#DFE6F0] rounded-xl">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#92400E] mb-2 font-display">
+                        <span>⚠️</span> Unmatched Skill Gaps ({tailorResult.missingKeywords.length})
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {tailorResult.missingKeywords.length > 0 ? (
+                          tailorResult.missingKeywords.map((kw) => (
+                            <span
+                              key={kw}
+                              className="px-2 py-0.5 text-[11px] font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] rounded-md"
+                              title="Mentioned in JD but not found in your resume"
+                            >
+                              {kw}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[11px] text-[#0D9488] font-medium">
+                            Full coverage! No major gaps detected.
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tailored Professional Summary */}
+                {tailorResult.tailoredSummary && (
+                  <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#2855D9]" />
+                        <h4 className="text-xs font-bold text-[#152747] font-display">
+                          Tailored Professional Summary
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleApplySummary}
+                        disabled={appliedSummary}
+                        className={`px-3 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                          appliedSummary
+                            ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
+                            : "bg-[#2855D9] text-white hover:bg-[#1E40AF]"
+                        }`}
+                      >
+                        {appliedSummary ? "Applied ✓" : "Apply Summary"}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                      <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                        <span className="block text-[10px] uppercase font-bold text-[#64748B] mb-1">
+                          Current Summary
+                        </span>
+                        <p className="text-[#475569] leading-relaxed text-[11px]">
+                          {data.basics.summary || "No summary currently set."}
+                        </p>
+                      </div>
+                      <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl">
+                        <span className="block text-[10px] uppercase font-bold text-[#166534] mb-1">
+                          Target Tailored Summary
+                        </span>
+                        <p className="text-[#15803D] leading-relaxed text-[11px] font-medium">
+                          {tailorResult.tailoredSummary}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tailored Experience Highlights */}
+                {tailorResult.tailoredBullets.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-[#152747] uppercase tracking-wide font-display">
+                        Refined Experience Highlights ({tailorResult.tailoredBullets.length})
+                      </h4>
+                    </div>
+
+                    <div className="space-y-3">
+                      {tailorResult.tailoredBullets.map((bullet, idx) => {
+                        const isApplied = Boolean(appliedBullets[`${bullet.id}-${idx}`]);
+                        return (
+                          <div
+                            key={`${bullet.id}-${idx}`}
+                            className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold text-[#152747] font-display">
+                                {bullet.company} — <span className="font-normal text-[#526176]">{bullet.position}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleApplyBullet(bullet, idx)}
+                                disabled={isApplied}
+                                className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                                  isApplied
+                                    ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
+                                    : "bg-[#2855D9] text-white hover:bg-[#1E40AF]"
+                                }`}
+                              >
+                                {isApplied ? "Applied ✓" : "Apply to Role"}
+                              </button>
+                            </div>
+
+                            <div className="space-y-2 text-xs">
+                              <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-[11px] text-[#64748B]">
+                                <span className="font-bold text-[#475569] block mb-0.5">Original:</span>
+                                {bullet.original}
+                              </div>
+                              <div className="p-2.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-[11px] text-[#15803D] font-medium">
+                                <span className="font-bold text-[#166534] block mb-0.5">Tailored Version:</span>
+                                {bullet.suggested}
+                              </div>
+                            </div>
+
+                            {bullet.rationale && (
+                              <p className="text-[11px] text-[#526176] italic">
+                                💡 {bullet.rationale}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Suggested Skills to Add */}
+                {tailorResult.suggestedSkillsToAdd.length > 0 && (
+                  <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
+                        <h4 className="text-xs font-bold text-[#152747] font-display">
+                          Target Core Competencies
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleApplySkills}
+                        disabled={appliedSkills}
+                        className={`px-3 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                          appliedSkills
+                            ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
+                            : "bg-[#0D9488] text-white hover:bg-[#0F766E]"
+                        }`}
+                      >
+                        {appliedSkills ? "Added to Skills ✓" : "Add to Skills"}
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] text-[#526176]">
+                      Recommended skills from the job description aligned with your career background:
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {tailorResult.suggestedSkillsToAdd.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2.5 py-1 text-xs font-medium bg-[#E8EEFF] text-[#2855D9] border border-[#B9C9FF] rounded-lg"
+                        >
+                          + {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#DFE6F0] bg-[#FAFBFD]">
+          {step === "input" ? (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isLoading}
+                className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#526176] hover:text-[#152747] text-center transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmitTailor}
+                disabled={isLoading || jobDescription.trim().length < 30}
+                className={`w-full sm:w-auto px-5 py-2 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
+                  isLoading || jobDescription.trim().length < 30
+                    ? "bg-[#C8D3E1] text-white cursor-not-allowed"
+                    : "bg-[#2855D9] text-white hover:bg-[#1E40AF] shadow-xs"
+                }`}
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="w-3.5 h-3.5 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    Analyzing & Tailoring...
+                  </>
+                ) : (
+                  <>
+                    <span>🎯</span> Analyze & Tailor Resume
+                  </>
+                )}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setStep("input")}
+                className="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-[#526176] hover:text-[#152747] text-center transition cursor-pointer"
+              >
+                Back to Job Input
+              </button>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleApplyAll}
+                  disabled={allApplied}
+                  className={`w-full sm:w-auto px-4 py-2 text-xs font-bold rounded-xl transition text-center cursor-pointer ${
+                    allApplied
+                      ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
+                      : "bg-[#2855D9] text-white hover:bg-[#1E40AF]"
+                  }`}
+                >
+                  {allApplied ? "All Changes Applied ✓" : "Apply All Remaining Changes"}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto px-4 py-2 text-xs font-semibold bg-[#152747] text-white hover:bg-[#1E3A5F] rounded-xl text-center transition cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
