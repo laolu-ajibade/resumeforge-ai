@@ -148,7 +148,6 @@ export default function Page() {
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
   const [zoomScale, setZoomScale] = useState<number>(100)
-  const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false)
   const templateDropdownRef = useRef<HTMLDivElement>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -190,7 +189,7 @@ export default function Page() {
   }, [data])
 
   // Derived mobile/tablet sidebar visibility state
-  const isSidebarOpen = !isEditorCollapsed && mobileTab === 'editor'
+  const isSidebarOpen = mobileTab === 'editor'
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -221,11 +220,10 @@ export default function Page() {
     autoFitPreview()
     window.addEventListener('resize', autoFitPreview)
     return () => window.removeEventListener('resize', autoFitPreview)
-  }, [mobileTab, isEditorCollapsed])
+  }, [mobileTab])
 
   function handleSelectTab(tab: TabType) {
     setActiveTab(tab)
-    if (isEditorCollapsed) setIsEditorCollapsed(false)
     if (mobileTab !== 'editor') setMobileTab('editor')
   }
 
@@ -817,7 +815,6 @@ export default function Page() {
           <button
             onClick={() => {
               setActiveTab("basics");
-              if (isEditorCollapsed) setIsEditorCollapsed(false);
             }}
             className={`px-4 py-1 rounded-lg transition font-bold ${
               activeTab !== "import"
@@ -1266,38 +1263,13 @@ export default function Page() {
 
         {/* Center Sub-Column: Editor Form / Review Content Panel */}
         <div
-          className={`${isSidebarOpen ? "flex" : "hidden lg:flex"} ${
-            isEditorCollapsed
-              ? "lg:hidden"
-              : "w-full md:flex-1 lg:flex-initial lg:w-[420px] xl:w-[460px] 2xl:w-[480px]"
-          } shrink-0 bg-white border-r border-[#DFE6F0] flex-col h-full z-10 transition-all`}
+          className={`${isSidebarOpen ? "flex" : "hidden lg:flex"} w-full md:flex-1 lg:flex-initial lg:w-[420px] xl:w-[460px] 2xl:w-[480px] shrink-0 bg-white border-r border-[#DFE6F0] flex-col h-full z-10`}
         >
           {/* Content Panel Header */}
           <div className="p-3 px-4 border-b border-[#DFE6F0] bg-white flex items-center justify-between shrink-0">
-            {/* Collapse Editor Button */}
-            <button
-              onClick={() => {
-                setIsEditorCollapsed(true);
-                setMobileTab("preview");
-                setTimeout(() => autoFitPreview(), 50);
-              }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[#526176] hover:text-[#152747] p-1.5 rounded-lg hover:bg-[#F0F4F9] transition cursor-pointer border border-transparent hover:border-[#DFE6F0]"
-              title="Collapse editor panel to expand preview"
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-                />
-              </svg>
-            </button>
+            <span className="text-xs font-bold font-display uppercase tracking-wider text-[#526176]">
+              {activeTab === 'review' ? 'AI Review' : activeTab === 'basics' ? 'Basics' : activeTab === 'experience' ? 'Experience' : activeTab === 'education' ? 'Education' : activeTab === 'skills' ? 'Skills' : activeTab === 'sections' ? 'Custom Sections' : activeTab === 'import' ? 'Import Resume' : 'Template & Style'}
+            </span>
 
             {/* Template selector & Swatches */}
             <div className="flex items-center gap-2">
@@ -2917,23 +2889,6 @@ export default function Page() {
         >
           {/* Top Floating Controls Bar */}
           <div className="mb-4 sticky top-0 z-20 flex items-center justify-center gap-2">
-            {/* Expand Editor Button (shown when editor is collapsed on desktop) */}
-            {isEditorCollapsed && (
-              <button
-                onClick={() => {
-                  setIsEditorCollapsed(false);
-                  setMobileTab("editor");
-                }}
-                className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] hover:border-[#7A899E] rounded-full px-3 py-1 shadow-xs flex items-center gap-1.5 text-xs font-semibold text-[#152747] transition cursor-pointer hover:bg-[#F5F8FC]"
-                title="Expand Editor Panel"
-              >
-                <svg className="w-3.5 h-3.5 text-[#2855D9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-                </svg>
-                <span>Expand Editor</span>
-              </button>
-            )}
-
             {/* Zoom Controls Pill */}
             <div className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] rounded-full px-2.5 sm:px-3 py-1 shadow-xs flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#526176]">
               <button
@@ -3017,7 +2972,6 @@ export default function Page() {
             type="button"
             onClick={() => {
               setActiveTab("review");
-              if (isEditorCollapsed) setIsEditorCollapsed(false);
               if (mobileTab !== "editor") setMobileTab("editor");
               onReview(true);
             }}
@@ -3036,7 +2990,6 @@ export default function Page() {
             type="button"
             onClick={() => {
               setActiveTab("review");
-              if (isEditorCollapsed) setIsEditorCollapsed(false);
               if (mobileTab !== "editor") setMobileTab("editor");
               onReview(false);
             }}
@@ -3106,7 +3059,6 @@ export default function Page() {
         <button
           type="button"
           onClick={() => {
-            setIsEditorCollapsed(true);
             setMobileTab("preview");
             setTimeout(() => autoFitPreview(), 50);
           }}
@@ -3160,11 +3112,9 @@ export default function Page() {
             type="button"
             onClick={() => {
               if (isSidebarOpen) {
-                setIsEditorCollapsed(true);
                 setMobileTab("preview");
                 setTimeout(() => autoFitPreview(), 50);
               } else {
-                setIsEditorCollapsed(false);
                 setMobileTab("editor");
               }
             }}
@@ -3215,7 +3165,6 @@ export default function Page() {
           type="button"
           onClick={() => {
             setActiveTab("review");
-            setIsEditorCollapsed(false);
             setMobileTab("editor");
             onReview(true);
           }}
