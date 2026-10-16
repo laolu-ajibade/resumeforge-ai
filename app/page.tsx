@@ -15,6 +15,7 @@ import { Banner } from './templates/banner'
 import { Modern } from './templates/modern'
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from './components/TemplateGalleryModal'
 import { ResumePreviewModal } from './components/ResumePreviewModal'
+import { HelpGuideModal } from './components/HelpGuideModal'
 import { XpTrackerCompact } from './components/XpTracker'
 import { useState, useEffect, useRef } from 'react'
 import {
@@ -144,6 +145,7 @@ export default function Page() {
   const [isParsing, setIsParsing] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
   const [zoomScale, setZoomScale] = useState<number>(100)
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
@@ -1251,7 +1253,7 @@ export default function Page() {
             </button>
 
             <button
-              onClick={() => {}}
+              onClick={() => setIsHelpOpen(true)}
               className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs font-medium text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747] transition cursor-pointer"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3298,6 +3300,12 @@ export default function Page() {
       >
         <ActiveTemplate data={data} />
       </ResumePreviewModal>
+
+      {/* Help & Guides Quick Briefing Modal */}
+      <HelpGuideModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+      />
     </div>
   );
 }
