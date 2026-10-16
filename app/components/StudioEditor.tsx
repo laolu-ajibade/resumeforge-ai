@@ -1067,11 +1067,10 @@ export function StudioEditor() {
               </button>
             </div>
 
-            {/* Notification / Audit trigger */}
-            <button
-              onClick={() => setActiveTab("review")}
-              className="relative p-1.5 rounded-lg border border-[#DFE6F0] bg-[#F5F8FC] hover:bg-white text-[#526176] hover:text-[#152747] transition cursor-pointer"
-              title="View AI Audit recommendations"
+            {/* Notification Icon */}
+            <div
+              className="relative p-1.5 rounded-lg border border-[#DFE6F0] bg-[#F5F8FC] text-[#526176] select-none cursor-default"
+              title="Notifications"
             >
               <svg
                 className="w-4 h-4"
@@ -1089,18 +1088,8 @@ export function StudioEditor() {
               {unappliedCount > 0 && (
                 <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#2855D9] ring-2 ring-white" />
               )}
-            </button>
+            </div>
           </div>
-
-          {/* Quick Target Job Tailor Launcher */}
-          <button
-            onClick={() => setIsTailorModalOpen(true)}
-            className="hidden xl:flex border border-[#2855D9]/30 hover:bg-[#E8EEFF] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#2855D9] transition items-center gap-1.5 shadow-2xs cursor-pointer shrink-0"
-            title="Tailor resume to a specific job description"
-          >
-            <span>🎯</span>
-            <span>Tailor to Job</span>
-          </button>
 
           {/* Preview Modal Trigger */}
           <button
