@@ -912,7 +912,7 @@ export function StudioEditor() {
   const currentTextColor = data.meta.textColor || defaultColors.text
 
   return (
-    <div className="flex flex-col h-screen bg-[#F5F8FC] text-[#152747] font-body antialiased overflow-hidden">
+    <div className="flex flex-col h-screen h-[100dvh] bg-[#F5F8FC] text-[#152747] font-body antialiased overflow-hidden">
       {/* Top App Navbar */}
       <header className="h-16 bg-white border-b border-[#DFE6F0] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs gap-2">
         {/* Left: Brand & Status */}
@@ -3279,7 +3279,7 @@ export function StudioEditor() {
             {/* Zoom Controls Pill */}
             <div className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] rounded-full px-2.5 sm:px-3 py-1 shadow-xs flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#526176]">
               <button
-                onClick={() => setZoomScale(prev => Math.max(prev - 10, 30))}
+                onClick={() => setZoomScale(prev => Math.max(prev - 10, 25))}
                 className="hover:text-[#152747] px-1.5 py-0.5 rounded hover:bg-[#F0F4F9] transition cursor-pointer font-bold text-[#152747]"
                 title="Zoom Out"
               >

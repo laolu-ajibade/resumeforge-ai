@@ -31,7 +31,7 @@ export function WelcomePage({
   );
 
   return (
-    <div className="h-screen overflow-y-auto bg-[#F5F8FC] text-[#152747] font-body flex flex-col">
+    <div className="min-h-screen bg-[#F5F8FC] text-[#152747] font-body flex flex-col">
       {/* Hidden File Input for Direct Upload */}
       <input
         ref={fileInputRef}

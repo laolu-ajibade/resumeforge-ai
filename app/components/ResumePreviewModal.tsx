@@ -87,7 +87,7 @@ export function ResumePreviewModal({
         {/* Center: Zoom Controls */}
         <div className="hidden sm:flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-full px-3 py-1 text-xs font-medium text-zinc-300">
           <button
-            onClick={() => setZoomScale((prev) => Math.max(prev - 10, 30))}
+            onClick={() => setZoomScale((prev) => Math.max(prev - 10, 25))}
             className="hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer"
             title="Zoom Out"
           >

@@ -37,7 +37,7 @@ export function TemplatesPage({
   });
 
   return (
-    <div className="h-screen overflow-y-auto bg-[#F5F8FC] text-[#152747] font-body flex flex-col">
+    <div className="min-h-screen bg-[#F5F8FC] text-[#152747] font-body flex flex-col">
       {/* Top Navigation */}
       <header className="h-16 bg-white border-b border-[#DFE6F0] px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
         <div className="flex items-center gap-3">
