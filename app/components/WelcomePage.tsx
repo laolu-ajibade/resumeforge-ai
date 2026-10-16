@@ -425,7 +425,7 @@ export function WelcomePage({
             <span className="font-bold text-[#152747]">ResumeForge AI</span>
           </div>
           <span>
-            Made with ❤️ by D'Maker Inc. <br /> All rights reserved. Copyright ©{" "}
+            D'Maker Inc. <br /> All rights reserved. Copyright ©{" "}
             {new Date().getFullYear()}.
           </span>
         </div>
