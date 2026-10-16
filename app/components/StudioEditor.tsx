@@ -948,40 +948,40 @@ export function StudioEditor() {
       {/* Top App Navbar */}
       <header className="h-16 bg-white border-b border-[#DFE6F0] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs gap-2">
         {/* Left: Brand & Status */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <div
             onClick={() => router.push('/')}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0"
             title="Return to Home"
           >
             <img
               src="/logo.png"
               alt="ResumeForge AI Logo"
-              className="w-9 h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition">
+            <span className="font-bold text-xs xs:text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition truncate">
               ResumeForge AI
             </span>
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden sm:block shrink-0">
             <XpTrackerCompact />
           </div>
         </div>
 
-        {/* Center: Top Navigation Modes (Desktop only segmented pill) */}
-        <div className="hidden lg:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
+        {/* Center: Top Navigation Modes (Tablet & Desktop segmented pill) */}
+        <div className="hidden md:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
           <button
             onClick={() => {
               setActiveTab("basics");
               if (isEditorCollapsed) setIsEditorCollapsed(false);
             }}
-            className="px-4 py-1 rounded-lg bg-white text-[#152747] shadow-2xs font-bold transition cursor-default"
+            className="px-3.5 sm:px-4 py-1 rounded-lg bg-white text-[#152747] shadow-2xs font-bold transition cursor-default"
           >
             Studio
           </button>
           <button
             onClick={() => router.push('/templates')}
-            className="px-4 py-1 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+            className="px-3.5 sm:px-4 py-1 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
           >
             Templates
           </button>
@@ -3358,7 +3358,7 @@ export function StudioEditor() {
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {/* Top Floating Controls Bar */}
-          <div className="mb-4 sticky top-0 z-20 flex items-center justify-center gap-2">
+          <div className="mb-4 sticky top-0 z-20 flex items-center justify-center gap-2 flex-wrap">
             {/* Expand Editor Button (shown when editor is collapsed on desktop) */}
             {isEditorCollapsed && (
               <button

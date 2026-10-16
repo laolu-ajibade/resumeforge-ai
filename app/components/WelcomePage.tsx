@@ -45,45 +45,45 @@ export function WelcomePage({
       />
 
       {/* Top Navigation */}
-      <header className="h-16 bg-white border-b border-[#DFE6F0] px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
+      <header className="h-16 bg-white border-b border-[#DFE6F0] px-3.5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 gap-2">
         <div
           onClick={() => {
             if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="flex items-center gap-2.5 cursor-pointer group"
+          className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group shrink-0 min-w-0"
           title="ResumeForge AI Home"
         >
           <img
             src="/logo.png"
             alt="ResumeForge AI"
-            className="w-9 h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
           />
-          <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition">
+          <span className="font-bold text-xs xs:text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition truncate">
             ResumeForge AI
           </span>
         </div>
 
-        {/* Center: Top Navigation Modes (Desktop segmented pill) */}
-        <div className="hidden lg:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
+        {/* Center: Top Navigation Modes (Tablet & Desktop segmented pill) */}
+        <div className="hidden md:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
           <button
             onClick={onStartBuilding}
-            className="px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+            className="px-3.5 sm:px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
           >
             Studio
           </button>
           <button
             onClick={onViewTemplates}
-            className="px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+            className="px-3.5 sm:px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
           >
             Templates
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {hasExistingResume && (
             <button
               onClick={onStartBuilding}
-              className="text-xs font-semibold text-[#526176] hover:text-[#152747] transition px-3 py-1.5 rounded-lg hover:bg-[#F0F4F9] hidden sm:flex items-center gap-1.5 cursor-pointer"
+              className="text-xs font-semibold text-[#526176] hover:text-[#152747] transition px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-[#F0F4F9] hidden sm:flex items-center gap-1.5 cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
               <span>Resume Draft</span>
@@ -91,11 +91,11 @@ export function WelcomePage({
           )}
           <button
             onClick={onStartBuilding}
-            className="bg-[#2855D9] hover:bg-[#2148BC] active:scale-[0.98] text-white px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#2855D9] hover:bg-[#2148BC] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <span>Open Studio</span>
+            <span><span className="hidden xs:inline">Open </span>Studio</span>
             <svg
-              className="w-3.5 h-3.5"
+              className="w-3.5 h-3.5 shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -112,19 +112,18 @@ export function WelcomePage({
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-14 flex flex-col gap-16">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-8 py-6 sm:py-14 flex flex-col gap-12 sm:gap-16">
 
         {/* Hero Section */}
-        <div className="flex flex-col gap-6 text-center items-center max-w-3xl mx-auto pt-2 sm:pt-4">
+        <div className="flex flex-col gap-4 sm:gap-6 text-center items-center max-w-3xl mx-auto pt-2 sm:pt-4">
 
           {/* Headline & Value Proposition */}
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
             Forge Resumes Engineered for Modern ATS
           </h1>
 
           <p className="text-sm sm:text-base text-[#526176] max-w-2xl leading-relaxed">
-            Real-time dual-pane editor with 12 curated typographic layouts,
-            instant metric audits, and pixel-perfect Letter PDF export.
+            Tailor your experience to any target job, eliminate fluff with instant ATS metric audits, and export pixel-perfect Letter PDFs in seconds.
           </p>
 
           {/* Returning User Draft Banner (Context-aware continuity card) */}
@@ -373,8 +372,8 @@ export function WelcomePage({
 
         {/* Curated Templates Showcase Section */}
         <div className="flex flex-col gap-4 max-w-4xl mx-auto w-full">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between flex-wrap gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
               <h2 className="text-xs font-bold uppercase tracking-wider text-[#526176] font-display">
                 Curated Templates
               </h2>
@@ -418,7 +417,7 @@ export function WelcomePage({
 
             <button
               onClick={onViewTemplates}
-              className="text-xs font-bold text-[#2855D9] hover:text-[#2148BC] flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#2855D9] hover:text-[#2148BC] flex items-center gap-1 cursor-pointer shrink-0"
             >
               <span>View All Templates</span>
               <svg
@@ -437,12 +436,14 @@ export function WelcomePage({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {showcasedTemplates.map(template => (
+          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-2 sm:pb-0">
+            {showcasedTemplates.map((template, index) => (
               <div
                 key={template.id}
                 onClick={() => onSelectTemplate(template.id)}
-                className="bg-white border border-[#DFE6F0] hover:border-[#2855D9] rounded-2xl p-3.5 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-xs hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
+                className={`${
+                  index >= 4 ? "hidden sm:flex" : "flex"
+                } w-[260px] xs:w-[280px] sm:w-auto shrink-0 sm:shrink snap-center bg-white border border-[#DFE6F0] hover:border-[#2855D9] rounded-2xl p-3.5 flex-col justify-between gap-3 shadow-2xs hover:shadow-xs hover:-translate-y-1 transition-all duration-300 cursor-pointer group`}
               >
                 {/* Visual Thumbnail Representation with hover scale */}
                 <div className="w-full h-36 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
@@ -486,9 +487,9 @@ export function WelcomePage({
         </div>
 
         {/* Bottom Call to Action Banner */}
-        <div className="bg-[#152747] text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs border border-[#243555]">
+        <div className="bg-[#152747] text-white rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 shadow-xs border border-[#243555]">
           <div className="flex flex-col gap-1 text-center sm:text-left">
-            <h3 className="text-lg font-bold font-display">
+            <h3 className="text-base sm:text-lg font-bold font-display">
               Ready to engineer your resume?
             </h3>
             <p className="text-xs text-[#C8D3E1]">
@@ -498,7 +499,7 @@ export function WelcomePage({
 
           <button
             onClick={onStartBuilding}
-            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-2.5 rounded-xl text-xs font-bold font-display shadow-xs transition shrink-0 cursor-pointer active:scale-95"
+            className="w-full sm:w-auto bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-2.5 rounded-xl text-xs font-bold font-display shadow-xs transition shrink-0 cursor-pointer active:scale-95 text-center"
           >
             Launch Studio
           </button>
