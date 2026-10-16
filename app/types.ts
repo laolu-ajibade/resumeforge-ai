@@ -195,6 +195,21 @@ export type SkillTranslationResult = {
   suggestedSkills: string[]
 }
 
+export const FEEDBACK_STORAGE_KEY = 'resumeforge_feedback_submitted_v1'
+export const FEEDBACK_SHAKE_SHOWN_KEY = 'resumeforge_feedback_shaken_v1'
+export const FEEDBACK_UPDATE_COUNT_KEY = 'resumeforge_feedback_update_count_v1'
+export const FEEDBACK_POSITION_Y_KEY = 'resumeforge_feedback_position_y_v1'
+
+export type FeedbackRating = 1 | 2 | 3 | 4 | 5
+
+export type FeedbackSubmission = {
+  rating: FeedbackRating
+  comment: string
+  path?: string
+  createdAt?: string
+}
+
+
 export interface ISpeechRecognitionEvent extends Event {
   results: {
     [index: number]: {
