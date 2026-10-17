@@ -101,8 +101,7 @@ export function SkillTranslator() {
       {/* Header Tag */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#2855D9]">
-            <span className="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse" />
+          <div className="text-[10px] font-bold tracking-wider uppercase text-[#2855D9]">
             AI SKILL TRANSLATION
           </div>
         </div>

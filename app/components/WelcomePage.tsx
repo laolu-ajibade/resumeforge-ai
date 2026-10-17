@@ -85,7 +85,6 @@ export function WelcomePage({
               onClick={onStartBuilding}
               className="text-xs font-semibold text-[#526176] hover:text-[#152747] transition px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-[#F0F4F9] hidden sm:flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
               <span>Resume Draft</span>
             </button>
           )}

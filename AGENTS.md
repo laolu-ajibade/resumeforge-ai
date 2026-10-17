@@ -36,6 +36,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 10. **Dynamic Multi-Page Packing Discipline** — All templates must respect the ~820px safe printable height budget (`PAGE_CAPACITY = 820`) per Letter sheet to guarantee clean multi-sheet pagination and prevent cut-off text.
 11. **No Unnecessary Changes & Zero Over-Engineering** — Strictly ensure no UNNECESSARY CHANGES and nitpicking or over engineering. Keep modifications tightly scoped to the explicit task, never touch unrelated working code, and avoid introducing superfluous abstractions.
 12. **Strict No-Gradients Rule (Solid Colors Only)** — NEVER use color gradients (`bg-gradient-...`, `linear-gradient`, `radial-gradient`, or gradients with shadows) anywhere in the application by default. Use plain, solid colors directly and cleanly (e.g., flat Tailwind/hex solids like `bg-[#1a1614]`, `bg-[#0f172a]`, `bg-white`, `bg-[#f8f3f0]`, `bg-[#EA580B]`). Gradients and gradient shadows are strictly forbidden unless the user explicitly states to use a gradient.
+13. **Strict No-Pulse Animation & No Idle Decorative Dots Rule** — NEVER use `animate-pulse` anywhere in the application design (no pulsing badges, buttons, cards, loading containers, or icons). Furthermore, NEVER use idle, useless decorative indicator dots such as `<span className="w-2 h-2 rounded-full bg-accent" />` or `rounded-full bg-accent animate-pulse` doing nothing next to titles, section headers, badges, or buttons. UI headers, badges, buttons, and sections must be clean and functional without gratuitous pulsing dots or meaningless colored circles.
 
 ---
 
@@ -460,6 +461,11 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
   </div>
   ```
 - **CRITICAL INVARIANT:** Never put CSS scale transforms directly on `#resume` or `.resume-page`. `#resume` must remain at its natural 816px width so that `onExport()` captures unscaled 1:1 markup.
+
+### 8.5 No `animate-pulse` & No Idle Decorative Indicator Dots Policy
+
+- **No `animate-pulse` in UI Designs:** Never use `animate-pulse` on UI elements, loading cards, buttons, or badges. For active loading or processing states, use purposeful spinners (`animate-spin`) or clean static states.
+- **No Idle Decorative Dots:** Completely eliminate meaningless decorative indicator dots (e.g., `<span className="w-2 h-2 rounded-full bg-accent" />` or `rounded-full bg-accent animate-pulse` doing nothing next to header labels or card titles). All text headers, tags, and category labels should be clean, readable, and rely on solid typography and intentional iconography rather than idle colored dots.
 
 ---
 

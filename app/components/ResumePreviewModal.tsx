@@ -83,12 +83,9 @@ export function ResumePreviewModal({
       <header className="h-14 bg-zinc-900/90 border-b border-zinc-800 px-3 sm:px-6 flex items-center justify-between shrink-0 z-10 text-white gap-2">
         {/* Left: Document Info */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 shrink-0" />
-            <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate max-w-[120px] sm:max-w-none">
-              {fullName || 'Resume'}
-            </span>
-          </div>
+          <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate max-w-[120px] sm:max-w-none">
+            {fullName || 'Resume'}
+          </span>
           <span className="hidden md:inline-flex text-xs bg-zinc-800 text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-700 font-medium">
             {templateName}
           </span>

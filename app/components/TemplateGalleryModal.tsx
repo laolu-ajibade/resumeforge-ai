@@ -479,10 +479,7 @@ export function TemplateGalleryModal({
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#DFE6F0] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#FAF8FF] shrink-0">
           <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#2855D9] shrink-0" />
-                <h2 className="text-base sm:text-lg font-bold text-[#152747]">Choose Resume Template</h2>
-              </div>
+              <h2 className="text-base sm:text-lg font-bold text-[#152747]">Choose Resume Template</h2>
               <p className="text-xs text-[#526176] mt-0.5 hidden sm:block">
                 Select a design from our global collection. Your resume data transfers automatically.
               </p>

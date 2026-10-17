@@ -996,7 +996,15 @@ export function StudioEditor() {
           >
             {saveStatus === 'saving' ? (
               <>
-                <span className="w-2 h-2 rounded-full bg-[#2855D9] animate-pulse shrink-0" />
+                <svg
+                  className="w-3.5 h-3.5 text-[#2855D9] animate-spin shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                </svg>
                 <span className="text-[11px] font-semibold text-[#526176] hidden sm:inline">Saving...</span>
               </>
             ) : (
@@ -2624,7 +2632,7 @@ export function StudioEditor() {
                 {/* Tough Love Roast Card (Only shows if Roast button was clicked) */}
                 {hasRoasted &&
                   (isAuditing && !auditSummary?.roast ? (
-                    <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3 text-[#152747] animate-pulse">
+                    <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3 text-[#152747]">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="w-6 h-6 rounded-lg bg-[#E8EEFF] flex items-center justify-center text-[#2855D9] shrink-0 border border-[#B9C9FF]">
@@ -2748,7 +2756,7 @@ export function StudioEditor() {
 
                 {/* While auditing without existing summary */}
                 {isAuditing && !auditSummary && (
-                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-6 text-center flex flex-col items-center gap-3 shadow-xs animate-pulse">
+                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-6 text-center flex flex-col items-center gap-3 shadow-xs">
                     <div className="w-10 h-10 rounded-full bg-[#E8EEFF] text-[#2855D9] flex items-center justify-center">
                       <svg
                         className="w-5 h-5 animate-spin"
@@ -3116,7 +3124,6 @@ export function StudioEditor() {
                     </span>
                     {isRecording ? (
                       <span className="text-[10px] text-[#BA1A1A] font-bold flex items-center gap-1 font-display">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#BA1A1A] animate-ping" />
                         Recording voice... Click mic to transcribe
                       </span>
                     ) : isTranscribing ? (
@@ -3177,7 +3184,7 @@ export function StudioEditor() {
                         }
                         className={`absolute right-2 p-1.5 rounded-lg transition-all cursor-pointer ${
                           isRecording
-                            ? "bg-[#BA1A1A] text-white shadow-xs animate-pulse"
+                            ? "bg-[#BA1A1A] text-white shadow-xs"
                             : isTranscribing
                               ? "text-[#2855D9] cursor-wait"
                               : "text-[#526176] hover:text-[#2855D9] hover:bg-[#E8EEFF]"

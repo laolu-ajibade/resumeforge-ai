@@ -359,12 +359,9 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                 {tailorResult.tailoredSummary && (
                   <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#2855D9]" />
-                        <h4 className="text-xs font-bold text-[#152747] font-display">
-                          Tailored Professional Summary
-                        </h4>
-                      </div>
+                      <h4 className="text-xs font-bold text-[#152747] font-display">
+                        Tailored Professional Summary
+                      </h4>
                       <button
                         type="button"
                         onClick={handleApplySummary}
@@ -462,12 +459,9 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                 {tailorResult.suggestedSkillsToAdd.length > 0 && (
                   <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
-                        <h4 className="text-xs font-bold text-[#152747] font-display">
-                          Target Core Competencies
-                        </h4>
-                      </div>
+                      <h4 className="text-xs font-bold text-[#152747] font-display">
+                        Target Core Competencies
+                      </h4>
                       <button
                         type="button"
                         onClick={handleApplySkills}
