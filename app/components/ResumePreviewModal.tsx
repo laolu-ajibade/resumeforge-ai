@@ -86,13 +86,13 @@ export function ResumePreviewModal({
           <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate max-w-[120px] sm:max-w-none">
             {fullName || 'Resume'}
           </span>
-          <span className="hidden md:inline-flex text-xs bg-zinc-800 text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-700 font-medium">
+          <span className="hidden md:inline-flex text-xs text-zinc-400 font-normal border-l border-zinc-700 pl-2.5">
             {templateName}
           </span>
         </div>
 
         {/* Center: Zoom Controls */}
-        <div className="hidden sm:flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-full px-3 py-1 text-xs font-medium text-zinc-300">
+        <div className="hidden sm:flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-xl px-3 py-1 text-xs font-medium text-zinc-300">
           <button
             onClick={() => setZoomScale((prev) => Math.max(prev - 10, 25))}
             className="hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer"

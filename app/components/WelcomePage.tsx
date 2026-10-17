@@ -145,8 +145,7 @@ export function WelcomePage({
                   <div className="text-xs font-bold text-[#152747] truncate font-display">
                     {candidateName?.trim() ? `${candidateName}'s Resume Draft` : "Saved Resume in Progress"}
                   </div>
-                  <div className="text-[11px] text-[#526176] flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488]" />
+                  <div className="text-[11px] text-[#526176]">
                     <span>Saved locally in browser</span>
                   </div>
                 </div>
@@ -457,14 +456,9 @@ export function WelcomePage({
                     <h3 className="text-xs font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition truncate">
                       {template.name}
                     </h3>
-                    <div className="flex items-center gap-1 shrink-0 ml-1">
-                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#F0F4F9] text-[#526176] uppercase tracking-wider">
-                        {template.category === "single-column" ? "1-Col" : "2-Col"}
-                      </span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8] font-display">
-                        {template.badge}
-                      </span>
-                    </div>
+                    <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider shrink-0 ml-1">
+                      {template.category === "single-column" ? "1-Col" : "2-Col"}
+                    </span>
                   </div>
 
                   <p className="text-[11px] text-[#526176] line-clamp-1 leading-relaxed">

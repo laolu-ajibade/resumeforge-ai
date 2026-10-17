@@ -239,13 +239,13 @@ export function PersonaReviewer() {
               : 'bg-[#E8EEFF] border-[#B9C9FF]'
           }`}
         >
-          {/* Header & Persona Badge */}
+          {/* Header & Persona Tag */}
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`text-xs font-bold font-display px-2.5 py-1 rounded-full border ${
+              className={`text-xs font-bold font-display uppercase tracking-wider ${
                 reviewResult.persona === 'roast'
-                  ? 'bg-[#FFEBE9] text-[#93000A] border-[#BA1A1A]/40'
-                  : 'bg-[#E8EEFF] text-[#2448B8] border-[#B9C9FF]'
+                  ? 'text-[#93000A]'
+                  : 'text-[#2448B8]'
               }`}
             >
               {reviewResult.personaTag}
@@ -281,7 +281,7 @@ export function PersonaReviewer() {
                 <span>⚡</span>
                 <span>Supercharged Recruiter-Ready Revision</span>
               </span>
-              <span className="text-[10px] font-semibold text-[#115E59] bg-[#E1F6F1] px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-semibold text-[#115E59]">
                 Metrics Injected ✓
               </span>
             </div>

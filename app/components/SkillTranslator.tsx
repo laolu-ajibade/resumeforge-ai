@@ -174,18 +174,22 @@ export function SkillTranslator() {
       {/* Translated Result Card */}
       {translationResult && (
         <div className="mt-1 rounded-2xl p-4 sm:p-5 border border-[#99E0D6] bg-[#DDF5F1] flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-3 duration-300">
-          {/* Metadata Badges */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#0D9488] text-white">
+          {/* Metadata Details */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="font-bold text-[#0D9488] uppercase tracking-wider">
               Recruiter-Ready
             </span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8]">
-              Action Verb: {translationResult.actionVerb}
+            <span className="text-[#526176]">•</span>
+            <span className="font-semibold text-[#152747]">
+              Action Verb: <span className="font-bold text-[#2448B8]">{translationResult.actionVerb}</span>
             </span>
             {translationResult.metricsAdded && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#FFF4DF] text-[#7C4510]">
-                Metrics Added ✓
-              </span>
+              <>
+                <span className="text-[#526176]">•</span>
+                <span className="font-semibold text-[#7C4510]">
+                  Metrics Added ✓
+                </span>
+              </>
             )}
           </div>
 

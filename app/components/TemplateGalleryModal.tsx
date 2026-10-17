@@ -8,7 +8,6 @@ interface TemplateInfo {
   name: string
   subtitle: string
   category: 'two-column' | 'single-column'
-  badge: string
   description: string
   previewColors: {
     primary: string
@@ -24,8 +23,7 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Executive Timeline',
     subtitle: 'Classic 2-Column with Left Sidebar',
     category: 'two-column',
-    badge: 'Executive',
-    description: 'Distinctive dark slate left sidebar with contact icons, skill badges, and clear right column.',
+    description: 'Distinctive dark slate left sidebar with contact icons, skills, and clear right column.',
     previewColors: {
       primary: '#384950',
       secondary: '#ffffff',
@@ -38,7 +36,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Sapphire Frame',
     subtitle: 'Framed Layout with Vibrant Contact Band',
     category: 'two-column',
-    badge: 'Popular',
     description: 'Crisp blue outer page border, full-width royal blue contact banner, and balanced split columns.',
     previewColors: {
       primary: '#0284c7',
@@ -50,9 +47,8 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
   {
     id: 'monogram',
     name: 'Navy Monogram',
-    subtitle: 'Executive Monogram Badge with Split Grid',
+    subtitle: 'Executive Monogram Initials with Split Grid',
     category: 'two-column',
-    badge: 'Leadership',
     description: 'Deep navy header block with framed candidate initials monogram and elegant serif styling.',
     previewColors: {
       primary: '#1e293b',
@@ -66,7 +62,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Corporate Split',
     subtitle: 'Left-Rail Section Headers with Clean Dividers',
     category: 'two-column',
-    badge: 'Clean Grid',
     description: 'Dedicated left-aligned column for all section titles with dotted divider lines on the right.',
     previewColors: {
       primary: '#18181b',
@@ -80,7 +75,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Connected Timeline',
     subtitle: 'Milestone Node Circles with Vertical Connector',
     category: 'two-column',
-    badge: 'Visual Tech',
     description: 'Prominent candidate monogram with cyan accent line and timeline node circles linking each role.',
     previewColors: {
       primary: '#0284c7',
@@ -94,7 +88,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Nordic Right-Sidebar',
     subtitle: 'Charcoal Right Sidebar for Skills & Credentials',
     category: 'two-column',
-    badge: 'Modern',
     description: 'Prominent left column for career milestones, paired with a sleek dark right sidebar for credentials.',
     previewColors: {
       primary: '#27272a',
@@ -108,7 +101,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Cupertino Modern',
     subtitle: 'Minimalist Single Column (Sans-Serif)',
     category: 'single-column',
-    badge: 'Tech & Product',
     description: 'Clean Apple-inspired sans-serif typography, subtle divider lines, and maximum readability.',
     previewColors: {
       primary: '#111827',
@@ -122,7 +114,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Harvard Classic',
     subtitle: 'Academic Single Column (Traditional Serif)',
     category: 'single-column',
-    badge: 'ATS Classic',
     description: 'Formal academic standard with centered uppercase header, double divider rules, and clean serif text.',
     previewColors: {
       primary: '#000000',
@@ -136,7 +127,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Oxford Gold',
     subtitle: 'Warm Golden Accent Bars & Serif Elegance',
     category: 'single-column',
-    badge: 'Elegant',
     description: 'Refined warm amber-gold dividing bars, serif typography, and balanced 2-column skills grid.',
     previewColors: {
       primary: '#b45309',
@@ -150,7 +140,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Emerald Executive',
     subtitle: 'Forest Green Headings with Clean Spacing',
     category: 'single-column',
-    badge: 'Corporate',
     description: 'Distinguished deep green headings, traditional corporate spacing, and high ATS compliance.',
     previewColors: {
       primary: '#065f46',
@@ -164,7 +153,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Modern Banner',
     subtitle: 'Full-Width Header Band with 2-Column Split',
     category: 'two-column',
-    badge: 'Popular',
     description: 'Prominent full-width color header banner, horizontal contact pills, and clean dual-column layout.',
     previewColors: {
       primary: '#1e293b',
@@ -178,7 +166,6 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
     name: 'Executive Shaded Bar',
     subtitle: 'ATS Standard with Shaded Section Header Strips',
     category: 'single-column',
-    badge: 'ATS Classic',
     description: 'Sleek shaded background bars on section headers, right-aligned dates, and high recruiter readability.',
     previewColors: {
       primary: '#18181b',
@@ -555,13 +542,6 @@ export function TemplateGalleryModal({
                 {/* Visual Thumbnail Representation */}
                 <div className="w-full h-44 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
-
-                  {/* Active Badge Overlay */}
-                  {isActive && (
-                    <div className="absolute top-2.5 right-2.5 bg-[#2855D9] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1">
-                      <span>✓</span> Active
-                    </div>
-                  )}
                 </div>
 
                 {/* Card Meta Details */}
@@ -570,9 +550,6 @@ export function TemplateGalleryModal({
                     <h3 className="text-sm font-bold text-[#152747] group-hover:text-[#2855D9] transition">
                       {template.name}
                     </h3>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8]">
-                      {template.badge}
-                    </span>
                   </div>
                   <p className="text-[11px] text-[#526176] line-clamp-1">{template.subtitle}</p>
                   <p className="text-[11px] text-[#7A899E] line-clamp-2 leading-relaxed mt-0.5">

@@ -17,7 +17,7 @@ export function XpTrackerCompact() {
       {/* Compact Interactive Trigger in Navbar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 bg-[#F5F8FC] hover:bg-[#E8EEF6] border border-[#DFE6F0] px-3 py-1.5 rounded-full transition cursor-pointer shadow-2xs group"
+        className="flex items-center gap-2 bg-[#F5F8FC] hover:bg-[#E8EEF6] border border-[#DFE6F0] px-3 py-1.5 rounded-xl transition cursor-pointer shadow-2xs group"
         title="View Gamified XP Progress & Rank"
       >
         <span className="text-sm select-none">{rankInfo.icon}</span>
@@ -130,7 +130,7 @@ export function XpTrackerCompact() {
                 <span className="text-[11px] font-bold font-display uppercase tracking-wider text-[#152747]">
                   Simulate / Test Rank Shifts
                 </span>
-                <span className="text-[10px] text-[#0D9488] font-semibold bg-[#DDF5F1] px-2 py-0.5 rounded-full">
+                <span className="text-[10px] text-[#0D9488] font-semibold">
                   Live Engine
                 </span>
               </div>
@@ -190,7 +190,7 @@ export function XpTrackerCompact() {
                 <div className="max-h-24 overflow-y-auto space-y-1 text-[11px] text-[#526176]">
                   {completedActions.slice(0, 4).map((act, i) => (
                     <div key={i} className="flex items-center gap-1.5 truncate">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488] shrink-0" />
+                      <span className="text-[#0D9488] text-[9px] shrink-0 font-bold">✓</span>
                       <span className="truncate">{act}</span>
                     </div>
                   ))}

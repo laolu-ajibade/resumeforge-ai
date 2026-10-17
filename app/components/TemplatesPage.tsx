@@ -170,12 +170,6 @@ export function TemplatesPage({
                 {/* Visual Thumbnail Representation */}
                 <div className="w-full h-44 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
-
-                  {isActive && (
-                    <div className="absolute top-2.5 right-2.5 bg-[#2855D9] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1 font-display">
-                      <span>✓</span> Active
-                    </div>
-                  )}
                 </div>
 
                 {/* Meta details */}
@@ -184,9 +178,6 @@ export function TemplatesPage({
                     <h2 className="text-sm font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition">
                       {template.name}
                     </h2>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#E8EEFF] text-[#2448B8] font-display">
-                      {template.badge}
-                    </span>
                   </div>
 
                   <p className="text-[11px] font-medium text-[#526176]">

@@ -1093,9 +1093,6 @@ export function StudioEditor() {
                   d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                 />
               </svg>
-              {unappliedCount > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#2855D9] ring-2 ring-white" />
-              )}
             </div>
           </div>
 
@@ -1229,12 +1226,12 @@ export function StudioEditor() {
                   </span>
                 )}
                 <span
-                  className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                  className={`text-[11px] font-bold ${
                     activeTab === "experience"
-                      ? "bg-[#2855D9] text-white"
+                      ? "text-[#2855D9]"
                       : (data.meta.hiddenSections || []).includes('experience')
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-[#DFE7F1] text-[#526176]"
+                      ? "text-amber-700"
+                      : "text-[#7A899E]"
                   }`}
                 >
                   {data.experience.length}
@@ -1275,12 +1272,12 @@ export function StudioEditor() {
                   </span>
                 )}
                 <span
-                  className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                  className={`text-[11px] font-bold ${
                     activeTab === "education"
-                      ? "bg-[#2855D9] text-white"
+                      ? "text-[#2855D9]"
                       : (data.meta.hiddenSections || []).includes('education')
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-[#DFE7F1] text-[#526176]"
+                      ? "text-amber-700"
+                      : "text-[#7A899E]"
                   }`}
                 >
                   {data.education.length}
@@ -1321,12 +1318,12 @@ export function StudioEditor() {
                   </span>
                 )}
                 <span
-                  className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                  className={`text-[11px] font-bold ${
                     activeTab === "skills"
-                      ? "bg-[#2855D9] text-white"
+                      ? "text-[#2855D9]"
                       : (data.meta.hiddenSections || []).includes('skills')
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-[#DFE7F1] text-[#526176]"
+                      ? "text-amber-700"
+                      : "text-[#7A899E]"
                   }`}
                 >
                   {data.skills.length}
@@ -1360,10 +1357,10 @@ export function StudioEditor() {
               </div>
               {(data.customSections || []).length > 0 && (
                 <span
-                  className={`text-[11px] font-bold rounded-full px-1.5 py-0.5 ${
+                  className={`text-[11px] font-bold ${
                     activeTab === "sections"
-                      ? "bg-[#2855D9] text-white"
-                      : "bg-[#DFE7F1] text-[#526176]"
+                      ? "text-[#2855D9]"
+                      : "text-[#7A899E]"
                   }`}
                 >
                   {(data.customSections || []).length}
@@ -1396,10 +1393,10 @@ export function StudioEditor() {
                 <span>AI Review</span>
               </div>
               <span
-                className={`text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 ${
+                className={`text-[11px] font-bold ${
                   activeTab === "review"
-                    ? "bg-[#2855D9] text-white"
-                    : "bg-[#DDF5F1] text-[#0D9488]"
+                    ? "text-[#2855D9]"
+                    : "text-[#0D9488]"
                 }`}
               >
                 {unappliedCount}
@@ -2006,8 +2003,8 @@ export function StudioEditor() {
                       WORK HISTORY ({data.experience.length})
                     </span>
                     {(data.meta.hiddenSections || []).includes('experience') && (
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                        Section Hidden
+                      <span className="text-[10px] font-semibold text-amber-700 italic">
+                        (Section Hidden)
                       </span>
                     )}
                   </div>
@@ -2063,8 +2060,8 @@ export function StudioEditor() {
                             {exp.company ? `@ ${exp.company}` : ""}
                           </span>
                           {exp.hidden && (
-                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                              Hidden
+                            <span className="text-[10px] font-semibold text-amber-700 italic">
+                              (Hidden)
                             </span>
                           )}
                         </div>
@@ -2225,8 +2222,8 @@ export function StudioEditor() {
                       Education ({data.education.length})
                     </span>
                     {(data.meta.hiddenSections || []).includes('education') && (
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                        Section Hidden
+                      <span className="text-[10px] font-semibold text-amber-700 italic">
+                        (Section Hidden)
                       </span>
                     )}
                   </div>
@@ -2280,8 +2277,8 @@ export function StudioEditor() {
                             {edu.institution || "New School"}
                           </span>
                           {edu.hidden && (
-                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                              Hidden
+                            <span className="text-[10px] font-semibold text-amber-700 italic">
+                              (Hidden)
                             </span>
                           )}
                         </div>
@@ -2377,8 +2374,8 @@ export function StudioEditor() {
                       Skill Groups ({data.skills.length})
                     </span>
                     {(data.meta.hiddenSections || []).includes('skills') && (
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                        Section Hidden
+                      <span className="text-[10px] font-semibold text-amber-700 italic">
+                        (Section Hidden)
                       </span>
                     )}
                   </div>
@@ -2432,8 +2429,8 @@ export function StudioEditor() {
                             {s.category || "Category"}
                           </span>
                           {s.hidden && (
-                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                              Hidden
+                            <span className="text-[10px] font-semibold text-amber-700 italic">
+                              (Hidden)
                             </span>
                           )}
                         </div>
@@ -2652,7 +2649,7 @@ export function StudioEditor() {
                             TOUGH LOVE ROAST
                           </span>
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full font-display bg-[#E8EEFF] text-[#2448B8] border border-[#B9C9FF]">
+                        <span className="text-xs font-bold text-[#2448B8] font-display">
                           ROASTING...
                         </span>
                       </div>
@@ -2665,19 +2662,17 @@ export function StudioEditor() {
                   ) : auditSummary?.roast ? (
                     <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5 transition-all text-[#152747]">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-full bg-[#E8EEFF] text-[#2855D9] border border-[#B9C9FF] text-[10px] font-bold tracking-wider uppercase font-display flex items-center gap-1.5">
-                            <svg
-                              className="w-3 h-3 text-[#EA580B]"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
-                            >
-                              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-                            </svg>
-                            TOUGH LOVE ROAST
-                          </span>
+                        <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase font-display text-[#EA580B]">
+                          <svg
+                            className="w-3.5 h-3.5 text-[#EA580B]"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                          >
+                            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                          </svg>
+                          <span>TOUGH LOVE ROAST</span>
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full font-display bg-[#DDF5F1] text-[#0F766E] border border-[#99E0D6]">
+                        <span className="text-xs font-bold text-[#0F766E] font-display">
                           {auditSummary.roast.verdict}
                         </span>
                       </div>
@@ -2784,12 +2779,12 @@ export function StudioEditor() {
                 {/* Bento Hero Card: AI Optimization (Rendered ONLY with real auditSummary) */}
                 {auditSummary && (
                   <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
-                    {/* Header Tag & Dynamic Target Badge */}
+                    {/* Header Tag & Target Info */}
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#2855D9]">
                         AI OPTIMIZATION
                       </div>
-                      <span className="bg-[#DDF5F1] text-[#0F766E] text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#99E0D6] font-display flex items-center gap-1">
+                      <span className="text-xs font-bold text-[#0F766E] font-display flex items-center gap-1">
                         <svg
                           className="w-3 h-3 text-[#0D9488]"
                           fill="none"
@@ -2965,16 +2960,16 @@ export function StudioEditor() {
                       >
                         {/* Tags & Impact */}
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#E8EEF6] text-[#152747] font-display">
+                          <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                            <span className="font-bold uppercase tracking-wider text-[#152747] font-display text-[10px]">
                               {sug.section}
                             </span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#F0F4F9] text-[#526176] font-display capitalize">
-                              {sug.category.replace("-", " ")}
+                            <span className="text-[#7A899E] font-medium font-display capitalize text-[10px]">
+                              • {sug.category.replace("-", " ")}
                             </span>
                             {isApplied && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#DDF5F1] text-[#0F766E] border border-[#99E0D6]">
-                                Applied ✓
+                              <span className="font-bold text-[#0F766E] font-display text-[10px]">
+                                • Applied ✓
                               </span>
                             )}
                           </div>
@@ -3084,7 +3079,7 @@ export function StudioEditor() {
                         <span className="text-xs font-bold text-[#152747] font-display">
                           Tailor to Target Job
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 font-bold uppercase tracking-wider bg-[#DDF5F1] text-[#115E59] rounded-md whitespace-nowrap shrink-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0D9488] whitespace-nowrap shrink-0">
                           ATS Boost
                         </span>
                       </div>
@@ -3374,7 +3369,7 @@ export function StudioEditor() {
                   setIsEditorCollapsed(false);
                   setMobileTab("editor");
                 }}
-                className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] hover:border-[#7A899E] rounded-full px-3 py-1 shadow-xs flex items-center gap-1.5 text-xs font-semibold text-[#152747] transition cursor-pointer hover:bg-[#F5F8FC]"
+                className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] hover:border-[#7A899E] rounded-xl px-3 py-1 shadow-xs flex items-center gap-1.5 text-xs font-semibold text-[#152747] transition cursor-pointer hover:bg-[#F5F8FC]"
                 title="Expand Editor Panel"
               >
                 <svg className="w-3.5 h-3.5 text-[#2855D9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3384,8 +3379,8 @@ export function StudioEditor() {
               </button>
             )}
 
-            {/* Zoom Controls Pill */}
-            <div className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] rounded-full px-2.5 sm:px-3 py-1 shadow-xs flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#526176]">
+            {/* Zoom Controls */}
+            <div className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] rounded-xl px-2.5 sm:px-3 py-1 shadow-xs flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#526176]">
               <button
                 onClick={() => setZoomScale(prev => Math.max(prev - 10, 25))}
                 className="hover:text-[#152747] px-1.5 py-0.5 rounded hover:bg-[#F0F4F9] transition cursor-pointer font-bold text-[#152747]"
@@ -3438,9 +3433,9 @@ export function StudioEditor() {
         </div>
       </div>
 
-      {/* Floating Action Capsule (Desktop & Tablet: Screenshots 1, 3, 4) */}
+      {/* Floating Action Dock (Desktop & Tablet: Screenshots 1, 3, 4) */}
       <div className="hidden sm:block fixed bottom-6 right-6 lg:right-10 z-30 print:hidden">
-        <div className="bg-white/95 backdrop-blur-md border border-[#C8D3E1] rounded-full p-1.5 shadow-xl shadow-blue-950/10 flex items-center gap-1.5">
+        <div className="bg-white/95 backdrop-blur-md border border-[#C8D3E1] rounded-2xl p-1.5 shadow-xl shadow-blue-950/10 flex items-center gap-1.5">
           {/* Quick Polish */}
           <button
             type="button"
@@ -3453,7 +3448,7 @@ export function StudioEditor() {
               }
             }}
             disabled={unappliedCount === 0 || isAuditing}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold font-display flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display flex items-center gap-1.5 transition ${
               unappliedCount > 0 && !isAuditing
                 ? "bg-[#2855D9] hover:bg-[#2148BC] text-white active:scale-95 cursor-pointer shadow-xs"
                 : "bg-[#DFE6F0] text-[#7A899E] cursor-not-allowed opacity-60 shadow-none"
@@ -3484,7 +3479,7 @@ export function StudioEditor() {
               onReview(true);
             }}
             disabled={isAuditing}
-            className="hover:bg-[#FFF4DF] text-[#152747] px-2.5 py-1.5 rounded-full text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="hover:bg-[#FFF4DF] text-[#152747] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Tough Love Roast"
           >
             <svg className="w-3.5 h-3.5 text-[#EA580B]" viewBox="0 0 24 24" fill="currentColor">
@@ -3503,7 +3498,7 @@ export function StudioEditor() {
               onReview(false);
             }}
             disabled={isAuditing}
-            className="hover:bg-[#F0F4F9] text-[#152747] px-2.5 py-1.5 rounded-full text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="hover:bg-[#F0F4F9] text-[#152747] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Re-score ATS & Metrics"
           >
             <svg className={`w-3.5 h-3.5 text-[#526176] ${isAuditing ? "animate-spin" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -3520,7 +3515,7 @@ export function StudioEditor() {
             <button
               type="button"
               onClick={() => setIsMoreMenuOpen(prev => !prev)}
-              className="hover:bg-[#F0F4F9] text-[#526176] px-2 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
+              className="hover:bg-[#F0F4F9] text-[#526176] px-2 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
               title="More Actions"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
