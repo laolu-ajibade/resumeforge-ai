@@ -103,9 +103,8 @@ export function TemplatesPage({
             Curated Resume Templates
           </h1>
           <p className="text-xs sm:text-sm text-[#526176] leading-relaxed">
-            12 typography-engineered layouts designed to pass ATS screening and
-            highlight executive impact. Each archetype dynamically respects
-            Letter sheet boundaries.
+            ATS screening optimized templates, designed to help you get hired
+            faster.
           </p>
         </div>
 
@@ -206,10 +205,10 @@ export function TemplatesPage({
         <div className="bg-[#152747] text-white rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 shadow-xs mt-4">
           <div className="flex flex-col gap-1 text-center sm:text-left">
             <h3 className="text-base sm:text-lg font-bold font-display">
-              Stop fighting formatting. Start landing interviews.
+              Pick your layout. Make your work experience impossible to ignore.
             </h3>
             <p className="text-xs text-[#C8D3E1] max-w-xl leading-relaxed">
-              Load any layout into the live studio for real-time ATS scoring, metric-dense bullet rewrites, and pixel-perfect Letter PDF export.
+              Bring any template into the live studio to strengthen your bullet points with measurable results, audit ATS readability, and export a clean Letter-sized PDF.
             </p>
           </div>
 
@@ -217,7 +216,7 @@ export function TemplatesPage({
             onClick={onOpenStudio}
             className="w-full sm:w-auto bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-2.5 rounded-xl text-xs font-bold font-display shadow-xs transition shrink-0 cursor-pointer text-center"
           >
-            Open Live Studio
+            Start in Live Studio
           </button>
         </div>
       </main>

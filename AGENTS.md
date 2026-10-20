@@ -17,7 +17,8 @@
 
 AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 
-1. **No Magic Strings Allowed** — Keep shared constants, template IDs, and storage keys defined in `app/types.ts` or localized configuration maps.
+1. **No Magic Strings for Logic / No UI Copy Constants Bloat** - define named constants, enums, or configuration maps for strings/values with semantic logic (API routes, query params, enum/status values, localStorage keys, action types, calculation thresholds). DO NOT extract standard JSX markup, UI labels, form placeholders, button text, headings, or English sentences into artificial constants dictionaries (e.g. do NOT create constants for 'Full Name', 'Cancel', 'Save', or '@'). Standard UI copy belongs directly in component JSX unless using an i18n translation system.
+
 2. **Types & Interfaces in `app/types.ts`** — Every exported domain interface, type alias, or DTO (`ResumeData`, `ResumeSuggestion`, `AuditSummary`, `TemplateId`, `UserRank`, `ReviewPersona`, `ISpeechRecognition*`) must live in `app/types.ts`.
 3. **Scan Related Files** — When modifying data models, update:
    - Types: `app/types.ts`
@@ -38,6 +39,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 12. **Strict No-Gradients Rule (Solid Colors Only)** — NEVER use color gradients (`bg-gradient-...`, `linear-gradient`, `radial-gradient`, or gradients with shadows) anywhere in the application by default. Use plain, solid colors directly and cleanly (e.g., flat Tailwind/hex solids like `bg-[#1a1614]`, `bg-[#0f172a]`, `bg-white`, `bg-[#f8f3f0]`, `bg-[#EA580B]`). Gradients and gradient shadows are strictly forbidden unless the user explicitly states to use a gradient.
 13. **Strict No-Pulse Animation & No Idle Decorative Dots Rule** — NEVER use `animate-pulse` anywhere in the application design (no pulsing badges, buttons, cards, loading containers, or icons). Furthermore, NEVER use idle, useless decorative indicator dots such as `<span className="w-2 h-2 rounded-full bg-accent" />` or `rounded-full bg-accent animate-pulse` doing nothing next to titles, section headers, badges, or buttons. UI headers, badges, buttons, and sections must be clean and functional without gratuitous pulsing dots or meaningless colored circles.
 14. **Strict Prohibition of Badges & Eyebrow Badges** — NO Badge (specifically a Pill Badge or Capsule Badge) or Eyebrow Badge (or Hero Pill Badge / Kicker Badge above headings) are to be included anywhere in the application UNLESS the user specifically and explicitly instructs to do so. Even if specifically instructed, you MUST explicitly warn the user and confirm before including it.
+15. **Strict Need-to-Know Copywriting & No Third-Party / Vendor Mentions** — NEVER mention third-party service providers (Paystack, Resend, Cloudflare, Google SSO internal names, etc.), technical plumbing, or irrelevant geo-demographic rhetoric in user-facing UI or copy. Every caption, label, and description must be strictly on a need-to-know basis that directly assists the user without unnecessary operational clutter.
 
 
 ---
