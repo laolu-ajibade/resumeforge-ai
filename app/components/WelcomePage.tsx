@@ -26,10 +26,19 @@ export function WelcomePage({
   candidateName = "",
 }: WelcomePageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [templateFilter, setTemplateFilter] = useState<"all" | "single-column" | "two-column">("all");
+  const [templateFilter, setTemplateFilter] = useState<
+    "all" | "single-column" | "two-column"
+  >("all");
 
   const showcasedTemplates = TEMPLATES_CATALOG.filter(t => {
-    const isCurated = ["cupertino", "timeline", "harvard", "sapphire", "modern", "monogram"].includes(t.id);
+    const isCurated = [
+      "cupertino",
+      "timeline",
+      "harvard",
+      "sapphire",
+      "modern",
+      "monogram",
+    ].includes(t.id);
     if (!isCurated) return false;
     if (templateFilter === "all") return true;
     return t.category === templateFilter;
@@ -50,7 +59,8 @@ export function WelcomePage({
       <header className="h-16 bg-white border-b border-[#DFE6F0] px-3.5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 gap-2">
         <div
           onClick={() => {
-            if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+            if (typeof window !== "undefined")
+              window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group shrink-0 min-w-0"
           title="ResumeForge AI Home"
@@ -94,7 +104,9 @@ export function WelcomePage({
             onClick={onStartBuilding}
             className="bg-[#2855D9] hover:bg-[#2148BC] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <span><span className="hidden xs:inline">Open </span>Studio</span>
+            <span>
+              <span className="hidden xs:inline">Open </span>Studio
+            </span>
             <svg
               className="w-3.5 h-3.5 shrink-0"
               fill="none"
@@ -114,10 +126,8 @@ export function WelcomePage({
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-8 py-6 sm:py-14 flex flex-col gap-12 sm:gap-16">
-
         {/* Hero Section */}
         <div className="flex flex-col gap-4 sm:gap-6 text-center items-center max-w-3xl mx-auto pt-2 sm:pt-4">
-
           {/* Headline & Value Proposition */}
           <div className="flex flex-col gap-2.5 sm:gap-3">
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
@@ -125,7 +135,9 @@ export function WelcomePage({
             </h1>
 
             <p className="text-sm sm:text-base text-[#526176] max-w-2xl mx-auto leading-relaxed">
-              Tailor your experience to any target job, eliminate fluff with instant ATS metric audits, and export pixel-perfect Letter PDFs in seconds.
+              Tailor your experience to any target job, eliminate fluff with
+              instant ATS metric audits, and export pixel-perfect Letter PDFs in
+              seconds.
             </p>
           </div>
 
@@ -134,7 +146,12 @@ export function WelcomePage({
             <div className="w-full max-w-md bg-white border border-[#DFE6F0] rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3 text-left transition hover:border-[#B9C9FF]">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#DDF5F1] text-[#0D9488] border border-[#99E0D6] flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -145,7 +162,9 @@ export function WelcomePage({
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-[#152747] truncate font-display">
-                    {candidateName?.trim() ? `${candidateName}'s Resume Draft` : "Saved Resume in Progress"}
+                    {candidateName?.trim()
+                      ? `${candidateName}'s Resume Draft`
+                      : "Saved Resume in Progress"}
                   </div>
                   <div className="text-[11px] text-[#526176]">
                     <span>Saved locally in browser</span>
@@ -158,8 +177,18 @@ export function WelcomePage({
                 className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold font-display shadow-2xs transition flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <span>Continue</span>
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
                 </svg>
               </button>
             </div>
@@ -223,19 +252,20 @@ export function WelcomePage({
           )}
 
           <p className="text-[11px] text-[#526176]">
-            Zero sign-up required. Documents remain securely stored in your browser.
+            Zero sign-up required. Documents remain securely stored in your
+            browser.
           </p>
-
         </div>
 
         {/* Core Capabilities Section (Vertical List) */}
         <div className="flex flex-col gap-6 max-w-3xl mx-auto w-full">
           <div className="text-center flex flex-col gap-2">
             <h2 className="text-xl sm:text-3xl font-extrabold font-display text-[#152747] tracking-tight">
-              Everything you need to land top-tier interviews.
+              Everything you need to land top tier interviews.
             </h2>
             <p className="text-xs sm:text-sm text-[#526176] max-w-lg mx-auto">
-              Built for ambitious professionals who want truth-grounded resumes that pass ATS screeners and impress senior hiring managers.
+              Built for ambitious professionals who want truth-grounded resumes
+              that pass ATS screeners and impress senior hiring managers.
             </p>
           </div>
 
@@ -243,7 +273,12 @@ export function WelcomePage({
             {/* Feature 1: Target Job Tailoring */}
             <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#B9C9FF] hover:-translate-y-0.5 transition-all duration-200 group">
               <div className="w-11 h-11 rounded-full bg-[#E8EEFF] border border-[#B9C9FF] text-[#2855D9] flex items-center justify-center shrink-0 mt-0.5">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <circle cx="12" cy="12" r="10" strokeWidth="2" />
                   <circle cx="12" cy="12" r="6" strokeWidth="2" />
                   <circle cx="12" cy="12" r="2" strokeWidth="2" />
@@ -254,7 +289,9 @@ export function WelcomePage({
                   Target Job Tailoring & ATS Optimization
                 </h3>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Paste any target job description to pinpoint keyword gaps, calculate your match score, and surgically align your summary and bullets without fabricating fake credentials.
+                  Paste any target job description to pinpoint keyword gaps,
+                  calculate your match score, align your summary and bullets,
+                  and generate likely interview questions.
                 </p>
               </div>
             </div>
@@ -262,7 +299,12 @@ export function WelcomePage({
             {/* Feature 2: Deep Review & Tough Love Roast */}
             <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#FFD8B0] hover:-translate-y-0.5 transition-all duration-200 group">
               <div className="w-11 h-11 rounded-full bg-[#FFF1EB] border border-[#FFD8B0] text-[#EA580B] flex items-center justify-center shrink-0 mt-0.5">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -276,7 +318,9 @@ export function WelcomePage({
                   Tough Love Roast & ATS Audit
                 </h3>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Audit your resume across metric quantifiability, structural clarity, and ATS readability. Uncover 10-second rejection red flags or unlock a blunt reality check to eliminate fluff.
+                  Audit your resume across metric quantifiability, structural
+                  clarity, and ATS readability. Uncover 10-second rejection red
+                  flags or unlock a blunt reality check to eliminate fluff.
                 </p>
               </div>
             </div>
@@ -284,8 +328,18 @@ export function WelcomePage({
             {/* Feature 3: Real-Time Dual-Pane Studio & Voice AI */}
             <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#99E0D6] hover:-translate-y-0.5 transition-all duration-200 group">
               <div className="w-11 h-11 rounded-full bg-[#DDF5F1] border border-[#99E0D6] text-[#0D9488] flex items-center justify-center shrink-0 mt-0.5">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
                 </svg>
               </div>
               <div className="flex flex-col gap-1 min-w-0 flex-1">
@@ -293,7 +347,10 @@ export function WelcomePage({
                   Interactive Live Editor & Voice AI
                 </h3>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Watch your resume update live as you type or speak. Dictate accomplishments hands-free with PCM WAV audio transcription, give custom AI instructions, and refine every bullet with instant undo.
+                  Watch your resume update live as you type or speak. Dictate
+                  accomplishments hands-free with PCM WAV audio transcription,
+                  give custom AI instructions, and refine every bullet with
+                  instant undo.
                 </p>
               </div>
             </div>
@@ -301,7 +358,12 @@ export function WelcomePage({
             {/* Feature 4: 12 Typographic Templates & PDF Export */}
             <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#C7D2FE] hover:-translate-y-0.5 transition-all duration-200 group">
               <div className="w-11 h-11 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center shrink-0 mt-0.5">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -315,7 +377,9 @@ export function WelcomePage({
                   Curated Templates & Clean PDF Export
                 </h3>
                 <p className="text-xs text-[#526176] leading-relaxed">
-                  Select from 12 modern and classic designs built for every industry. Smart pagination prevents awkward page splits, delivering a print-ready resume in seconds.
+                  Select from 12 modern and classic designs built for every
+                  industry. Smart pagination prevents awkward page splits,
+                  delivering a print-ready resume in seconds.
                 </p>
               </div>
             </div>
@@ -340,7 +404,8 @@ export function WelcomePage({
                 Input
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Start fresh or upload PDF, Word DOCX, or image files for verbatim text extraction.
+                Start fresh or upload PDF, Word DOCX, or image files for
+                verbatim text extraction.
               </p>
             </div>
 
@@ -352,7 +417,8 @@ export function WelcomePage({
                 Select Template
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Choose from 12 single and two-column layouts optimized for modern ATS screeners.
+                Choose from 12 single and two-column layouts optimized for
+                modern ATS screeners.
               </p>
             </div>
 
@@ -364,7 +430,8 @@ export function WelcomePage({
                 Audit & Polish
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Get real-time ATS scoring, missing metric alerts, and surgical AI rewrite suggestions.
+                Get real-time ATS scoring, missing metric alerts, and surgical
+                AI rewrite suggestions.
               </p>
             </div>
 
@@ -376,7 +443,8 @@ export function WelcomePage({
                 Compile Letter PDF
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Export clean, unscaled Letter PDFs ready for submission to any ATS portal.
+                Export clean, unscaled Letter PDFs ready for submission to any
+                ATS portal.
               </p>
             </div>
           </div>
@@ -469,7 +537,9 @@ export function WelcomePage({
                       {template.name}
                     </h3>
                     <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider shrink-0 ml-1">
-                      {template.category === "single-column" ? "1-Col" : "2-Col"}
+                      {template.category === "single-column"
+                        ? "1-Col"
+                        : "2-Col"}
                     </span>
                   </div>
 
@@ -500,7 +570,8 @@ export function WelcomePage({
               Ready to engineer your resume?
             </h3>
             <p className="text-xs text-[#C8D3E1]">
-              Launch the live studio, pick a layout, and export your application-ready Letter PDF.
+              Launch the live studio, pick a layout, and export your
+              application-ready Letter PDF.
             </p>
           </div>
 
@@ -525,7 +596,8 @@ export function WelcomePage({
             <span className="font-bold text-[#152747]">ResumeForge AI</span>
           </div>
           <span>
-            D'Maker Inc. • All rights reserved. Copyright © {new Date().getFullYear()}.
+            D'Maker Inc. • All rights reserved. Copyright ©{" "}
+            {new Date().getFullYear()}.
           </span>
         </div>
       </footer>

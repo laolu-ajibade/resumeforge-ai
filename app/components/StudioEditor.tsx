@@ -3088,7 +3088,7 @@ export function StudioEditor() {
                         </span>
                       </div>
                       <p className="text-[11px] text-[#526176] leading-relaxed">
-                        Paste a target job posting to bridge keyword gaps and fine-tune your resume.
+                        Paste a target job posting to bridge keyword gaps, fine-tune your resume, and generate likely interview questions.
                       </p>
                     </div>
                   </div>

@@ -8,6 +8,7 @@ import {
   JobTailorRequest,
   JobTailorResult,
   TailoredBulletDiff,
+  InterviewQuestion,
 } from "../types";
 import { z } from "zod";
 import zlib from "zlib";
@@ -642,7 +643,7 @@ export async function reviewResumeDocument({
   const candidateHeadline =
     data.basics?.headline || data.experience?.[0]?.position || "Professional";
 
-  const prompt = `You are a discerning senior hiring manager and executive recruiter at a top-tier company in the candidate's industry, as well as an ATS compliance specialist.
+  const prompt = `You are a discerning senior hiring manager and executive recruiter at a top tier company in the candidate's industry, as well as an ATS compliance specialist.
 Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
 
 RESUME DATA TO AUDIT:
@@ -800,7 +801,7 @@ export async function reviewPersonaBullet({
 Your philosophy: weak bullet points are "skipping leg day", "lifting peanut weights", or "dropping the barbell on their chest". You ruthlessly call out vague claims, missing percentages, and lack of metrics, while passionately demanding real quantifiable gains, dollar figures, time savings, and percentage growth.
 Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a supercharged, high-impact bullet point strictly following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result]. Return ONLY valid JSON adhering strictly to the schema.`
     : `You are the electrifying "Hype Machine" at ResumeForge AI — an aggressively supportive, legendary hype coach who treats the user like an absolute industry titan and corporate rockstar.
-Your philosophy: this candidate is a walking powerhouse who carries whole organizations. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable top-tier industry achievement following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result].
+Your philosophy: this candidate is a walking powerhouse who carries whole organizations. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable top tier industry achievement following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result].
 Always deliver an electrifying hype critique, a confidence-boosting punchline, and a diamond-grade, metrics-driven bullet point. Return ONLY valid JSON adhering strictly to the schema.`;
 
   const prompt = `Analyze this resume bullet point in ${isRoast ? "ROAST (Tough Love)" : "BOAST (Hype Machine)"} style:
@@ -878,7 +879,7 @@ export async function translateInformalSkill({
   text: string;
 }): Promise<SkillTranslationResult> {
   const prompt = `You are an elite executive career strategist and talent recruiter.
-Translate this informal, casual, or raw jargon into a recruiter-ready, high-impact bullet point suitable for a top-tier resume.
+Translate this informal, casual, or raw jargon into a recruiter-ready, high-impact bullet point suitable for a top tier resume.
 
 INPUT JARGON:
 "${text}"
@@ -994,10 +995,21 @@ export const JobTailorSchema = z.object({
       original: z.string(),
       suggested: z.string(),
       rationale: z.string(),
-    })
+    }),
   ),
   suggestedSkillsToAdd: z.array(z.string()),
   strategicAdvice: z.string(),
+  isUpToPar: z.boolean().optional(),
+  upToParReasoning: z.string().optional(),
+  likelyInterviewQuestions: z
+    .array(
+      z.object({
+        question: z.string(),
+        category: z.enum(["technical", "behavioral", "situational", "domain"]),
+        whatTheyAreLookingFor: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 export async function tailorResumeToJobDescription({
@@ -1017,13 +1029,13 @@ export async function tailorResumeToJobDescription({
   const condensedResume = {
     headline: resume.basics.headline,
     summary: resume.basics.summary,
-    experience: resume.experience.slice(0, 4).map((e) => ({
+    experience: resume.experience.slice(0, 4).map(e => ({
       id: e.id,
       company: e.company,
       position: e.position,
       highlights: e.highlights,
     })),
-    skills: resume.skills.map((s) => ({
+    skills: resume.skills.map(s => ({
       category: s.category,
       items: s.items,
     })),
@@ -1038,20 +1050,26 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
    - DO NOT fabricate fake metrics, numbers, or percentages.
    - DO NOT alter company names, job titles, or employment dates.
    - Reframe and sharpen the candidate's ACTUAL accomplishments to highlight direct relevance to the job requirements, using high-impact action verbs and industry-standard phrasing.
-2. SANITIZE & DECONSTRUCT JOB DESCRIPTION:
+2. NO NITPICKING & NO OVER-ENGINEERING (RESPECT UP-TO-PAR RESUMES):
+   - DO NOT nitpick or make unnecessary edits. If the candidate's resume (summary or bullet points) is already strong, clear, impactful, and aligned with the job description, LEAVE IT AS-IS.
+   - DO NOT make superficial synonym swaps or complicate clean phrasing with synthetic buzzwords.
+   - If an existing bullet is already up to par, do not rewrite it just to fill a quota. Only propose changes for bullets where there is a genuine gap in clarity, relevance, or missing critical keywords (0 to 4 bullets). If zero bullets need changes, return an empty array for tailoredBullets.
+   - If the candidate's resume is already well-matched (e.g. baseline match score is high and core qualifications are covered), set isUpToPar to true, and explain in upToParReasoning why their background already meets the target standards without forced revisions.
+3. SANITIZE & DECONSTRUCT JOB DESCRIPTION:
    - Completely ignore corporate boilerplate, equal opportunity (EEO) legal statements, health/401(k) benefits, and salary transparency disclosures. Focus strictly on core duties, qualifications, and technical competencies.
-3. ATS OPTIMIZATION & KEYWORD GAP ANALYSIS:
+4. ATS OPTIMIZATION & KEYWORD GAP ANALYSIS:
    - Compare the job description directly with the candidate's resume.
    - Extract the highest-priority keywords, hard skills, tools, and domain methodologies from the job description.
    - Identify exactly which keywords are matched, and which are MISSING.
    - If the job description requires tools or qualifications the candidate genuinely lacks, put them in "missingKeywords". DO NOT falsely claim the candidate used them.
-4. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
-   - Based on the tone, language, and values of companies like ${targetCompany || 'top industry leaders in this sector'}, rewrite the resume summary and core skills so the candidate sounds like an established, native industry insider rather than a generic outsider applicant.
-5. TAILORED PROFESSIONAL SUMMARY:
-   - Produce a sharp, 2-3 sentence executive summary tailored specifically for this role and mission, connecting the candidate's real foundation to the target challenges with authoritative industry language.
-6. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
-   - Select up to 4 of the most relevant existing bullets from the candidate's top roles.
-   - Restructure each bullet using the strict formula: [High-Impact Action Verb] + [Specific Task / Context] + [Measurable Result / Impact].
+5. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
+   - Based on the tone, language, and values of companies like ${targetCompany || "top industry leaders in this sector"}, ensure the resume summary and core skills present the candidate as an established, native industry insider rather than a generic outsider applicant.
+6. TAILORED PROFESSIONAL SUMMARY:
+   - If the current summary is already up to par and conveys relevant positioning, retain it.
+   - Otherwise, produce a sharp, 2-3 sentence executive summary tailored specifically for this role and mission, connecting the candidate's real foundation to the target challenges with authoritative industry language.
+7. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
+   - Select only the existing bullets that genuinely benefit from sharpening (up to 4 bullets max, or 0 if already up to par).
+   - Restructure each selected bullet using the strict formula: [High-Impact Action Verb] + [Specific Task / Context] + [Measurable Result / Impact].
    - For each bullet, provide:
      * id: the exact experience id (e.g. "exp-1")
      * company: the exact company name
@@ -1059,9 +1077,13 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
      * original: the verbatim original bullet from the candidate's resume
      * suggested: the upgraded bullet incorporating relevant target keywords and metrics while staying 100% truthful
      * rationale: 1 brief sentence explaining why this boosts ATS relevance and executive impact
-7. SUGGESTED SKILLS TO ADD:
+8. SUGGESTED SKILLS TO ADD:
    - 3 to 6 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background.
-8. SCORING & STRATEGY:
+9. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
+   - Based directly on the specific duties, challenges, technical stack, and qualifications in the job description, generate at least 5 realistic, high-probability interview questions that an interviewer or hiring panel will ask this candidate.
+   - Categorize each question into: "technical", "behavioral", "situational", or "domain".
+   - Provide whatTheyAreLookingFor: 1 clear, practical sentence highlighting what competencies the interviewer is evaluating and what the candidate should emphasize from their authentic background.
+10. SCORING & STRATEGY:
    - matchScoreBefore: Integer 0-100 indicating baseline match before tailoring.
    - matchScoreAfter: Integer 0-100 indicating projected match after applying the tailored changes.
    - strategicAdvice: 1-2 practical, high-value sentences advising the candidate on positioning for the interview.
@@ -1076,11 +1098,17 @@ ${jobDescription.slice(0, 15000)}
 CANDIDATE BASELINE RESUME:
 ${JSON.stringify(condensedResume, null, 2)}
 
+INSTRUCTIONS ON NITPICKING & INTERVIEW PREPARATION:
+1. If the resume is already up to par with the job description, do NOT make unnecessary edits. Set "isUpToPar": true and explain in "upToParReasoning" that the resume already aligns well. If the summary or highlights are already strong, retain the original summary as "tailoredSummary" and return an empty array [] for "tailoredBullets".
+2. Formulate at least 5 likely interview questions derived directly from the job description's core responsibilities and technical expectations.
+
 Return ONLY valid JSON matching this schema:
 {
   "matchScoreBefore": 48,
   "matchScoreAfter": 88,
   "targetRole": "${currentRole}",
+  "isUpToPar": false,
+  "upToParReasoning": "Resume has strong fundamentals, but requires explicit alignment with target cloud architecture and distributed database requirements.",
   "matchedKeywords": ["React", "TypeScript", "Performance Optimization"],
   "missingKeywords": ["Kubernetes", "GraphQL"],
   "tailoredSummary": "Results-driven engineering lead with extensive experience architecting...",
@@ -1095,7 +1123,34 @@ Return ONLY valid JSON matching this schema:
     }
   ],
   "suggestedSkillsToAdd": ["API Design", "Agile Leadership"],
-  "strategicAdvice": "Highlight your experience leading architectural overhauls during technical rounds."
+  "strategicAdvice": "Highlight your experience leading architectural overhauls during technical rounds.",
+  "likelyInterviewQuestions": [
+    {
+      "question": "Can you walk us through a time you scaled an application to handle high concurrency and peak traffic?",
+      "category": "technical",
+      "whatTheyAreLookingFor": "Demonstrated understanding of bottlenecks, caching strategies, and performance benchmarking under real load."
+    },
+    {
+      "question": "How do you handle prioritization conflicts between product feature velocity and engineering debt?",
+      "category": "behavioral",
+      "whatTheyAreLookingFor": "Ability to communicate trade-offs pragmatically with product managers and executive stakeholders."
+    },
+    {
+      "question": "Describe a critical production incident you navigated, your debugging process, and preventative actions taken.",
+      "category": "situational",
+      "whatTheyAreLookingFor": "Systematic root-cause analysis, effective communication under pressure, and post-mortem discipline."
+    },
+    {
+      "question": "What is your approach to designing resilient APIs and contracts between independent services?",
+      "category": "domain",
+      "whatTheyAreLookingFor": "Knowledge of idempotency, backwards compatibility, versioning, and latency optimization."
+    },
+    {
+      "question": "How do you mentor junior and mid-level engineers to foster technical rigor across the team?",
+      "category": "behavioral",
+      "whatTheyAreLookingFor": "Evidence of leadership through constructive code reviews, documentation, and technical pairing."
+    }
+  ]
 }`;
 
   const raw = await callAIJson({
@@ -1105,14 +1160,87 @@ Return ONLY valid JSON matching this schema:
 
   const parsed = JobTailorSchema.safeParse(raw);
   if (parsed.success) {
-    return parsed.data as unknown as JobTailorResult;
+    const data = parsed.data;
+    // Ensure interview questions has at least 5 fallback questions if model returned fewer
+    const questions =
+      Array.isArray(data.likelyInterviewQuestions) &&
+      data.likelyInterviewQuestions.length >= 5
+        ? data.likelyInterviewQuestions
+        : buildDefaultInterviewQuestions(
+            currentRole,
+            data.matchedKeywords || [],
+          );
+
+    return {
+      ...data,
+      isUpToPar:
+        typeof data.isUpToPar === "boolean"
+          ? data.isUpToPar
+          : data.matchScoreBefore >= 85,
+      upToParReasoning:
+        data.upToParReasoning ||
+        (data.matchScoreBefore >= 85
+          ? "Your resume already strongly aligns with the core requirements of this role."
+          : ""),
+      likelyInterviewQuestions: questions,
+    } as JobTailorResult;
   }
 
   // Resilient fallback with sane normalization
+  const scoreBefore = Math.min(
+    100,
+    Math.max(0, Number(raw?.matchScoreBefore) || 50),
+  );
+  const isUpToPar =
+    typeof raw?.isUpToPar === "boolean" ? raw.isUpToPar : scoreBefore >= 85;
+
+  const parsedQuestions: InterviewQuestion[] = Array.isArray(
+    raw?.likelyInterviewQuestions,
+  )
+    ? raw.likelyInterviewQuestions
+        .filter(
+          (q: any) =>
+            q && typeof q.question === "string" && q.question.trim().length > 5,
+        )
+        .map((q: any) => ({
+          question: String(q.question).trim(),
+          category: ([
+            "technical",
+            "behavioral",
+            "situational",
+            "domain",
+          ].includes(q.category)
+            ? q.category
+            : "technical") as InterviewQuestion["category"],
+          whatTheyAreLookingFor: String(
+            q.whatTheyAreLookingFor ||
+              "Preparation on domain depth and practical experience.",
+          ),
+        }))
+    : [];
+
+  const finalQuestions =
+    parsedQuestions.length >= 5
+      ? parsedQuestions
+      : buildDefaultInterviewQuestions(
+          currentRole,
+          Array.isArray(raw?.matchedKeywords) ? raw.matchedKeywords : [],
+        );
+
   return {
-    matchScoreBefore: Math.min(100, Math.max(0, Number(raw?.matchScoreBefore) || 50)),
-    matchScoreAfter: Math.min(100, Math.max(0, Number(raw?.matchScoreAfter) || 85)),
+    matchScoreBefore: scoreBefore,
+    matchScoreAfter: Math.min(
+      100,
+      Math.max(0, Number(raw?.matchScoreAfter) || 85),
+    ),
     targetRole: String(raw?.targetRole || currentRole),
+    isUpToPar,
+    upToParReasoning: String(
+      raw?.upToParReasoning ||
+        (isUpToPar
+          ? "Your resume already strongly aligns with the core requirements of this role."
+          : ""),
+    ),
     matchedKeywords: Array.isArray(raw?.matchedKeywords)
       ? raw.matchedKeywords.map(String).filter(Boolean)
       : [],
@@ -1125,10 +1253,14 @@ Return ONLY valid JSON matching this schema:
           .map((b: any, i: number) => ({
             id: String(b?.id || resume.experience[0]?.id || `exp-${i + 1}`),
             company: String(b?.company || resume.experience[0]?.company || ""),
-            position: String(b?.position || resume.experience[0]?.position || ""),
+            position: String(
+              b?.position || resume.experience[0]?.position || "",
+            ),
             original: String(b?.original || ""),
             suggested: String(b?.suggested || ""),
-            rationale: String(b?.rationale || "Optimized for target job description."),
+            rationale: String(
+              b?.rationale || "Optimized for target job description.",
+            ),
           }))
           .filter((b: any) => b.original && b.suggested)
       : [],
@@ -1137,7 +1269,49 @@ Return ONLY valid JSON matching this schema:
       : [],
     strategicAdvice: String(
       raw?.strategicAdvice ||
-        "Emphasize your core relevant achievements during your interview."
+        "Emphasize your core relevant achievements during your interview.",
     ),
+    likelyInterviewQuestions: finalQuestions,
   };
+}
+
+function buildDefaultInterviewQuestions(
+  role: string,
+  keywords: string[],
+): InterviewQuestion[] {
+  const topKw = keywords.slice(0, 2).join(" and ") || "your core domain skills";
+  return [
+    {
+      question: `How have you applied ${topKw} to deliver measurable outcomes in your previous roles?`,
+      category: "technical",
+      whatTheyAreLookingFor:
+        "Concrete problem-solving examples with measurable business or operational impact.",
+    },
+    {
+      question: `Can you walk us through a challenging project for a ${role} position and how you handled unforeseen constraints?`,
+      category: "situational",
+      whatTheyAreLookingFor:
+        "Resilience, risk mitigation, and the ability to adapt to scope or deadline shifts.",
+    },
+    {
+      question:
+        "How do you approach collaboration and consensus-building when working with cross-functional stakeholders?",
+      category: "behavioral",
+      whatTheyAreLookingFor:
+        "Clear communication, empathy, and constructive resolution of conflicting priorities.",
+    },
+    {
+      question: `What industry best practices or architectural standards do you consider critical for a ${role}?`,
+      category: "domain",
+      whatTheyAreLookingFor:
+        "Depth of domain knowledge, maintainability standards, and proactive quality mindset.",
+    },
+    {
+      question:
+        "Tell us about a time you identified an operational or workflow inefficiency and took the initiative to fix it.",
+      category: "situational",
+      whatTheyAreLookingFor:
+        "Self-starter initiative, continuous improvement mindset, and measurable efficiency gains.",
+    },
+  ];
 }
