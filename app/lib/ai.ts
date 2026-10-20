@@ -121,6 +121,42 @@ export function extractTextFromDocx(bytes: Buffer): string {
   return "";
 }
 
+let geminiKeyCursor = 0;
+
+/**
+ * Retrieves configured Gemini API keys supporting:
+ * - Comma-separated keys in GEMINI_KEY or GEMINI_KEYS (e.g. GEMINI_KEY="key1,key2,key3")
+ * - Numbered variables (GEMINI_KEY_1, GEMINI_KEY_2, GEMINI_KEY_3, etc.)
+ */
+export function getGeminiKeys(): string[] {
+  const rawKeys: string[] = [];
+  const primary = process.env.GEMINI_KEY || process.env.GEMINI_KEYS || "";
+  if (primary) {
+    const unquoted = primary.trim().replace(/^["']|["']$/g, "");
+    rawKeys.push(...unquoted.split(","));
+  }
+  for (let i = 1; i <= 10; i++) {
+    const extra = process.env[`GEMINI_KEY_${i}`];
+    if (extra) {
+      const unquoted = extra.trim().replace(/^["']|["']$/g, "");
+      rawKeys.push(...unquoted.split(","));
+    }
+  }
+
+  const cleanKeys: string[] = [];
+  for (const k of rawKeys) {
+    const trimmed = k.trim().replace(/^["']|["']$/g, "").trim();
+    if (
+      trimmed &&
+      !trimmed.includes("your_gemini_api_key") &&
+      !cleanKeys.includes(trimmed)
+    ) {
+      cleanKeys.push(trimmed);
+    }
+  }
+  return cleanKeys;
+}
+
 /**
  * Reusable AI JSON caller with multi-provider routing (OpenRouter / Gemini)
  * and seamless fallback handling.
@@ -139,7 +175,7 @@ async function callAIJson({
   const provider = (process.env.API_PROVIDER || "gemini").toLowerCase();
   const openrouterKey = process.env.OPENROUTER_API_KEY;
   const deepseekKey = process.env.DEEPSEEK_API_KEY;
-  const geminiKey = process.env.GEMINI_KEY;
+  const geminiKeys = getGeminiKeys();
   const primaryGeminiModel =
     process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
   const geminiCandidates = Array.from(
@@ -158,8 +194,19 @@ async function callAIJson({
 
   const failureReasons: string[] = [];
 
+  // Order keys starting from round-robin cursor
+  const orderedGeminiKeys =
+    geminiKeys.length > 0
+      ? geminiKeys
+          .slice(geminiKeyCursor % geminiKeys.length)
+          .concat(geminiKeys.slice(0, geminiKeyCursor % geminiKeys.length))
+      : [];
+  if (geminiKeys.length > 0) {
+    geminiKeyCursor = (geminiKeyCursor + 1) % geminiKeys.length;
+  }
+
   // Helper for Gemini calls with timeout
-  async function queryGemini(model: string): Promise<any> {
+  async function queryGemini(model: string, apiKey: string): Promise<any> {
     const parts: any[] = [];
     if (fileData) {
       parts.push({
@@ -179,7 +226,7 @@ async function callAIJson({
     parts.push({ text: `${systemPrompt}\n\n${prompt}` });
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -213,16 +260,45 @@ async function callAIJson({
     return extractJSON(out);
   }
 
-  // 1. If Gemini key exists, try candidate Gemini models
-  if (geminiKey && provider !== "openrouter" && provider !== "deepseek") {
-    for (const model of geminiCandidates) {
-      try {
-        return await queryGemini(model);
-      } catch (err: any) {
-        failureReasons.push(`Gemini (${model}): ${err.message}`);
-        console.warn(`Gemini model (${model}) failed:`, err.message);
+  // Pool runner with automatic key rotation and 429 failover
+  async function runGeminiPool(): Promise<any> {
+    for (const activeKey of orderedGeminiKeys) {
+      let keyQuotaExhausted = false;
+      const keySuffix = activeKey.length > 6 ? activeKey.slice(-4) : "key";
+      for (const model of geminiCandidates) {
+        try {
+          return await queryGemini(model, activeKey);
+        } catch (err: any) {
+          const msg = err.message || "";
+          failureReasons.push(`Gemini [${model} / key ...${keySuffix}]: ${msg}`);
+          console.warn(`Gemini [${model} / key ...${keySuffix}] failed:`, msg);
+
+          // If rate-limited or quota exceeded, skip remaining models on this key and rotate to next key in pool
+          if (
+            msg.includes("429") ||
+            msg.includes("RESOURCE_EXHAUSTED") ||
+            msg.includes("quota") ||
+            msg.includes("rate_limit")
+          ) {
+            console.warn(
+              `Gemini key (...${keySuffix}) quota exceeded (429). Rotating to next key in pool...`,
+            );
+            keyQuotaExhausted = true;
+            break;
+          }
+        }
+      }
+      if (keyQuotaExhausted) {
+        continue;
       }
     }
+    return null;
+  }
+
+  // 1. If Gemini keys exist, try candidate Gemini models with key rotation
+  if (orderedGeminiKeys.length > 0 && provider !== "openrouter" && provider !== "deepseek") {
+    const result = await runGeminiPool();
+    if (result) return result;
   }
 
   // 2. Try DeepSeek if configured
@@ -324,15 +400,9 @@ async function callAIJson({
   }
 
   // 4. Last attempt with Gemini if other providers were primary but failed
-  if (geminiKey && (provider === "openrouter" || provider === "deepseek")) {
-    for (const model of geminiCandidates) {
-      try {
-        return await queryGemini(model);
-      } catch (err: any) {
-        failureReasons.push(`Fallback Gemini (${model}): ${err.message}`);
-        console.warn(`Fallback Gemini model (${model}) failed:`, err.message);
-      }
-    }
+  if (orderedGeminiKeys.length > 0 && (provider === "openrouter" || provider === "deepseek")) {
+    const fallbackResult = await runGeminiPool();
+    if (fallbackResult) return fallbackResult;
   }
 
   const demandOverload = failureReasons.find(
@@ -933,51 +1003,76 @@ export async function transcribeAudio({
 }: {
   wavBytes: Buffer;
 }): Promise<string> {
-  const geminiKey = process.env.GEMINI_KEY;
-  if (!geminiKey) {
+  const keys = getGeminiKeys();
+  if (keys.length === 0) {
     throw new Error("GEMINI_KEY is not configured.");
   }
 
   const model = process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
+  const startIndex = geminiKeyCursor % keys.length;
+  geminiKeyCursor = (geminiKeyCursor + 1) % keys.length;
+  const orderedKeys = keys.slice(startIndex).concat(keys.slice(0, startIndex));
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
+  let lastError: Error | null = null;
+  for (const activeKey of orderedKeys) {
+    const keySuffix = activeKey.length > 6 ? activeKey.slice(-4) : "key";
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
               {
-                inlineData: {
-                  mimeType: "audio/wav",
-                  data: wavBytes.toString("base64"),
-                },
-              },
-              {
-                text: 'Transcribe the spoken words in this audio verbatim into clear English text. If the audio contains speech, transcribe it accurately. If silent or unintelligible, return an empty string. Output ONLY raw JSON conforming to: {"text": "transcribed words"}',
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "audio/wav",
+                      data: wavBytes.toString("base64"),
+                    },
+                  },
+                  {
+                    text: 'Transcribe the spoken words in this audio verbatim into clear English text. If the audio contains speech, transcribe it accurately. If silent or unintelligible, return an empty string. Output ONLY raw JSON conforming to: {"text": "transcribed words"}',
+                  },
+                ],
               },
             ],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
+            generationConfig: {
+              responseMimeType: "application/json",
+            },
+          }),
+          signal: AbortSignal.timeout(15000),
         },
-      }),
-      signal: AbortSignal.timeout(15000),
-    },
-  );
+      );
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Audio transcription failed (${res.status}): ${errText}`);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Audio transcription failed (${res.status}): ${errText}`);
+      }
+
+      const j = await res.json();
+      const out = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const parsed = extractJSON(out);
+      return String(parsed?.text || "").trim();
+    } catch (err: any) {
+      lastError = err;
+      const msg = err.message || "";
+      console.warn(`transcribeAudio failed with key ...${keySuffix}:`, msg);
+      if (
+        msg.includes("429") ||
+        msg.includes("RESOURCE_EXHAUSTED") ||
+        msg.includes("quota") ||
+        msg.includes("rate_limit")
+      ) {
+        console.warn(`transcribeAudio key (...${keySuffix}) quota exhausted, trying next key in pool...`);
+        continue;
+      }
+      throw err;
+    }
   }
 
-  const j = await res.json();
-  const out = j.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-  const parsed = extractJSON(out);
-  return String(parsed?.text || "").trim();
+  throw lastError || new Error("Failed to transcribe audio with available Gemini keys.");
 }
 
 export const JobTailorSchema = z.object({
