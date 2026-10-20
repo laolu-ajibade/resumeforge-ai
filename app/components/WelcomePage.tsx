@@ -10,6 +10,7 @@ interface WelcomePageProps {
   onSelectTemplate: (templateId: TemplateId) => void;
   onImportFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isParsing?: boolean;
+  parseError?: string | null;
   hasExistingResume?: boolean;
   candidateName?: string;
 }
@@ -20,6 +21,7 @@ export function WelcomePage({
   onSelectTemplate,
   onImportFile,
   isParsing = false,
+  parseError = null,
   hasExistingResume = false,
   candidateName = "",
 }: WelcomePageProps) {
@@ -191,24 +193,34 @@ export function WelcomePage({
               onClick={() => fileInputRef.current?.click()}
               className="w-full sm:w-auto bg-white hover:bg-[#F0F4F9] text-[#152747] border border-[#DFE6F0] px-5 py-3 rounded-xl text-sm font-bold font-display transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-2xs"
             >
-              <svg
-                className="w-4 h-4 text-[#526176]"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                />
-              </svg>
+              {isParsing ? (
+                <div className="w-4 h-4 border-2 border-[#C8D3E1] border-t-[#2855D9] rounded-full animate-spin shrink-0" />
+              ) : (
+                <svg
+                  className="w-4 h-4 text-[#526176]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                  />
+                </svg>
+              )}
               <span>
-                {isParsing ? "Importing..." : "Upload Existing Resume"}
+                {isParsing ? "Importing Resume" : "Upload Existing Resume"}
               </span>
             </button>
           </div>
+
+          {parseError && (
+            <div className="w-full max-w-md bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-3 text-xs text-[#DC2626] text-center font-medium">
+              {parseError}
+            </div>
+          )}
 
           <p className="text-[11px] text-[#526176]">
             Zero sign-up required. Documents remain securely stored in your browser.

@@ -11,11 +11,13 @@ export default function HomePage() {
   const router = useRouter()
   const { data, set } = useStore()
   const [isParsing, setIsParsing] = useState(false)
+  const [parseError, setParseError] = useState<string | null>(null)
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || isParsing) return
     setIsParsing(true)
+    setParseError(null)
     try {
       const fd = new FormData()
       fd.append('file', file)
@@ -35,8 +37,9 @@ export default function HomePage() {
         set({ ...data, ...parsed, basics: nextBasics, meta: nextMeta })
         router.push('/studio')
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
+      setParseError(err.message || 'Failed to parse file. Please try again or paste your resume text in Studio.')
     } finally {
       setIsParsing(false)
       e.target.value = ''
@@ -54,6 +57,7 @@ export default function HomePage() {
         }}
         onImportFile={handleImportFile}
         isParsing={isParsing}
+        parseError={parseError}
         hasExistingResume={Boolean(data.basics.fullName?.trim() || data.experience.length > 0)}
         candidateName={data.basics.fullName}
       />
