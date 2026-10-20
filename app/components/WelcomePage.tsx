@@ -264,7 +264,7 @@ export function WelcomePage({
               Everything you need to land top tier interviews.
             </h2>
             <p className="text-xs sm:text-sm text-[#526176] max-w-lg mx-auto">
-              Built for ambitious professionals who want truth-grounded resumes
+              Built for ambitious professionals who want grounded resumes
               that pass ATS screeners and impress senior hiring managers.
             </p>
           </div>
