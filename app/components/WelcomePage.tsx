@@ -133,12 +133,6 @@ export function WelcomePage({
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
               Forge Resumes Engineered for Modern ATS
             </h1>
-
-            <p className="text-sm sm:text-base text-[#526176] max-w-2xl mx-auto leading-relaxed">
-              Tailor your experience to any target job, eliminate fluff with
-              instant ATS metric audits, and export pixel-perfect Letter PDFs in
-              seconds.
-            </p>
           </div>
 
           {/* Returning User Draft Banner (Context-aware continuity card) */}
@@ -263,10 +257,6 @@ export function WelcomePage({
             <h2 className="text-xl sm:text-3xl font-extrabold font-display text-[#152747] tracking-tight">
               Everything you need to land top tier interviews.
             </h2>
-            <p className="text-xs sm:text-sm text-[#526176] max-w-lg mx-auto">
-              Built for ambitious professionals who want grounded resumes
-              that pass ATS screeners and impress senior hiring managers.
-            </p>
           </div>
 
           <div className="flex flex-col gap-3.5 pt-2">
@@ -644,7 +634,7 @@ export function WelcomePage({
             </h3>
             <p className="text-xs text-[#C8D3E1]">
               Launch the live studio, pick a layout, and export your
-              application-ready Letter PDF.
+              application ready Resume.
             </p>
           </div>
 
