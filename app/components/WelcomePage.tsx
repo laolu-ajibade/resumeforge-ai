@@ -386,65 +386,138 @@ export function WelcomePage({
           </div>
         </div>
 
-        {/* 4-Step Process (Connected Pipeline) */}
-        <div className="flex flex-col gap-4 max-w-4xl mx-auto w-full">
+        {/* 4-Stage Studio Pipeline */}
+        <div className="flex flex-col gap-3.5 max-w-4xl mx-auto w-full">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#526176] font-display">
               Workflow Overview
             </h2>
-            <span className="text-[11px] text-[#526176]">4 Simple Steps</span>
+            <span className="text-[11px] font-medium text-[#7A899E]">
+              4-Stage Continuous Pipeline
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 relative">
-            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs hover:border-[#B9C9FF] hover:-translate-y-0.5 transition flex flex-col gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
-                1
-              </span>
-              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
-                Input
+          <div className="bg-white border border-[#DFE6F0] rounded-2xl shadow-2xs divide-y sm:divide-y-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:divide-x divide-[#DFE6F0] overflow-hidden">
+            {/* Stage 01: Ingestion */}
+            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                    01
+                  </span>
+                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                    Ingest
+                  </span>
+                </div>
+                <svg
+                  className="w-3.5 h-3.5 text-[#C8D3E1] hidden lg:block"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
+                Input & Parse
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Start fresh or upload PDF, Word DOCX, or image files for
-                verbatim text extraction.
+                Start fresh or upload PDF, Word DOCX, or images for verbatim
+                career history extraction.
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs hover:border-[#B9C9FF] hover:-translate-y-0.5 transition flex flex-col gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
-                2
-              </span>
-              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+            {/* Stage 02: Layout */}
+            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                    02
+                  </span>
+                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                    Format
+                  </span>
+                </div>
+                <svg
+                  className="w-3.5 h-3.5 text-[#C8D3E1] hidden lg:block"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
                 Select Template
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Choose from 12 single and two-column layouts optimized for
-                modern ATS screeners.
+                Choose from 12 single and two-column layouts engineered for
+                Letter pagination and ATS screeners.
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs hover:border-[#B9C9FF] hover:-translate-y-0.5 transition flex flex-col gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
-                3
-              </span>
-              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+            {/* Stage 03: Audit */}
+            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                    03
+                  </span>
+                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                    Refine
+                  </span>
+                </div>
+                <svg
+                  className="w-3.5 h-3.5 text-[#C8D3E1] hidden lg:block"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
                 Audit & Polish
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
                 Get real-time ATS scoring, missing metric alerts, and surgical
-                AI rewrite suggestions.
+                1-click AI rewrite suggestions.
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-[#DFE6F0] shadow-2xs hover:border-[#B9C9FF] hover:-translate-y-0.5 transition flex flex-col gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#E8EEFF] text-[#2855D9] font-bold text-xs flex items-center justify-center font-display border border-[#B9C9FF]">
-                4
-              </span>
-              <h3 className="text-xs font-bold text-[#152747] font-display uppercase tracking-wide">
+            {/* Stage 04: Compile */}
+            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                    04
+                  </span>
+                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                    Export
+                  </span>
+                </div>
+              </div>
+              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
                 Compile Letter PDF
               </h3>
               <p className="text-xs text-[#526176] leading-relaxed">
-                Export clean, unscaled Letter PDFs ready for submission to any
-                ATS portal.
+                Export clean, unscaled Letter PDFs ready for submission to
+                any ATS portal with zero margin drift.
               </p>
             </div>
           </div>
@@ -596,8 +669,15 @@ export function WelcomePage({
             <span className="font-bold text-[#152747]">ResumeForge AI</span>
           </div>
           <span>
-            D'Maker Inc. • All rights reserved. Copyright ©{" "}
-            {new Date().getFullYear()}.
+            <a
+              href="https://www.linkedin.com/in/olaoluwa-ajibade"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#152747] hover:underline underline-offset-2 transition-colors"
+            >
+              D'Maker Inc
+            </a>{" "}
+            • All rights reserved. Copyright © {new Date().getFullYear()}.
           </span>
         </div>
       </footer>
