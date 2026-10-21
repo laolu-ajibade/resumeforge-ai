@@ -5,6 +5,7 @@ import {
   FeedbackRating,
   FEEDBACK_STORAGE_KEY,
   FEEDBACK_SHAKE_SHOWN_KEY,
+  FEEDBACK_TIMER_SHAKE_SHOWN_KEY,
   FEEDBACK_UPDATE_COUNT_KEY,
   FEEDBACK_POSITION_Y_KEY
 } from '../types'
@@ -75,6 +76,22 @@ export function FeedbackWidget({
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  // 2-minute timer shake for new users (fires once per lifetime)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (localStorage.getItem(FEEDBACK_TIMER_SHAKE_SHOWN_KEY) === 'true') return
+
+    const timer = setTimeout(() => {
+      setIsShaking(true)
+      localStorage.setItem(FEEDBACK_TIMER_SHAKE_SHOWN_KEY, 'true')
+      setTimeout(() => {
+        setIsShaking(false)
+      }, 3000)
+    }, 120_000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
   // Track 2 resume updates for new users to trigger a single gentle shake
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -109,10 +126,10 @@ export function FeedbackWidget({
           setIsShaking(true)
           localStorage.setItem(FEEDBACK_SHAKE_SHOWN_KEY, 'true')
 
-          // Stop shaking after animation completes (1000ms)
+          // Stop shaking after animation completes (2000ms)
           setTimeout(() => {
             setIsShaking(false)
-          }, 1000)
+          }, 2000)
         }
       }, 700)
     }
@@ -238,6 +255,7 @@ export function FeedbackWidget({
       if (typeof window !== 'undefined') {
         localStorage.setItem(FEEDBACK_STORAGE_KEY, new Date().toISOString())
         localStorage.setItem(FEEDBACK_SHAKE_SHOWN_KEY, 'true')
+        localStorage.setItem(FEEDBACK_TIMER_SHAKE_SHOWN_KEY, 'true')
       }
 
       // Auto dismiss after 2.5 seconds
@@ -263,16 +281,19 @@ export function FeedbackWidget({
     <>
       <style>{`
         @keyframes feedback-gentle-shake {
-          0%, 100% { transform: rotate(0deg) scale(1); }
-          15% { transform: rotate(-10deg) scale(1.08); }
-          30% { transform: rotate(8deg) scale(1.08); }
-          45% { transform: rotate(-6deg) scale(1.05); }
-          60% { transform: rotate(5deg) scale(1.04); }
-          75% { transform: rotate(-3deg) scale(1.02); }
-          90% { transform: rotate(1deg) scale(1.01); }
+          0%, 100% { transform: translateY(0) scale(1); }
+          10% { transform: translateY(-10px) scale(1.06); }
+          20% { transform: translateY(6px) scale(0.96); }
+          30% { transform: translateY(-8px) scale(1.04); }
+          40% { transform: translateY(4px) scale(0.98); }
+          50% { transform: translateY(-6px) scale(1.02); }
+          60% { transform: translateY(3px) scale(0.99); }
+          70% { transform: translateY(-4px) scale(1.01); }
+          80% { transform: translateY(2px) scale(1); }
+          90% { transform: translateY(-1px) scale(1); }
         }
         .animate-feedback-shake {
-          animation: feedback-gentle-shake 1s ease-in-out;
+          animation: feedback-gentle-shake 2s ease-in-out;
         }
       `}</style>
 

@@ -526,7 +526,7 @@ export function WelcomePage({
                 } w-[260px] xs:w-[280px] sm:w-auto shrink-0 sm:shrink snap-center bg-white border border-[#DFE6F0] hover:border-[#2855D9] rounded-2xl p-3.5 flex-col justify-between gap-3 shadow-2xs hover:shadow-xs hover:-translate-y-1 transition-all duration-300 cursor-pointer group`}
               >
                 {/* Visual Thumbnail Representation with hover scale */}
-                <div className="w-full h-36 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                <div className="w-full h-48 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
                 </div>
 

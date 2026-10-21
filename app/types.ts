@@ -249,6 +249,7 @@ export type JobTailorResult = {
 
 export const FEEDBACK_STORAGE_KEY = "resumeforge_feedback_submitted_v1";
 export const FEEDBACK_SHAKE_SHOWN_KEY = "resumeforge_feedback_shaken_v1";
+export const FEEDBACK_TIMER_SHAKE_SHOWN_KEY = "resumeforge_feedback_timer_shaken_v1";
 export const FEEDBACK_UPDATE_COUNT_KEY = "resumeforge_feedback_update_count_v1";
 export const FEEDBACK_POSITION_Y_KEY = "resumeforge_feedback_position_y_v1";
 

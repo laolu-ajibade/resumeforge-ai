@@ -11,7 +11,7 @@ export function Timeline({ data }: { data: ResumeData }) {
   const sidebarColor = meta?.primaryColor || meta?.sidebarColor || meta?.accentColor || '#384950'
   const textColor = meta?.textColor || '#1e293b'
 
-  // Extract initials for the avatar badge (e.g. "Akinola Olawale Hammed" -> "AO")
+  // Extract initials for the avatar badge (e.g. "Alex Morgan" -> "AO")
   const initials = basics.fullName
     ? basics.fullName
         .trim()

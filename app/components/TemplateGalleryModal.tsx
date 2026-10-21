@@ -1,7 +1,19 @@
 'use client'
 
-import React, { useState } from 'react'
-import { TemplateId } from '../types'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { TemplateId, ResumeData } from '../types'
+import { Timeline } from '../templates/timeline'
+import { Sapphire } from '../templates/sapphire'
+import { Monogram } from '../templates/monogram'
+import { Split } from '../templates/split'
+import { Connected } from '../templates/connected'
+import { Nordic } from '../templates/nordic'
+import { Cupertino } from '../templates/cupertino'
+import { Harvard } from '../templates/harvard'
+import { Gold } from '../templates/gold'
+import { Emerald } from '../templates/emerald'
+import { Banner } from '../templates/banner'
+import { Modern } from '../templates/modern'
 
 interface TemplateInfo {
   id: TemplateId
@@ -176,262 +188,146 @@ export const TEMPLATES_CATALOG: TemplateInfo[] = [
   }
 ]
 
+const TEMPLATE_COMPONENTS: Record<TemplateId, React.ComponentType<{ data: ResumeData }>> = {
+  timeline: Timeline,
+  sapphire: Sapphire,
+  monogram: Monogram,
+  split: Split,
+  connected: Connected,
+  nordic: Nordic,
+  cupertino: Cupertino,
+  harvard: Harvard,
+  gold: Gold,
+  emerald: Emerald,
+  banner: Banner,
+  modern: Modern
+}
+
+export const DUMMY_PREVIEW_RESUME: ResumeData = {
+  basics: {
+    fullName: 'Alex Morgan',
+    headline: 'Senior Operations & Program Director',
+    email: 'alex.morgan@example.com',
+    phone: '(555) 234-5678',
+    location: 'San Francisco, CA',
+    summary:
+      'Strategic operations and program leader with 8+ years directing cross-functional teams, streamlining enterprise workflows, and delivering multi-million-dollar operational efficiencies.',
+    photoUrl: ''
+  },
+  experience: [
+    {
+      id: 'exp-1',
+      company: 'Apex Global Solutions',
+      position: 'Director of Operations',
+      startDate: '2021',
+      endDate: 'Present',
+      highlights: [
+        'Orchestrated enterprise workflow overhaul across 6 departments, slashing cycle times by 34% and saving $1.2M in annual OPEX.',
+        'Led project management team delivering 28 client enterprise programs with a 98% on-time milestone completion rate.'
+      ]
+    },
+    {
+      id: 'exp-2',
+      company: 'Vanguard Strategy Group',
+      position: 'Senior Program Manager',
+      startDate: '2018',
+      endDate: '2021',
+      highlights: [
+        'Overhauled client onboarding pipeline, cutting onboarding cycle time from 45 days to 18 days with 96% CSAT.'
+      ]
+    }
+  ],
+  education: [
+    {
+      id: 'edu-1',
+      institution: 'UC Berkeley',
+      degree: 'B.S. in Business Administration & Management',
+      endDate: '2018'
+    }
+  ],
+  skills: [
+    {
+      category: 'Operations & Strategy',
+      items: ['Cross-Functional Leadership', 'Process Optimization', 'Program Delivery', 'P&L Budgeting']
+    },
+    {
+      category: 'Core Competencies',
+      items: ['Operational Strategy', 'Client Success', 'Change Management', 'KPI Dashboards']
+    }
+  ],
+  customSections: [],
+  meta: {
+    templateId: 'cupertino'
+  }
+}
+
+const TEMPLATES_WITH_PHOTO: TemplateId[] = [
+  'timeline',
+  'sapphire',
+  'monogram',
+  'split',
+  'connected',
+  'nordic',
+  'banner'
+]
+
+export function getTemplatePreviewData(templateId: TemplateId): ResumeData {
+  const t = TEMPLATES_CATALOG.find((item) => item.id === templateId)
+  const hasPhoto = TEMPLATES_WITH_PHOTO.includes(templateId)
+
+  return {
+    ...DUMMY_PREVIEW_RESUME,
+    basics: {
+      ...DUMMY_PREVIEW_RESUME.basics,
+      photoUrl: hasPhoto ? '/dummy-avatar.jpg' : ''
+    },
+    meta: {
+      templateId,
+      primaryColor: t?.previewColors.primary || '#18181b',
+      sidebarColor: t?.previewColors.primary || '#384950',
+      accentColor: t?.previewColors.accent || '#2563eb',
+      textColor: '#1e293b'
+    }
+  }
+}
+
 export function TemplateMockup({ templateId }: { templateId: TemplateId }) {
-  if (templateId === 'timeline') {
-    return (
-      <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden shadow-xs">
-        <div className="w-[30%] bg-[#384950] p-1.5 flex flex-col gap-1.5">
-          <div className="w-5 h-5 rounded-full bg-zinc-300 self-center" />
-          <div className="h-1 bg-white/40 rounded w-full" />
-          <div className="h-0.5 bg-white/20 rounded w-4/5" />
-          <div className="h-0.5 bg-white/20 rounded w-3/4" />
-          <div className="mt-1 h-1 bg-white/40 rounded w-2/3" />
-          <div className="h-0.5 bg-white/20 rounded w-full" />
-          <div className="h-0.5 bg-white/20 rounded w-4/5" />
-        </div>
-        <div className="w-[70%] bg-white p-2 flex flex-col gap-1.5">
-          <div className="h-2 bg-zinc-800 rounded w-2/3" />
-          <div className="h-1 bg-zinc-300 rounded w-1/3 mb-1" />
-          <div className="h-1 bg-zinc-400 rounded w-full" />
-          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-          <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
-          <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
-          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-        </div>
-      </div>
-    )
-  }
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState<number>(0.38)
 
-  if (templateId === 'sapphire') {
-    return (
-      <div className="w-full h-full border-2 border-sky-600 rounded p-1 flex flex-col gap-1 bg-white">
-        <div className="flex justify-between items-center px-1">
-          <div className="h-2 bg-zinc-800 rounded w-1/2" />
-          <div className="w-4 h-4 rounded bg-sky-100 border border-sky-300" />
-        </div>
-        <div className="h-3.5 bg-sky-600 rounded flex items-center px-1.5 gap-2">
-          <div className="h-1 bg-white rounded w-1/3" />
-          <div className="h-1 bg-white rounded w-1/3" />
-        </div>
-        <div className="flex-1 flex gap-2 pt-1 px-1">
-          <div className="w-3/5 flex flex-col gap-1">
-            <div className="h-1.5 bg-sky-700 rounded w-3/4" />
-            <div className="h-0.5 bg-zinc-300 rounded w-full" />
-            <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-          </div>
-          <div className="w-2/5 flex flex-col gap-1 border-l border-zinc-200 pl-1.5">
-            <div className="h-1.5 bg-sky-700 rounded w-2/3" />
-            <div className="h-0.5 bg-zinc-300 rounded w-full" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const updateScale = () => {
+      if (el.clientWidth > 0) {
+        setScale(el.clientWidth / 816)
+      }
+    }
+    updateScale()
+    const ro = new ResizeObserver(updateScale)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
-  if (templateId === 'monogram') {
-    return (
-      <div className="w-full h-full flex flex-col rounded border border-zinc-200 overflow-hidden bg-white">
-        <div className="bg-[#1e293b] p-2 flex items-center justify-between text-white">
-          <div className="flex items-center gap-1.5">
-            <div className="w-5 h-5 border border-white/60 flex items-center justify-center text-[8px] font-bold">
-              JS
-            </div>
-            <div className="h-2 bg-white rounded w-20" />
-          </div>
-          <div className="h-1 bg-white/40 rounded w-12" />
-        </div>
-        <div className="flex-1 p-2 flex gap-2">
-          <div className="w-2/3 flex flex-col gap-1">
-            <div className="h-1.5 bg-[#1e293b] rounded w-1/2" />
-            <div className="h-0.5 bg-zinc-300 rounded w-full" />
-            <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-          </div>
-          <div className="w-1/3 flex flex-col gap-1 border-l border-zinc-200 pl-1.5">
-            <div className="h-1.5 bg-zinc-600 rounded w-3/4" />
-            <div className="h-0.5 bg-zinc-300 rounded w-full" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const Component = TEMPLATE_COMPONENTS[templateId] || Cupertino
+  const previewData = useMemo(() => getTemplatePreviewData(templateId), [templateId])
 
-  if (templateId === 'split') {
-    return (
-      <div className="w-full h-full p-2 flex flex-col gap-1.5 bg-white border border-zinc-200 rounded">
-        <div className="flex items-center gap-2 border-b pb-1.5">
-          <div className="w-5 h-5 rounded-full bg-zinc-200" />
-          <div className="h-2 bg-zinc-900 rounded w-1/3" />
-        </div>
-        <div className="flex gap-2 text-[6px]">
-          <div className="w-1/3 flex flex-col gap-2 font-bold text-zinc-700">
-            <div className="h-1.5 bg-zinc-800 rounded w-full" />
-            <div className="h-1.5 bg-zinc-800 rounded w-full mt-2" />
-          </div>
-          <div className="w-2/3 flex flex-col gap-1 border-l border-dashed border-zinc-300 pl-2">
-            <div className="h-1 bg-zinc-300 rounded w-full" />
-            <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
-            <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
-            <div className="h-0.5 bg-zinc-200 rounded w-full" />
-          </div>
-        </div>
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-full overflow-hidden relative bg-white select-none pointer-events-none rounded-lg shadow-2xs border border-zinc-200/60"
+    >
+      <div
+        style={{
+          width: '816px',
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left'
+        }}
+      >
+        <Component data={previewData} />
       </div>
-    )
-  }
-
-  if (templateId === 'connected') {
-    return (
-      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-        <div className="flex items-center gap-1.5 pb-1 border-b border-sky-100">
-          <div className="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[7px] font-bold">
-            JS
-          </div>
-          <div className="h-2 bg-sky-700 rounded w-24" />
-        </div>
-        <div className="flex-1 flex gap-2 pt-1">
-          <div className="w-6 flex flex-col items-center">
-            <div className="w-2 h-2 rounded-full border-2 border-sky-500 bg-white" />
-            <div className="w-0.5 flex-1 bg-sky-300 my-0.5" />
-            <div className="w-2 h-2 rounded-full border-2 border-sky-500 bg-white" />
-          </div>
-          <div className="flex-1 flex flex-col gap-1">
-            <div className="h-1.5 bg-sky-800 rounded w-1/2" />
-            <div className="h-0.5 bg-zinc-300 rounded w-full" />
-            <div className="h-1.5 bg-sky-800 rounded w-2/5 mt-1.5" />
-            <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (templateId === 'nordic') {
-    return (
-      <div className="w-full h-full flex rounded border border-zinc-200 overflow-hidden">
-        <div className="w-[68%] bg-white p-2 flex flex-col gap-1.5">
-          <div className="h-2 bg-zinc-800 rounded w-2/3" />
-          <div className="h-1 bg-zinc-400 rounded w-full mt-1" />
-          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-          <div className="h-0.5 bg-zinc-200 rounded w-4/5" />
-          <div className="h-1 bg-zinc-400 rounded w-1/2 mt-1" />
-          <div className="h-0.5 bg-zinc-200 rounded w-full" />
-        </div>
-        <div className="w-[32%] bg-[#27272a] p-1.5 flex flex-col gap-1.5 text-white">
-          <div className="w-5 h-5 rounded-full bg-zinc-500 self-center" />
-          <div className="h-1 bg-zinc-400 rounded w-full" />
-          <div className="h-0.5 bg-zinc-600 rounded w-full" />
-          <div className="h-1 bg-zinc-400 rounded w-3/4 mt-1" />
-          <div className="h-0.5 bg-zinc-600 rounded w-full" />
-        </div>
-      </div>
-    )
-  }
-
-  if (templateId === 'cupertino') {
-    return (
-      <div className="w-full h-full p-2.5 flex flex-col gap-1.5 bg-white border border-zinc-200 rounded">
-        <div className="h-2.5 bg-zinc-900 rounded w-1/2" />
-        <div className="h-1 bg-zinc-400 rounded w-1/3 mb-1" />
-        <div className="h-px bg-zinc-200 w-full" />
-        <div className="h-1.5 bg-zinc-800 rounded w-1/4 mt-1" />
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-        <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-        <div className="h-1.5 bg-zinc-800 rounded w-1/4 mt-1" />
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-      </div>
-    )
-  }
-
-  if (templateId === 'harvard') {
-    return (
-      <div className="w-full h-full p-2 flex flex-col items-center gap-1 bg-white border border-zinc-200 rounded font-serif">
-        <div className="h-2 bg-zinc-900 rounded w-1/2 mt-1" />
-        <div className="h-0.5 bg-zinc-400 rounded w-2/3" />
-        <div className="w-full border-t border-b border-black py-0.5 my-1">
-          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-        </div>
-        <div className="w-full flex flex-col gap-1 px-1">
-          <div className="h-1 bg-black rounded w-1/4" />
-          <div className="h-0.5 bg-zinc-300 rounded w-full" />
-          <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-        </div>
-      </div>
-    )
-  }
-
-  if (templateId === 'gold') {
-    return (
-      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-        <div className="h-2 bg-zinc-900 rounded w-1/2" />
-        <div className="h-1 bg-amber-600 rounded w-1/3" />
-        <div className="h-0.5 bg-amber-500 w-full my-0.5" />
-        <div className="h-1.5 bg-amber-700 rounded w-1/4" />
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-        <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-        <div className="flex gap-2 mt-1">
-          <div className="w-1/2 h-1 bg-amber-100 rounded" />
-          <div className="w-1/2 h-1 bg-amber-100 rounded" />
-        </div>
-      </div>
-    )
-  }
-
-  if (templateId === 'emerald') {
-    return (
-      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-        <div className="h-2 bg-emerald-950 rounded w-1/2" />
-        <div className="h-0.5 bg-emerald-700 rounded w-2/3 mb-1" />
-        <div className="h-px bg-emerald-200 w-full" />
-        <div className="h-1.5 bg-emerald-800 rounded w-1/4 mt-0.5" />
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-        <div className="h-0.5 bg-zinc-300 rounded w-4/5" />
-        <div className="h-1.5 bg-emerald-800 rounded w-1/4 mt-1" />
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-      </div>
-    )
-  }
-
-  if (templateId === 'banner') {
-    return (
-      <div className="w-full h-full flex flex-col rounded border border-zinc-200 overflow-hidden bg-white">
-        <div className="h-7 bg-[#1e293b] p-1.5 flex flex-col justify-center">
-          <div className="h-2 bg-white rounded w-1/2" />
-          <div className="h-0.5 bg-white/70 rounded w-1/3 mt-0.5" />
-        </div>
-        <div className="flex-1 p-1.5 grid grid-cols-12 gap-1.5">
-          <div className="col-span-4 border-r border-zinc-200 pr-1 flex flex-col gap-1">
-            <div className="h-1 bg-zinc-400 rounded w-full" />
-            <div className="h-0.5 bg-zinc-200 rounded w-full" />
-            <div className="h-0.5 bg-zinc-200 rounded w-4/5" />
-          </div>
-          <div className="col-span-8 flex flex-col gap-1">
-            <div className="h-1 bg-zinc-700 rounded w-1/3" />
-            <div className="h-0.5 bg-zinc-200 rounded w-full" />
-            <div className="h-0.5 bg-zinc-200 rounded w-5/6" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (templateId === 'modern') {
-    return (
-      <div className="w-full h-full p-2 flex flex-col gap-1 bg-white border border-zinc-200 rounded">
-        <div className="h-2 bg-zinc-900 rounded w-1/2 self-center" />
-        <div className="h-0.5 bg-zinc-400 rounded w-1/3 self-center mb-1" />
-        <div className="h-2 bg-zinc-100 border-y border-zinc-200 flex items-center px-1">
-          <div className="h-1 bg-zinc-700 rounded w-1/4" />
-        </div>
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-        <div className="h-0.5 bg-zinc-300 rounded w-5/6" />
-        <div className="h-2 bg-zinc-100 border-y border-zinc-200 flex items-center px-1 mt-0.5">
-          <div className="h-1 bg-zinc-700 rounded w-1/4" />
-        </div>
-        <div className="h-0.5 bg-zinc-300 rounded w-full" />
-      </div>
-    )
-  }
-
-  return null
+    </div>
+  )
 }
 
 interface Props {
@@ -540,7 +436,7 @@ export function TemplateGalleryModal({
                 }`}
               >
                 {/* Visual Thumbnail Representation */}
-                <div className="w-full h-44 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                <div className="w-full h-52 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
                 </div>
 

@@ -167,7 +167,7 @@ export function TemplatesPage({
                 }`}
               >
                 {/* Visual Thumbnail Representation */}
-                <div className="w-full h-44 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2.5 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                <div className="w-full h-52 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
                 </div>
 
