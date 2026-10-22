@@ -44,7 +44,8 @@ export function Connected({ data }: { data: ResumeData }) {
 
   // 3. Experience
   experience.forEach((exp) => {
-    const expH = 50 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const expH = 50 + highlightsCount * 22 + 15
     const isFirst = !currentPage.some((i) => i.type === 'experience')
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
@@ -167,7 +168,7 @@ export function Connected({ data }: { data: ResumeData }) {
                         </div>
                         <div className="text-xs font-medium opacity-75 mb-1.5">{exp.company}</div>
 
-                        {exp.highlights && exp.highlights.length > 0 && (
+                        {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                           <ul className="space-y-1 mb-2">
                             {exp.highlights.map((h, hIdx) => (
                               <li

@@ -692,9 +692,11 @@ export function StudioEditor() {
   function addHighlight(expId: string) {
     set({
       ...data,
-      experience: data.experience.map((exp) =>
-        exp.id === expId ? { ...exp, highlights: [...exp.highlights, ''] } : exp
-      )
+      experience: data.experience.map((exp) => {
+        if (exp.id !== expId) return exp
+        const cur = Array.isArray(exp.highlights) ? exp.highlights : []
+        return { ...exp, highlights: [...cur, ''] }
+      })
     })
   }
 
@@ -703,7 +705,7 @@ export function StudioEditor() {
       ...data,
       experience: data.experience.map((exp) => {
         if (exp.id !== expId) return exp
-        const next = [...exp.highlights]
+        const next = [...(Array.isArray(exp.highlights) ? exp.highlights : [])]
         next[idx] = value
         return { ...exp, highlights: next }
       })
@@ -715,7 +717,8 @@ export function StudioEditor() {
       ...data,
       experience: data.experience.map((exp) => {
         if (exp.id !== expId) return exp
-        return { ...exp, highlights: exp.highlights.filter((_, i) => i !== idx) }
+        const cur = Array.isArray(exp.highlights) ? exp.highlights : []
+        return { ...exp, highlights: cur.filter((_, i) => i !== idx) }
       })
     })
   }
@@ -2190,7 +2193,7 @@ export function StudioEditor() {
                           </button>
                         </div>
 
-                        {exp.highlights.map((h, hIdx) => (
+                        {(Array.isArray(exp.highlights) ? exp.highlights : []).map((h, hIdx) => (
                           <div key={hIdx} className="flex items-start gap-1.5 p-2 rounded-xl bg-[#F5F8FC] border border-[#DFE6F0]">
                             <span className="text-[#526176] cursor-grab mt-1 text-xs">⠿</span>
                             <textarea

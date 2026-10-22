@@ -28,7 +28,8 @@ export function Sapphire({ data }: { data: ResumeData }) {
   }
 
   experience.forEach((exp) => {
-    const h = 50 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const h = 50 + highlightsCount * 22 + 15
     const isFirst = !currentMain.some((i) => i.type === 'experience')
     if (mainHeight + h > MAIN_PAGE_CAPACITY && currentMain.length > 0) {
       mainPages.push(currentMain)
@@ -197,7 +198,7 @@ export function Sapphire({ data }: { data: ResumeData }) {
                               </span>
                             </div>
                             <div className="text-xs font-medium mb-1" style={{ color: primaryColor }}>{exp.company}</div>
-                            {exp.highlights && exp.highlights.length > 0 && (
+                            {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                               <ul className="space-y-1">
                                 {exp.highlights.map((h, hIdx) => (
                                   <li

@@ -34,7 +34,8 @@ export function Monogram({ data }: { data: ResumeData }) {
   }
 
   experience.forEach((exp) => {
-    const h = 50 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const h = 50 + highlightsCount * 22 + 15
     const isFirst = !currentMain.some((i) => i.type === 'experience')
     if (mainHeight + h > MAIN_PAGE_CAPACITY && currentMain.length > 0) {
       mainPages.push(currentMain)
@@ -189,7 +190,7 @@ export function Monogram({ data }: { data: ResumeData }) {
                           <div className="text-xs font-semibold opacity-90 mb-1 font-serif italic">
                             {exp.company}
                           </div>
-                          {exp.highlights && exp.highlights.length > 0 && (
+                          {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                             <ul className="space-y-1 font-sans">
                               {exp.highlights.map((h, hIdx) => (
                                 <li

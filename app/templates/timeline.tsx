@@ -48,15 +48,16 @@ export function Timeline({ data }: { data: ResumeData }) {
 
   // 2. Experience items
   experience.forEach((exp) => {
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
     const isFirstExpOnThisPage = !currentMain.some((i) => i.type === 'experience')
-    const expH = (isFirstExpOnThisPage ? 35 : 0) + 50 + (exp.highlights?.length || 0) * 22 + 15
+    const expH = (isFirstExpOnThisPage ? 35 : 0) + 50 + highlightsCount * 22 + 15
     if (currentMainHeight + expH > PAGE_CAPACITY && currentMain.length > 0) {
       mainPages.push(currentMain)
       currentMain = []
       currentMainHeight = 0 // page 2+ starts at 0
     }
     currentMain.push({ type: 'experience', data: exp })
-    currentMainHeight += (currentMain.filter((i) => i.type === 'experience').length === 1 ? 35 : 0) + 50 + (exp.highlights?.length || 0) * 22 + 15
+    currentMainHeight += (currentMain.filter((i) => i.type === 'experience').length === 1 ? 35 : 0) + 50 + highlightsCount * 22 + 15
   })
 
   // 3. Education block
@@ -259,7 +260,7 @@ export function Timeline({ data }: { data: ResumeData }) {
                             <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
                           )}
 
-                          {exp.highlights?.length > 0 && (
+                          {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                             <ul className="list-disc ml-4 space-y-1 opacity-85 text-[12px] leading-relaxed">
                               {exp.highlights.map((h, idx) => (
                                 <li key={idx}>{h}</li>

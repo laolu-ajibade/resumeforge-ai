@@ -21,7 +21,7 @@ export function PersonaReviewer() {
 
   // Extract all existing bullets from current work experience to easily pick one
   const existingBullets = (data.experience || []).flatMap((e) =>
-    (e.highlights || []).map((h) => ({
+    (Array.isArray(e.highlights) ? e.highlights : []).map((h) => ({
       company: e.company,
       bullet: h
     }))
@@ -65,12 +65,13 @@ export function PersonaReviewer() {
     // Try to replace the original bullet if it matches an existing experience highlight
     let didReplace = false
     const nextExp = data.experience.map((exp) => {
-      const idx = exp.highlights.findIndex(
+      const curHighlights = Array.isArray(exp.highlights) ? exp.highlights : []
+      const idx = curHighlights.findIndex(
         (h) => h.trim() === bulletText.trim() || bulletText.includes(h) || h.includes(bulletText)
       )
       if (idx !== -1 && !didReplace) {
         didReplace = true
-        const nextHighlights = [...exp.highlights]
+        const nextHighlights = [...curHighlights]
         nextHighlights[idx] = upgraded
         return { ...exp, highlights: nextHighlights }
       }
@@ -79,9 +80,10 @@ export function PersonaReviewer() {
 
     // If no match was found, append to first experience
     if (!didReplace && nextExp.length > 0) {
+      const firstHighlights = Array.isArray(nextExp[0].highlights) ? nextExp[0].highlights : []
       nextExp[0] = {
         ...nextExp[0],
-        highlights: [upgraded, ...nextExp[0].highlights]
+        highlights: [upgraded, ...firstHighlights]
       }
     }
 

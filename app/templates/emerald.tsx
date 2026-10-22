@@ -38,7 +38,8 @@ export function Emerald({ data }: { data: ResumeData }) {
 
   // 3. Experience
   experience.forEach((exp) => {
-    const expH = 45 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const expH = 45 + highlightsCount * 22 + 15
     const isFirst = !currentPage.some((i) => i.type === 'experience')
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
@@ -134,7 +135,7 @@ export function Emerald({ data }: { data: ResumeData }) {
                         </span>
                       </div>
                       <div className="text-xs italic mb-1 font-medium" style={{ color: primaryColor }}>{exp.company}</div>
-                      {exp.highlights && exp.highlights.length > 0 && (
+                      {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                         <ul className="space-y-1 font-sans">
                           {exp.highlights.map((h, hIdx) => (
                             <li

@@ -28,7 +28,8 @@ export function Banner({ data }: { data: ResumeData }) {
   }
 
   experience.forEach((exp) => {
-    const h = 50 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const h = 50 + highlightsCount * 22 + 15
     const isFirst = !currentMain.some((i) => i.type === 'experience')
     if (mainHeight + h > MAIN_PAGE_CAPACITY && currentMain.length > 0) {
       mainPages.push(currentMain)
@@ -296,14 +297,16 @@ export function Banner({ data }: { data: ResumeData }) {
                             </span>
                           </div>
 
-                          <ul className="flex flex-col gap-1.5 mt-1 pl-1">
-                            {exp.highlights?.map((hl, hIdx) => (
-                              <li key={hIdx} className="text-xs opacity-85 leading-relaxed flex items-start gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
-                                <span>{hl}</span>
-                              </li>
-                            ))}
-                          </ul>
+                          {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
+                            <ul className="flex flex-col gap-1.5 mt-1 pl-1">
+                              {exp.highlights.map((hl, hIdx) => (
+                                <li key={hIdx} className="text-xs opacity-85 leading-relaxed flex items-start gap-2">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
+                                  <span>{hl}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
                       )
                     }

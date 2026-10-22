@@ -303,3 +303,153 @@ declare global {
     };
   }
 }
+
+export function sanitizeHighlights(val: unknown): string[] {
+  if (Array.isArray(val)) {
+    return val
+      .map((item) => {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item === 'object') {
+          return String(
+            (item as any).text ||
+              (item as any).bullet ||
+              (item as any).content ||
+              Object.values(item)[0] ||
+              ''
+          ).trim();
+        }
+        return String(item ?? '').trim();
+      })
+      .filter(Boolean);
+  }
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return [];
+    if (trimmed.includes('\n')) {
+      return trimmed
+        .split(/\r?\n/)
+        .map((s) => s.trim().replace(/^[-•*]\s*/, ''))
+        .filter(Boolean);
+    }
+    return [trimmed.replace(/^[-•*]\s*/, '')];
+  }
+  if (val && typeof val === 'object') {
+    return Object.values(val)
+      .map((v) => (typeof v === 'string' ? v.trim() : String(v ?? '').trim()))
+      .filter(Boolean);
+  }
+  return [];
+}
+
+export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData {
+  if (!raw || typeof raw !== 'object') {
+    return (
+      fallback || {
+        basics: {
+          fullName: '',
+          headline: '',
+          email: '',
+          phone: '',
+          location: '',
+          summary: '',
+          photoUrl: ''
+        },
+        experience: [],
+        education: [],
+        skills: [],
+        customSections: [],
+        meta: { templateId: 'cupertino' }
+      }
+    );
+  }
+
+  const basics = raw.basics || {};
+  const rawExperience = Array.isArray(raw.experience)
+    ? raw.experience
+    : raw.experience && typeof raw.experience === 'object'
+    ? Object.values(raw.experience)
+    : [];
+
+  const rawEducation = Array.isArray(raw.education)
+    ? raw.education
+    : raw.education && typeof raw.education === 'object'
+    ? Object.values(raw.education)
+    : [];
+
+  const rawSkills = Array.isArray(raw.skills)
+    ? raw.skills
+    : raw.skills && typeof raw.skills === 'object'
+    ? Object.values(raw.skills)
+    : [];
+
+  const rawCustom = Array.isArray(raw.customSections)
+    ? raw.customSections
+    : raw.customSections && typeof raw.customSections === 'object'
+    ? Object.values(raw.customSections)
+    : [];
+
+  return {
+    basics: {
+      fullName: String(basics.fullName || fallback?.basics?.fullName || '').trim(),
+      headline: String(basics.headline || fallback?.basics?.headline || '').trim(),
+      email: String(basics.email || fallback?.basics?.email || '').trim(),
+      phone: String(basics.phone || fallback?.basics?.phone || '').trim(),
+      location: String(basics.location || fallback?.basics?.location || '').trim(),
+      summary: String(basics.summary || fallback?.basics?.summary || '').trim(),
+      photoUrl:
+        typeof basics.photoUrl === 'string'
+          ? basics.photoUrl
+          : fallback?.basics?.photoUrl || ''
+    },
+    experience: rawExperience.map((exp: any, i: number) => ({
+      id: String(exp?.id || `exp-${i + 1}`),
+      company: String(exp?.company || '').trim(),
+      position: String(exp?.position || '').trim(),
+      startDate: String(exp?.startDate || '').trim(),
+      endDate: String(exp?.endDate || '').trim(),
+      highlights: sanitizeHighlights(exp?.highlights),
+      hidden: Boolean(exp?.hidden)
+    })),
+    education: rawEducation.map((edu: any, i: number) => ({
+      id: String(edu?.id || `edu-${i + 1}`),
+      institution: String(edu?.institution || '').trim(),
+      degree: String(edu?.degree || '').trim(),
+      endDate: String(edu?.endDate || '').trim(),
+      hidden: Boolean(edu?.hidden)
+    })),
+    skills: rawSkills.map((sk: any, i: number) => {
+      if (typeof sk === 'string') {
+        return { category: 'Skills', items: [sk.trim()].filter(Boolean), hidden: false };
+      }
+      return {
+        category: String(sk?.category || `Category ${i + 1}`).trim(),
+        items: Array.isArray(sk?.items)
+          ? sk.items.map((item: any) => String(item || '').trim()).filter(Boolean)
+          : typeof sk?.items === 'string'
+          ? sk.items.split(/[,•\n]/).map((item: string) => item.trim()).filter(Boolean)
+          : [],
+        hidden: Boolean(sk?.hidden)
+      };
+    }),
+    customSections: rawCustom.map((sec: any, i: number) => ({
+      id: String(sec?.id || `custom-${i + 1}`),
+      title: String(sec?.title || `Section ${i + 1}`).trim(),
+      items: Array.isArray(sec?.items)
+        ? sec.items.map((item: any) => String(item || '').trim()).filter(Boolean)
+        : typeof sec?.items === 'string'
+        ? sec.items.split(/\r?\n/).map((item: string) => item.trim()).filter(Boolean)
+        : [],
+      hidden: Boolean(sec?.hidden)
+    })),
+    meta: {
+      templateId: (raw.meta?.templateId || fallback?.meta?.templateId || 'cupertino') as TemplateId,
+      sidebarColor: raw.meta?.sidebarColor || fallback?.meta?.sidebarColor,
+      accentColor: raw.meta?.accentColor || fallback?.meta?.accentColor,
+      primaryColor: raw.meta?.primaryColor || fallback?.meta?.primaryColor,
+      textColor: raw.meta?.textColor || fallback?.meta?.textColor,
+      hiddenSections: Array.isArray(raw.meta?.hiddenSections)
+        ? raw.meta.hiddenSections
+        : fallback?.meta?.hiddenSections
+    }
+  };
+}

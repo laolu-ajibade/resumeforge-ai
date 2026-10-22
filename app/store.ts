@@ -1,7 +1,7 @@
 'use client'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { ResumeData, ResumeSuggestion, AuditSummary, JobTailorResult, RESUME_STORAGE_KEY } from './types'
+import { ResumeData, ResumeSuggestion, AuditSummary, JobTailorResult, RESUME_STORAGE_KEY, sanitizeResumeData } from './types'
 
 type Store = {
   data: ResumeData
@@ -42,6 +42,7 @@ function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boo
   if (section === 'experience') {
     const exp = nextData.experience.find((e) => e.id === entityId)
     if (exp) {
+      if (!Array.isArray(exp.highlights)) exp.highlights = []
       const hIdx = exp.highlights.findIndex(
         (h) => h.includes(originalText) || originalText.includes(h)
       )
@@ -57,6 +58,7 @@ function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boo
     // Fallback: search across all experiences
     if (!applied) {
       for (const item of nextData.experience) {
+        if (!Array.isArray(item.highlights)) item.highlights = []
         const hIdx = item.highlights.findIndex(
           (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
         )
@@ -116,6 +118,7 @@ function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boo
       applied = true
     } else {
       for (const exp of nextData.experience) {
+        if (!Array.isArray(exp.highlights)) exp.highlights = []
         const hIdx = exp.highlights.findIndex(
           (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
         )
@@ -229,7 +232,7 @@ export const useStore = create<Store>()(
     set((state) => ({
       history: [...state.history.slice(-25), state.data],
       redoHistory: [],
-      data: nextData
+      data: sanitizeResumeData(nextData, state.data)
     })),
 
   undo: () =>
@@ -237,7 +240,7 @@ export const useStore = create<Store>()(
       if (state.history.length === 0) return state
       const previous = state.history[state.history.length - 1]
       return {
-        data: previous,
+        data: sanitizeResumeData(previous, state.data),
         history: state.history.slice(0, -1),
         redoHistory: [...state.redoHistory.slice(-25), state.data]
       }
@@ -248,7 +251,7 @@ export const useStore = create<Store>()(
       if (state.redoHistory.length === 0) return state
       const next = state.redoHistory[state.redoHistory.length - 1]
       return {
-        data: next,
+        data: sanitizeResumeData(next, state.data),
         redoHistory: state.redoHistory.slice(0, -1),
         history: [...state.history.slice(-25), state.data]
       }
@@ -366,6 +369,7 @@ export const useStore = create<Store>()(
       const nextData: ResumeData = JSON.parse(JSON.stringify(state.data))
       const exp = nextData.experience.find((e) => e.id === expId)
       if (exp) {
+        if (!Array.isArray(exp.highlights)) exp.highlights = []
         const idx = exp.highlights.findIndex(
           (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
         )
@@ -376,6 +380,7 @@ export const useStore = create<Store>()(
       }
       if (!applied) {
         for (const item of nextData.experience) {
+          if (!Array.isArray(item.highlights)) item.highlights = []
           const idx = item.highlights.findIndex(
             (h) => h.trim() === originalText.trim() || h.includes(originalText) || originalText.includes(h)
           )
@@ -455,6 +460,7 @@ export const useStore = create<Store>()(
           let appliedBullet = false
           const exp = nextData.experience.find((e) => e.id === b.id)
           if (exp) {
+            if (!Array.isArray(exp.highlights)) exp.highlights = []
             const idx = exp.highlights.findIndex(
               (h) => h.trim() === b.original.trim() || h.includes(b.original) || b.original.includes(h)
             )
@@ -466,6 +472,7 @@ export const useStore = create<Store>()(
           }
           if (!appliedBullet) {
             for (const item of nextData.experience) {
+              if (!Array.isArray(item.highlights)) item.highlights = []
               const idx = item.highlights.findIndex(
                 (h) => h.trim() === b.original.trim() || h.includes(b.original) || b.original.includes(h)
               )
@@ -526,6 +533,9 @@ export const useStore = create<Store>()(
           }
     ),
     onRehydrateStorage: () => (state) => {
+      if (state?.data) {
+        state.data = sanitizeResumeData(state.data)
+      }
       if (state?.data?.basics?.headline === 'Staff Software Engineer') {
         state.resetToDefault()
       }

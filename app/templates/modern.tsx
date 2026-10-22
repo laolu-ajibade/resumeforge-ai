@@ -39,7 +39,8 @@ export function Modern({ data }: { data: ResumeData }) {
 
   // 3. Experience
   experience.forEach((exp) => {
-    const expH = 45 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const expH = 45 + highlightsCount * 22 + 15
     pushItem({ type: 'experience', data: exp }, expH)
   })
 
@@ -170,13 +171,15 @@ export function Modern({ data }: { data: ResumeData }) {
                           {exp.startDate} — {exp.endDate}
                         </span>
                       </div>
-                      <ul className="flex flex-col gap-1.5 pl-5 list-disc text-xs leading-relaxed opacity-90">
-                        {exp.highlights?.map((hl, hIdx) => (
-                          <li key={hIdx} className="pl-0.5">
-                            {hl}
-                          </li>
-                        ))}
-                      </ul>
+                      {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
+                        <ul className="flex flex-col gap-1.5 pl-5 list-disc text-xs leading-relaxed opacity-90">
+                          {exp.highlights.map((hl, hIdx) => (
+                            <li key={hIdx} className="pl-0.5">
+                              {hl}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </section>
                   )
                 }

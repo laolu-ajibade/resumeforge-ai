@@ -45,7 +45,8 @@ export function Cupertino({ data }: { data: ResumeData }) {
 
   // 4. Experiences
   experience.forEach((exp) => {
-    const expH = 45 + (exp.highlights?.length || 0) * 22 + 15
+    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const expH = 45 + highlightsCount * 22 + 15
     const isFirst = !currentPage.some((i) => i.type === 'experience')
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
@@ -158,7 +159,7 @@ export function Cupertino({ data }: { data: ResumeData }) {
                           {exp.startDate} — {exp.endDate}
                         </span>
                       </div>
-                      {exp.highlights?.length > 0 && (
+                      {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                         <ul className="list-disc ml-4 mt-1 opacity-90 text-[13px] space-y-1">
                           {exp.highlights.map((h, hIdx) => (
                             <li key={hIdx}>{h}</li>

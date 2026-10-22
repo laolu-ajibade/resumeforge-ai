@@ -9,6 +9,8 @@ import {
   JobTailorResult,
   TailoredBulletDiff,
   InterviewQuestion,
+  sanitizeResumeData,
+  sanitizeHighlights,
 } from "../types";
 import { z } from "zod";
 import zlib from "zlib";
@@ -438,11 +440,12 @@ ${message}
 
 Update the resume JSON strictly according to the instruction. Return ONLY valid JSON adhering to the exact same schema. Preserve existing IDs and structure unless asked to modify or add items.`;
 
-  return callAIJson({
+  const raw = await callAIJson({
     prompt,
     systemPrompt:
       "You are an expert executive resume editor and career advisor. You must return ONLY raw, valid JSON conforming to the resume schema. Do not include markdown formatting or commentary. When refining or creating bullet points, strictly use the formula: Action Verb + Task + Measurable Result. Eliminate clichés, buzzwords (e.g. 'team player', 'hardworking', 'responsible for'), and ensure consistent grammatical tense.",
   });
+  return sanitizeResumeData(raw, data);
 }
 
 const VALID_TEMPLATE_IDS = new Set<TemplateId>([
@@ -665,9 +668,7 @@ Target JSON Structure:
           position: String(exp.position || "").trim(),
           startDate: String(exp.startDate || "").trim(),
           endDate: String(exp.endDate || "").trim(),
-          highlights: Array.isArray(exp.highlights)
-            ? exp.highlights.map((h: any) => String(h).trim()).filter(Boolean)
-            : [],
+          highlights: sanitizeHighlights(exp?.highlights),
         }))
       : [],
     education: Array.isArray(raw?.education)

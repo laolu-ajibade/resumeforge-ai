@@ -55,9 +55,10 @@ export function SkillTranslator() {
     const bullet = translationResult.translated;
 
     const nextExp = [...data.experience];
+    const firstHighlights = Array.isArray(nextExp[0].highlights) ? nextExp[0].highlights : [];
     nextExp[0] = {
       ...nextExp[0],
-      highlights: [bullet, ...nextExp[0].highlights],
+      highlights: [bullet, ...firstHighlights],
     };
 
     set({ ...data, experience: nextExp });
