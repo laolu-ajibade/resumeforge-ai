@@ -181,19 +181,19 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A101D]/70 backdrop-blur-xs">
-      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-white rounded-2xl border border-[#DFE6F0] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18181B]/60 backdrop-blur-xs">
+      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-white rounded-lg border border-[#E4E4E7] shadow-docu-large overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#DFE6F0] bg-[#FAFBFD]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] bg-[#FAFAFA]">
           <div className="flex items-center gap-3">
-            <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-[#E8EEFF] text-[#2855D9] text-base font-bold">
+            <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] text-base font-bold">
               🎯
             </span>
             <div>
-              <h2 className="text-base font-bold text-[#152747] font-display">
+              <h2 className="text-base font-bold text-[#18181B] font-display">
                 Tailor Resume to Target Job
               </h2>
-              <p className="text-xs text-[#526176]">
+              <p className="text-xs text-[#52525B]">
                 {step === "input"
                   ? "Paste the target job description to pinpoint keyword gaps, fine-tune your resume, and generate likely interview questions."
                   : `Tailored alignment for ${tailorResult?.targetRole || "target role"}`}
@@ -204,7 +204,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="p-1.5 rounded-lg text-[#526176] hover:text-[#152747] hover:bg-[#F1F5F9] transition cursor-pointer"
+            className="p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer"
             aria-label="Close dialog"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -216,7 +216,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {errorMessage && (
-            <div className="p-3.5 bg-[#FDF2F2] border border-[#F8B4B4] rounded-xl text-xs font-medium text-[#9B1C1C] flex items-start gap-2.5">
+            <div className="p-3.5 bg-[#FDF2F2] border border-[#F8B4B4] rounded-lg text-xs font-medium text-[#9B1C1C] flex items-start gap-2.5">
               <span className="text-sm">⚠️</span>
               <div className="flex-1">{errorMessage}</div>
               <button
@@ -234,7 +234,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#152747] mb-1 font-display">
+                  <label className="block text-xs font-bold text-[#18181B] mb-1 font-display">
                     Target Role / Job Title (Optional)
                   </label>
                   <input
@@ -242,11 +242,11 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value)}
                     placeholder="e.g. Senior Frontend Engineer"
-                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#C8D3E1] rounded-xl text-[#152747] focus:outline-none focus:border-[#2855D9] focus:bg-white transition"
+                    className="w-full px-3 py-2 text-xs bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#152747] mb-1 font-display">
+                  <label className="block text-xs font-bold text-[#18181B] mb-1 font-display">
                     Company Name (Optional)
                   </label>
                   <input
@@ -254,25 +254,25 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. Stripe, Airbnb, etc."
-                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#C8D3E1] rounded-xl text-[#152747] focus:outline-none focus:border-[#2855D9] focus:bg-white transition"
+                    className="w-full px-3 py-2 text-xs bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white transition"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-[#152747] font-display flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-[#18181B] font-display flex items-center gap-1.5">
                     Job Description Content
-                    <span className="text-[11px] font-normal text-[#526176]">(Required)</span>
+                    <span className="text-[11px] font-normal text-[#52525B]">(Required)</span>
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[#526176]">
+                    <span className="text-[11px] text-[#52525B]">
                       {jobDescription.length} characters
                     </span>
                     <button
                       type="button"
                       onClick={handlePasteClipboard}
-                      className="px-2 py-0.5 text-[11px] font-semibold text-[#2855D9] bg-[#E8EEFF] hover:bg-[#D8E4FF] rounded-md transition cursor-pointer"
+                      className="px-2 py-0.5 text-[11px] font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#D8E4FF] rounded-md transition cursor-pointer"
                     >
                       📋 Paste Clipboard
                     </button>
@@ -283,12 +283,12 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                   onChange={(e) => setJobDescription(e.target.value)}
                   placeholder="Paste the full job posting here (responsibilities, required qualifications, tech stack)..."
                   rows={9}
-                  className="w-full p-3 text-xs leading-relaxed bg-[#F8FAFC] border border-[#C8D3E1] rounded-xl text-[#152747] focus:outline-none focus:border-[#2855D9] focus:bg-white placeholder:text-[#526176]/60 transition resize-y font-mono"
+                  className="w-full p-3 text-xs leading-relaxed bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white placeholder:text-[#52525B]/60 transition resize-y font-mono"
                 />
               </div>
 
-              <div className="p-3 bg-[#F0F5FA] border border-[#D5E2EE] rounded-xl text-xs text-[#334E68] space-y-1">
-                <div className="font-bold font-display text-[#152747] flex items-center gap-1.5">
+              <div className="p-3 bg-[#F4F4F5] border border-[#D5E2EE] rounded-lg text-xs text-[#334E68] space-y-1">
+                <div className="font-bold font-display text-[#18181B] flex items-center gap-1.5">
                   <span>🛡️</span> Truth-Grounded Tailoring Guarantee
                 </div>
                 <p className="text-[11px] text-[#486581] leading-relaxed">
@@ -301,27 +301,27 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
             tailorResult && (
               <div className="space-y-6">
                 {/* Score Progression & Strategy Header */}
-                <div className="p-4 bg-[#F8FAFC] border border-[#DFE6F0] rounded-2xl space-y-3">
+                <div className="p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2">
-                        <div className="px-3 py-1.5 bg-[#F1F5F9] border border-[#CBD5E1] rounded-xl text-center">
+                        <div className="px-3 py-1.5 bg-[#F4F4F5] border border-[#CBD5E1] rounded-lg text-center">
                           <span className="block text-[10px] uppercase font-bold text-[#64748B]">Before</span>
                           <span className="text-sm font-bold text-[#334155]">
                             {tailorResult.matchScoreBefore}%
                           </span>
                         </div>
                         <span className="text-[#94A3B8] font-bold">➔</span>
-                        <div className="px-3 py-1.5 bg-[#DDF5F1] border border-[#99E0D6] rounded-xl text-center">
-                          <span className="block text-[10px] uppercase font-bold text-[#115E59]">Target Match</span>
-                          <span className="text-sm font-bold text-[#0D9488]">
+                        <div className="px-3 py-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-center">
+                          <span className="block text-[10px] uppercase font-bold text-[#166534]">Target Match</span>
+                          <span className="text-sm font-bold text-[#16A34A]">
                             {tailorResult.matchScoreAfter}%
                           </span>
                         </div>
                       </div>
-                      <div className="hidden sm:block h-8 w-[1px] bg-[#DFE6F0]" />
-                      <div className="text-xs text-[#526176]">
-                        <span className="font-bold text-[#152747]">
+                      <div className="hidden sm:block h-8 w-[1px] bg-[#E4E4E7]" />
+                      <div className="text-xs text-[#52525B]">
+                        <span className="font-bold text-[#18181B]">
                           +{tailorResult.matchScoreAfter - tailorResult.matchScoreBefore}% ATS Keyword Boost
                         </span>
                         <p className="text-[11px] text-[#64748B]">
@@ -333,14 +333,14 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                     <button
                       type="button"
                       onClick={() => setStep("input")}
-                      className="text-xs text-[#2855D9] hover:underline font-semibold cursor-pointer"
+                      className="text-xs text-[#2563EB] hover:underline font-semibold cursor-pointer"
                     >
                       ✏️ Edit Job Description
                     </button>
                   </div>
 
                   {tailorResult.strategicAdvice && (
-                    <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl text-xs text-[#1E3A8A] flex items-start gap-2">
+                    <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg text-xs text-[#1E3A8A] flex items-start gap-2">
                       <span className="text-sm">💡</span>
                       <div>
                         <span className="font-bold">Interview Strategy: </span>
@@ -350,7 +350,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                   )}
 
                   {tailorResult.isUpToPar && (
-                    <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-xs text-[#166534] space-y-0.5">
+                    <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-xs text-[#166534] space-y-0.5">
                       <div className="font-bold flex items-center gap-1.5 font-display text-[#14532D]">
                         <span>✓</span> Resume Already Up to Par
                       </div>
@@ -364,12 +364,12 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
 
                 {/* Keyword Gap Breakdown */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold text-[#152747] uppercase tracking-wide font-display">
+                  <h3 className="text-xs font-bold text-[#18181B] uppercase tracking-wide font-display">
                     ATS Keyword Analysis
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3 bg-white border border-[#DFE6F0] rounded-xl">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#115E59] mb-2 font-display">
+                    <div className="p-3 bg-white border border-[#E4E4E7] rounded-lg">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#166534] mb-2 font-display">
                         <span>✓</span> Matched in Your Resume ({tailorResult.matchedKeywords.length})
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -377,7 +377,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                           tailorResult.matchedKeywords.map((kw) => (
                             <span
                               key={kw}
-                              className="px-2 py-0.5 text-[11px] font-medium bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6] rounded-md"
+                              className="px-2 py-0.5 text-[11px] font-medium bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] rounded-md"
                             >
                               {kw}
                             </span>
@@ -388,7 +388,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                       </div>
                     </div>
 
-                    <div className="p-3 bg-white border border-[#DFE6F0] rounded-xl">
+                    <div className="p-3 bg-white border border-[#E4E4E7] rounded-lg">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-[#92400E] mb-2 font-display">
                         <span>⚠️</span> Unmatched Skill Gaps ({tailorResult.missingKeywords.length})
                       </div>
@@ -404,7 +404,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                             </span>
                           ))
                         ) : (
-                          <span className="text-[11px] text-[#0D9488] font-medium">
+                          <span className="text-[11px] text-[#16A34A] font-medium">
                             Full coverage! No major gaps detected.
                           </span>
                         )}
@@ -415,13 +415,13 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
 
                 {/* Tailored Professional Summary */}
                 {tailorResult.tailoredSummary && (
-                  <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-2">
+                  <div className="p-4 bg-white border border-[#E4E4E7] rounded-lg space-y-2">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#152747] font-display">
+                      <h4 className="text-xs font-bold text-[#18181B] font-display">
                         Tailored Professional Summary
                       </h4>
                       {isSummaryAligned ? (
-                        <span className="px-2.5 py-1 text-xs font-semibold bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6] rounded-lg">
+                        <span className="px-2.5 py-1 text-xs font-semibold bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] rounded-lg">
                           Already Aligned ✓
                         </span>
                       ) : (
@@ -431,8 +431,8 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                           disabled={appliedSummary}
                           className={`px-3 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
                             appliedSummary
-                              ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
-                              : "bg-[#2855D9] text-white hover:bg-[#1E40AF]"
+                              ? "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"
+                              : "bg-[#2563EB] text-white hover:bg-[#1E40AF]"
                           }`}
                         >
                           {appliedSummary ? "Applied ✓" : "Apply Summary"}
@@ -441,12 +441,12 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                     </div>
 
                     {isSummaryAligned ? (
-                      <p className="text-[11px] text-[#526176] leading-relaxed">
+                      <p className="text-[11px] text-[#52525B] leading-relaxed">
                         Your existing summary already closely matches the target job responsibilities. No edits were needed to avoid unnecessary alterations.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
-                        <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                        <div className="p-3 bg-[#FAFAFA] border border-[#E2E8F0] rounded-lg">
                           <span className="block text-[10px] uppercase font-bold text-[#64748B] mb-1">
                             Current Summary
                           </span>
@@ -454,7 +454,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                             {data.basics.summary || "No summary currently set."}
                           </p>
                         </div>
-                        <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl">
+                        <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg">
                           <span className="block text-[10px] uppercase font-bold text-[#166534] mb-1">
                             Target Tailored Summary
                           </span>
@@ -471,7 +471,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                 {tailorResult.tailoredBullets.length > 0 ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#152747] uppercase tracking-wide font-display">
+                      <h4 className="text-xs font-bold text-[#18181B] uppercase tracking-wide font-display">
                         Refined Experience Highlights ({tailorResult.tailoredBullets.length})
                       </h4>
                     </div>
@@ -482,11 +482,11 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                         return (
                           <div
                             key={`${bullet.id}-${idx}`}
-                            className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-2.5"
+                            className="p-4 bg-white border border-[#E4E4E7] rounded-lg space-y-2.5"
                           >
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-[#152747] font-display">
-                                {bullet.company} — <span className="font-normal text-[#526176]">{bullet.position}</span>
+                              <span className="font-bold text-[#18181B] font-display">
+                                {bullet.company} — <span className="font-normal text-[#52525B]">{bullet.position}</span>
                               </span>
                               <button
                                 type="button"
@@ -494,8 +494,8 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                                 disabled={isApplied}
                                 className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
                                   isApplied
-                                    ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
-                                    : "bg-[#2855D9] text-white hover:bg-[#1E40AF]"
+                                    ? "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"
+                                    : "bg-[#2563EB] text-white hover:bg-[#1E40AF]"
                                 }`}
                               >
                                 {isApplied ? "Applied ✓" : "Apply to Role"}
@@ -503,7 +503,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                             </div>
 
                             <div className="space-y-2 text-xs">
-                              <div className="p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-[11px] text-[#64748B]">
+                              <div className="p-2.5 bg-[#FAFAFA] border border-[#E2E8F0] rounded-lg text-[11px] text-[#64748B]">
                                 <span className="font-bold text-[#475569] block mb-0.5">Original:</span>
                                 {bullet.original}
                               </div>
@@ -514,7 +514,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                             </div>
 
                             {bullet.rationale && (
-                              <p className="text-[11px] text-[#526176] italic">
+                              <p className="text-[11px] text-[#52525B] italic">
                                 💡 {bullet.rationale}
                               </p>
                             )}
@@ -524,11 +524,11 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-1">
-                    <h4 className="text-xs font-bold text-[#152747] uppercase tracking-wide font-display">
+                  <div className="p-4 bg-white border border-[#E4E4E7] rounded-lg space-y-1">
+                    <h4 className="text-xs font-bold text-[#18181B] uppercase tracking-wide font-display">
                       Experience Highlights
                     </h4>
-                    <p className="text-[11px] text-[#526176] leading-relaxed">
+                    <p className="text-[11px] text-[#52525B] leading-relaxed">
                       Your existing achievements and metrics already closely match the target job responsibilities. No edits were needed to avoid unnecessary alterations.
                     </p>
                   </div>
@@ -536,9 +536,9 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
 
                 {/* Suggested Skills to Add */}
                 {tailorResult.suggestedSkillsToAdd.length > 0 && (
-                  <div className="p-4 bg-white border border-[#DFE6F0] rounded-2xl space-y-2.5">
+                  <div className="p-4 bg-white border border-[#E4E4E7] rounded-lg space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#152747] font-display">
+                      <h4 className="text-xs font-bold text-[#18181B] font-display">
                         Target Core Competencies
                       </h4>
                       <button
@@ -547,15 +547,15 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                         disabled={appliedSkills}
                         className={`px-3 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
                           appliedSkills
-                            ? "bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6]"
-                            : "bg-[#0D9488] text-white hover:bg-[#0F766E]"
+                            ? "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"
+                            : "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
                         }`}
                       >
                         {appliedSkills ? "Added to Skills ✓" : "Add to Skills"}
                       </button>
                     </div>
 
-                    <p className="text-[11px] text-[#526176]">
+                    <p className="text-[11px] text-[#52525B]">
                       Recommended skills from the job description aligned with your career background:
                     </p>
 
@@ -563,7 +563,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                       {tailorResult.suggestedSkillsToAdd.map((skill) => (
                         <span
                           key={skill}
-                          className="px-2.5 py-1 text-xs font-medium bg-[#E8EEFF] text-[#2855D9] border border-[#B9C9FF] rounded-lg"
+                          className="px-2.5 py-1 text-xs font-medium bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] rounded-lg"
                         >
                           + {skill}
                         </span>
@@ -577,17 +577,17 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                   <div className="space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <h4 className="text-xs font-bold text-[#152747] uppercase tracking-wide font-display">
+                        <h4 className="text-xs font-bold text-[#18181B] uppercase tracking-wide font-display">
                           Likely Interview Questions ({tailorResult.likelyInterviewQuestions.length})
                         </h4>
-                        <p className="text-[11px] text-[#526176]">
+                        <p className="text-[11px] text-[#52525B]">
                           High-probability questions tailored to this role&apos;s challenges and requirements:
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={handleCopyAllQuestions}
-                        className="self-start sm:self-auto px-2.5 py-1 text-[11px] font-semibold text-[#2855D9] hover:text-[#1E40AF] bg-[#E8EEFF] hover:bg-[#D8E4FF] border border-[#B9C9FF] rounded-lg transition cursor-pointer"
+                        className="self-start sm:self-auto px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1E40AF] bg-[#EFF6FF] hover:bg-[#D8E4FF] border border-[#BFDBFE] rounded-lg transition cursor-pointer"
                       >
                         {copiedAllQuestions ? "All Questions Copied ✓" : "Copy All Questions"}
                       </button>
@@ -598,7 +598,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                         const isCopied = copiedQuestionIdx === idx;
                         const categoryColor =
                           q.category === "technical"
-                            ? "text-[#2855D9] bg-[#E8EEFF] border-[#CBD5E1]"
+                            ? "text-[#2563EB] bg-[#EFF6FF] border-[#CBD5E1]"
                             : q.category === "behavioral"
                             ? "text-[#854D0E] bg-[#FEF9C3] border-[#FDE047]"
                             : q.category === "situational"
@@ -608,14 +608,14 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                         return (
                           <div
                             key={idx}
-                            className="p-3.5 bg-white border border-[#DFE6F0] rounded-2xl space-y-2"
+                            className="p-3.5 bg-white border border-[#E4E4E7] rounded-lg space-y-2"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-start gap-2.5">
-                                <span className="flex-shrink-0 w-5 h-5 rounded-md bg-[#F1F5F9] text-[#152747] text-[11px] font-bold flex items-center justify-center">
+                                <span className="flex-shrink-0 w-5 h-5 rounded-md bg-[#F4F4F5] text-[#18181B] text-[11px] font-bold flex items-center justify-center">
                                   {idx + 1}
                                 </span>
-                                <p className="text-xs font-bold text-[#152747] leading-snug">
+                                <p className="text-xs font-bold text-[#18181B] leading-snug">
                                   {q.question}
                                 </p>
                               </div>
@@ -628,7 +628,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                                 <button
                                   type="button"
                                   onClick={() => handleCopyQuestion(q.question, idx)}
-                                  className="px-2 py-0.5 text-[11px] font-semibold text-[#526176] hover:text-[#152747] bg-[#F1F5F9] hover:bg-[#E2E8F0] rounded border border-[#DFE6F0] transition cursor-pointer"
+                                  className="px-2 py-0.5 text-[11px] font-semibold text-[#52525B] hover:text-[#18181B] bg-[#F4F4F5] hover:bg-[#E2E8F0] rounded border border-[#E4E4E7] transition cursor-pointer"
                                   title="Copy question text"
                                 >
                                   {isCopied ? "Copied ✓" : "Copy"}
@@ -637,8 +637,8 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                             </div>
 
                             {q.whatTheyAreLookingFor && (
-                              <div className="ml-7 p-2.5 bg-[#FAFBFD] border border-[#E8EEF5] rounded-xl text-[11px] text-[#475569] leading-relaxed">
-                                <span className="font-semibold text-[#152747]">What they evaluate: </span>
+                              <div className="ml-7 p-2.5 bg-[#FAFAFA] border border-[#E8EEF5] rounded-lg text-[11px] text-[#475569] leading-relaxed">
+                                <span className="font-semibold text-[#18181B]">What they evaluate: </span>
                                 {q.whatTheyAreLookingFor}
                               </div>
                             )}
@@ -654,14 +654,14 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
         </div>
 
         {/* Modal Footer */}
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#DFE6F0] bg-[#FAFBFD]">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#E4E4E7] bg-[#FAFAFA]">
           {step === "input" ? (
             <>
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#526176] hover:text-[#152747] text-center transition cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#18181B] text-center transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -669,10 +669,10 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                 type="button"
                 onClick={handleSubmitTailor}
                 disabled={isLoading || jobDescription.trim().length < 30}
-                className={`w-full sm:w-auto px-5 py-2 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
+                className={`w-full sm:w-auto px-5 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-2 cursor-pointer ${
                   isLoading || jobDescription.trim().length < 30
                     ? "bg-[#C8D3E1] text-white cursor-not-allowed"
-                    : "bg-[#2855D9] text-white hover:bg-[#1E40AF] shadow-xs"
+                    : "bg-[#2563EB] text-white hover:bg-[#1E40AF] shadow-docu-subtle"
                 }`}
               >
                 {isLoading ? (
@@ -695,7 +695,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
               <button
                 type="button"
                 onClick={() => setStep("input")}
-                className="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-[#526176] hover:text-[#152747] text-center transition cursor-pointer"
+                className="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-[#52525B] hover:text-[#18181B] text-center transition cursor-pointer"
               >
                 Back to Job Input
               </button>
@@ -704,19 +704,19 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                   <button
                     type="button"
                     onClick={handleApplyAll}
-                    className="w-full sm:w-auto px-4 py-2 text-xs font-bold rounded-xl transition text-center cursor-pointer bg-[#2855D9] text-white hover:bg-[#1E40AF]"
+                    className="w-full sm:w-auto px-4 py-2 text-xs font-bold rounded-lg transition text-center cursor-pointer bg-[#2563EB] text-white hover:bg-[#1E40AF]"
                   >
                     Apply All Remaining Changes
                   </button>
                 ) : (
-                  <div className="px-3 py-1.5 bg-[#DDF5F1] text-[#115E59] border border-[#99E0D6] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                  <div className="px-3 py-1.5 bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
                     <span>✓</span> {allApplied ? "All Changes Applied" : "Resume Already Up to Par"}
                   </div>
                 )}
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full sm:w-auto px-5 py-2 text-xs font-bold bg-[#152747] text-white hover:bg-[#1E3A5F] rounded-xl text-center transition cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2 text-xs font-bold bg-[#18181B] text-white hover:bg-[#27272A] rounded-lg text-center transition cursor-pointer"
                 >
                   Done
                 </button>

@@ -78,9 +78,9 @@ export function ResumePreviewModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex flex-col overflow-hidden animate-fadeIn">
+    <div role="dialog" aria-modal="true" aria-label="Resume Preview" className="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex flex-col overflow-hidden animate-fadeIn">
       {/* Top Floating Action Bar */}
-      <header className="h-14 bg-zinc-900/90 border-b border-zinc-800 px-3 sm:px-6 flex items-center justify-between shrink-0 z-10 text-white gap-2">
+      <header className="h-14 bg-[#18181B] border-b border-[#27272A] px-3 sm:px-6 flex items-center justify-between shrink-0 z-10 text-white gap-2">
         {/* Left: Document Info */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <span className="text-xs sm:text-sm font-bold text-white tracking-tight truncate max-w-[120px] sm:max-w-none">
@@ -92,7 +92,7 @@ export function ResumePreviewModal({
         </div>
 
         {/* Center: Zoom Controls */}
-        <div className="hidden sm:flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-xl px-3 py-1 text-xs font-medium text-zinc-300">
+        <div className="hidden sm:flex items-center gap-2 bg-zinc-800/90 border border-zinc-700/80 rounded-lg px-3 py-1 text-xs font-medium text-zinc-300">
           <button
             onClick={() => setZoomScale((prev) => Math.max(prev - 10, 25))}
             className="hover:text-white px-1.5 py-0.5 rounded hover:bg-zinc-700 transition cursor-pointer"
@@ -149,7 +149,7 @@ export function ResumePreviewModal({
           <button
             onClick={onExport}
             disabled={isExporting}
-            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer font-display"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-docu-subtle transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer font-display"
           >
             {isExporting ? (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
@@ -163,7 +163,7 @@ export function ResumePreviewModal({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full border border-zinc-700 hover:bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white text-sm font-bold transition cursor-pointer ml-1"
+            className="w-8 h-8 rounded-md border border-zinc-700 hover:bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white text-sm font-bold transition cursor-pointer ml-1"
             title="Close preview (Esc)"
           >
             ✕

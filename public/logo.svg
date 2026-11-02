@@ -1,0 +1,26 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Master Document Sheet (Enlarged Letter Silhouette - Transparent Background) -->
+  <path d="M72 56C72 38.3269 86.3269 24 104 24H334L440 130V456C440 473.673 425.673 488 408 488H104C86.3269 488 72 473.673 72 456V56Z" fill="#2563EB" />
+
+  <!-- Architectural 45° Corner Fold -->
+  <path d="M334 24V116C334 123.732 340.268 130 348 130H440L334 24Z" fill="#93C5FD" />
+  <path d="M334 24L440 130" stroke="#BFDBFE" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Structured Resume Data Lines (High-Craft Precision ATS Lines) -->
+  <rect x="128" y="98" width="124" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.95" />
+  <rect x="128" y="132" width="168" height="15" rx="7.5" fill="#FFFFFF" fill-opacity="0.65" />
+
+  <!-- The Architectural Anvil Emblem (Bold, Scaled, Precision Centered) -->
+  <path d="M102 248C94 251 94 259 102 262L124 270V276C180 276 202 308 214 344H162C155.373 344 150 349.373 150 356V380C150 386.627 155.373 392 162 392H350C356.627 392 362 386.627 362 380V356C362 349.373 356.627 344 350 344H298C310 308 332 276 352 276C358.627 276 364 270.627 364 264V246C364 239.373 358.627 234 352 234H166C142 234 120 242 102 248Z" fill="#FFFFFF" />
+
+  <!-- Anvil Base Cutout Arch -->
+  <path d="M216 392C218 366 294 366 296 392Z" fill="#2563EB" />
+
+  <!-- Dynamic Ignition Spark (The Forge Metric Spark in Solid Amber) -->
+  <path d="M366 172C366 188 372.5 195 388 195C372.5 195 366 202 366 218C366 202 359.5 195 344 195C359.5 195 366 188 366 172Z" fill="#F59E0B" />
+  <!-- Spark Core White Center -->
+  <circle cx="366" cy="195" r="4.5" fill="#FFFFFF" />
+  
+  <!-- Secondary Metric Accent Sparkle -->
+  <circle cx="402" cy="164" r="3.5" fill="#FBBF24" />
+</svg>

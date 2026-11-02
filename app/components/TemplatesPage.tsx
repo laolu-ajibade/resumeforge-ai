@@ -37,45 +37,46 @@ export function TemplatesPage({
   });
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] text-[#152747] font-body flex flex-col">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#18181B] font-body flex flex-col">
       {/* Top Navigation */}
-      <header className="h-16 bg-white border-b border-[#DFE6F0] px-3.5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 gap-2">
+      <header className="h-16 bg-white border-b border-[#E4E4E7] px-3.5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 gap-2">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <div
             onClick={onBackToHome}
-            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0"
+            className="flex items-center gap-2 cursor-pointer group min-w-0"
             title="Return to Home"
           >
             <img
               src="/logo.png"
               alt="ResumeForge AI"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
+              className="h-8 w-auto sm:h-9 object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <span className="font-bold text-xs xs:text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition truncate">
+            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate">
               ResumeForge AI
             </span>
           </div>
         </div>
 
         {/* Center: Top Navigation Modes (Tablet & Desktop segmented pill) */}
-        <div className="hidden md:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
-          <button
-            onClick={onOpenStudio}
-            className="px-3.5 sm:px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+        <div className="hidden md:flex items-center bg-[#F4F4F5] border border-[#E4E4E7] p-1 rounded-lg text-xs font-semibold select-none">
+          <a
+            href="/studio"
+            onClick={(e) => { e.preventDefault(); onOpenStudio(); }}
+            className="px-3.5 sm:px-4 py-1.5 rounded-md text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
           >
             Studio
-          </button>
-          <button
-            className="px-3.5 sm:px-4 py-1.5 rounded-lg bg-white text-[#152747] shadow-2xs font-bold transition cursor-default"
+          </a>
+          <span
+            className="px-3.5 sm:px-4 py-1.5 rounded-md bg-white text-[#18181B] shadow-docu-subtle font-bold transition cursor-default"
           >
             Templates
-          </button>
+          </span>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             onClick={onOpenStudio}
-            className="bg-[#2855D9] hover:bg-[#2148BC] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <span><span className="hidden xs:inline">Open </span>Studio</span>
             <svg
@@ -99,12 +100,11 @@ export function TemplatesPage({
       <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-8 py-6 sm:py-12 flex flex-col gap-8">
         {/* Header Section */}
         <div className="flex flex-col gap-2 max-w-3xl">
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[#152747] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-[#18181B] tracking-tight">
             Curated Resume Templates
           </h1>
-          <p className="text-xs sm:text-sm text-[#526176] leading-relaxed">
-            ATS screening optimized templates, designed to help you get hired
-            faster.
+          <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            All 12 templates are engineered with linear DOM parsing order, standard Letter dimensions (816px × 1056px), and dynamic height budgeting (820px safe capacity per sheet). Single-column layouts ensure universal compatibility across all ATS screeners, while two-column formats maximize visual density for human recruiters.
           </p>
         </div>
 
@@ -112,40 +112,40 @@ export function TemplatesPage({
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
           <button
             onClick={() => setActiveFilter("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-display transition cursor-pointer shrink-0 ${
               activeFilter === "all"
-                ? "bg-[#152747] text-white"
-                : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                ? "bg-[#18181B] text-white"
+                : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
             }`}
           >
             All Templates ({TEMPLATES_CATALOG.length})
           </button>
           <button
             onClick={() => setActiveFilter("popular")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-display transition cursor-pointer shrink-0 ${
               activeFilter === "popular"
-                ? "bg-[#152747] text-white"
-                : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                ? "bg-[#18181B] text-white"
+                : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
             }`}
           >
             Popular
           </button>
           <button
             onClick={() => setActiveFilter("executive")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-display transition cursor-pointer shrink-0 ${
               activeFilter === "executive"
-                ? "bg-[#152747] text-white"
-                : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                ? "bg-[#18181B] text-white"
+                : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
             }`}
           >
             Executive & Leadership
           </button>
           <button
             onClick={() => setActiveFilter("classic")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-display transition cursor-pointer shrink-0 ${
               activeFilter === "classic"
-                ? "bg-[#152747] text-white"
-                : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                ? "bg-[#18181B] text-white"
+                : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
             }`}
           >
             Academic & Classic
@@ -160,30 +160,30 @@ export function TemplatesPage({
             return (
               <div
                 key={template.id}
-                className={`bg-white border rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition group hover:shadow-md ${
+                className={`bg-white border rounded-lg p-4 flex flex-col justify-between gap-3 shadow-docu-subtle transition group hover:shadow-docu-medium ${
                   isActive
-                    ? "border-[#2855D9] ring-2 ring-[#2855D9]/20"
-                    : "border-[#DFE6F0] hover:border-[#B9C9FF]"
+                    ? "border-[#2563EB] ring-2 ring-[#2563EB]/20"
+                    : "border-[#E4E4E7] hover:border-[#2563EB]"
                 }`}
               >
                 {/* Visual Thumbnail Representation */}
-                <div className="w-full h-52 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden relative p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                <div className="w-full h-52 rounded-lg bg-[#FAFAFA] border border-[#E4E4E7] overflow-hidden relative p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
                 </div>
 
                 {/* Meta details */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition">
+                    <h2 className="text-sm font-bold font-display text-[#18181B] group-hover:text-[#2563EB] transition">
                       {template.name}
                     </h2>
                   </div>
 
-                  <p className="text-[11px] font-medium text-[#526176]">
+                  <p className="text-[11px] font-medium text-[#52525B]">
                     {template.subtitle}
                   </p>
 
-                  <p className="text-[11px] text-[#7A899E] line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-[#71717A] line-clamp-2 leading-relaxed">
                     {template.description}
                   </p>
                 </div>
@@ -192,7 +192,7 @@ export function TemplatesPage({
                 <button
                   type="button"
                   onClick={() => onSelectTemplate(template.id)}
-                  className="w-full bg-[#F5F8FC] hover:bg-[#2855D9] text-[#152747] hover:text-white border border-[#DFE6F0] hover:border-[#2855D9] py-2 rounded-xl text-xs font-bold font-display transition cursor-pointer text-center mt-1"
+                  className="w-full bg-[#FAFAFA] hover:bg-[#2563EB] text-[#18181B] hover:text-white border border-[#E4E4E7] hover:border-[#2563EB] py-2 rounded-lg text-xs font-bold font-display transition cursor-pointer text-center mt-1"
                 >
                   Use Template
                 </button>
@@ -202,19 +202,19 @@ export function TemplatesPage({
         </div>
 
         {/* Bottom CTA Banner */}
-        <div className="bg-[#152747] text-white rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 shadow-xs mt-4">
+        <div className="bg-[#18181B] text-white rounded-lg p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 shadow-docu-subtle mt-4">
           <div className="flex flex-col gap-1 text-center sm:text-left">
             <h3 className="text-base sm:text-lg font-bold font-display">
               Pick your layout. Make your work experience impossible to ignore.
             </h3>
-            <p className="text-xs text-[#C8D3E1] max-w-xl leading-relaxed">
+            <p className="text-xs text-[#A1A1AA] max-w-xl leading-relaxed">
               Bring any template into the live studio to strengthen your bullet points with measurable results, audit ATS readability, and export a clean Letter-sized PDF.
             </p>
           </div>
 
           <button
             onClick={onOpenStudio}
-            className="w-full sm:w-auto bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-2.5 rounded-xl text-xs font-bold font-display shadow-xs transition shrink-0 cursor-pointer text-center"
+            className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-6 py-2.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer text-center"
           >
             Start in Live Studio
           </button>
@@ -222,15 +222,15 @@ export function TemplatesPage({
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#DFE6F0] bg-white py-6 px-4 sm:px-8 text-center text-xs text-[#526176]">
+      <footer className="border-t border-[#E4E4E7] bg-white py-6 px-4 sm:px-8 text-center text-xs text-[#52525B]">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <img
               src="/logo.png"
               alt="ResumeForge AI"
-              className="w-5 h-5 rounded object-contain"
+              className="h-6 w-auto sm:h-7 object-contain"
             />
-            <span className="font-bold text-[#152747]">ResumeForge AI</span>
+            <span className="font-bold text-sm sm:text-base text-[#18181B]">ResumeForge AI</span>
           </div>
           <span>
             12 layout templates engineered for Letter pagination and ATS

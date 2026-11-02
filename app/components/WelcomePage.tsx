@@ -45,7 +45,7 @@ export function WelcomePage({
   });
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] text-[#152747] font-body flex flex-col selection:bg-[#E8EEFF] selection:text-[#2855D9]">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#18181B] font-body flex flex-col selection:bg-[#EFF6FF] selection:text-[#2563EB]">
       {/* Hidden File Input for Direct Ingestion */}
       <input
         ref={fileInputRef}
@@ -56,57 +56,64 @@ export function WelcomePage({
       />
 
       {/* Top Navigation */}
-      <header className="h-16 bg-white border-b border-[#DFE6F0] px-3.5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 gap-2">
+      <header className="h-16 bg-white border-b border-[#E4E4E7] px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
         <div
           onClick={() => {
             if (typeof window !== "undefined")
               window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group shrink-0 min-w-0"
+          className="flex items-center gap-2 cursor-pointer group shrink-0"
           title="ResumeForge AI Home"
         >
           <img
             src="/logo.png"
             alt="ResumeForge AI"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
+            className="h-9 w-auto sm:h-10 object-contain shrink-0 group-hover:opacity-90 transition"
           />
-          <span className="font-bold text-xs xs:text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition truncate">
+          <span className="font-bold text-base sm:text-lg font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition">
             ResumeForge AI
           </span>
         </div>
 
-        {/* Center: Top Navigation Modes (Tablet & Desktop segmented pill) */}
-        <div className="hidden md:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
-          <button
-            onClick={onStartBuilding}
-            className="px-3.5 sm:px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+        {/* Center: Top Navigation Modes */}
+        <div className="hidden md:flex items-center bg-[#F4F4F5] border border-[#E4E4E7] p-1 rounded-lg text-xs font-semibold select-none">
+          <a
+            href="/studio"
+            onClick={e => {
+              e.preventDefault();
+              onStartBuilding();
+            }}
+            className="px-4 py-1.5 rounded-md text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
           >
             Studio
-          </button>
-          <button
-            onClick={onViewTemplates}
-            className="px-3.5 sm:px-4 py-1.5 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+          </a>
+          <a
+            href="/templates"
+            onClick={e => {
+              e.preventDefault();
+              onViewTemplates();
+            }}
+            className="px-4 py-1.5 rounded-md text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
           >
             Templates
-          </button>
+          </a>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Right Action Controls */}
+        <div className="flex items-center gap-3 shrink-0">
           {hasExistingResume && (
             <button
               onClick={onStartBuilding}
-              className="text-xs font-semibold text-[#526176] hover:text-[#152747] transition px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-[#F0F4F9] hidden sm:flex items-center gap-1.5 cursor-pointer"
+              className="text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition px-3 py-1.5 rounded-lg hover:bg-[#F4F4F5] hidden sm:flex items-center gap-1.5 cursor-pointer"
             >
               <span>Resume Draft</span>
             </button>
           )}
           <button
             onClick={onStartBuilding}
-            className="bg-[#2855D9] hover:bg-[#2148BC] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-4 py-2 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <span>
-              <span className="hidden xs:inline">Open </span>Studio
-            </span>
+            <span>Open Studio</span>
             <svg
               className="w-3.5 h-3.5 shrink-0"
               fill="none"
@@ -125,21 +132,26 @@ export function WelcomePage({
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-8 py-6 sm:py-14 flex flex-col gap-12 sm:gap-16">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-16 flex flex-col gap-16 sm:gap-24">
         {/* Hero Section */}
-        <div className="flex flex-col gap-4 sm:gap-6 text-center items-center max-w-3xl mx-auto pt-2 sm:pt-4">
-          {/* Headline & Value Proposition */}
-          <div className="flex flex-col gap-2.5 sm:gap-3">
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#152747] tracking-tight leading-tight">
+        <div className="flex flex-col gap-8 text-center items-center max-w-3xl mx-auto pt-4 sm:pt-8">
+          <div className="flex flex-col gap-4">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold font-display text-[#18181B] tracking-tight leading-[1.12]">
               Forge Resumes Engineered for Modern ATS
             </h1>
+            <p className="text-base sm:text-lg text-[#52525B] max-w-2xl mx-auto leading-relaxed">
+              Most resumes get filtered out because they list passive tasks
+              instead of measurable impact. ResumeForge audits your bullets,
+              tailors your experience to any job description without fabricating
+              claims, and exports print-perfect Letter PDFs.
+            </p>
           </div>
 
-          {/* Returning User Draft Banner (Context-aware continuity card) */}
+          {/* Returning User Draft Banner */}
           {hasExistingResume && (
-            <div className="w-full max-w-md bg-white border border-[#DFE6F0] rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3 text-left transition hover:border-[#B9C9FF]">
+            <div className="w-full max-w-md bg-white border border-[#E4E4E7] rounded-lg p-3.5 shadow-docu-subtle flex items-center justify-between gap-3 text-left transition hover:border-[#2563EB]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#DDF5F1] text-[#0D9488] border border-[#99E0D6] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0] flex items-center justify-center shrink-0">
                   <svg
                     className="w-5 h-5"
                     fill="none"
@@ -155,12 +167,12 @@ export function WelcomePage({
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#152747] truncate font-display">
+                  <div className="text-xs font-bold text-[#18181B] truncate font-display">
                     {candidateName?.trim()
                       ? `${candidateName}'s Resume Draft`
                       : "Saved Resume in Progress"}
                   </div>
-                  <div className="text-[11px] text-[#526176]">
+                  <div className="text-[11px] text-[#71717A]">
                     <span>Saved locally in browser</span>
                   </div>
                 </div>
@@ -168,7 +180,7 @@ export function WelcomePage({
               <button
                 type="button"
                 onClick={onStartBuilding}
-                className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold font-display shadow-2xs transition flex items-center gap-1 shrink-0 cursor-pointer"
+                className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <span>Continue</span>
                 <svg
@@ -189,10 +201,10 @@ export function WelcomePage({
           )}
 
           {/* Hero CTAs */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 pt-1 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
             <button
               onClick={onStartBuilding}
-              className="w-full sm:w-auto bg-[#2855D9] hover:bg-[#2148BC] active:scale-[0.98] text-white px-6 py-3 rounded-xl text-sm font-bold font-display shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-7 py-3 rounded-lg text-sm font-bold font-display shadow-docu-subtle hover:shadow-docu-medium transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Start Building</span>
               <svg
@@ -214,13 +226,13 @@ export function WelcomePage({
               type="button"
               disabled={isParsing}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto bg-white hover:bg-[#F0F4F9] text-[#152747] border border-[#DFE6F0] px-5 py-3 rounded-xl text-sm font-bold font-display transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-2xs"
+              className="w-full sm:w-auto bg-white hover:bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] hover:border-[#D4D4D8] px-6 py-3 rounded-lg text-sm font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-docu-subtle"
             >
               {isParsing ? (
-                <div className="w-4 h-4 border-2 border-[#C8D3E1] border-t-[#2855D9] rounded-full animate-spin shrink-0" />
+                <div className="w-4 h-4 border-2 border-[#E4E4E7] border-t-[#2563EB] rounded-full animate-spin shrink-0" />
               ) : (
                 <svg
-                  className="w-4 h-4 text-[#526176]"
+                  className="w-4 h-4 text-[#52525B]"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -234,35 +246,165 @@ export function WelcomePage({
                 </svg>
               )}
               <span>
-                {isParsing ? "Importing Resume" : "Upload Existing Resume"}
+                {isParsing ? "Importing Resume..." : "Upload Existing Resume"}
               </span>
             </button>
           </div>
 
           {parseError && (
-            <div className="w-full max-w-md bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-3 text-xs text-[#DC2626] text-center font-medium">
+            <div className="w-full max-w-md bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3 text-xs text-[#DC2626] text-center font-medium">
               {parseError}
             </div>
           )}
 
-          <p className="text-[11px] text-[#526176]">
-            Zero sign-up required. Documents remain securely stored in your
-            browser.
+          <p className="text-xs text-[#71717A]">
+            Zero sign-up required. Your resume stays private in your browser.
           </p>
+
+          {/* Interactive Studio Preview Mockup Frame */}
+          <div className="w-full mt-4 bg-white border border-[#E4E4E7] rounded-xl shadow-docu-medium overflow-hidden text-left">
+            {/* Window Chrome */}
+            <div className="h-10 bg-[#F4F4F5] border-b border-[#E4E4E7] px-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#E4E4E7]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#E4E4E7]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#E4E4E7]" />
+                <span className="text-[11px] font-mono text-[#71717A] ml-2">
+                  resumeforge-studio.local
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-semibold text-[#52525B]">
+                <span className="hidden sm:inline">Letter (816 × 1056)</span>
+                <span className="text-[#2563EB] font-bold">100% Zoom</span>
+              </div>
+            </div>
+
+            {/* Studio Workspace Simulation */}
+            <div className="grid grid-cols-1 md:grid-cols-12 min-h-[320px] bg-[#FAFAFA]">
+              {/* Left Column: Editor Controls Mockup */}
+              <div className="md:col-span-5 bg-white border-b md:border-b-0 md:border-r border-[#E4E4E7] p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
+                  <span className="text-xs font-bold font-display text-[#18181B]">
+                    Editor Sections
+                  </span>
+                  <span className="text-[10px] font-mono font-medium text-[#16A34A] bg-[#F0FDF4] px-1.5 py-0.5 rounded border border-[#BBF7D0]">
+                    ATS Score: 94/100
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <div className="p-2.5 rounded-lg bg-[#F4F4F5] border border-[#E4E4E7] flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#18181B]">
+                      Work Experience
+                    </span>
+                    <span className="text-[10px] text-[#52525B]">3 Roles</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-white border border-[#E4E4E7] flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#18181B]">
+                        Senior Product Engineer
+                      </span>
+                      <span className="text-[10px] text-[#71717A]">
+                        2022 — Present
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#52525B] line-clamp-2">
+                      Spearheaded migration to serverless API architecture,
+                      reducing p99 latency by 42% across 1.2M daily queries.
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#2563EB]">
+                      <svg
+                        className="w-3.5 h-3.5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
+                      </svg>
+                      <span>Tailored for Senior Staff Engineer</span>
+                    </div>
+                    <span className="text-[10px] font-bold text-[#2563EB]">
+                      Match: 96%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Live Letter Canvas Simulation */}
+              <div className="md:col-span-7 p-4 sm:p-6 flex items-center justify-center bg-[#F4F4F5]">
+                <div className="w-full max-w-[380px] bg-white border border-[#E4E4E7] rounded shadow-docu-subtle p-5 flex flex-col gap-3">
+                  <div className="border-b border-[#E4E4E7] pb-2.5">
+                    <div className="text-sm font-extrabold font-display text-[#18181B]">
+                      ALEX CHEN
+                    </div>
+                    <div className="text-[10px] text-[#52525B] font-medium">
+                      Staff Software Engineer • San Francisco, CA •
+                      alex.chen@example.com
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#18181B] border-b border-[#F4F4F5] pb-0.5">
+                      Experience
+                    </div>
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-[10px] font-bold text-[#18181B]">
+                        Principal Infrastructure Lead
+                      </span>
+                      <span className="text-[9px] text-[#71717A]">
+                        2022 — Present
+                      </span>
+                    </div>
+                    <ul className="text-[9px] text-[#52525B] list-disc ml-3 space-y-0.5">
+                      <li>
+                        Architected distributed event ingestion cluster
+                        processing 8.4B monthly events.
+                      </li>
+                      <li>
+                        Cut AWS egress costs by $310K/year through automated
+                        zonal caching.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#18181B] border-b border-[#F4F4F5] pb-0.5">
+                      Core Competencies
+                    </div>
+                    <div className="text-[9px] text-[#52525B]">
+                      Distributed Systems, TypeScript, Go, Kubernetes, Kafka,
+                      Next.js, Cloud Architecture
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Core Capabilities Section (Vertical List) */}
-        <div className="flex flex-col gap-6 max-w-3xl mx-auto w-full">
-          <div className="text-center flex flex-col gap-2">
-            <h2 className="text-xl sm:text-3xl font-extrabold font-display text-[#152747] tracking-tight">
-              Everything you need to land top tier interviews.
+        {/* Core Capabilities Section (2x2 Grid) */}
+        <div className="flex flex-col gap-8 max-w-5xl mx-auto w-full">
+          <div className="text-center flex flex-col gap-2.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-[#18181B] tracking-tight">
+              Everything you need to land top-tier interviews.
             </h2>
+            <p className="text-sm text-[#52525B] max-w-xl mx-auto">
+              Engineered specifically to solve the structural and content flaws
+              that cause 75% of qualified resumes to be rejected.
+            </p>
           </div>
 
-          <div className="flex flex-col gap-3.5 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
             {/* Feature 1: Target Job Tailoring */}
-            <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#B9C9FF] hover:-translate-y-0.5 transition-all duration-200 group">
-              <div className="w-11 h-11 rounded-full bg-[#E8EEFF] border border-[#B9C9FF] text-[#2855D9] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#2563EB] hover:shadow-docu-medium transition-all duration-200 group">
+              <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center shrink-0">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -274,21 +416,21 @@ export function WelcomePage({
                   <circle cx="12" cy="12" r="2" strokeWidth="2" />
                 </svg>
               </div>
-              <div className="flex flex-col gap-1 min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[#152747] font-display group-hover:text-[#2855D9] transition">
-                  Target Job Tailoring & ATS Optimization
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#2563EB] transition">
+                  Tailor to any job posting in seconds
                 </h3>
-                <p className="text-xs text-[#526176] leading-relaxed">
-                  Paste any target job description to pinpoint keyword gaps,
-                  calculate your match score, align your summary and bullets,
-                  and generate likely interview questions.
+                <p className="text-sm text-[#52525B] leading-relaxed">
+                  Paste a job description to pinpoint missing keywords,
+                  calculate your match score, and align your bullets to what
+                  recruiters are actually screening for.
                 </p>
               </div>
             </div>
 
-            {/* Feature 2: Deep Review & Tough Love Roast */}
-            <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#FFD8B0] hover:-translate-y-0.5 transition-all duration-200 group">
-              <div className="w-11 h-11 rounded-full bg-[#FFF1EB] border border-[#FFD8B0] text-[#EA580B] flex items-center justify-center shrink-0 mt-0.5">
+            {/* Feature 2: Tough Love Roast */}
+            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#EA580B] hover:shadow-docu-medium transition-all duration-200 group">
+              <div className="w-10 h-10 rounded-lg bg-[#FFF1EB] border border-[#FFD8B0] text-[#EA580B] flex items-center justify-center shrink-0">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -303,21 +445,20 @@ export function WelcomePage({
                   />
                 </svg>
               </div>
-              <div className="flex flex-col gap-1 min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[#152747] font-display group-hover:text-[#EA580B] transition">
-                  Tough Love Roast & ATS Audit
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#EA580B] transition">
+                  Brutal recruiter feedback before you apply
                 </h3>
-                <p className="text-xs text-[#526176] leading-relaxed">
-                  Audit your resume across metric quantifiability, structural
-                  clarity, and ATS readability. Uncover 10-second rejection red
-                  flags or unlock a blunt reality check to eliminate fluff.
+                <p className="text-sm text-[#52525B] leading-relaxed">
+                  Spot 10 second rejection red flags and eliminate vague fluff
+                  with concrete, metric-backed bullet upgrades.
                 </p>
               </div>
             </div>
 
-            {/* Feature 3: Real-Time Dual-Pane Studio & Voice AI */}
-            <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#99E0D6] hover:-translate-y-0.5 transition-all duration-200 group">
-              <div className="w-11 h-11 rounded-full bg-[#DDF5F1] border border-[#99E0D6] text-[#0D9488] flex items-center justify-center shrink-0 mt-0.5">
+            {/* Feature 3: Real-Time Dual-Pane Studio */}
+            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#7C3AED] hover:shadow-docu-medium transition-all duration-200 group">
+              <div className="w-10 h-10 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-[#7C3AED] flex items-center justify-center shrink-0">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -332,22 +473,21 @@ export function WelcomePage({
                   />
                 </svg>
               </div>
-              <div className="flex flex-col gap-1 min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[#152747] font-display group-hover:text-[#0D9488] transition">
-                  Interactive Live Editor & Voice AI
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#7C3AED] transition">
+                  Real-time editor with instant visual feedback
                 </h3>
-                <p className="text-xs text-[#526176] leading-relaxed">
-                  Watch your resume update live as you type or speak. Dictate
-                  accomplishments hands-free with PCM WAV audio transcription,
-                  give custom AI instructions, and refine every bullet with
-                  instant undo.
+                <p className="text-sm text-[#52525B] leading-relaxed">
+                  Edit on the left, watch the Letter canvas update on the right.
+                  Dictate accomplishments hands-free, issue custom AI
+                  instructions, and roll back any edit with 25-step undo.
                 </p>
               </div>
             </div>
 
-            {/* Feature 4: 12 Typographic Templates & PDF Export */}
-            <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs hover:border-[#C7D2FE] hover:-translate-y-0.5 transition-all duration-200 group">
-              <div className="w-11 h-11 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center shrink-0 mt-0.5">
+            {/* Feature 4: Curated Layouts & PDF */}
+            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#7C3AED] hover:shadow-docu-medium transition-all duration-200 group">
+              <div className="w-10 h-10 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-[#7C3AED] flex items-center justify-center shrink-0">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -362,45 +502,45 @@ export function WelcomePage({
                   />
                 </svg>
               </div>
-              <div className="flex flex-col gap-1 min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-[#152747] font-display group-hover:text-[#4F46E5] transition">
-                  Curated Templates & Clean PDF Export
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#7C3AED] transition">
+                  12 curated layouts with zero page-split clipping
                 </h3>
-                <p className="text-xs text-[#526176] leading-relaxed">
-                  Select from 12 modern and classic designs built for every
-                  industry. Smart pagination prevents awkward page splits,
-                  delivering a print-ready resume in seconds.
+                <p className="text-sm text-[#52525B] leading-relaxed">
+                  Clean single and two-column formats built to ATS standards.
+                  Dynamic page packing guarantees bullet points never get sliced
+                  awkwardly across page breaks.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 4-Stage Studio Pipeline */}
-        <div className="flex flex-col gap-3.5 max-w-4xl mx-auto w-full">
+        {/* 4-Stage Continuous Pipeline */}
+        <div className="flex flex-col gap-4 max-w-5xl mx-auto w-full">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#526176] font-display">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#52525B] font-display">
               Workflow Overview
             </h2>
-            <span className="text-[11px] font-medium text-[#7A899E]">
-              4-Stage Continuous Pipeline
+            <span className="text-xs font-mono font-medium text-[#71717A]">
+              Continuous 4-Stage Pipeline
             </span>
           </div>
 
-          <div className="bg-white border border-[#DFE6F0] rounded-2xl shadow-2xs divide-y sm:divide-y-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:divide-x divide-[#DFE6F0] overflow-hidden">
-            {/* Stage 01: Ingestion */}
-            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+          <div className="bg-white border border-[#E4E4E7] rounded-lg shadow-docu-subtle divide-y sm:divide-y-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:divide-x divide-[#E4E4E7] overflow-hidden">
+            {/* Stage 01 */}
+            <div className="p-5 flex flex-col gap-2.5 group hover:bg-[#FAFAFA] transition-colors">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                  <span className="font-mono text-xs font-bold text-[#2563EB]">
                     01
                   </span>
-                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-[#71717A] uppercase tracking-wider">
                     Ingest
                   </span>
                 </div>
                 <svg
-                  className="w-3.5 h-3.5 text-[#C8D3E1] hidden lg:block"
+                  className="w-3.5 h-3.5 text-[#A1A1AA] hidden lg:block"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -413,28 +553,28 @@ export function WelcomePage({
                   />
                 </svg>
               </div>
-              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
-                Input & Parse
+              <h3 className="text-sm font-bold text-[#18181B] font-display tracking-tight group-hover:text-[#2563EB] transition-colors">
+                Upload or paste
               </h3>
-              <p className="text-xs text-[#526176] leading-relaxed">
-                Start fresh or upload PDF, Word DOCX, or images for verbatim
-                career history extraction.
+              <p className="text-xs text-[#52525B] leading-relaxed">
+                Ingest existing PDFs, Word docs, or raw text. Every role and
+                bullet point is extracted verbatim with zero truncation.
               </p>
             </div>
 
-            {/* Stage 02: Layout */}
-            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+            {/* Stage 02 */}
+            <div className="p-5 flex flex-col gap-2.5 group hover:bg-[#FAFAFA] transition-colors">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                  <span className="font-mono text-xs font-bold text-[#2563EB]">
                     02
                   </span>
-                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-[#71717A] uppercase tracking-wider">
                     Format
                   </span>
                 </div>
                 <svg
-                  className="w-3.5 h-3.5 text-[#C8D3E1] hidden lg:block"
+                  className="w-3.5 h-3.5 text-[#A1A1AA] hidden lg:block"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -447,28 +587,28 @@ export function WelcomePage({
                   />
                 </svg>
               </div>
-              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
-                Select Template
+              <h3 className="text-sm font-bold text-[#18181B] font-display tracking-tight group-hover:text-[#2563EB] transition-colors">
+                Choose your layout
               </h3>
-              <p className="text-xs text-[#526176] leading-relaxed">
-                Choose from 12 single and two-column layouts engineered for
-                Letter pagination and ATS screeners.
+              <p className="text-xs text-[#52525B] leading-relaxed">
+                Select from 12 single and two-column layouts engineered for
+                standard Letter dimensions and machine parsers.
               </p>
             </div>
 
-            {/* Stage 03: Audit */}
-            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+            {/* Stage 03 */}
+            <div className="p-5 flex flex-col gap-2.5 group hover:bg-[#FAFAFA] transition-colors">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                  <span className="font-mono text-xs font-bold text-[#2563EB]">
                     03
                   </span>
-                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-[#71717A] uppercase tracking-wider">
                     Refine
                   </span>
                 </div>
                 <svg
-                  className="w-3.5 h-3.5 text-[#C8D3E1] hidden lg:block"
+                  className="w-3.5 h-3.5 text-[#A1A1AA] hidden lg:block"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -481,54 +621,54 @@ export function WelcomePage({
                   />
                 </svg>
               </div>
-              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
-                Audit & Polish
+              <h3 className="text-sm font-bold text-[#18181B] font-display tracking-tight group-hover:text-[#2563EB] transition-colors">
+                Audit and sharpen
               </h3>
-              <p className="text-xs text-[#526176] leading-relaxed">
-                Get real-time ATS scoring, missing metric alerts, and surgical
-                1-click AI rewrite suggestions.
+              <p className="text-xs text-[#52525B] leading-relaxed">
+                Score your ATS readiness, add measurable business outcomes, and
+                apply surgical 1-click rewrites.
               </p>
             </div>
 
-            {/* Stage 04: Compile */}
-            <div className="p-4 sm:p-5 flex flex-col gap-2.5 group hover:bg-[#FAFBFD] transition-colors">
+            {/* Stage 04 */}
+            <div className="p-5 flex flex-col gap-2.5 group hover:bg-[#FAFAFA] transition-colors">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-[#2855D9] tracking-wider">
+                  <span className="font-mono text-xs font-bold text-[#2563EB]">
                     04
                   </span>
-                  <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-[#71717A] uppercase tracking-wider">
                     Export
                   </span>
                 </div>
               </div>
-              <h3 className="text-sm font-bold text-[#152747] font-display tracking-tight group-hover:text-[#2855D9] transition-colors">
-                Compile Letter PDF
+              <h3 className="text-sm font-bold text-[#18181B] font-display tracking-tight group-hover:text-[#2563EB] transition-colors">
+                Compile clean PDF
               </h3>
-              <p className="text-xs text-[#526176] leading-relaxed">
-                Export clean, unscaled Letter PDFs ready for submission to
-                any ATS portal with zero margin drift.
+              <p className="text-xs text-[#52525B] leading-relaxed">
+                Generate unscaled Letter PDFs via headless Chromium with zero
+                margin drift, watermarks, or paywalls.
               </p>
             </div>
           </div>
         </div>
 
         {/* Curated Templates Showcase Section */}
-        <div className="flex flex-col gap-4 max-w-4xl mx-auto w-full">
-          <div className="flex items-center justify-between flex-wrap gap-2.5">
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#526176] font-display">
+        <div className="flex flex-col gap-5 max-w-5xl mx-auto w-full">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#52525B] font-display">
                 Curated Templates
               </h2>
               {/* Category Filter Pills */}
-              <div className="flex items-center gap-1 bg-[#F0F4F9] border border-[#DFE6F0] p-0.5 rounded-lg text-[11px] font-semibold">
+              <div className="flex items-center gap-1 bg-[#F4F4F5] border border-[#E4E4E7] p-0.5 rounded-lg text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setTemplateFilter("all")}
-                  className={`px-2.5 py-0.5 rounded-md transition cursor-pointer ${
+                  className={`px-3 py-1 rounded-md transition cursor-pointer ${
                     templateFilter === "all"
-                      ? "bg-white text-[#152747] shadow-2xs font-bold"
-                      : "text-[#526176] hover:text-[#152747]"
+                      ? "bg-white text-[#18181B] shadow-docu-subtle font-bold"
+                      : "text-[#52525B] hover:text-[#18181B]"
                   }`}
                 >
                   All
@@ -536,10 +676,10 @@ export function WelcomePage({
                 <button
                   type="button"
                   onClick={() => setTemplateFilter("single-column")}
-                  className={`px-2.5 py-0.5 rounded-md transition cursor-pointer ${
+                  className={`px-3 py-1 rounded-md transition cursor-pointer ${
                     templateFilter === "single-column"
-                      ? "bg-white text-[#152747] shadow-2xs font-bold"
-                      : "text-[#526176] hover:text-[#152747]"
+                      ? "bg-white text-[#18181B] shadow-docu-subtle font-bold"
+                      : "text-[#52525B] hover:text-[#18181B]"
                   }`}
                 >
                   Single-Column
@@ -547,10 +687,10 @@ export function WelcomePage({
                 <button
                   type="button"
                   onClick={() => setTemplateFilter("two-column")}
-                  className={`px-2.5 py-0.5 rounded-md transition cursor-pointer ${
+                  className={`px-3 py-1 rounded-md transition cursor-pointer ${
                     templateFilter === "two-column"
-                      ? "bg-white text-[#152747] shadow-2xs font-bold"
-                      : "text-[#526176] hover:text-[#152747]"
+                      ? "bg-white text-[#18181B] shadow-docu-subtle font-bold"
+                      : "text-[#52525B] hover:text-[#18181B]"
                   }`}
                 >
                   Two-Column
@@ -558,9 +698,13 @@ export function WelcomePage({
               </div>
             </div>
 
-            <button
-              onClick={onViewTemplates}
-              className="text-xs font-bold text-[#2855D9] hover:text-[#2148BC] flex items-center gap-1 cursor-pointer shrink-0"
+            <a
+              href="/templates"
+              onClick={e => {
+                e.preventDefault();
+                onViewTemplates();
+              }}
+              className="text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 cursor-pointer shrink-0"
             >
               <span>View All Templates</span>
               <svg
@@ -576,37 +720,35 @@ export function WelcomePage({
                   d="M9 5l7 7-7 7"
                 />
               </svg>
-            </button>
+            </a>
           </div>
 
-          <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-2 sm:pb-0">
-            {showcasedTemplates.map((template, index) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {showcasedTemplates.map(template => (
               <div
                 key={template.id}
                 onClick={() => onSelectTemplate(template.id)}
-                className={`${
-                  index >= 4 ? "hidden sm:flex" : "flex"
-                } w-[260px] xs:w-[280px] sm:w-auto shrink-0 sm:shrink snap-center bg-white border border-[#DFE6F0] hover:border-[#2855D9] rounded-2xl p-3.5 flex-col justify-between gap-3 shadow-2xs hover:shadow-xs hover:-translate-y-1 transition-all duration-300 cursor-pointer group`}
+                className="bg-white border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 flex flex-col justify-between gap-3.5 shadow-docu-subtle hover:shadow-docu-medium transition-all duration-200 cursor-pointer group"
               >
-                {/* Visual Thumbnail Representation with hover scale */}
-                <div className="w-full h-48 rounded-xl bg-[#FAF8FF] border border-[#DFE6F0] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
+                {/* Visual Thumbnail */}
+                <div className="w-full h-48 rounded-lg bg-[#FAFAFA] border border-[#E4E4E7] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
                   <TemplateMockup templateId={template.id} />
                 </div>
 
                 {/* Card Meta Details */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold font-display text-[#152747] group-hover:text-[#2855D9] transition truncate">
+                    <h3 className="text-sm font-bold font-display text-[#18181B] group-hover:text-[#2563EB] transition truncate">
                       {template.name}
                     </h3>
-                    <span className="text-[10px] font-medium text-[#7A899E] uppercase tracking-wider shrink-0 ml-1">
+                    <span className="text-[10px] font-mono font-medium text-[#71717A] bg-[#F4F4F5] px-1.5 py-0.5 rounded border border-[#E4E4E7]">
                       {template.category === "single-column"
                         ? "1-Col"
                         : "2-Col"}
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-[#526176] line-clamp-1 leading-relaxed">
+                  <p className="text-xs text-[#52525B] line-clamp-1 leading-relaxed">
                     {template.subtitle || template.description}
                   </p>
                 </div>
@@ -617,7 +759,7 @@ export function WelcomePage({
                     e.stopPropagation();
                     onSelectTemplate(template.id);
                   }}
-                  className="w-full bg-[#F5F8FC] group-hover:bg-[#2855D9] text-[#152747] group-hover:text-white border border-[#DFE6F0] group-hover:border-[#2855D9] py-1.5 rounded-xl text-xs font-bold font-display transition cursor-pointer text-center"
+                  className="w-full bg-[#FAFAFA] group-hover:bg-[#2563EB] text-[#18181B] group-hover:text-white border border-[#E4E4E7] group-hover:border-[#2563EB] py-2 rounded-lg text-xs font-bold font-display transition cursor-pointer text-center"
                 >
                   Use Template
                 </button>
@@ -627,43 +769,45 @@ export function WelcomePage({
         </div>
 
         {/* Bottom Call to Action Banner */}
-        <div className="bg-[#152747] text-white rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 shadow-xs border border-[#243555]">
-          <div className="flex flex-col gap-1 text-center sm:text-left">
-            <h3 className="text-base sm:text-lg font-bold font-display">
-              Ready to engineer your resume?
+        <div className="bg-[#18181B] text-white rounded-xl p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-docu-medium border border-[#27272A]">
+          <div className="flex flex-col gap-1.5 text-center sm:text-left">
+            <h3 className="text-lg sm:text-xl font-bold font-display">
+              Ready to build a resume that actually lands interviews?
             </h3>
-            <p className="text-xs text-[#C8D3E1]">
-              Launch the live studio, pick a layout, and export your
-              application ready Resume.
+            <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-lg">
+              Open the studio, refine your bullets, and export an
+              application-ready PDF in minutes.
             </p>
           </div>
 
           <button
             onClick={onStartBuilding}
-            className="w-full sm:w-auto bg-[#2855D9] hover:bg-[#2148BC] text-white px-6 py-2.5 rounded-xl text-xs font-bold font-display shadow-xs transition shrink-0 cursor-pointer active:scale-95 text-center"
+            className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-7 py-3 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer active:scale-95 text-center"
           >
-            Launch Studio
+            Open Studio
           </button>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#DFE6F0] bg-white py-6 px-4 sm:px-8 text-center text-xs text-[#526176]">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <footer className="border-t border-[#E4E4E7] bg-white py-8 px-4 sm:px-8 text-center text-xs text-[#52525B]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <img
               src="/logo.png"
               alt="ResumeForge AI"
-              className="w-5 h-5 rounded object-contain"
+              className="h-6 w-auto sm:h-7 object-contain"
             />
-            <span className="font-bold text-[#152747]">ResumeForge AI</span>
+            <span className="font-bold text-sm sm:text-base text-[#18181B] font-display">
+              ResumeForge AI
+            </span>
           </div>
           <span>
             <a
               href="https://www.linkedin.com/in/olaoluwa-ajibade"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#152747] hover:underline underline-offset-2 transition-colors"
+              className="font-medium text-[#18181B] hover:text-[#2563EB] transition-colors"
             >
               D'Maker Inc
             </a>{" "}

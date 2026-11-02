@@ -308,12 +308,12 @@ export function FeedbackWidget({
           onPointerCancel={handlePointerCancel}
           aria-label="Give Feedback (Drag up or down to reposition)"
           style={{ top: `${posY}px` }}
-          className={`fixed right-6 lg:right-8 z-40 bg-[#5046e5] hover:bg-[#4338ca] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-xl shadow-indigo-950/20 touch-none select-none transition-transform ${
+          className={`fixed right-6 lg:right-8 z-40 bg-[#2563EB] hover:bg-[#1D4ED8] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-xl shadow-blue-950/20 touch-none select-none transition-transform ${
             isDragging
-              ? 'cursor-grabbing scale-105 shadow-2xl ring-2 ring-indigo-400'
+              ? 'cursor-grabbing scale-105 shadow-2xl ring-2 ring-[#BFDBFE]'
               : 'cursor-ns-resize hover:scale-105 active:scale-95'
           } ${
-            isShaking ? 'animate-feedback-shake ring-2 ring-indigo-400 ring-offset-2 ring-offset-[#0f172a]' : ''
+            isShaking ? 'animate-feedback-shake ring-2 ring-[#BFDBFE] ring-offset-2 ring-offset-[#0f172a]' : ''
           }`}
           title="Share Feedback (Drag up or down to move)"
         >
@@ -339,7 +339,7 @@ export function FeedbackWidget({
       {isOpen && (
         <div
           style={{ top: `${modalTop}px` }}
-          className="fixed right-6 lg:right-8 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-[#18181b] border border-[#27272a] rounded-2xl shadow-2xl p-6 text-white animate-in fade-in slide-in-from-bottom-3 duration-200"
+          className="fixed right-6 lg:right-8 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-[#18181b] border border-[#27272a] rounded-lg shadow-2xl p-6 text-white animate-in fade-in slide-in-from-bottom-3 duration-200"
         >
           {/* STEP 1: Star Rating */}
           {step === 1 && (
@@ -404,10 +404,10 @@ export function FeedbackWidget({
               <button
                 type="button"
                 onClick={handleNext}
-                className={`w-full py-3.5 px-4 rounded-xl font-medium text-base flex items-center justify-center gap-2 transition-all ${
+                className={`w-full py-3.5 px-4 rounded-lg font-medium text-base flex items-center justify-center gap-2 transition-all ${
                   rating > 0
-                    ? 'bg-[#5046e5] hover:bg-[#4338ca] text-white active:scale-[0.98]'
-                    : 'bg-[#5046e5] opacity-60 text-white cursor-pointer'
+                    ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white active:scale-[0.98]'
+                    : 'bg-[#2563EB] opacity-60 text-white cursor-pointer'
                 }`}
               >
                 <span>Next</span>
@@ -454,7 +454,7 @@ export function FeedbackWidget({
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="What did you like or what can we improve?"
                   rows={4}
-                  className="w-full bg-[#18181b] border border-[#3f3f46] focus:border-[#5046e5] focus:ring-1 focus:ring-[#5046e5] rounded-xl p-3 text-sm text-white placeholder-neutral-500 resize-none outline-none transition-colors"
+                  className="w-full bg-[#18181b] border border-[#3f3f46] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] rounded-lg p-3 text-sm text-white placeholder-neutral-500 resize-none outline-none transition-colors"
                   autoFocus
                 />
               </div>
@@ -468,7 +468,7 @@ export function FeedbackWidget({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-4 rounded-xl font-medium text-base bg-[#5046e5] hover:bg-[#4338ca] text-white flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full py-3.5 px-4 rounded-lg font-medium text-base bg-[#2563EB] hover:bg-[#1D4ED8] text-white flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
@@ -493,7 +493,7 @@ export function FeedbackWidget({
           {/* STEP 3: Thank You Confirmation */}
           {step === 3 && (
             <div className="py-8 flex flex-col items-center justify-center text-center">
-              <div className="w-12 h-12 rounded-full bg-[#059669] text-white flex items-center justify-center mb-3 shadow-md">
+              <div className="w-12 h-12 rounded-full bg-[#16A34A] text-white flex items-center justify-center mb-3 shadow-md">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                 </svg>

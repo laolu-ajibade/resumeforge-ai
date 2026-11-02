@@ -89,7 +89,7 @@ function RadialGauge({ score }: { score: number }) {
           cx="27"
           cy="27"
           r={radius}
-          stroke="#E8EEF6"
+          stroke="#F4F4F5"
           strokeWidth="5"
           fill="transparent"
         />
@@ -97,7 +97,7 @@ function RadialGauge({ score }: { score: number }) {
           cx="27"
           cy="27"
           r={radius}
-          stroke="#2855D9"
+          stroke="#2563EB"
           strokeWidth="5"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -106,7 +106,7 @@ function RadialGauge({ score }: { score: number }) {
           className="transition-all duration-700 ease-out"
         />
       </svg>
-      <span className="absolute text-xs font-bold font-display text-[#152747]">
+      <span className="absolute text-xs font-bold font-display text-[#18181B]">
         {score}%
       </span>
     </div>
@@ -923,12 +923,12 @@ export function StudioEditor() {
 
   if (!mounted) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#F5F5F7]">
+      <div className="flex h-screen items-center justify-center bg-[#FAFAFA]">
         <div className="flex flex-col items-center gap-3">
           <img
             src="/logo.png"
             alt="ResumeForge AI"
-            className="w-20 h-20 object-contain"
+            className="h-24 w-auto object-contain"
           />
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 border-2 border-zinc-300 border-t-zinc-800 rounded-full animate-spin" />
@@ -942,27 +942,27 @@ export function StudioEditor() {
 
   const ActiveTemplate = TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino
   const currentTemplate = data.meta.templateId || 'cupertino'
-  const defaultColors = TEMPLATE_DEFAULT_COLORS[currentTemplate] || { primary: '#2855D9', text: '#152747' }
+  const defaultColors = TEMPLATE_DEFAULT_COLORS[currentTemplate] || { primary: '#2563EB', text: '#18181B' }
   const currentPrimaryColor = data.meta.primaryColor || data.meta.accentColor || data.meta.sidebarColor || defaultColors.primary
   const currentTextColor = data.meta.textColor || defaultColors.text
 
   return (
-    <div className="flex flex-col h-screen h-[100dvh] bg-[#F5F8FC] text-[#152747] font-body antialiased overflow-hidden">
+    <div className="flex flex-col h-screen h-[100dvh] bg-[#FAFAFA] text-[#18181B] font-body antialiased overflow-hidden">
       {/* Top App Navbar */}
-      <header className="h-16 bg-white border-b border-[#DFE6F0] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-2xs gap-2">
+      <header className="h-16 bg-white border-b border-[#E4E4E7] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-docu-subtle gap-2">
         {/* Left: Brand & Status */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <div
             onClick={() => router.push('/')}
-            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0"
+            className="flex items-center gap-2 cursor-pointer group min-w-0"
             title="Return to Home"
           >
             <img
               src="/logo.png"
               alt="ResumeForge AI Logo"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain shrink-0 group-hover:opacity-90 transition"
+              className="h-8 w-auto sm:h-9 object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <span className="font-bold text-xs xs:text-sm sm:text-base font-display tracking-tight text-[#152747] group-hover:text-[#2855D9] transition truncate">
+            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate">
               ResumeForge AI
             </span>
           </div>
@@ -972,19 +972,19 @@ export function StudioEditor() {
         </div>
 
         {/* Center: Top Navigation Modes (Tablet & Desktop segmented pill) */}
-        <div className="hidden md:flex items-center bg-[#F0F4F9] border border-[#DFE6F0] p-1 rounded-xl text-xs font-semibold select-none">
+        <div className="hidden md:flex items-center bg-[#F4F4F5] border border-[#E4E4E7] p-1 rounded-lg text-xs font-semibold select-none">
           <button
             onClick={() => {
               setActiveTab("basics");
               if (isEditorCollapsed) setIsEditorCollapsed(false);
             }}
-            className="px-3.5 sm:px-4 py-1 rounded-lg bg-white text-[#152747] shadow-2xs font-bold transition cursor-default"
+            className="px-3.5 sm:px-4 py-1 rounded-lg bg-white text-[#18181B] shadow-docu-subtle font-bold transition cursor-default"
           >
             Studio
           </button>
           <button
             onClick={() => router.push('/templates')}
-            className="px-3.5 sm:px-4 py-1 rounded-lg text-[#526176] hover:text-[#152747] transition cursor-pointer"
+            className="px-3.5 sm:px-4 py-1 rounded-lg text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
           >
             Templates
           </button>
@@ -1000,7 +1000,7 @@ export function StudioEditor() {
             {saveStatus === 'saving' ? (
               <>
                 <svg
-                  className="w-3.5 h-3.5 text-[#2855D9] animate-spin shrink-0"
+                  className="w-3.5 h-3.5 text-[#2563EB] animate-spin shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -1008,12 +1008,12 @@ export function StudioEditor() {
                 >
                   <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                 </svg>
-                <span className="text-[11px] font-semibold text-[#526176] hidden sm:inline">Saving...</span>
+                <span className="text-[11px] font-semibold text-[#52525B] hidden sm:inline">Saving...</span>
               </>
             ) : (
               <>
                 <svg
-                  className="w-3.5 h-3.5 text-[#0D9488] shrink-0"
+                  className="w-3.5 h-3.5 text-[#16A34A] shrink-0"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -1023,20 +1023,20 @@ export function StudioEditor() {
                 >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                <span className="text-[11px] font-semibold text-[#0D9488] hidden sm:inline">Saved</span>
+                <span className="text-[11px] font-semibold text-[#16A34A] hidden sm:inline">Saved</span>
               </>
             )}
           </div>
 
           <div className="hidden sm:flex items-center gap-1.5">
             {/* Undo / Redo / Reset buttons */}
-            <div className="flex items-center bg-[#F5F8FC] border border-[#DFE6F0] rounded-lg p-0.5 text-xs text-[#526176]">
+            <div className="flex items-center bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-0.5 text-xs text-[#52525B]">
               {/* Undo icon button */}
               <button
                 onClick={undo}
                 disabled={history.length === 0}
                 title="Undo last change"
-                className="p-1.5 hover:bg-white rounded hover:text-[#152747] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
+                className="p-1.5 hover:bg-white rounded hover:text-[#18181B] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
               >
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 14 4 9l5-5" />
@@ -1049,7 +1049,7 @@ export function StudioEditor() {
                 onClick={redo}
                 disabled={redoHistory.length === 0}
                 title="Redo next change"
-                className="p-1.5 hover:bg-white rounded hover:text-[#152747] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
+                className="p-1.5 hover:bg-white rounded hover:text-[#18181B] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
               >
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m15 14 5-5-5-5" />
@@ -1057,7 +1057,7 @@ export function StudioEditor() {
                 </svg>
               </button>
 
-              <div className="w-px h-3.5 bg-[#DFE6F0] mx-0.5" />
+              <div className="w-px h-3.5 bg-[#E4E4E7] mx-0.5" />
 
               {/* Reset button */}
               <button
@@ -1072,7 +1072,7 @@ export function StudioEditor() {
                   }
                 }}
                 title="Reset to default template sample"
-                className="px-2 py-1 hover:bg-white rounded hover:text-[#152747] transition font-medium cursor-pointer"
+                className="px-2 py-1 hover:bg-white rounded hover:text-[#18181B] transition font-medium cursor-pointer"
               >
                 Reset
               </button>
@@ -1080,7 +1080,7 @@ export function StudioEditor() {
 
             {/* Notification Icon */}
             <div
-              className="relative p-1.5 rounded-lg border border-[#DFE6F0] bg-[#F5F8FC] text-[#526176] select-none cursor-default"
+              className="relative p-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] text-[#52525B] select-none cursor-default"
               title="Notifications"
             >
               <svg
@@ -1102,11 +1102,11 @@ export function StudioEditor() {
           {/* Preview Modal Trigger */}
           <button
             onClick={() => setIsPreviewOpen(true)}
-            className="hidden lg:flex border border-[#C8D3E1] hover:bg-[#F5F8FC] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#152747] transition items-center gap-1.5 shadow-2xs cursor-pointer shrink-0"
+            className="hidden lg:flex border border-[#E4E4E7] hover:bg-[#FAFAFA] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#18181B] transition items-center gap-1.5 shadow-docu-subtle cursor-pointer shrink-0"
             title="Preview full resume distraction-free"
           >
             <svg
-              className="w-3.5 h-3.5 text-[#526176]"
+              className="w-3.5 h-3.5 text-[#52525B]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -1131,7 +1131,7 @@ export function StudioEditor() {
           <button
             onClick={onExport}
             disabled={isExporting}
-            className="hidden lg:flex bg-[#2855D9] hover:bg-[#2148BC] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition disabled:opacity-50 items-center gap-1.5 cursor-pointer shrink-0"
+            className="hidden lg:flex bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 items-center gap-1.5 cursor-pointer shrink-0"
           >
             {isExporting ? (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
@@ -1154,7 +1154,7 @@ export function StudioEditor() {
           </button>
 
           {/* User Avatar */}
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full ring-2 ring-[#DFE6F0] overflow-hidden shrink-0 bg-[#152747] flex items-center justify-center text-white text-[10px] sm:text-[11px] font-bold font-display shadow-2xs">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full ring-2 ring-[#E4E4E7] overflow-hidden shrink-0 bg-[#18181B] flex items-center justify-center text-white text-[10px] sm:text-[11px] font-bold font-display shadow-docu-subtle">
             {data.basics.fullName
               .split(" ")
               .map(n => n[0])
@@ -1170,16 +1170,16 @@ export function StudioEditor() {
         <aside
           className={`${
             isSidebarOpen ? "hidden md:flex" : "hidden lg:flex"
-          } w-48 xl:w-52 shrink-0 bg-[#F5F8FC] border-r border-[#DFE6F0] flex-col justify-between p-3 pb-20 lg:pb-3 gap-1 z-10 select-none`}
+          } w-48 xl:w-52 shrink-0 bg-[#FAFAFA] border-r border-[#E4E4E7] flex-col justify-between p-3 pb-20 lg:pb-3 gap-1 z-10 select-none`}
         >
           <div className="flex flex-col gap-1">
             {/* Navigation Items */}
             <button
               onClick={() => handleSelectTab("basics")}
-              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "basics"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -1202,10 +1202,10 @@ export function StudioEditor() {
 
             <button
               onClick={() => handleSelectTab("experience")}
-              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "experience"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -1235,10 +1235,10 @@ export function StudioEditor() {
                 <span
                   className={`text-[11px] font-bold ${
                     activeTab === "experience"
-                      ? "text-[#2855D9]"
+                      ? "text-[#2563EB]"
                       : (data.meta.hiddenSections || []).includes('experience')
                       ? "text-amber-700"
-                      : "text-[#7A899E]"
+                      : "text-[#71717A]"
                   }`}
                 >
                   {data.experience.length}
@@ -1248,10 +1248,10 @@ export function StudioEditor() {
 
             <button
               onClick={() => handleSelectTab("education")}
-              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "education"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -1281,10 +1281,10 @@ export function StudioEditor() {
                 <span
                   className={`text-[11px] font-bold ${
                     activeTab === "education"
-                      ? "text-[#2855D9]"
+                      ? "text-[#2563EB]"
                       : (data.meta.hiddenSections || []).includes('education')
                       ? "text-amber-700"
-                      : "text-[#7A899E]"
+                      : "text-[#71717A]"
                   }`}
                 >
                   {data.education.length}
@@ -1294,10 +1294,10 @@ export function StudioEditor() {
 
             <button
               onClick={() => handleSelectTab("skills")}
-              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "skills"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -1327,10 +1327,10 @@ export function StudioEditor() {
                 <span
                   className={`text-[11px] font-bold ${
                     activeTab === "skills"
-                      ? "text-[#2855D9]"
+                      ? "text-[#2563EB]"
                       : (data.meta.hiddenSections || []).includes('skills')
                       ? "text-amber-700"
-                      : "text-[#7A899E]"
+                      : "text-[#71717A]"
                   }`}
                 >
                   {data.skills.length}
@@ -1340,10 +1340,10 @@ export function StudioEditor() {
 
             <button
               onClick={() => handleSelectTab("sections")}
-              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "sections"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -1366,8 +1366,8 @@ export function StudioEditor() {
                 <span
                   className={`text-[11px] font-bold ${
                     activeTab === "sections"
-                      ? "text-[#2855D9]"
-                      : "text-[#7A899E]"
+                      ? "text-[#2563EB]"
+                      : "text-[#71717A]"
                   }`}
                 >
                   {(data.customSections || []).length}
@@ -1377,10 +1377,10 @@ export function StudioEditor() {
 
             <button
               onClick={() => handleSelectTab("review")}
-              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "review"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -1402,8 +1402,8 @@ export function StudioEditor() {
               <span
                 className={`text-[11px] font-bold ${
                   activeTab === "review"
-                    ? "text-[#2855D9]"
-                    : "text-[#0D9488]"
+                    ? "text-[#2563EB]"
+                    : "text-[#16A34A]"
                 }`}
               >
                 {unappliedCount}
@@ -1412,13 +1412,13 @@ export function StudioEditor() {
           </div>
 
           {/* Bottom Utility Links */}
-          <div className="flex flex-col gap-1 pt-3 border-t border-[#DFE6F0]">
+          <div className="flex flex-col gap-1 pt-3 border-t border-[#E4E4E7]">
             <button
               onClick={() => handleSelectTab("import")}
-              className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs font-medium font-display transition-all text-left cursor-pointer ${
+              className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium font-display transition-all text-left cursor-pointer ${
                 activeTab === "import"
-                  ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                  : "text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747]"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
               <svg
@@ -1439,7 +1439,7 @@ export function StudioEditor() {
 
             <button
               onClick={() => {}}
-              className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs font-medium text-[#526176] hover:bg-[#E8EEF6] hover:text-[#152747] transition cursor-pointer"
+              className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B] transition cursor-pointer"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -1456,10 +1456,10 @@ export function StudioEditor() {
             isEditorCollapsed
               ? "lg:hidden"
               : "w-full md:flex-1 lg:flex-initial lg:w-[420px] xl:w-[460px] 2xl:w-[480px]"
-          } shrink-0 bg-white border-r border-[#DFE6F0] flex-col h-full z-10 transition-all`}
+          } shrink-0 bg-white border-r border-[#E4E4E7] flex-col h-full z-10 transition-all`}
         >
           {/* Content Panel Header */}
-          <div className="p-3 px-4 border-b border-[#DFE6F0] bg-white flex items-center justify-between shrink-0">
+          <div className="p-3 px-4 border-b border-[#E4E4E7] bg-white flex items-center justify-between shrink-0">
             {/* Collapse Editor Button */}
             <button
               type="button"
@@ -1468,7 +1468,7 @@ export function StudioEditor() {
                 setMobileTab("preview");
                 setTimeout(() => autoFitPreview(), 50);
               }}
-              className="p-1.5 -ml-1.5 rounded-lg text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9] transition cursor-pointer border border-transparent hover:border-[#DFE6F0]"
+              className="p-1.5 -ml-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer border border-transparent hover:border-[#E4E4E7]"
               title="Collapse editor panel to expand preview"
               aria-label="Collapse editor panel"
             >
@@ -1493,7 +1493,7 @@ export function StudioEditor() {
                 <button
                   type="button"
                   onClick={() => setIsTemplateDropdownOpen(prev => !prev)}
-                  className="flex items-center justify-between gap-2 bg-white hover:bg-[#F5F8FC] border border-[#C8D3E1] text-xs font-semibold text-[#152747] py-1.5 pl-3 pr-2.5 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2855D9]/20 focus:border-[#2855D9] transition shadow-2xs"
+                  className="flex items-center justify-between gap-2 bg-white hover:bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-semibold text-[#18181B] py-1.5 pl-3 pr-2.5 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition shadow-docu-subtle"
                 >
                   <span className="truncate max-w-[150px]">
                     {TEMPLATES_CATALOG.find(
@@ -1501,7 +1501,7 @@ export function StudioEditor() {
                     )?.name || "Select Template"}
                   </span>
                   <svg
-                    className={`w-3.5 h-3.5 text-[#526176] transition-transform duration-150 ${
+                    className={`w-3.5 h-3.5 text-[#52525B] transition-transform duration-150 ${
                       isTemplateDropdownOpen ? "rotate-180" : ""
                     }`}
                     fill="none"
@@ -1519,7 +1519,7 @@ export function StudioEditor() {
 
                 {/* Custom Dropdown Menu */}
                 {isTemplateDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#C8D3E1] rounded-xl shadow-lg p-1.5 z-50 flex flex-col gap-0.5 max-h-72 overflow-y-auto no-scrollbar">
+                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-0.5 max-h-72 overflow-y-auto no-scrollbar">
                     {TEMPLATES_CATALOG.map(t => {
                       const isSelected = data.meta.templateId === t.id;
                       return (
@@ -1543,13 +1543,13 @@ export function StudioEditor() {
                           }}
                           className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-left w-full ${
                             isSelected
-                              ? "bg-[#E8EEFF] text-[#2448B8] font-bold"
-                              : "text-[#526176] hover:bg-[#F5F8FC] hover:text-[#152747]"
+                              ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                              : "text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#18181B]"
                           }`}
                         >
                           {isSelected ? (
                             <svg
-                              className="w-3.5 h-3.5 text-[#2855D9] shrink-0"
+                              className="w-3.5 h-3.5 text-[#2563EB] shrink-0"
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -1572,15 +1572,15 @@ export function StudioEditor() {
                 )}
               </div>
 
-              <div className="w-px h-5 bg-[#C8D3E1] mx-0.5" />
+              <div className="w-px h-5 bg-[#E4E4E7] mx-0.5" />
 
               {/* Primary Color Picker (Swatch with hover tooltip only) */}
               <label
-                className="w-6 h-6 rounded-md border border-[#C8D3E1] p-0.5 relative cursor-pointer shadow-2xs hover:border-[#7A899E] transition flex items-center justify-center shrink-0 overflow-hidden"
+                className="w-6 h-6 rounded-md border border-[#E4E4E7] p-0.5 relative cursor-pointer shadow-docu-subtle hover:border-[#71717A] transition flex items-center justify-center shrink-0 overflow-hidden"
                 title="Primary Color"
               >
                 <span
-                  className="w-full h-full rounded-[3px] block shadow-2xs pointer-events-none"
+                  className="w-full h-full rounded-[3px] block shadow-docu-subtle pointer-events-none"
                   style={{ backgroundColor: currentPrimaryColor }}
                 />
                 <input
@@ -1616,11 +1616,11 @@ export function StudioEditor() {
 
               {/* Text Color Picker (Swatch with hover tooltip only) */}
               <label
-                className="w-6 h-6 rounded-md border border-[#C8D3E1] p-0.5 relative cursor-pointer shadow-2xs hover:border-[#7A899E] transition flex items-center justify-center shrink-0 overflow-hidden"
+                className="w-6 h-6 rounded-md border border-[#E4E4E7] p-0.5 relative cursor-pointer shadow-docu-subtle hover:border-[#71717A] transition flex items-center justify-center shrink-0 overflow-hidden"
                 title="Text Color"
               >
                 <span
-                  className="w-full h-full rounded-[3px] block shadow-2xs pointer-events-none"
+                  className="w-full h-full rounded-[3px] block shadow-docu-subtle pointer-events-none"
                   style={{ backgroundColor: currentTextColor }}
                 />
                 <input
@@ -1653,13 +1653,13 @@ export function StudioEditor() {
           </div>
 
           {/* Mobile Category Navigation Bar (Visible only on screens < md) */}
-          <div className="md:hidden flex items-center gap-1.5 p-2 bg-[#F5F8FC] border-b border-[#DFE6F0] overflow-x-auto no-scrollbar shrink-0">
+          <div className="md:hidden flex items-center gap-1.5 p-2 bg-[#FAFAFA] border-b border-[#E4E4E7] overflow-x-auto no-scrollbar shrink-0">
             <button
               onClick={() => handleSelectTab("basics")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "basics"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>Basics</span>
@@ -1668,8 +1668,8 @@ export function StudioEditor() {
               onClick={() => handleSelectTab("experience")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "experience"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>Experience</span>
@@ -1677,7 +1677,7 @@ export function StudioEditor() {
                 className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
                   activeTab === "experience"
                     ? "bg-white/20 text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
+                    : "bg-[#E4E4E7] text-[#52525B]"
                 }`}
               >
                 {data.experience.length}
@@ -1687,8 +1687,8 @@ export function StudioEditor() {
               onClick={() => handleSelectTab("education")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "education"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>Education</span>
@@ -1696,7 +1696,7 @@ export function StudioEditor() {
                 className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
                   activeTab === "education"
                     ? "bg-white/20 text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
+                    : "bg-[#E4E4E7] text-[#52525B]"
                 }`}
               >
                 {data.education.length}
@@ -1706,8 +1706,8 @@ export function StudioEditor() {
               onClick={() => handleSelectTab("skills")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "skills"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>Skills</span>
@@ -1715,7 +1715,7 @@ export function StudioEditor() {
                 className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
                   activeTab === "skills"
                     ? "bg-white/20 text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
+                    : "bg-[#E4E4E7] text-[#52525B]"
                 }`}
               >
                 {data.skills.length}
@@ -1725,8 +1725,8 @@ export function StudioEditor() {
               onClick={() => handleSelectTab("sections")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "sections"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>Sections</span>
@@ -1734,7 +1734,7 @@ export function StudioEditor() {
                 className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
                   activeTab === "sections"
                     ? "bg-white/20 text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
+                    : "bg-[#E4E4E7] text-[#52525B]"
                 }`}
               >
                 {(data.customSections || []).length}
@@ -1744,8 +1744,8 @@ export function StudioEditor() {
               onClick={() => handleSelectTab("review")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "review"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>AI Review</span>
@@ -1753,7 +1753,7 @@ export function StudioEditor() {
                 className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
                   activeTab === "review"
                     ? "bg-white/20 text-white"
-                    : "bg-[#DFE7F1] text-[#526176]"
+                    : "bg-[#E4E4E7] text-[#52525B]"
                 }`}
               >
                 {unappliedCount}
@@ -1763,8 +1763,8 @@ export function StudioEditor() {
               onClick={() => handleSelectTab("import")}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "import"
-                  ? "bg-[#2855D9] text-white shadow-xs font-bold"
-                  : "bg-white text-[#526176] hover:text-[#152747] border border-[#DFE6F0]"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
               }`}
             >
               <span>Import</span>
@@ -1773,7 +1773,7 @@ export function StudioEditor() {
 
           {/* Feedback alerts */}
           {errorMsg && (
-            <div className="m-3 mb-0 bg-red-50 text-red-600 text-xs px-3 py-2 rounded-xl border border-red-200 flex items-start justify-between">
+            <div className="m-3 mb-0 bg-red-50 text-red-600 text-xs px-3 py-2 rounded-lg border border-red-200 flex items-start justify-between">
               <span className="break-words pr-2">{errorMsg}</span>
               <button
                 onClick={() => setErrorMsg(null)}
@@ -1784,7 +1784,7 @@ export function StudioEditor() {
             </div>
           )}
           {successMsg && (
-            <div className="m-3 mb-0 bg-[#f0fdf4] text-emerald-800 text-xs px-3 py-2 rounded-xl border border-emerald-200/80 flex items-start justify-between font-medium">
+            <div className="m-3 mb-0 bg-[#f0fdf4] text-emerald-800 text-xs px-3 py-2 rounded-lg border border-emerald-200/80 flex items-start justify-between font-medium">
               <span>{successMsg}</span>
               <button
                 onClick={() => setSuccessMsg(null)}
@@ -1804,16 +1804,16 @@ export function StudioEditor() {
             {activeTab === "basics" && (
               <div className="flex flex-col gap-4">
                 {/* Profile Photo / Headshot */}
-                <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-white border border-[#DFE6F0] shadow-2xs">
+                <div className="flex items-center gap-3.5 p-3 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle">
                   <div className="relative shrink-0">
                     {data.basics.photoUrl ? (
                       <img
                         src={data.basics.photoUrl}
                         alt="Profile Preview"
-                        className="w-14 h-14 rounded-full object-cover border-2 border-[#2855D9] shadow-xs"
+                        className="w-14 h-14 rounded-full object-cover border-2 border-[#2563EB] shadow-docu-subtle"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-full bg-[#F5F8FC] border border-[#DFE6F0] flex items-center justify-center text-[#526176]">
+                      <div className="w-14 h-14 rounded-full bg-[#FAFAFA] border border-[#E4E4E7] flex items-center justify-center text-[#52525B]">
                         <svg
                           className="w-6 h-6 opacity-70"
                           fill="none"
@@ -1831,16 +1831,16 @@ export function StudioEditor() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-semibold font-display text-[#152747]">
+                    <div className="text-xs font-semibold font-display text-[#18181B]">
                       Profile Photo / Picture
                     </div>
-                    <p className="text-[11px] text-[#526176] truncate mt-0.5">
+                    <p className="text-[11px] text-[#52525B] truncate mt-0.5">
                       {data.basics.photoUrl
                         ? "Photo attached and active on templates"
                         : "Add an optional photo or headshot"}
                     </p>
                     <div className="flex items-center gap-2 mt-2">
-                      <label className="text-[11px] font-semibold text-[#152747] bg-[#F5F8FC] hover:bg-[#E8EEF6] border border-[#DFE6F0] px-2.5 py-1 rounded-lg cursor-pointer transition">
+                      <label className="text-[11px] font-semibold text-[#18181B] bg-[#FAFAFA] hover:bg-[#F4F4F5] border border-[#E4E4E7] px-2.5 py-1 rounded-lg cursor-pointer transition">
                         {data.basics.photoUrl ? "Change Photo" : "Upload Photo"}
                         <input
                           type="file"
@@ -1867,7 +1867,7 @@ export function StudioEditor() {
                         <button
                           type="button"
                           onClick={() => updateBasics("photoUrl", "")}
-                          className="text-[11px] font-semibold text-[#BA1A1A] hover:text-[#93000A] hover:bg-red-50 px-2 py-1 rounded-lg transition"
+                          className="text-[11px] font-semibold text-[#DC2626] hover:text-[#B91C1C] hover:bg-red-50 px-2 py-1 rounded-lg transition"
                         >
                           Remove
                         </button>
@@ -1877,17 +1877,17 @@ export function StudioEditor() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#526176] mb-1 block uppercase tracking-wider">
+                  <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Full Name
                   </label>
                   <div className="relative">
                     <input
-                      className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-2 pr-9 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                       value={data.basics.fullName}
                       onChange={e => updateBasics("fullName", e.target.value)}
                       placeholder="e.g. Alex Morgan"
                     />
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#0D9488]">
+                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#16A34A]">
                       <svg
                         className="w-4 h-4"
                         fill="none"
@@ -1913,11 +1913,11 @@ export function StudioEditor() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#526176] mb-1 block uppercase tracking-wider">
+                  <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Professional Headline
                   </label>
                   <input
-                    className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-2 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                     value={data.basics.headline}
                     onChange={e => updateBasics("headline", e.target.value)}
                     placeholder="e.g. Senior Operations & Program Director"
@@ -1926,24 +1926,24 @@ export function StudioEditor() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-semibold text-[#526176] mb-1 block uppercase tracking-wider">
+                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                       Email
                     </label>
                     <input
                       type="email"
-                      className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-2 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                       value={data.basics.email}
                       onChange={e => updateBasics("email", e.target.value)}
                       placeholder="alex@example.com"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-[#526176] mb-1 block uppercase tracking-wider">
+                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                       Phone
                     </label>
                     <input
                       type="tel"
-                      className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-2 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                       value={data.basics.phone}
                       onChange={e => updateBasics("phone", e.target.value)}
                       placeholder="(555) 123-4567"
@@ -1952,17 +1952,17 @@ export function StudioEditor() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#526176] mb-1 block uppercase tracking-wider">
+                  <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Location
                   </label>
                   <div className="relative">
                     <input
-                      className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-2 pr-9 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                       value={data.basics.location}
                       onChange={e => updateBasics("location", e.target.value)}
                       placeholder="e.g. San Francisco, CA"
                     />
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#526176]">
+                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#52525B]">
                       <svg
                         className="w-4 h-4"
                         fill="none"
@@ -1987,12 +1987,12 @@ export function StudioEditor() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#526176] mb-1 block uppercase tracking-wider">
+                  <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Professional Summary
                   </label>
                   <textarea
                     rows={5}
-                    className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl p-3 text-xs font-medium text-[#152747] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition resize-y"
+                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
                     value={data.basics.summary}
                     onChange={e => updateBasics("summary", e.target.value)}
                     placeholder="Summary of your background, core expertise, and measurable accomplishments..."
@@ -2006,7 +2006,7 @@ export function StudioEditor() {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                    <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                       WORK HISTORY ({data.experience.length})
                     </span>
                     {(data.meta.hiddenSections || []).includes('experience') && (
@@ -2022,7 +2022,7 @@ export function StudioEditor() {
                       className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
                         (data.meta.hiddenSections || []).includes('experience')
                           ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                          : 'bg-white text-[#526176] border-[#DFE6F0] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                          : 'bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]'
                       }`}
                       title={(data.meta.hiddenSections || []).includes('experience') ? 'Show entire Experience section on resume' : 'Hide entire Experience section from resume'}
                       aria-label={(data.meta.hiddenSections || []).includes('experience') ? 'Show entire Experience section on resume' : 'Hide entire Experience section from resume'}
@@ -2040,7 +2040,7 @@ export function StudioEditor() {
                     </button>
                     <button
                       onClick={addExperience}
-                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
                     >
                       <span>+</span> Add Role
                     </button>
@@ -2048,21 +2048,21 @@ export function StudioEditor() {
                 </div>
 
                 {data.experience.length === 0 ? (
-                  <div className="text-center py-8 text-[#526176] text-xs border border-dashed border-[#DFE6F0] rounded-2xl p-6 bg-[#F5F8FC]">
+                  <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
                     No experience entries. Click &quot;+ Add Role&quot; above.
                   </div>
                 ) : (
                   data.experience.map((exp, expIdx) => (
                     <div
                       key={exp.id || expIdx}
-                      className={`border border-[#DFE6F0] rounded-2xl p-4 bg-white flex flex-col gap-3 relative shadow-2xs transition ${
+                      className={`border border-[#E4E4E7] rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
                         exp.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
                       }`}
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
                         <div className="flex items-center gap-2 truncate max-w-[260px]">
-                          <span className="text-[#526176] cursor-grab">⠿</span>
-                          <span className="text-xs font-bold text-[#152747] truncate">
+                          <span className="text-[#52525B] cursor-grab">⠿</span>
+                          <span className="text-xs font-bold text-[#18181B] truncate">
                             {exp.position || "Untitled"}{" "}
                             {exp.company ? `@ ${exp.company}` : ""}
                           </span>
@@ -2079,7 +2079,7 @@ export function StudioEditor() {
                             className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
                               exp.hidden
                                 ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
-                                : 'text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
                             }`}
                             title={exp.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
                             aria-label={exp.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
@@ -2098,7 +2098,7 @@ export function StudioEditor() {
                           <button
                             type="button"
                             onClick={() => deleteExperience(exp.id)}
-                            className="text-xs text-[#BA1A1A] hover:text-[#93000A] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer flex items-center gap-1"
+                            className="text-xs text-[#DC2626] hover:text-[#B91C1C] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer flex items-center gap-1"
                             title="Delete this role"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2111,11 +2111,11 @@ export function StudioEditor() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="text-[11px] font-semibold text-[#526176] block mb-1 uppercase tracking-wider">
+                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
                             Position
                           </label>
                           <input
-                            className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={exp.position}
                             onChange={e =>
                               updateExperience(
@@ -2127,11 +2127,11 @@ export function StudioEditor() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-[#526176] block mb-1 uppercase tracking-wider">
+                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
                             Company
                           </label>
                           <input
-                            className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={exp.company}
                             onChange={e =>
                               updateExperience(
@@ -2146,11 +2146,11 @@ export function StudioEditor() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="text-[11px] font-semibold text-[#526176] block mb-1 uppercase tracking-wider">
+                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
                             Start Date
                           </label>
                           <input
-                            className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={exp.startDate}
                             onChange={e =>
                               updateExperience(
@@ -2162,11 +2162,11 @@ export function StudioEditor() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-[#526176] block mb-1 uppercase tracking-wider">
+                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
                             End Date
                           </label>
                           <input
-                            className="w-full bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:bg-white focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={exp.endDate}
                             onChange={e =>
                               updateExperience(
@@ -2182,23 +2182,23 @@ export function StudioEditor() {
                       {/* Highlights */}
                       <div className="flex flex-col gap-2 pt-1">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-semibold text-[#526176] uppercase tracking-wider">
+                          <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
                             BULLET POINTS
                           </label>
                           <button
                             onClick={() => addHighlight(exp.id)}
-                            className="text-xs text-[#2855D9] hover:text-[#2148BC] font-semibold transition cursor-pointer flex items-center gap-1"
+                            className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer flex items-center gap-1"
                           >
                             <span>⊕</span> Add Bullet
                           </button>
                         </div>
 
                         {(Array.isArray(exp.highlights) ? exp.highlights : []).map((h, hIdx) => (
-                          <div key={hIdx} className="flex items-start gap-1.5 p-2 rounded-xl bg-[#F5F8FC] border border-[#DFE6F0]">
-                            <span className="text-[#526176] cursor-grab mt-1 text-xs">⠿</span>
+                          <div key={hIdx} className="flex items-start gap-1.5 p-2 rounded-xl bg-[#FAFAFA] border border-[#E4E4E7]">
+                            <span className="text-[#52525B] cursor-grab mt-1 text-xs">⠿</span>
                             <textarea
                               rows={2}
-                              className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#152747] resize-none focus:outline-none leading-relaxed transition"
+                              className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
                               value={h}
                               onChange={e =>
                                 updateHighlight(exp.id, hIdx, e.target.value)
@@ -2206,7 +2206,7 @@ export function StudioEditor() {
                             />
                             <button
                               onClick={() => deleteHighlight(exp.id, hIdx)}
-                              className="text-[#526176] hover:text-[#BA1A1A] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
+                              className="text-[#52525B] hover:text-[#DC2626] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
                               title="Delete bullet"
                             >
                               ✕
@@ -2225,7 +2225,7 @@ export function StudioEditor() {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                    <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                       Education ({data.education.length})
                     </span>
                     {(data.meta.hiddenSections || []).includes('education') && (
@@ -2241,7 +2241,7 @@ export function StudioEditor() {
                       className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
                         (data.meta.hiddenSections || []).includes('education')
                           ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                          : 'bg-white text-[#526176] border-[#DFE6F0] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                          : 'bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]'
                       }`}
                       title={(data.meta.hiddenSections || []).includes('education') ? 'Show entire Education section on resume' : 'Hide entire Education section from resume'}
                       aria-label={(data.meta.hiddenSections || []).includes('education') ? 'Show entire Education section on resume' : 'Hide entire Education section from resume'}
@@ -2259,7 +2259,7 @@ export function StudioEditor() {
                     </button>
                     <button
                       onClick={addEducation}
-                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
                     >
                       <span>+</span> Add Education
                     </button>
@@ -2267,20 +2267,20 @@ export function StudioEditor() {
                 </div>
 
                 {data.education.length === 0 ? (
-                  <div className="text-center py-8 text-[#526176] text-xs border border-dashed border-[#C8D3E1] rounded-2xl p-6 bg-[#F5F8FC]">
+                  <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
                     No education entries. Click &quot;+ Add Education&quot; above.
                   </div>
                 ) : (
                   data.education.map((edu, eduIdx) => (
                     <div
                       key={edu.id || eduIdx}
-                      className={`border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition ${
+                      className={`border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 bg-white flex flex-col gap-3 shadow-docu-subtle transition ${
                         edu.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
                       }`}
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
                         <div className="flex items-center gap-2 truncate max-w-[260px]">
-                          <span className="text-xs font-bold font-display text-[#152747] truncate">
+                          <span className="text-xs font-bold font-display text-[#18181B] truncate">
                             {edu.institution || "New School"}
                           </span>
                           {edu.hidden && (
@@ -2296,7 +2296,7 @@ export function StudioEditor() {
                             className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
                               edu.hidden
                                 ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
-                                : 'text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
                             }`}
                             title={edu.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
                             aria-label={edu.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
@@ -2315,7 +2315,7 @@ export function StudioEditor() {
                           <button
                             type="button"
                             onClick={() => deleteEducation(edu.id)}
-                            className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            className="text-xs text-[#52525B] hover:text-[#DC2626] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
                             title="Delete education entry"
                           >
                             Delete
@@ -2324,11 +2324,11 @@ export function StudioEditor() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-[#526176] block mb-1 font-display">
+                        <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
                           Institution
                         </label>
                         <input
-                          className="w-full bg-white border border-[#C8D3E1] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                          className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                           value={edu.institution}
                           onChange={e =>
                             updateEducation(
@@ -2342,11 +2342,11 @@ export function StudioEditor() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="text-[11px] font-semibold text-[#526176] block mb-1 font-display">
+                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
                             Degree
                           </label>
                           <input
-                            className="w-full bg-white border border-[#C8D3E1] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                            className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={edu.degree}
                             onChange={e =>
                               updateEducation(edu.id, "degree", e.target.value)
@@ -2354,11 +2354,11 @@ export function StudioEditor() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-[#526176] block mb-1 font-display">
+                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
                             End Date
                           </label>
                           <input
-                            className="w-full bg-white border border-[#C8D3E1] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                            className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={edu.endDate}
                             onChange={e =>
                               updateEducation(edu.id, "endDate", e.target.value)
@@ -2377,7 +2377,7 @@ export function StudioEditor() {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                    <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                       Skill Groups ({data.skills.length})
                     </span>
                     {(data.meta.hiddenSections || []).includes('skills') && (
@@ -2393,7 +2393,7 @@ export function StudioEditor() {
                       className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
                         (data.meta.hiddenSections || []).includes('skills')
                           ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                          : 'bg-white text-[#526176] border-[#DFE6F0] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                          : 'bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]'
                       }`}
                       title={(data.meta.hiddenSections || []).includes('skills') ? 'Show entire Skills section on resume' : 'Hide entire Skills section from resume'}
                       aria-label={(data.meta.hiddenSections || []).includes('skills') ? 'Show entire Skills section on resume' : 'Hide entire Skills section from resume'}
@@ -2411,7 +2411,7 @@ export function StudioEditor() {
                     </button>
                     <button
                       onClick={addSkillCategory}
-                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
                     >
                       <span>+</span> Add Group
                     </button>
@@ -2419,20 +2419,20 @@ export function StudioEditor() {
                 </div>
 
                 {data.skills.length === 0 ? (
-                  <div className="text-center py-8 text-[#526176] text-xs border border-dashed border-[#C8D3E1] rounded-2xl p-6 bg-[#F5F8FC]">
+                  <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
                     No skills added. Click &quot;+ Add Group&quot; above.
                   </div>
                 ) : (
                   data.skills.map((s, sIdx) => (
                     <div
                       key={sIdx}
-                      className={`border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition ${
+                      className={`border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 bg-white flex flex-col gap-3 shadow-docu-subtle transition ${
                         s.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
                       }`}
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
                         <div className="flex items-center gap-2 truncate max-w-[260px]">
-                          <span className="text-xs font-bold font-display text-[#152747] truncate">
+                          <span className="text-xs font-bold font-display text-[#18181B] truncate">
                             {s.category || "Category"}
                           </span>
                           {s.hidden && (
@@ -2448,7 +2448,7 @@ export function StudioEditor() {
                             className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
                               s.hidden
                                 ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
-                                : 'text-[#526176] hover:text-[#152747] hover:bg-[#F0F4F9]'
+                                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
                             }`}
                             title={s.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
                             aria-label={s.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
@@ -2467,7 +2467,7 @@ export function StudioEditor() {
                           <button
                             type="button"
                             onClick={() => deleteSkillCategory(sIdx)}
-                            className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            className="text-xs text-[#52525B] hover:text-[#DC2626] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
                             title="Delete skill group"
                           >
                             Delete
@@ -2476,11 +2476,11 @@ export function StudioEditor() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-[#526176] block mb-1 font-display">
+                        <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
                           Category Title
                         </label>
                         <input
-                          className="w-full bg-white border border-[#C8D3E1] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                          className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                           value={s.category}
                           onChange={e =>
                             updateSkillCategory(sIdx, e.target.value)
@@ -2489,11 +2489,11 @@ export function StudioEditor() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-[#526176] block mb-1 font-display">
+                        <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
                           Skills (comma-separated)
                         </label>
                         <input
-                          className="w-full bg-white border border-[#C8D3E1] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                          className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                           value={s.items.join(", ")}
                           onChange={e => updateSkillItems(sIdx, e.target.value)}
                         />
@@ -2503,7 +2503,7 @@ export function StudioEditor() {
                         {s.items.map((item, itemIdx) => (
                           <span
                             key={itemIdx}
-                            className="bg-[#F0F4F9] border border-[#DFE6F0] text-[#152747] px-2.5 py-0.5 rounded-lg text-xs font-medium font-display"
+                            className="bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] px-2.5 py-0.5 rounded-lg text-xs font-medium font-display"
                           >
                             {item}
                           </span>
@@ -2519,30 +2519,30 @@ export function StudioEditor() {
             {activeTab === "sections" && (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#152747] uppercase tracking-wider font-display">
+                  <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                     Additional Sections ({(data.customSections || []).length})
                   </span>
                   <button
                     onClick={addCustomSection}
-                    className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition flex items-center gap-1 cursor-pointer"
+                    className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
                   >
                     <span>+</span> Add Section
                   </button>
                 </div>
 
                 {!data.customSections || data.customSections.length === 0 ? (
-                  <div className="text-center py-8 text-[#526176] text-xs border border-dashed border-[#C8D3E1] rounded-2xl p-6 bg-[#F5F8FC]">
+                  <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
                     No additional sections added. Click &quot;+ Add Section&quot; to add Languages, References, or Certifications.
                   </div>
                 ) : (
                   data.customSections.map((sec, secIdx) => (
                     <div
                       key={secIdx}
-                      className="border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-xs transition"
+                      className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 bg-white flex flex-col gap-3 shadow-docu-subtle transition"
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#F0F4F9]">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
                         <input
-                          className="font-bold text-xs font-display text-[#152747] bg-transparent border-b border-transparent hover:border-[#C8D3E1] focus:border-[#2855D9] focus:outline-none px-1"
+                          className="font-bold text-xs font-display text-[#18181B] bg-transparent border-b border-transparent hover:border-[#E4E4E7] focus:border-[#2563EB] focus:outline-none px-1"
                           value={sec.title}
                           placeholder="Section Title (e.g. Languages, References)"
                           onChange={e =>
@@ -2551,7 +2551,7 @@ export function StudioEditor() {
                         />
                         <button
                           onClick={() => deleteCustomSection(secIdx)}
-                          className="text-xs text-[#526176] hover:text-[#BA1A1A] font-medium px-1 py-0.5 transition cursor-pointer"
+                          className="text-xs text-[#52525B] hover:text-[#DC2626] font-medium px-1 py-0.5 transition cursor-pointer"
                         >
                           Delete
                         </button>
@@ -2559,12 +2559,12 @@ export function StudioEditor() {
 
                       <div className="space-y-2 mt-1">
                         <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-semibold text-[#526176] font-display">
+                          <label className="text-[11px] font-semibold text-[#52525B] font-display">
                             Items / Details
                           </label>
                           <button
                             onClick={() => addCustomItem(secIdx)}
-                            className="text-xs text-[#2855D9] hover:text-[#2148BC] font-bold font-display transition cursor-pointer"
+                            className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-bold font-display transition cursor-pointer"
                           >
                             + Add Line
                           </button>
@@ -2576,7 +2576,7 @@ export function StudioEditor() {
                             className="flex items-center gap-1.5"
                           >
                             <input
-                              className="flex-1 bg-white border border-[#C8D3E1] rounded-xl px-3 py-1.5 text-xs font-medium text-[#152747] focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 transition"
+                              className="flex-1 bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                               value={item}
                               placeholder="Detail line..."
                               onChange={e =>
@@ -2589,7 +2589,7 @@ export function StudioEditor() {
                             />
                             <button
                               onClick={() => deleteCustomItem(secIdx, itemIdx)}
-                              className="text-[#526176] hover:text-[#BA1A1A] text-xs px-1 font-bold transition cursor-pointer"
+                              className="text-[#52525B] hover:text-[#DC2626] text-xs px-1 font-bold transition cursor-pointer"
                               title="Remove line"
                             >
                               ✕
@@ -2608,7 +2608,7 @@ export function StudioEditor() {
               <div className="flex flex-col gap-4">
                 {/* Audit Error Notification */}
                 {errorMsg && (
-                  <div className="bg-[#FFF8F5] text-[#9A3412] border border-[#FFD8B0] rounded-2xl p-4 text-xs flex flex-col gap-2 shadow-xs">
+                  <div className="bg-[#FFF8F5] text-[#9A3412] border border-[#FFD8B0] rounded-lg p-4 text-xs flex flex-col gap-2 shadow-docu-subtle">
                     <div className="flex items-center justify-between font-bold text-[#C2410C]">
                       <span className="flex items-center gap-1.5 font-display text-[11px] uppercase tracking-wider">
                         <svg className="w-4 h-4 text-[#EA580B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2623,11 +2623,11 @@ export function StudioEditor() {
                         ✕
                       </button>
                     </div>
-                    <p className="leading-relaxed text-[#152747]">{errorMsg}</p>
+                    <p className="leading-relaxed text-[#18181B]">{errorMsg}</p>
                     <button
                       type="button"
                       onClick={() => onReview(hasRoasted)}
-                      className="self-start mt-1 bg-[#2855D9] hover:bg-[#2148BC] text-white px-3 py-1.5 rounded-lg font-bold font-display text-[11px] transition active:scale-95 cursor-pointer shadow-xs"
+                      className="self-start mt-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg font-bold font-display text-[11px] transition active:scale-95 cursor-pointer shadow-docu-subtle"
                     >
                       Retry Audit
                     </button>
@@ -2636,10 +2636,10 @@ export function StudioEditor() {
                 {/* Tough Love Roast Card (Only shows if Roast button was clicked) */}
                 {hasRoasted &&
                   (isAuditing && !auditSummary?.roast ? (
-                    <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3 text-[#152747]">
+                    <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3 text-[#18181B]">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-lg bg-[#E8EEFF] flex items-center justify-center text-[#2855D9] shrink-0 border border-[#B9C9FF]">
+                          <span className="w-6 h-6 rounded-lg bg-[#EFF6FF] flex items-center justify-center text-[#2563EB] shrink-0 border border-[#BFDBFE]">
                             <svg
                               className="w-3.5 h-3.5 animate-spin"
                               viewBox="0 0 24 24"
@@ -2652,22 +2652,22 @@ export function StudioEditor() {
                               <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                             </svg>
                           </span>
-                          <span className="text-[10px] font-bold tracking-wider uppercase font-display text-[#2855D9]">
+                          <span className="text-[10px] font-bold tracking-wider uppercase font-display text-[#2563EB]">
                             TOUGH LOVE ROAST
                           </span>
                         </div>
-                        <span className="text-xs font-bold text-[#2448B8] font-display">
+                        <span className="text-xs font-bold text-[#2563EB] font-display">
                           ROASTING...
                         </span>
                       </div>
                       <div>
-                        <div className="h-5 bg-[#E8EEF6] rounded w-2/3 mb-2"></div>
-                        <div className="h-3.5 bg-[#F0F4F9] rounded w-full mb-1.5"></div>
-                        <div className="h-3.5 bg-[#F0F4F9] rounded w-4/5"></div>
+                        <div className="h-5 bg-[#F4F4F5] rounded w-2/3 mb-2"></div>
+                        <div className="h-3.5 bg-[#F4F4F5] rounded w-full mb-1.5"></div>
+                        <div className="h-3.5 bg-[#F4F4F5] rounded w-4/5"></div>
                       </div>
                     </div>
                   ) : auditSummary?.roast ? (
-                    <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5 transition-all text-[#152747]">
+                    <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5 transition-all text-[#18181B]">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase font-display text-[#EA580B]">
                           <svg
@@ -2679,27 +2679,27 @@ export function StudioEditor() {
                           </svg>
                           <span>TOUGH LOVE ROAST</span>
                         </div>
-                        <span className="text-xs font-bold text-[#0F766E] font-display">
+                        <span className="text-xs font-bold text-[#9A3412] font-display">
                           {auditSummary.roast.verdict}
                         </span>
                       </div>
 
                       <div>
-                        <h3 className="text-base sm:text-lg font-bold font-display text-[#152747] tracking-tight leading-snug">
+                        <h3 className="text-base sm:text-lg font-bold font-display text-[#18181B] tracking-tight leading-snug">
                           {auditSummary.roast.headline}
                         </h3>
-                        <p className="text-xs text-[#526176] leading-relaxed mt-1.5 font-normal">
+                        <p className="text-xs text-[#52525B] leading-relaxed mt-1.5 font-normal">
                           {auditSummary.roast.critique}
                         </p>
                       </div>
 
                       {/* Punchline Callout Box */}
-                      <div className="bg-[#F5F8FC] rounded-xl p-3 sm:p-3.5 text-xs flex flex-col gap-1 border border-[#B9C9FF] shadow-2xs">
-                        <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#2855D9] font-display">
+                      <div className="bg-[#FAFAFA] rounded-lg p-3 sm:p-3.5 text-xs flex flex-col gap-1 border border-[#BFDBFE] shadow-docu-subtle">
+                        <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#2563EB] font-display">
                           <span className="text-xs leading-none">”</span>
                           <span>THE PUNCHLINE</span>
                         </div>
-                        <p className="text-xs font-semibold text-[#152747] italic leading-relaxed">
+                        <p className="text-xs font-semibold text-[#18181B] italic leading-relaxed">
                           &quot;{auditSummary.roast.punchline}&quot;
                         </p>
                       </div>
@@ -2708,8 +2708,8 @@ export function StudioEditor() {
 
                 {/* When NO audit has run yet and not currently auditing */}
                 {!auditSummary && !isAuditing && (
-                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-6 text-center flex flex-col items-center gap-3.5 shadow-xs">
-                    <div className="w-12 h-12 rounded-2xl bg-[#E8EEFF] border border-[#B9C9FF] text-[#2855D9] flex items-center justify-center">
+                  <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3.5 shadow-docu-subtle">
+                    <div className="w-12 h-12 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center">
                       <svg
                         className="w-6 h-6"
                         viewBox="0 0 24 24"
@@ -2725,17 +2725,17 @@ export function StudioEditor() {
                       </svg>
                     </div>
                     <div className="flex flex-col gap-1 max-w-sm">
-                      <h3 className="text-base font-bold font-display text-[#152747]">
+                      <h3 className="text-base font-bold font-display text-[#18181B]">
                         No AI Review Results Yet
                       </h3>
-                      <p className="text-xs text-[#526176] leading-relaxed">
+                      <p className="text-xs text-[#52525B] leading-relaxed">
                         Run a fact-based ATS audit to inspect this resume for quantifiable metrics, action verb strength, and ATS parsing readiness.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onReview(false)}
-                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-4 py-2 rounded-xl text-xs font-bold font-display flex items-center gap-2 transition active:scale-95 cursor-pointer shadow-xs"
+                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 rounded-xl text-xs font-bold font-display flex items-center gap-2 transition active:scale-95 cursor-pointer shadow-docu-subtle"
                     >
                       <svg
                         className="w-4 h-4"
@@ -2758,8 +2758,8 @@ export function StudioEditor() {
 
                 {/* While auditing without existing summary */}
                 {isAuditing && !auditSummary && (
-                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-6 text-center flex flex-col items-center gap-3 shadow-xs">
-                    <div className="w-10 h-10 rounded-full bg-[#E8EEFF] text-[#2855D9] flex items-center justify-center">
+                  <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3 shadow-docu-subtle">
+                    <div className="w-10 h-10 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
                       <svg
                         className="w-5 h-5 animate-spin"
                         viewBox="0 0 24 24"
@@ -2774,10 +2774,10 @@ export function StudioEditor() {
                         />
                       </svg>
                     </div>
-                    <p className="text-xs font-bold text-[#152747] font-display">
+                    <p className="text-xs font-bold text-[#18181B] font-display">
                       Auditing resume against ATS standards...
                     </p>
-                    <p className="text-[11px] text-[#526176]">
+                    <p className="text-[11px] text-[#52525B]">
                       Analyzing metrics, action verbs, and structural readability.
                     </p>
                   </div>
@@ -2785,15 +2785,15 @@ export function StudioEditor() {
 
                 {/* Bento Hero Card: AI Optimization (Rendered ONLY with real auditSummary) */}
                 {auditSummary && (
-                  <div className="bg-white rounded-2xl border border-[#DFE6F0] p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
+                  <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5">
                     {/* Header Tag & Target Info */}
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#2855D9]">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#2563EB]">
                         AI OPTIMIZATION
                       </div>
-                      <span className="text-xs font-bold text-[#0F766E] font-display flex items-center gap-1">
+                      <span className="text-xs font-bold text-[#16A34A] font-display flex items-center gap-1">
                         <svg
-                          className="w-3 h-3 text-[#0D9488]"
+                          className="w-3 h-3 text-[#16A34A]"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -2816,11 +2816,11 @@ export function StudioEditor() {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-2xl font-bold font-display text-[#152747] tracking-tight">
+                          <h3 className="text-2xl font-bold font-display text-[#18181B] tracking-tight">
                             {auditSummary.atsScore}% ATS Match
                           </h3>
                         </div>
-                        <p className="text-xs text-[#526176] mt-0.5">
+                        <p className="text-xs text-[#52525B] mt-0.5">
                           {auditSummary.atsScore >= 85
                             ? "High alignment with automated recruiter and ATS filtering criteria."
                             : auditSummary.atsScore >= 70
@@ -2832,36 +2832,36 @@ export function StudioEditor() {
                     </div>
 
                     {/* 4 KPI Score Tiles */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#F0F4F9]">
-                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                        <div className="text-base font-bold font-display text-[#152747]">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#F4F4F5]">
+                      <div className="bg-[#F4F4F5] rounded-lg p-2.5 text-center border border-[#E4E4E7]">
+                        <div className="text-base font-bold font-display text-[#18181B]">
                           {auditSummary.overallScore}
                         </div>
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#52525B]">
                           OVERALL
                         </div>
                       </div>
-                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                        <div className="text-base font-bold font-display text-[#152747]">
+                      <div className="bg-[#F4F4F5] rounded-lg p-2.5 text-center border border-[#E4E4E7]">
+                        <div className="text-base font-bold font-display text-[#18181B]">
                           {auditSummary.metricScore}%
                         </div>
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#52525B]">
                           METRICS
                         </div>
                       </div>
-                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                        <div className="text-base font-bold font-display text-[#152747]">
+                      <div className="bg-[#F4F4F5] rounded-lg p-2.5 text-center border border-[#E4E4E7]">
+                        <div className="text-base font-bold font-display text-[#18181B]">
                           {auditSummary.clarityScore}%
                         </div>
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#52525B]">
                           CLARITY
                         </div>
                       </div>
-                      <div className="bg-[#F0F4F9] rounded-xl p-2.5 text-center border border-[#DFE6F0]">
-                        <div className="text-base font-bold font-display text-[#152747]">
+                      <div className="bg-[#F4F4F5] rounded-lg p-2.5 text-center border border-[#E4E4E7]">
+                        <div className="text-base font-bold font-display text-[#18181B]">
                           {auditSummary.atsScore}%
                         </div>
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#526176]">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-[#52525B]">
                           ATS
                         </div>
                       </div>
@@ -2870,10 +2870,10 @@ export function StudioEditor() {
                     {/* Key Strengths Detected Box */}
                     {auditSummary.keyStrengths &&
                       auditSummary.keyStrengths.length > 0 && (
-                        <div className="bg-[#DDF5F1]/50 border border-[#99E0D6] rounded-xl p-3 text-xs flex flex-col gap-1.5">
-                          <div className="flex items-center gap-1.5 text-[#0F766E] font-bold text-[11px] uppercase tracking-wide font-display">
+                        <div className="bg-[#F0FDF4]/50 border border-[#BBF7D0] rounded-lg p-3 text-xs flex flex-col gap-1.5">
+                          <div className="flex items-center gap-1.5 text-[#16A34A] font-bold text-[11px] uppercase tracking-wide font-display">
                             <svg
-                              className="w-3.5 h-3.5 text-[#0D9488]"
+                              className="w-3.5 h-3.5 text-[#16A34A]"
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -2887,7 +2887,7 @@ export function StudioEditor() {
                             </svg>
                             KEY STRENGTHS DETECTED
                           </div>
-                          <ul className="space-y-1 text-[#115E59] text-xs pl-5 list-disc marker:text-[#0D9488]">
+                          <ul className="space-y-1 text-[#166534] text-xs pl-5 list-disc marker:text-[#16A34A]">
                             {auditSummary.keyStrengths.map((str, idx) => (
                               <li key={idx} className="leading-relaxed">
                                 {str}
@@ -2900,7 +2900,7 @@ export function StudioEditor() {
                     {/* Top Priorities Detected Box */}
                     {auditSummary.topPriorities &&
                       auditSummary.topPriorities.length > 0 && (
-                        <div className="bg-[#FFF8F5] border border-[#FFD8B0] rounded-xl p-3 text-xs flex flex-col gap-1.5">
+                        <div className="bg-[#FFF8F5] border border-[#FFD8B0] rounded-lg p-3 text-xs flex flex-col gap-1.5">
                           <div className="flex items-center gap-1.5 text-[#C2410C] font-bold text-[11px] uppercase tracking-wide font-display">
                             <svg
                               className="w-3.5 h-3.5 text-[#EA580B]"
@@ -2932,13 +2932,13 @@ export function StudioEditor() {
                 {/* Recommendations Section */}
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between text-xs pt-1">
-                    <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-[#526176] font-display">
+                    <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] text-[#52525B] font-display">
                       <span>RECOMMENDATIONS ({unappliedCount} Active)</span>
                     </div>
                     {suggestions.length > 0 && (
                       <button
                         onClick={clearSuggestions}
-                        className="text-[11px] text-[#526176] hover:text-[#152747] transition cursor-pointer font-medium"
+                        className="text-[11px] text-[#52525B] hover:text-[#18181B] transition cursor-pointer font-medium"
                       >
                         Clear suggestions
                       </button>
@@ -2946,7 +2946,7 @@ export function StudioEditor() {
                   </div>
 
                   {suggestions.length === 0 && !isAuditing && (
-                    <div className="text-center py-8 text-[#526176] text-xs border border-dashed border-[#C8D3E1] rounded-2xl p-6 bg-[#F5F8FC]">
+                    <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
                       {auditSummary
                         ? "No active recommendations. Your resume passes all audited ATS criteria!"
                         : "No recommendations yet. Click 'Run AI Review' or 'Re-score' to audit this resume."}
@@ -2959,29 +2959,29 @@ export function StudioEditor() {
                     return (
                       <div
                         key={sug.id}
-                        className={`border rounded-2xl p-4 flex flex-col gap-2.5 transition shadow-xs ${
+                        className={`border rounded-lg p-4 flex flex-col gap-2.5 transition shadow-docu-subtle ${
                           isApplied
-                            ? "bg-[#DDF5F1]/30 border-[#99E0D6]"
-                            : "bg-white border-[#DFE6F0] hover:border-[#B9C9FF]"
+                            ? "bg-[#F0FDF4]/30 border-[#BBF7D0]"
+                            : "bg-white border-[#E4E4E7] hover:border-[#2563EB]"
                         }`}
                       >
                         {/* Tags & Impact */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                            <span className="font-bold uppercase tracking-wider text-[#152747] font-display text-[10px]">
+                            <span className="font-bold uppercase tracking-wider text-[#18181B] font-display text-[10px]">
                               {sug.section}
                             </span>
-                            <span className="text-[#7A899E] font-medium font-display capitalize text-[10px]">
+                            <span className="text-[#71717A] font-medium font-display capitalize text-[10px]">
                               • {sug.category.replace("-", " ")}
                             </span>
                             {isApplied && (
-                              <span className="font-bold text-[#0F766E] font-display text-[10px]">
+                              <span className="font-bold text-[#16A34A] font-display text-[10px]">
                                 • Applied ✓
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-bold text-[#0D9488] font-display flex items-center gap-0.5">
+                            <span className="text-[11px] font-bold text-[#16A34A] font-display flex items-center gap-0.5">
                               <span>↗</span>
                               <span>
                                 {sug.category === "metric"
@@ -2993,7 +2993,7 @@ export function StudioEditor() {
                             </span>
                             <button
                               onClick={() => dismissSuggestion(sug.id)}
-                              className="text-[#7A899E] hover:text-[#BA1A1A] text-sm font-bold transition px-1"
+                              className="text-[#71717A] hover:text-[#DC2626] text-sm font-bold transition px-1"
                               title="Dismiss suggestion"
                             >
                               ×
@@ -3003,37 +3003,37 @@ export function StudioEditor() {
 
                         {/* Title & Explanation */}
                         <div>
-                          <h4 className="text-xs font-bold text-[#152747] font-display">
+                          <h4 className="text-xs font-bold text-[#18181B] font-display">
                             {sug.title}
                           </h4>
-                          <p className="text-xs text-[#526176] leading-relaxed mt-1">
+                          <p className="text-xs text-[#52525B] leading-relaxed mt-1">
                             {sug.explanation}
                           </p>
                         </div>
 
                         {/* Before / After Diff comparison */}
                         <div className="flex flex-col gap-2 text-xs">
-                          <div className="bg-[#F5F8FC] border border-[#DFE6F0] rounded-xl p-2.5">
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#7A899E] block mb-1 font-display">
+                          <div className="bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-2.5">
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#71717A] block mb-1 font-display">
                               CURRENT PHRASING
                             </span>
-                            <p className="text-[#526176] text-[11px] leading-relaxed italic">
+                            <p className="text-[#52525B] text-[11px] leading-relaxed italic">
                               &quot;{sug.originalText}&quot;
                             </p>
                           </div>
-                          <div className="bg-[#DDF5F1]/40 border border-[#99E0D6] rounded-xl p-2.5">
+                          <div className="bg-[#F0FDF4]/40 border border-[#BBF7D0] rounded-xl p-2.5">
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-[#0F766E] font-display flex items-center gap-1">
-                                <svg className="w-3 h-3 text-[#0D9488]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-[#16A34A] font-display flex items-center gap-1">
+                                <svg className="w-3 h-3 text-[#16A34A]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
                                 SUGGESTED REVISION
                               </span>
-                              <span className="bg-[#0D9488] text-white text-[9px] font-bold px-1.5 py-0.2 rounded font-display">
+                              <span className="bg-[#16A34A] text-white text-[9px] font-bold px-1.5 py-0.2 rounded font-display">
                                 Recommended
                               </span>
                             </div>
-                            <p className="text-[#115E59] font-medium text-[11px] leading-relaxed">
+                            <p className="text-[#166534] font-medium text-[11px] leading-relaxed">
                               &quot;{sug.suggestedText}&quot;
                             </p>
                           </div>
@@ -3043,14 +3043,14 @@ export function StudioEditor() {
                         <div className="flex items-center justify-end gap-2 pt-1">
                           <button
                             onClick={() => handleEditManually(sug)}
-                            className="border border-[#C8D3E1] hover:bg-[#F0F4F9] text-[#152747] px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition cursor-pointer"
+                            className="border border-[#E4E4E7] hover:bg-[#F4F4F5] text-[#18181B] px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition cursor-pointer"
                           >
                             Edit Manually
                           </button>
                           <button
                             onClick={() => handleApplySuggestion(sug)}
                             disabled={isApplied}
-                            className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer active:scale-98"
+                            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer active:scale-98"
                           >
                             <svg
                               className="w-3.5 h-3.5"
@@ -3076,21 +3076,21 @@ export function StudioEditor() {
                 </div>
 
                 {/* Target Job Description Tailoring Banner / Launcher */}
-                <div className="p-3.5 sm:p-4 bg-[#FAFBFD] border border-[#DFE6F0] rounded-2xl flex flex-col gap-3 mt-3 shadow-xs">
+                <div className="p-3.5 sm:p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-col gap-3 mt-3 shadow-docu-subtle">
                   <div className="flex items-start gap-3">
-                    <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#E8EEFF] text-[#2855D9] text-base font-bold shrink-0 mt-0.5">
+                    <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] text-base font-bold shrink-0 mt-0.5">
                       🎯
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                        <span className="text-xs font-bold text-[#152747] font-display">
+                        <span className="text-xs font-bold text-[#18181B] font-display">
                           Tailor to Target Job
                         </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0D9488] whitespace-nowrap shrink-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#16A34A] whitespace-nowrap shrink-0">
                           ATS Boost
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#526176] leading-relaxed">
+                      <p className="text-[11px] text-[#52525B] leading-relaxed">
                         Paste a target job posting to bridge keyword gaps, fine-tune your resume, and generate likely interview questions.
                       </p>
                     </div>
@@ -3098,7 +3098,7 @@ export function StudioEditor() {
                   <button
                     type="button"
                     onClick={() => setIsTailorModalOpen(true)}
-                    className="w-full py-2 px-3 text-xs font-bold text-white bg-[#2855D9] hover:bg-[#1E40AF] active:bg-[#1E3A8A] rounded-xl transition cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
+                    className="w-full py-2 px-3 text-xs font-bold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1D4ED8] rounded-xl transition cursor-pointer shadow-docu-subtle flex items-center justify-center gap-1.5"
                   >
                     <span>Tailor Resume to Job Description</span>
                     <span>→</span>
@@ -3106,11 +3106,11 @@ export function StudioEditor() {
                 </div>
 
                 {/* Freeform Prompt / Chat Assistant (Bottom Docked) */}
-                <div className="border border-[#DFE6F0] rounded-2xl p-3 bg-white flex flex-col gap-2 mt-2 shadow-xs">
+                <div className="border border-[#E4E4E7] rounded-lg p-3 bg-white flex flex-col gap-2 mt-2 shadow-docu-subtle">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-xs font-bold font-display text-[#152747]">
+                    <span className="flex items-center gap-1.5 text-xs font-bold font-display text-[#18181B]">
                       <svg
-                        className="w-3.5 h-3.5 text-[#2855D9]"
+                        className="w-3.5 h-3.5 text-[#2563EB]"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -3125,13 +3125,13 @@ export function StudioEditor() {
                       Custom AI Request
                     </span>
                     {isRecording ? (
-                      <span className="text-[10px] text-[#BA1A1A] font-bold flex items-center gap-1 font-display">
+                      <span className="text-[10px] text-[#DC2626] font-bold flex items-center gap-1 font-display">
                         Recording voice... Click mic to transcribe
                       </span>
                     ) : isTranscribing ? (
-                      <span className="text-[10px] text-[#2855D9] font-bold flex items-center gap-1 font-display">
+                      <span className="text-[10px] text-[#2563EB] font-bold flex items-center gap-1 font-display">
                         <svg
-                          className="w-3 h-3 animate-spin text-[#2855D9]"
+                          className="w-3 h-3 animate-spin text-[#2563EB]"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -3142,7 +3142,7 @@ export function StudioEditor() {
                         Transcribing with AI...
                       </span>
                     ) : (
-                      <span className="text-[10px] text-[#526176]">
+                      <span className="text-[10px] text-[#52525B]">
                         Press Enter to send request
                       </span>
                     )}
@@ -3151,12 +3151,12 @@ export function StudioEditor() {
                     <div className="relative flex-1 flex items-center">
                       <input
                         type="text"
-                        className={`w-full bg-[#F5F8FC] border rounded-xl pl-3 pr-9 py-2 text-xs font-medium text-[#152747] focus:outline-none placeholder:text-[#526176]/70 transition ${
+                        className={`w-full bg-[#FAFAFA] border rounded-lg pl-3 pr-9 py-2 text-xs font-medium text-[#18181B] focus:outline-none placeholder:text-[#52525B]/70 transition ${
                           isRecording
-                            ? "border-[#BA1A1A] ring-2 ring-[#BA1A1A]/20"
+                            ? "border-[#DC2626] ring-2 ring-[#DC2626]/20"
                             : isTranscribing
-                              ? "border-[#2855D9] ring-2 ring-[#2855D9]/20"
-                              : "border-[#C8D3E1] focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 focus:bg-white"
+                              ? "border-[#2563EB] ring-2 ring-[#2563EB]/20"
+                              : "border-[#E4E4E7] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:bg-white"
                         }`}
                         placeholder={
                           isRecording
@@ -3186,10 +3186,10 @@ export function StudioEditor() {
                         }
                         className={`absolute right-2 p-1.5 rounded-lg transition-all cursor-pointer ${
                           isRecording
-                            ? "bg-[#BA1A1A] text-white shadow-xs"
+                            ? "bg-[#DC2626] text-white shadow-docu-subtle"
                             : isTranscribing
-                              ? "text-[#2855D9] cursor-wait"
-                              : "text-[#526176] hover:text-[#2855D9] hover:bg-[#E8EEFF]"
+                              ? "text-[#2563EB] cursor-wait"
+                              : "text-[#52525B] hover:text-[#2563EB] hover:bg-[#EFF6FF]"
                         }`}
                       >
                         {isTranscribing ? (
@@ -3235,20 +3235,20 @@ export function StudioEditor() {
                         isTranscribing ||
                         !chat.trim()
                       }
-                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-3.5 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition disabled:opacity-40 flex items-center gap-1 cursor-pointer shrink-0"
+                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-2 rounded-xl text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-40 flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <span>{isChatting ? "Updating..." : "Send"}</span>
                       <span>→</span>
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-[#526176] px-1">
+                  <div className="flex items-center justify-between text-[10px] text-[#52525B] px-1">
                     <span>Press Enter to send request to Gemini</span>
                     <span>Shift + Enter for new line</span>
                   </div>
 
                   {/* 1-Click Prompt Presets (Hardened Resume Engineering Formula) */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#DFE6F0]/70">
-                    <span className="text-[10px] font-bold text-[#526176] uppercase tracking-wider font-display mr-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E4E4E7]/70">
+                    <span className="text-[10px] font-bold text-[#52525B] uppercase tracking-wider font-display mr-0.5">
                       Prompts:
                     </span>
                     <button
@@ -3258,7 +3258,7 @@ export function StudioEditor() {
                           "Rewrite my bullet points using the formula: Action Verb + Task + Measurable Result.",
                         )
                       }
-                      className="text-[10px] font-medium px-2 py-0.5 bg-[#F5F8FC] hover:bg-[#E8EEFF] text-[#2855D9] border border-[#C8D3E1] hover:border-[#2855D9] rounded-md transition cursor-pointer"
+                      className="text-[10px] font-medium px-2 py-0.5 bg-[#FAFAFA] hover:bg-[#EFF6FF] text-[#2563EB] border border-[#E4E4E7] hover:border-[#2563EB] rounded-md transition cursor-pointer"
                     >
                       Action + Task + Result
                     </button>
@@ -3269,7 +3269,7 @@ export function StudioEditor() {
                           "Do a final polish: check for consistency in tense, eliminate any clichés or overused phrases (like 'team player' or 'hardworking'), and replace with powerful language.",
                         )
                       }
-                      className="text-[10px] font-medium px-2 py-0.5 bg-[#F5F8FC] hover:bg-[#E8EEFF] text-[#2855D9] border border-[#C8D3E1] hover:border-[#2855D9] rounded-md transition cursor-pointer"
+                      className="text-[10px] font-medium px-2 py-0.5 bg-[#FAFAFA] hover:bg-[#EFF6FF] text-[#2563EB] border border-[#E4E4E7] hover:border-[#2563EB] rounded-md transition cursor-pointer"
                     >
                       Final Polish & Fluff Check
                     </button>
@@ -3280,7 +3280,7 @@ export function StudioEditor() {
                           "Rewrite my resume summary and skills section with authentic industry terminology so it sounds like I belong in this industry not like a generic applicant.",
                         )
                       }
-                      className="text-[10px] font-medium px-2 py-0.5 bg-[#F5F8FC] hover:bg-[#E8EEFF] text-[#2855D9] border border-[#C8D3E1] hover:border-[#2855D9] rounded-md transition cursor-pointer"
+                      className="text-[10px] font-medium px-2 py-0.5 bg-[#FAFAFA] hover:bg-[#EFF6FF] text-[#2563EB] border border-[#E4E4E7] hover:border-[#2563EB] rounded-md transition cursor-pointer"
                     >
                       Industry Tone Match
                     </button>
@@ -3293,13 +3293,13 @@ export function StudioEditor() {
             {activeTab === "import" && (
               <div className="flex flex-col gap-4">
                 {/* Option A: Upload File */}
-                <div className="border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-5 bg-white flex flex-col gap-3 shadow-xs transition">
+                <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xs font-bold font-display text-[#152747] uppercase tracking-wider">
+                    <h3 className="text-xs font-bold font-display text-[#18181B] uppercase tracking-wider">
                       Option A: Upload Document
                     </h3>
                   </div>
-                  <p className="text-xs text-[#526176]">
+                  <p className="text-xs text-[#52525B]">
                     Supports any resume template format. AI transcribes all
                     bullet points verbatim, auto-detects layout structure, and
                     matches theme colors (PDF, Image, Word, or TXT).
@@ -3311,11 +3311,11 @@ export function StudioEditor() {
                       accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md,application/pdf,image/*"
                       disabled={isParsing}
                       onChange={onUpload}
-                      className="w-full text-xs text-[#526176] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#C8D3E1] file:text-xs file:font-semibold file:font-display file:bg-[#F0F4F9] hover:file:bg-[#DFE7F1] file:text-[#152747] cursor-pointer disabled:opacity-50 transition"
+                      className="w-full text-xs text-[#52525B] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#E4E4E7] file:text-xs file:font-semibold file:font-display file:bg-[#F4F4F5] hover:file:bg-[#E4E4E7] file:text-[#18181B] cursor-pointer disabled:opacity-50 transition"
                     />
                     {isParsing && (
-                      <div className="flex items-center gap-2 text-xs text-[#2855D9] mt-3 font-semibold font-display">
-                        <div className="w-3.5 h-3.5 border-2 border-[#C8D3E1] border-t-[#2855D9] rounded-full animate-spin" />
+                      <div className="flex items-center gap-2 text-xs text-[#2563EB] mt-3 font-semibold font-display">
+                        <div className="w-3.5 h-3.5 border-2 border-[#E4E4E7] border-t-[#2563EB] rounded-full animate-spin" />
                         Analyzing layout and transcribing resume verbatim into editor...
                       </div>
                     )}
@@ -3323,20 +3323,20 @@ export function StudioEditor() {
                 </div>
 
                 {/* Option B: Direct Plain Text / Markdown Paste */}
-                <div className="border border-[#DFE6F0] hover:border-[#B9C9FF] rounded-2xl p-5 bg-white flex flex-col gap-3 shadow-xs transition">
+                <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xs font-bold font-display text-[#152747] uppercase tracking-wider">
+                    <h3 className="text-xs font-bold font-display text-[#18181B] uppercase tracking-wider">
                       Option B: Paste Resume Text / Markdown
                     </h3>
                   </div>
-                  <p className="text-xs text-[#526176]">
+                  <p className="text-xs text-[#52525B]">
                     Ideal for complex 2-column resumes or quick copy-pastes from
                     LinkedIn / Google Docs.
                   </p>
 
                   <textarea
                     rows={8}
-                    className="w-full border border-[#C8D3E1] rounded-xl p-3 text-xs focus:outline-none focus:border-[#2855D9] focus:ring-2 focus:ring-[#2855D9]/20 font-mono leading-relaxed resize-none text-[#152747] placeholder:text-[#526176]/60 bg-white"
+                    className="w-full border border-[#E4E4E7] rounded-lg p-3 text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 font-mono leading-relaxed resize-none text-[#18181B] placeholder:text-[#52525B]/60 bg-white"
                     placeholder="Paste your plain text or Markdown resume here..."
                     value={pastedText}
                     disabled={isParsing}
@@ -3347,7 +3347,7 @@ export function StudioEditor() {
                     <button
                       onClick={onImportPastedText}
                       disabled={isParsing || !pastedText.trim()}
-                      className="bg-[#2855D9] hover:bg-[#2148BC] text-white px-4 py-2 rounded-xl text-xs font-bold font-display shadow-xs transition disabled:opacity-40 cursor-pointer"
+                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 rounded-xl text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-40 cursor-pointer"
                     >
                       {isParsing ? "Importing..." : "Import Pasted Resume"}
                     </button>
@@ -3363,7 +3363,7 @@ export function StudioEditor() {
           id="preview-pane"
           className={`${
             isSidebarOpen ? "hidden lg:flex" : "flex"
-          } flex-1 min-w-0 overflow-auto bg-[#F5F8FC] p-2 sm:p-6 lg:p-8 pb-24 lg:pb-8 flex flex-col items-center justify-start relative no-scrollbar select-none w-full`}
+          } flex-1 min-w-0 overflow-auto bg-[#FAFAFA] p-2 sm:p-6 lg:p-8 pb-24 lg:pb-8 flex flex-col items-center justify-start relative no-scrollbar select-none w-full`}
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {/* Top Floating Controls Bar */}
@@ -3376,10 +3376,10 @@ export function StudioEditor() {
                   setIsEditorCollapsed(false);
                   setMobileTab("editor");
                 }}
-                className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] hover:border-[#7A899E] rounded-xl px-3 py-1 shadow-xs flex items-center gap-1.5 text-xs font-semibold text-[#152747] transition cursor-pointer hover:bg-[#F5F8FC]"
+                className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] hover:border-[#71717A] rounded-xl px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs font-semibold text-[#18181B] transition cursor-pointer hover:bg-[#FAFAFA]"
                 title="Expand Editor Panel"
               >
-                <svg className="w-3.5 h-3.5 text-[#2855D9]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-3.5 h-3.5 text-[#2563EB]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
                 </svg>
                 <span>Expand Editor</span>
@@ -3387,28 +3387,28 @@ export function StudioEditor() {
             )}
 
             {/* Zoom Controls */}
-            <div className="bg-white/95 backdrop-blur-xs border border-[#C8D3E1] rounded-xl px-2.5 sm:px-3 py-1 shadow-xs flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#526176]">
+            <div className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] rounded-lg px-2.5 sm:px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#52525B]">
               <button
                 onClick={() => setZoomScale(prev => Math.max(prev - 10, 25))}
-                className="hover:text-[#152747] px-1.5 py-0.5 rounded hover:bg-[#F0F4F9] transition cursor-pointer font-bold text-[#152747]"
+                className="hover:text-[#18181B] px-1.5 py-0.5 rounded hover:bg-[#F4F4F5] transition cursor-pointer font-bold text-[#18181B]"
                 title="Zoom Out"
               >
                 −
               </button>
-              <span className="text-[11px] w-9 text-center font-bold font-display text-[#152747]">
+              <span className="text-[11px] w-9 text-center font-bold font-display text-[#18181B]">
                 {zoomScale}%
               </span>
               <button
                 onClick={() => setZoomScale(prev => Math.min(prev + 10, 150))}
-                className="hover:text-[#152747] px-1.5 py-0.5 rounded hover:bg-[#F0F4F9] transition cursor-pointer font-bold text-[#152747]"
+                className="hover:text-[#18181B] px-1.5 py-0.5 rounded hover:bg-[#F4F4F5] transition cursor-pointer font-bold text-[#18181B]"
                 title="Zoom In"
               >
                 +
               </button>
-              <div className="w-px h-3 bg-[#C8D3E1]" />
+              <div className="w-px h-3 bg-[#E4E4E7]" />
               <button
                 onClick={autoFitPreview}
-                className="text-[11px] hover:text-[#152747] px-1.5 py-0.5 rounded hover:bg-[#F0F4F9] transition cursor-pointer text-[#526176] font-medium"
+                className="text-[11px] hover:text-[#18181B] px-1.5 py-0.5 rounded hover:bg-[#F4F4F5] transition cursor-pointer text-[#52525B] font-medium"
                 title="Fit to available preview width"
               >
                 Fit
@@ -3442,7 +3442,7 @@ export function StudioEditor() {
 
       {/* Floating Action Dock (Desktop & Tablet: Screenshots 1, 3, 4) */}
       <div className="hidden sm:block fixed bottom-6 right-6 lg:right-10 z-30 print:hidden">
-        <div className="bg-white/95 backdrop-blur-md border border-[#C8D3E1] rounded-2xl p-1.5 shadow-xl shadow-blue-950/10 flex items-center gap-1.5">
+        <div className="bg-white/95 backdrop-blur-md border border-[#E4E4E7] rounded-lg p-1.5 shadow-docu-large shadow-blue-950/10 flex items-center gap-1.5">
           {/* Quick Polish */}
           <button
             type="button"
@@ -3457,8 +3457,8 @@ export function StudioEditor() {
             disabled={unappliedCount === 0 || isAuditing}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display flex items-center gap-1.5 transition ${
               unappliedCount > 0 && !isAuditing
-                ? "bg-[#2855D9] hover:bg-[#2148BC] text-white active:scale-95 cursor-pointer shadow-xs"
-                : "bg-[#DFE6F0] text-[#7A899E] cursor-not-allowed opacity-60 shadow-none"
+                ? "bg-[#2563EB] hover:bg-[#1D4ED8] text-white active:scale-95 cursor-pointer shadow-docu-subtle"
+                : "bg-[#F4F4F5] text-[#71717A] cursor-not-allowed opacity-60 shadow-none"
             }`}
             title={
               unappliedCount > 0
@@ -3486,7 +3486,7 @@ export function StudioEditor() {
               onReview(true);
             }}
             disabled={isAuditing}
-            className="hover:bg-[#FFF4DF] text-[#152747] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="hover:bg-[#FFF4DF] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Tough Love Roast"
           >
             <svg className="w-3.5 h-3.5 text-[#EA580B]" viewBox="0 0 24 24" fill="currentColor">
@@ -3505,10 +3505,10 @@ export function StudioEditor() {
               onReview(false);
             }}
             disabled={isAuditing}
-            className="hover:bg-[#F0F4F9] text-[#152747] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="hover:bg-[#F4F4F5] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Re-score ATS & Metrics"
           >
-            <svg className={`w-3.5 h-3.5 text-[#526176] ${isAuditing ? "animate-spin" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className={`w-3.5 h-3.5 text-[#52525B] ${isAuditing ? "animate-spin" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -3522,7 +3522,7 @@ export function StudioEditor() {
             <button
               type="button"
               onClick={() => setIsMoreMenuOpen(prev => !prev)}
-              className="hover:bg-[#F0F4F9] text-[#526176] px-2 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
+              className="hover:bg-[#F4F4F5] text-[#52525B] px-2 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
               title="More Actions"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3530,13 +3530,13 @@ export function StudioEditor() {
               </svg>
             </button>
             {isMoreMenuOpen && (
-              <div className="absolute right-0 bottom-full mb-2 w-48 bg-white border border-[#C8D3E1] rounded-xl shadow-lg p-1.5 z-50 flex flex-col gap-0.5">
+              <div className="absolute right-0 bottom-full mb-2 w-48 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-0.5">
                 <button
                   onClick={() => {
                     setIsMoreMenuOpen(false);
                     setIsGalleryOpen(true);
                   }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#152747] hover:bg-[#F0F4F9] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
+                  className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
                 >
                   <span>Templates Gallery</span>
                 </button>
@@ -3545,7 +3545,7 @@ export function StudioEditor() {
                     setIsMoreMenuOpen(false);
                     setIsPreviewOpen(true);
                   }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#152747] hover:bg-[#F0F4F9] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
+                  className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
                 >
                   <span>Full-Screen Preview</span>
                 </button>
@@ -3554,7 +3554,7 @@ export function StudioEditor() {
                     setIsMoreMenuOpen(false);
                     onExport();
                   }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#2855D9] hover:bg-[#E8EEFF] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
+                  className="w-full text-left px-3 py-1.5 text-xs text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
                 >
                   <span>Export PDF</span>
                 </button>
@@ -3565,7 +3565,7 @@ export function StudioEditor() {
       </div>
 
       {/* Mobile & Tablet Bottom Navigation Bar (Screens < lg) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#DFE6F0] px-2 pt-1 pb-2 shadow-lg shadow-black/5 flex items-end justify-around select-none h-16">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E4E4E7] px-2 pt-1 pb-2 shadow-lg shadow-black/5 flex items-end justify-around select-none h-16">
         {/* Tab 1: Resume */}
         <button
           type="button"
@@ -3576,8 +3576,8 @@ export function StudioEditor() {
           }}
           className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${
             !isSidebarOpen
-              ? "text-[#2855D9] font-bold"
-              : "text-[#526176] hover:text-[#152747]"
+              ? "text-[#2563EB] font-bold"
+              : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
           <svg
@@ -3600,7 +3600,7 @@ export function StudioEditor() {
         <button
           type="button"
           onClick={() => setIsGalleryOpen(true)}
-          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#526176] hover:text-[#152747] transition cursor-pointer"
+          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
         >
           <svg
             className="w-5 h-5"
@@ -3632,7 +3632,7 @@ export function StudioEditor() {
                 setMobileTab("editor");
               }
             }}
-            className="w-12 h-12 rounded-full bg-[#2855D9] active:bg-[#2148BC] text-white flex items-center justify-center shadow-md ring-4 ring-white transition cursor-pointer active:scale-95"
+            className="w-12 h-12 rounded-full bg-[#2563EB] active:bg-[#1D4ED8] text-white flex items-center justify-center shadow-docu-medium ring-4 ring-white transition cursor-pointer active:scale-95"
             title={
               isSidebarOpen
                 ? "Close Sidebar (View Resume)"
@@ -3669,7 +3669,7 @@ export function StudioEditor() {
               </svg>
             )}
           </button>
-          <span className="text-[10px] font-bold font-display text-[#2855D9] mt-0.5">
+          <span className="text-[10px] font-bold font-display text-[#2563EB] mt-0.5">
             {isSidebarOpen ? "Close" : "Sidebar"}
           </span>
         </div>
@@ -3686,8 +3686,8 @@ export function StudioEditor() {
           disabled={isAuditing}
           className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${
             isSidebarOpen && activeTab === "review"
-              ? "text-[#2855D9] font-bold"
-              : "text-[#526176] hover:text-[#152747]"
+              ? "text-[#2563EB] font-bold"
+              : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
           <svg
@@ -3711,10 +3711,10 @@ export function StudioEditor() {
           type="button"
           onClick={onExport}
           disabled={isExporting}
-          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#526176] hover:text-[#152747] transition cursor-pointer disabled:opacity-50"
+          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#52525B] hover:text-[#18181B] transition cursor-pointer disabled:opacity-50"
         >
           {isExporting ? (
-            <div className="w-5 h-5 border-2 border-[#526176]/30 border-t-[#2855D9] rounded-full animate-spin shrink-0 mb-0.5" />
+            <div className="w-5 h-5 border-2 border-[#52525B]/30 border-t-[#2563EB] rounded-full animate-spin shrink-0 mb-0.5" />
           ) : (
             <svg
               className="w-5 h-5"
