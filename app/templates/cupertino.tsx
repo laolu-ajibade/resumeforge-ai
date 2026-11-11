@@ -94,10 +94,31 @@ export function Cupertino({ data }: { data: ResumeData }) {
                   <header key={itemIdx} className="mb-5 flex items-center justify-between">
                     <div>
                       <h1 className="text-3xl font-bold tracking-tight" style={{ color: primaryColor }}>{basics.fullName}</h1>
-                      <p className="opacity-70 mt-1.5 text-xs font-medium">
+                      <p className="opacity-70 mt-1.5 text-xs font-medium flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                         {[basics.headline, basics.email, basics.phone, basics.location]
                           .filter(Boolean)
-                          .join(' • ')}
+                          .map((val, idx) => (
+                            <span key={idx} className="flex items-center">
+                              {idx > 0 && <span className="mr-1.5">•</span>}
+                              <span>{val}</span>
+                            </span>
+                          ))}
+                        {basics.website && (
+                          <span className="flex items-center">
+                            {(basics.headline || basics.email || basics.phone || basics.location) && (
+                              <span className="mr-1.5">•</span>
+                            )}
+                            <a
+                              href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:opacity-100 transition"
+                              style={{ color: primaryColor }}
+                            >
+                              {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                            </a>
+                          </span>
+                        )}
                       </p>
                     </div>
                     {basics.photoUrl && (

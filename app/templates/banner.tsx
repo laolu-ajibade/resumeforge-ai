@@ -160,6 +160,21 @@ export function Banner({ data }: { data: ResumeData }) {
                         {basics.location}
                       </span>
                     )}
+                    {basics.website && (
+                      <span className="flex items-center gap-1.5">
+                        <svg className="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                        </svg>
+                        <a
+                          href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline text-white hover:opacity-80 transition"
+                        >
+                          {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                        </a>
+                      </span>
+                    )}
                   </div>
                 </div>
               ) : (

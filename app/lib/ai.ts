@@ -9,6 +9,12 @@ import {
   JobTailorResult,
   TailoredBulletDiff,
   InterviewQuestion,
+  HiringPersona,
+  HiringPersonaMatrixRequest,
+  HiringPersonaMatrixResponse,
+  OutreachMessageSet,
+  OutreachGenerateRequest,
+  PersonaCategory,
   sanitizeResumeData,
   sanitizeHighlights,
 } from "../types";
@@ -590,7 +596,9 @@ Target JSON Structure:
     "phone": "",
     "location": "",
     "summary": "",
-    "photoUrl": ""
+    "photoUrl": "",
+    "website": "",
+    "websiteLabel": ""
   },
   "experience": [
     {
@@ -659,6 +667,12 @@ Target JSON Structure:
       summary: String(raw?.basics?.summary || "").trim(),
       photoUrl: raw?.basics?.photoUrl
         ? String(raw.basics.photoUrl).trim()
+        : undefined,
+      website: raw?.basics?.website
+        ? String(raw.basics.website).trim()
+        : undefined,
+      websiteLabel: raw?.basics?.websiteLabel
+        ? String(raw.basics.websiteLabel).trim()
         : undefined,
     },
     experience: Array.isArray(raw?.experience)
@@ -1151,19 +1165,26 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
    - DO NOT make superficial synonym swaps or complicate clean phrasing with synthetic buzzwords.
    - If an existing bullet is already up to par, do not rewrite it just to fill a quota. Only propose changes for bullets where there is a genuine gap in clarity, relevance, or missing critical keywords (0 to 4 bullets). If zero bullets need changes, return an empty array for tailoredBullets.
    - If the candidate's resume is already well-matched (e.g. baseline match score is high and core qualifications are covered), set isUpToPar to true, and explain in upToParReasoning why their background already meets the target standards without forced revisions.
-3. SANITIZE & DECONSTRUCT JOB DESCRIPTION:
+3. NATURAL INDUSTRY ALIGNMENT & MULTI-ROLE VERSATILITY (STRICTLY AVOID OVER-FITTING):
+   - NEVER make the resume look blatantly or artificially tuned to this single job description.
+   - The applicant must NEVER look like they hastily re-wrote their resume 10 minutes ago just because they saw this specific posting.
+   - ZERO PARROTING: DO NOT copy idiosyncratic company slogans, internal project names, or verbatim requirement phrasing directly from the JD.
+   - ABSTRACT TO UNIVERSAL DOMAIN COMPETENCIES: Elevate the JD's specific requests into the broader industry-standard competencies, engineering/leadership principles, and architectural standards expected across tier-1 companies for this type of role.
+   - MULTI-ROLE REUSABILITY TEST: Every refined bullet point and summary statement must read completely naturally and remain versatile and compelling for other similar or adjacent roles in this field. The candidate should be able to send this exact resume to 5 other top companies hiring for this discipline without it looking awkward or hyper-specialized.
+   - SUBTLE & ORGANIC WEAVING: Weave relevant domain concepts and methodologies into authentic accomplishment narratives [Strong Action Verb + Scope/Context + Measurable Outcome]. Do not awkwardly shoehorn lists of raw keywords.
+4. SANITIZE & DECONSTRUCT JOB DESCRIPTION:
    - Completely ignore corporate boilerplate, equal opportunity (EEO) legal statements, health/401(k) benefits, and salary transparency disclosures. Focus strictly on core duties, qualifications, and technical competencies.
-4. ATS OPTIMIZATION & KEYWORD GAP ANALYSIS:
+5. ATS OPTIMIZATION & KEYWORD GAP ANALYSIS:
    - Compare the job description directly with the candidate's resume.
    - Extract the highest-priority keywords, hard skills, tools, and domain methodologies from the job description.
    - Identify exactly which keywords are matched, and which are MISSING.
    - If the job description requires tools or qualifications the candidate genuinely lacks, put them in "missingKeywords". DO NOT falsely claim the candidate used them.
-5. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
+6. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
    - Based on the tone, language, and values of companies like ${targetCompany || "top industry leaders in this sector"}, ensure the resume summary and core skills present the candidate as an established, native industry insider rather than a generic outsider applicant.
-6. TAILORED PROFESSIONAL SUMMARY:
+7. TAILORED PROFESSIONAL SUMMARY:
    - If the current summary is already up to par and conveys relevant positioning, retain it.
-   - Otherwise, produce a sharp, 2-3 sentence executive summary tailored specifically for this role and mission, connecting the candidate's real foundation to the target challenges with authoritative industry language.
-7. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
+   - Otherwise, produce a sharp, 2-3 sentence executive summary that positions the candidate as a senior practitioner in this domain, connecting their real foundation to core industry challenges with authoritative, versatile language.
+8. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
    - Select only the existing bullets that genuinely benefit from sharpening (up to 4 bullets max, or 0 if already up to par).
    - Restructure each selected bullet using the strict formula: [High-Impact Action Verb] + [Specific Task / Context] + [Measurable Result / Impact].
    - For each bullet, provide:
@@ -1171,18 +1192,18 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
      * company: the exact company name
      * position: the exact position
      * original: the verbatim original bullet from the candidate's resume
-     * suggested: the upgraded bullet incorporating relevant target keywords and metrics while staying 100% truthful
-     * rationale: 1 brief sentence explaining why this boosts ATS relevance and executive impact
-8. SUGGESTED SKILLS TO ADD:
+     * suggested: the upgraded bullet reflecting broad domain impact and relevant competencies while staying 100% truthful, organic, and reusable for related roles
+     * rationale: 1 brief sentence explaining how this naturally elevates the candidate's domain authority without looking overly tailored to a single posting
+9. SUGGESTED SKILLS TO ADD:
    - 3 to 6 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background.
-9. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
+10. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
    - Based directly on the specific duties, challenges, technical stack, and qualifications in the job description, generate at least 5 realistic, high-probability interview questions that an interviewer or hiring panel will ask this candidate.
    - Categorize each question into: "technical", "behavioral", "situational", or "domain".
    - Provide whatTheyAreLookingFor: 1 clear, practical sentence highlighting what competencies the interviewer is evaluating and what the candidate should emphasize from their authentic background.
-10. SCORING & STRATEGY:
+11. SCORING & STRATEGY:
    - matchScoreBefore: Integer 0-100 indicating baseline match before tailoring.
    - matchScoreAfter: Integer 0-100 indicating projected match after applying the tailored changes.
-   - strategicAdvice: 1-2 practical, high-value sentences advising the candidate on positioning for the interview.
+   - strategicAdvice: 1-2 practical, high-value sentences advising the candidate on positioning their authentic achievements across this role and related opportunities in the market.
 
 Return ONLY valid JSON strictly matching the schema.`;
 
@@ -1194,9 +1215,10 @@ ${jobDescription.slice(0, 15000)}
 CANDIDATE BASELINE RESUME:
 ${JSON.stringify(condensedResume, null, 2)}
 
-INSTRUCTIONS ON NITPICKING & INTERVIEW PREPARATION:
+INSTRUCTIONS ON NATURAL POSITIONING & INTERVIEW PREPARATION:
 1. If the resume is already up to par with the job description, do NOT make unnecessary edits. Set "isUpToPar": true and explain in "upToParReasoning" that the resume already aligns well. If the summary or highlights are already strong, retain the original summary as "tailoredSummary" and return an empty array [] for "tailoredBullets".
-2. Formulate at least 5 likely interview questions derived directly from the job description's core responsibilities and technical expectations.
+2. NATURAL POSITIONING & MULTI-ROLE REUSABILITY: Do NOT make it obvious the resume was artificially tuned to this single job description. Reframe accomplishments so they fit naturally into this role while remaining universally strong, authentic, and reusable for other related roles in the industry. Avoid copy-pasting JD-specific jargon.
+3. Formulate at least 5 likely interview questions derived directly from the job description's core responsibilities and technical expectations.
 
 Return ONLY valid JSON matching this schema:
 {
@@ -1410,4 +1432,365 @@ function buildDefaultInterviewQuestions(
         "Self-starter initiative, continuous improvement mindset, and measurable efficiency gains.",
     },
   ];
+}
+
+/**
+ * Domain normalizer and email pattern heuristic.
+ * Resolves standard corporate domains and provides unverified pattern suggestions.
+ */
+export function resolveDomainAndEmailPattern(companyName: string): {
+  domain: string;
+  emailPattern: string;
+  exampleEmails: string[];
+} {
+  const cleaned = companyName
+    .toLowerCase()
+    .replace(/\b(inc|corp|corporation|llc|ltd|limited|technologies|tech|group|co|plc|holdings|services)\b/gi, "")
+    .replace(/[^a-z0-9]/g, "")
+    .trim();
+
+  const domain = cleaned ? `${cleaned}.com` : "company.com";
+  const emailPattern = "{first}.{last}@" + domain;
+  const exampleEmails = [
+    `first.last@${domain}`,
+    `f.last@${domain}`,
+    `first@${domain}`,
+  ];
+
+  return { domain, emailPattern, exampleEmails };
+}
+
+export const HiringPersonaMatrixSchema = z.object({
+  companyName: z.string(),
+  targetRole: z.string(),
+  companySizeCategory: z.enum(["startup", "midsize", "enterprise"]),
+  resolvedDomain: z.string().optional(),
+  emailPatternSuggestion: z.string().optional(),
+  personas: z.array(
+    z.object({
+      id: z.string(),
+      category: z.enum(["recruiter", "hiring_manager", "leadership"]),
+      categoryLabel: z.string(),
+      recommendedPriority: z.number(),
+      whyRelevant: z.string(),
+      suggestedTitles: z.array(z.string()),
+      googleXrayQuery: z.string(),
+      linkedInSearchUrl: z.string(),
+      outreachStrategy: z.string(),
+    }),
+  ),
+});
+
+export async function generateHiringPersonaMatrix({
+  companyName,
+  targetRole,
+  jobDescription,
+  department,
+  companySize = "midsize",
+}: HiringPersonaMatrixRequest): Promise<HiringPersonaMatrixResponse> {
+  const { domain, emailPattern } = resolveDomainAndEmailPattern(companyName);
+
+  const systemPrompt = `You are an elite corporate headhunter, talent acquisition director, and organizational intelligence strategist.
+Your task is to analyze a target job title, company name, and job posting to construct an Intelligent Hiring Persona Matrix.
+
+MISSION:
+Identify the 3 critical hiring personas a candidate should discover and reach out to for this target opportunity:
+1. Recruiter (Talent Acquisition / Technical Recruiter / Talent Lead)
+2. Direct Hiring Manager (The exact operational manager making the hiring decision, e.g. Engineering Manager, Product Lead, Head of Department)
+3. Department Leadership (Executive authority holding budget, e.g. Director of Engineering, VP, or CTO for startups)
+
+RULES & ORGANIZATIONAL CALIBRATION:
+- Adapt suggested titles to the estimated company size (${companySize}):
+  * Startup (<50 employees): CTO, Founder, Head of Engineering, Lead Developer.
+  * Midsize (50-1000 employees): Engineering Manager, Director of Engineering, Talent Acquisition Partner.
+  * Enterprise (>1000 employees): Specific Team Engineering Manager, Lead Technical Recruiter, Director of Domain.
+- Provide 3-4 realistic titles per persona.
+- Generate a functional Google X-Ray query string for each persona using this exact structure:
+  site:linkedin.com/in/ "Company Name" ("Title 1" OR "Title 2" OR "Title 3")
+- Generate a functional LinkedIn People Search URL using this format:
+  https://www.linkedin.com/search/results/people/?keywords=Company%20Name%20"Title%201"
+- Provide why this persona is relevant and a specific outreach strategy.
+- Assign recommendedPriority: 1 (highest / primary focus, usually Direct Hiring Manager), 2 (Recruiter), 3 (Department Leadership).
+
+Return ONLY valid JSON matching the schema.`;
+
+  const prompt = `TARGET COMPANY: ${companyName}
+TARGET ROLE: ${targetRole}
+ESTIMATED COMPANY SIZE: ${companySize}
+DEPARTMENT: ${department || "Engineering / Operations"}
+
+JOB DESCRIPTION EXCERPT:
+${(jobDescription || "Standard responsibilities for " + targetRole).slice(0, 4000)}
+
+Return ONLY JSON matching this format:
+{
+  "companyName": "${companyName}",
+  "targetRole": "${targetRole}",
+  "companySizeCategory": "${companySize}",
+  "resolvedDomain": "${domain}",
+  "emailPatternSuggestion": "${emailPattern}",
+  "personas": [
+    {
+      "id": "persona-hiring-manager",
+      "category": "hiring_manager",
+      "categoryLabel": "Direct Hiring Manager",
+      "recommendedPriority": 1,
+      "whyRelevant": "Owns team capacity and makes the final technical qualification call.",
+      "suggestedTitles": ["Engineering Manager", "${targetRole} Lead", "Software Engineering Manager"],
+      "googleXrayQuery": "site:linkedin.com/in/ \\"${companyName}\\" (\\"Engineering Manager\\" OR \\"${targetRole} Lead\\")",
+      "linkedInSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(companyName + ' "Engineering Manager"')}",
+      "outreachStrategy": "Focus on direct technical overlap, past architecture scale, and how you solve their immediate roadmap challenges."
+    },
+    {
+      "id": "persona-recruiter",
+      "category": "recruiter",
+      "categoryLabel": "Recruiter / Talent Acquisition",
+      "recommendedPriority": 2,
+      "whyRelevant": "Screens applicant pipelines and coordinates interview schedules.",
+      "suggestedTitles": ["Technical Recruiter", "Talent Acquisition Partner", "Engineering Recruiter"],
+      "googleXrayQuery": "site:linkedin.com/in/ \\"${companyName}\\" (\\"Technical Recruiter\\" OR \\"Talent Acquisition\\")",
+      "linkedInSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(companyName + ' "Technical Recruiter"')}",
+      "outreachStrategy": "Politely flag your application, highlight exact matches with the JD requirements, and request routing to the hiring manager."
+    },
+    {
+      "id": "persona-leadership",
+      "category": "leadership",
+      "categoryLabel": "Department Leadership",
+      "recommendedPriority": 3,
+      "whyRelevant": "Sets long-term strategic vision, headcount budget, and organizational standards.",
+      "suggestedTitles": ["Director of Engineering", "VP of Engineering", "Head of Engineering"],
+      "googleXrayQuery": "site:linkedin.com/in/ \\"${companyName}\\" (\\"Director of Engineering\\" OR \\"VP of Engineering\\" OR \\"Head of Engineering\\")",
+      "linkedInSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(companyName + ' "Director of Engineering"')}",
+      "outreachStrategy": "Keep it very brief, high-level, and focused on business value, system reliability, and strategic mission alignment."
+    }
+  ]
+}`;
+
+  try {
+    const raw = await callAIJson({ prompt, systemPrompt });
+    const parsed = HiringPersonaMatrixSchema.safeParse(raw);
+    if (parsed.success) {
+      const data = parsed.data;
+      return {
+        companyName: data.companyName || companyName,
+        targetRole: data.targetRole || targetRole,
+        companySizeCategory: data.companySizeCategory || companySize,
+        resolvedDomain: data.resolvedDomain || domain,
+        emailPatternSuggestion: data.emailPatternSuggestion || emailPattern,
+        personas: data.personas.map((p, idx) => ({
+          id: p.id || `persona-${idx + 1}`,
+          category: p.category,
+          categoryLabel: p.categoryLabel,
+          recommendedPriority: p.recommendedPriority ?? (idx + 1),
+          whyRelevant: p.whyRelevant,
+          suggestedTitles: p.suggestedTitles,
+          googleXrayQuery: p.googleXrayQuery,
+          linkedInSearchUrl: p.linkedInSearchUrl,
+          outreachStrategy: p.outreachStrategy,
+        })),
+      };
+    }
+  } catch (err) {
+    console.warn("generateHiringPersonaMatrix AI call failed, using heuristic fallback:", err);
+  }
+
+  // Robust Heuristic Fallback
+  return {
+    companyName,
+    targetRole,
+    companySizeCategory: companySize,
+    resolvedDomain: domain,
+    emailPatternSuggestion: emailPattern,
+    personas: [
+      {
+        id: "persona-hiring-manager",
+        category: "hiring_manager",
+        categoryLabel: "Direct Hiring Manager",
+        recommendedPriority: 1,
+        whyRelevant: `Evaluates day-to-day technical competencies and directs the team for ${targetRole} positions.`,
+        suggestedTitles: [
+          `${targetRole} Lead`,
+          "Engineering Manager",
+          "Technical Lead",
+          `Head of ${department || "Engineering"}`,
+        ],
+        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Engineering Manager" OR "${targetRole} Lead" OR "Technical Lead")`,
+        linkedInSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
+          companyName + ' "Engineering Manager"',
+        )}`,
+        outreachStrategy:
+          "Lead with technical alignment, a quantifiable accomplishment from your CV, and a low-friction request to discuss their technical roadmap.",
+      },
+      {
+        id: "persona-recruiter",
+        category: "recruiter",
+        categoryLabel: "Recruiter / Talent Acquisition",
+        recommendedPriority: 2,
+        whyRelevant:
+          "Actively manages the hiring pipeline, screens CVs, and routes promising applicants to hiring managers.",
+        suggestedTitles: [
+          "Technical Recruiter",
+          "Talent Acquisition Partner",
+          "Engineering Recruiter",
+          "Lead Recruiter",
+        ],
+        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Technical Recruiter" OR "Talent Acquisition" OR "Engineering Recruiter")`,
+        linkedInSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
+          companyName + ' "Technical Recruiter"',
+        )}`,
+        outreachStrategy:
+          "Keep it concise and clear. Reference the open role, summarize your core qualifications, and ask if they are coordinating screenings.",
+      },
+      {
+        id: "persona-leadership",
+        category: "leadership",
+        categoryLabel: "Department Leadership",
+        recommendedPriority: 3,
+        whyRelevant:
+          "Maintains high-level organizational oversight, department strategy, and headcount approvals.",
+        suggestedTitles:
+          companySize === "startup"
+            ? ["CTO", "Head of Engineering", "VP of Engineering"]
+            : ["Director of Engineering", "VP of Engineering", "Head of Technology"],
+        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Director of Engineering" OR "VP of Engineering" OR "Head of Engineering" OR "CTO")`,
+        linkedInSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
+          companyName + ' "Director of Engineering"',
+        )}`,
+        outreachStrategy:
+          "High-level, respectful, and brief. Express enthusiasm for company mission and state your overarching technical pedigree without demanding time.",
+      },
+    ],
+  };
+}
+
+export const OutreachMessageSetSchema = z.object({
+  subjectLine: z.string().optional(),
+  emailBody: z.string(),
+  linkedInConnectionNote: z.string(),
+  linkedInDirectMessage: z.string(),
+  followUpEmail: z.string(),
+  keyTalkingPoints: z.array(z.string()),
+});
+
+export async function generateContextAwareOutreach({
+  candidateResume,
+  jobDescription,
+  companyName,
+  targetRole,
+  contact,
+}: OutreachGenerateRequest): Promise<OutreachMessageSet> {
+  const candidateName = candidateResume.basics.fullName || "Candidate";
+  const candidateHeadline = candidateResume.basics.headline || targetRole;
+  const topExperiences = candidateResume.experience.slice(0, 3).map((e) => ({
+    company: e.company,
+    position: e.position,
+    highlights: e.highlights.slice(0, 3),
+  }));
+  const topSkills = candidateResume.skills
+    .flatMap((s) => s.items)
+    .slice(0, 10);
+
+  const systemPrompt = `You are a world-class executive talent advocate and professional communication strategist.
+Your objective is to craft authentic, hyper-personalized, context-driven outreach messages from the candidate to a specific professional contact at the target company.
+
+MANDATORY INTEGRITY & COPYWRITING RULES:
+1. STRICT ZERO-FABRICATION:
+   - Base all claims strictly on the candidate's actual experience and listed skills.
+   - DO NOT invent metrics, degrees, tools, or past employers.
+   - DO NOT fabricate fake personal connections, mutual acquaintances, or generic compliments like "I've been following your work for years".
+2. NO GENERIC AI CLICHES:
+   - NEVER start with "I hope this email finds you well", "I came across your profile", "I am writing to express my interest", or "I was blown away by".
+   - Start immediately with substantive value, relevant achievements, and natural professional context.
+3. ADAPT TO CONTACT PERSONA (${contact.personaCategory.toUpperCase()} - ${contact.currentTitle}):
+   - RECRUITER: Concise introduction, clear match with target role requirements, polite ask for consideration or routing to the hiring team.
+   - HIRING MANAGER: High technical substance, cite 1 specific quantifiable accomplishment from candidate CV relevant to the JD, concise request for a 10-minute technical chat.
+   - LEADERSHIP: Executive perspective, high-level organizational impact, team velocity, and respect for their time.
+4. STRICT LENGTH CONSTRAINTS:
+   - Email Body: Under 160 words. Short paragraphs (2-3 sentences max each).
+   - LinkedIn Connection Note: MUST BE STRICTLY UNDER 300 CHARACTERS. Count every character.
+   - LinkedIn Direct Message / InMail: Under 550 characters.
+   - Follow-Up Email: 50 to 80 words. Polite, value-added check-in referencing previous message.
+5. Provide 2-3 key talking points the candidate can reference during an introductory conversation.
+
+Return ONLY valid JSON matching the schema.`;
+
+  const prompt = `CANDIDATE INFO:
+Name: ${candidateName}
+Current Headline: ${candidateHeadline}
+Top Skills: ${topSkills.join(", ")}
+Recent Background: ${JSON.stringify(topExperiences, null, 2)}
+
+TARGET OPPORTUNITY:
+Company: ${companyName}
+Target Role: ${targetRole}
+Job Description Excerpt:
+${jobDescription.slice(0, 4000)}
+
+CONTACT TO OUTREACH:
+Name: ${contact.fullName}
+Title: ${contact.currentTitle}
+Persona Type: ${contact.personaCategory}
+
+Return ONLY valid JSON with this exact structure:
+{
+  "subjectLine": "Senior Backend Engineer - Distributed Go microservices & high concurrency",
+  "emailBody": "Hi ${contact.fullName.split(" ")[0]},\\n\\nI noticed ${companyName} is expanding its core infrastructure team for the ${targetRole} role. At my previous role, I architected distributed services processing over 2M daily events with 99.99% uptime, which directly aligns with your focus on system scalability.\\n\\nGiven your role directing engineering priorities, I would value a brief 10-minute conversation to share how my background in distributed systems can accelerate your team's upcoming roadmap.\\n\\nBest regards,\\n${candidateName}",
+  "linkedInConnectionNote": "Hi ${contact.fullName.split(" ")[0]}, I saw you lead engineering at ${companyName}. As a ${candidateHeadline} with a background in scalable systems, I'd value connecting and following your team's work.",
+  "linkedInDirectMessage": "Hi ${contact.fullName.split(" ")[0]}, I saw your team is hiring for ${targetRole} at ${companyName}. Having built high-scale backend services at my prior roles, I'd value a brief chat to see how my experience aligns with your current priorities. Thanks!",
+  "followUpEmail": "Hi ${contact.fullName.split(" ")[0]},\\n\\nFollowing up briefly on my previous note regarding the ${targetRole} position at ${companyName}. I remain very enthusiastic about your team's mission and would welcome the chance to connect if your schedule allows.\\n\\nThanks again,\\n${candidateName}",
+  "keyTalkingPoints": [
+    "Experience scaling distributed services with high availability",
+    "Direct alignment with target tech stack and cloud infrastructure",
+    "Track record of improving deployment frequency and system resilience"
+  ]
+}`;
+
+  try {
+    const raw = await callAIJson({ prompt, systemPrompt });
+    const parsed = OutreachMessageSetSchema.safeParse(raw);
+    if (parsed.success) {
+      const data = parsed.data;
+      return {
+        subjectLine: data.subjectLine || `${targetRole} - Application`,
+        emailBody: data.emailBody,
+        linkedInConnectionNote: (data.linkedInConnectionNote || "").slice(0, 298),
+        linkedInDirectMessage: (data.linkedInDirectMessage || "").slice(0, 595),
+        followUpEmail: data.followUpEmail,
+        keyTalkingPoints: data.keyTalkingPoints || [],
+      };
+    }
+  } catch (err) {
+    console.warn("generateContextAwareOutreach AI call failed, using fallback:", err);
+  }
+
+  // Robust Heuristic Fallback
+  const firstName = contact.fullName.split(" ")[0] || contact.fullName;
+  const topBullet =
+    candidateResume.experience[0]?.highlights[0] ||
+    `solid experience architecting scalable solutions as a ${candidateHeadline}`;
+
+  return {
+    subjectLine: `${targetRole} - ${candidateHeadline} Application`,
+    emailBody: `Hi ${firstName},
+
+I noticed ${companyName} is actively seeking a ${targetRole}. In my recent work as a ${candidateHeadline}, I ${topBullet.toLowerCase().replace(/^[•-]\s*/, "")}.
+
+Given your role as ${contact.currentTitle}, I would welcome the opportunity to discuss how my hands-on background and technical focus can support your team's immediate milestones.
+
+Best regards,
+${candidateName}`,
+    linkedInConnectionNote: `Hi ${firstName}, I saw your role as ${contact.currentTitle} at ${companyName}. As a ${candidateHeadline}, I'd value connecting and following your team's growth.`.slice(0, 298),
+    linkedInDirectMessage: `Hi ${firstName}, I recently applied for the ${targetRole} role at ${companyName}. With my experience as a ${candidateHeadline}, I'd love to share how my background aligns with your team's goals. Would you be open to a brief chat?`.slice(0, 595),
+    followUpEmail: `Hi ${firstName},
+
+Following up briefly on my previous message regarding the ${targetRole} opportunity at ${companyName}. I remain very interested in the work your team is doing and would welcome a brief conversation if your schedule permits.
+
+Best regards,
+${candidateName}`,
+    keyTalkingPoints: [
+      `Hands-on experience aligned with ${targetRole} core requirements`,
+      "Proven track record delivering reliable, business-critical projects",
+      "Fast onboarding and proactive cross-functional collaboration",
+    ],
+  };
 }

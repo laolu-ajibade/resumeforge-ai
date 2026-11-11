@@ -26,6 +26,8 @@ export type ResumeData = {
     location: string;
     summary: string;
     photoUrl?: string;
+    website?: string;
+    websiteLabel?: string;
   };
   experience: {
     id: string;
@@ -254,6 +256,135 @@ export type JobTailorResult = {
   likelyInterviewQuestions?: InterviewQuestion[];
 };
 
+export const JOB_APPLICATIONS_STORAGE_KEY = "resumeforge_job_applications_v1";
+export const OUTREACH_CONTACTS_STORAGE_KEY = "resumeforge_outreach_contacts_v1";
+
+export type OutreachStatus =
+  | "discovered"
+  | "reviewed"
+  | "ready"
+  | "contacted"
+  | "awaiting_response"
+  | "replied"
+  | "followup_needed"
+  | "not_interested";
+
+export const OUTREACH_STATUS_LABELS: Record<OutreachStatus, string> = {
+  discovered: "Discovered",
+  reviewed: "Reviewed",
+  ready: "Ready to Contact",
+  contacted: "Contacted",
+  awaiting_response: "Awaiting Response",
+  replied: "Replied",
+  followup_needed: "Follow-up Needed",
+  not_interested: "Not Interested",
+};
+
+export type EmailProvenance =
+  | "public"
+  | "provider_verified"
+  | "pattern_inferred";
+
+export const EMAIL_PROVENANCE_LABELS: Record<EmailProvenance, string> = {
+  public: "Publicly Available",
+  provider_verified: "Provider Verified",
+  pattern_inferred: "Pattern Inferred (Unverified)",
+};
+
+export type PersonaCategory = "recruiter" | "hiring_manager" | "leadership";
+
+export const PERSONA_CATEGORY_LABELS: Record<PersonaCategory, string> = {
+  recruiter: "Recruiter / Talent Acquisition",
+  hiring_manager: "Direct Hiring Manager",
+  leadership: "Department Leadership",
+};
+
+export type HiringPersona = {
+  id: string;
+  category: PersonaCategory;
+  categoryLabel: string;
+  recommendedPriority: number;
+  whyRelevant: string;
+  suggestedTitles: string[];
+  googleXrayQuery: string;
+  linkedInSearchUrl: string;
+  outreachStrategy: string;
+};
+
+export type HiringPersonaMatrixRequest = {
+  companyName: string;
+  targetRole: string;
+  jobDescription?: string;
+  department?: string;
+  companySize?: "startup" | "midsize" | "enterprise";
+};
+
+export type HiringPersonaMatrixResponse = {
+  companyName: string;
+  targetRole: string;
+  companySizeCategory: "startup" | "midsize" | "enterprise";
+  resolvedDomain?: string;
+  emailPatternSuggestion?: string;
+  personas: HiringPersona[];
+};
+
+export type OutreachChannel =
+  | "email"
+  | "linkedin_note"
+  | "linkedin_dm"
+  | "followup_email";
+
+export type OutreachMessageSet = {
+  subjectLine?: string;
+  emailBody: string;
+  linkedInConnectionNote: string;
+  linkedInDirectMessage: string;
+  followUpEmail: string;
+  keyTalkingPoints: string[];
+};
+
+export type OutreachGenerateRequest = {
+  candidateResume: ResumeData;
+  jobDescription: string;
+  companyName: string;
+  targetRole: string;
+  contact: {
+    fullName: string;
+    currentTitle: string;
+    personaCategory: PersonaCategory;
+  };
+};
+
+export type OutreachContact = {
+  id: string;
+  jobApplicationId: string;
+  fullName: string;
+  currentTitle: string;
+  company: string;
+  personaCategory: PersonaCategory;
+  linkedInUrl?: string;
+  email?: string;
+  emailProvenance: EmailProvenance;
+  status: OutreachStatus;
+  dateDiscovered: string;
+  dateContacted?: string;
+  lastInteractionDate?: string;
+  followUpDate?: string;
+  notes: string;
+  savedMessages?: OutreachMessageSet;
+};
+
+export type JobApplication = {
+  id: string;
+  companyName: string;
+  targetRole: string;
+  jobDescription: string;
+  companyDomain?: string;
+  createdAt: string;
+  updatedAt: string;
+  tailorResult?: JobTailorResult;
+};
+
 export const FEEDBACK_STORAGE_KEY = "resumeforge_feedback_submitted_v1";
 export const FEEDBACK_SHAKE_SHOWN_KEY = "resumeforge_feedback_shaken_v1";
 export const FEEDBACK_TIMER_SHAKE_SHOWN_KEY = "resumeforge_feedback_timer_shaken_v1";
@@ -406,7 +537,15 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       photoUrl:
         typeof basics.photoUrl === 'string'
           ? basics.photoUrl
-          : fallback?.basics?.photoUrl || ''
+          : fallback?.basics?.photoUrl || '',
+      website:
+        typeof basics.website === 'string'
+          ? basics.website.trim()
+          : fallback?.basics?.website || undefined,
+      websiteLabel:
+        typeof basics.websiteLabel === 'string'
+          ? basics.websiteLabel.trim()
+          : fallback?.basics?.websiteLabel || undefined
     },
     experience: rawExperience.map((exp: any, i: number) => ({
       id: String(exp?.id || `exp-${i + 1}`),

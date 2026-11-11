@@ -142,6 +142,18 @@ export function Monogram({ data }: { data: ResumeData }) {
                     <div>{basics.email}</div>
                     {basics.phone && <div>{basics.phone}</div>}
                     {basics.location && <div>{basics.location}</div>}
+                    {basics.website && (
+                      <div>
+                        <a
+                          href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline text-slate-200 hover:text-white transition"
+                        >
+                          {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (

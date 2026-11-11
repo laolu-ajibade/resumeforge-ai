@@ -16,6 +16,7 @@ import { Modern } from '../templates/modern'
 import { TemplateGalleryModal, TEMPLATES_CATALOG } from './TemplateGalleryModal'
 import { ResumePreviewModal } from './ResumePreviewModal'
 import { JobTailorModal } from './JobTailorModal'
+import { HiringTeamDiscoveryModal } from './HiringTeamDiscoveryModal'
 import { FeedbackWidget } from './FeedbackWidget'
 import { XpTrackerCompact } from './XpTracker'
 import { useState, useEffect, useRef, useMemo } from 'react'
@@ -149,6 +150,17 @@ export function StudioEditor() {
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [isTailorModalOpen, setIsTailorModalOpen] = useState(false)
+  const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false)
+  const [hiringTeamContext, setHiringTeamContext] = useState<{
+    companyName: string;
+    targetRole: string;
+    jobDescription: string;
+    appId?: string;
+  }>({
+    companyName: '',
+    targetRole: '',
+    jobDescription: '',
+  })
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
   const [zoomScale, setZoomScale] = useState<number>(() => {
@@ -1986,6 +1998,47 @@ export function StudioEditor() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
+                      Link Label / Name
+                    </label>
+                    <input
+                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                      value={data.basics.websiteLabel || ""}
+                      onChange={e => updateBasics("websiteLabel", e.target.value)}
+                      placeholder="e.g. View Projects, Portfolio"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
+                      Website / Project URL
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="url"
+                        className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                        value={data.basics.website || ""}
+                        onChange={e => updateBasics("website", e.target.value)}
+                        placeholder="e.g. https://alexmorgan.dev"
+                      />
+                      {data.basics.website && (
+                        <a
+                          href={data.basics.website.startsWith("http") ? data.basics.website : `https://${data.basics.website}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open link in new tab"
+                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#52525B] hover:text-[#2563EB] transition"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div>
                   <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Professional Summary
@@ -3105,6 +3158,43 @@ export function StudioEditor() {
                   </button>
                 </div>
 
+                {/* Hiring Team Discovery & Outreach Launcher */}
+                <div className="p-3.5 sm:p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-col gap-3 mt-3 shadow-docu-subtle">
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] text-base font-bold shrink-0 mt-0.5">
+                      👥
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                        <span className="text-xs font-bold text-[#18181B] font-display">
+                          Hiring Team & Outreach
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB] whitespace-nowrap shrink-0">
+                          Direct Contact
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#52525B] leading-relaxed">
+                        Identify decision-makers, launch targeted LinkedIn & Google searches, craft authentic outreach, and track communication.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHiringTeamContext({
+                        companyName: '',
+                        targetRole: data.basics.headline || '',
+                        jobDescription: '',
+                      })
+                      setIsHiringTeamModalOpen(true)
+                    }}
+                    className="w-full py-2 px-3 text-xs font-bold text-[#18181B] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl transition cursor-pointer shadow-docu-subtle flex items-center justify-center gap-1.5"
+                  >
+                    <span>Discover Hiring Team & Outreach</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
                 {/* Freeform Prompt / Chat Assistant (Bottom Docked) */}
                 <div className="border border-[#E4E4E7] rounded-lg p-3 bg-white flex flex-col gap-2 mt-2 shadow-docu-subtle">
                   <div className="flex items-center justify-between text-xs">
@@ -3770,10 +3860,28 @@ export function StudioEditor() {
       </ResumePreviewModal>
 
       {/* Target Job Tailoring Modal */}
-      <JobTailorModal
-        isOpen={isTailorModalOpen}
-        onClose={() => setIsTailorModalOpen(false)}
-      />
+      {isTailorModalOpen && (
+        <JobTailorModal
+          isOpen={isTailorModalOpen}
+          onClose={() => setIsTailorModalOpen(false)}
+          onOpenHiringTeam={(ctx) => {
+            setHiringTeamContext(ctx)
+            setIsHiringTeamModalOpen(true)
+          }}
+        />
+      )}
+
+      {/* Hiring Team Discovery & Outreach Modal */}
+      {isHiringTeamModalOpen && (
+        <HiringTeamDiscoveryModal
+          isOpen={isHiringTeamModalOpen}
+          onClose={() => setIsHiringTeamModalOpen(false)}
+          initialCompany={hiringTeamContext.companyName}
+          initialRole={hiringTeamContext.targetRole}
+          initialJobDescription={hiringTeamContext.jobDescription}
+          initialAppId={hiringTeamContext.appId}
+        />
+      )}
 
       {/* Floating User Feedback Widget */}
       <FeedbackWidget title="How satisfied are you with ResumeForge?" />

@@ -102,8 +102,31 @@ export function Harvard({ data }: { data: ResumeData }) {
                     )}
                     <h1 className="text-2xl font-bold uppercase tracking-wider" style={{ color: primaryColor }}>{basics.fullName}</h1>
                     {basics.headline && <p className="italic text-sm mt-0.5 opacity-80">{basics.headline}</p>}
-                    <p className="text-xs mt-1">
-                      {[basics.email, basics.phone, basics.location].filter(Boolean).join(' | ')}
+                    <p className="text-xs mt-1 flex flex-wrap justify-center items-center gap-x-1.5 gap-y-0.5">
+                      {[basics.email, basics.phone, basics.location]
+                        .filter(Boolean)
+                        .map((val, idx) => (
+                          <span key={idx} className="flex items-center">
+                            {idx > 0 && <span className="mr-1.5">|</span>}
+                            <span>{val}</span>
+                          </span>
+                        ))}
+                      {basics.website && (
+                        <span className="flex items-center">
+                          {(basics.email || basics.phone || basics.location) && (
+                            <span className="mr-1.5">|</span>
+                          )}
+                          <a
+                            href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:opacity-100 transition"
+                            style={{ color: primaryColor }}
+                          >
+                            {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                          </a>
+                        </span>
+                      )}
                     </p>
                   </header>
                 )

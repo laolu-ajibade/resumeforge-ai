@@ -94,8 +94,31 @@ export function Gold({ data }: { data: ResumeData }) {
                         {basics.fullName}
                       </h1>
                       <div className="w-full border-t my-2" style={{ borderColor: primaryColor }} />
-                      <p className="text-xs font-sans tracking-wide opacity-75">
-                        {[basics.location, basics.phone, basics.email].filter(Boolean).join('  •  ')}
+                      <p className="text-xs font-sans tracking-wide opacity-75 flex flex-wrap justify-center items-center gap-x-1.5 gap-y-0.5">
+                        {[basics.location, basics.phone, basics.email]
+                          .filter(Boolean)
+                          .map((val, i) => (
+                            <span key={i} className="flex items-center">
+                              {i > 0 && <span className="mr-1.5">•</span>}
+                              <span>{val}</span>
+                            </span>
+                          ))}
+                        {basics.website && (
+                          <span className="flex items-center">
+                            {(basics.location || basics.phone || basics.email) && (
+                              <span className="mr-1.5">•</span>
+                            )}
+                            <a
+                              href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:opacity-100 transition"
+                              style={{ color: primaryColor }}
+                            >
+                              {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                            </a>
+                          </span>
+                        )}
                       </p>
                       {basics.headline && (
                         <p className="text-xs font-semibold uppercase tracking-wider mt-1 font-sans opacity-90">

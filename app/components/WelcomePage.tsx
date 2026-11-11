@@ -48,6 +48,7 @@ export function WelcomePage({
     <div className="min-h-screen bg-[#FAFAFA] text-[#18181B] font-body flex flex-col selection:bg-[#EFF6FF] selection:text-[#2563EB]">
       {/* Hidden File Input for Direct Ingestion */}
       <input
+        id="welcome-file-input"
         ref={fileInputRef}
         type="file"
         accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md"
@@ -102,15 +103,23 @@ export function WelcomePage({
         {/* Right Action Controls */}
         <div className="flex items-center gap-3 shrink-0">
           {hasExistingResume && (
-            <button
-              onClick={onStartBuilding}
+            <a
+              href="/studio"
+              onClick={e => {
+                e.preventDefault();
+                onStartBuilding();
+              }}
               className="text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition px-3 py-1.5 rounded-lg hover:bg-[#F4F4F5] hidden sm:flex items-center gap-1.5 cursor-pointer"
             >
               <span>Resume Draft</span>
-            </button>
+            </a>
           )}
-          <button
-            onClick={onStartBuilding}
+          <a
+            href="/studio"
+            onClick={e => {
+              e.preventDefault();
+              onStartBuilding();
+            }}
             className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-4 py-2 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <span>Open Studio</span>
@@ -127,7 +136,7 @@ export function WelcomePage({
                 d="M9 5l7 7-7 7"
               />
             </svg>
-          </button>
+          </a>
         </div>
       </header>
 
@@ -177,9 +186,12 @@ export function WelcomePage({
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onStartBuilding}
+              <a
+                href="/studio"
+                onClick={e => {
+                  e.preventDefault();
+                  onStartBuilding();
+                }}
                 className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <span>Continue</span>
@@ -196,15 +208,19 @@ export function WelcomePage({
                     d="M9 5l7 7-7 7"
                   />
                 </svg>
-              </button>
+              </a>
             </div>
           )}
 
           {/* Hero CTAs */}
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-            <button
-              onClick={onStartBuilding}
-              className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-7 py-3 rounded-lg text-sm font-bold font-display shadow-docu-subtle hover:shadow-docu-medium transition flex items-center justify-center gap-2 cursor-pointer"
+            <a
+              href="/studio"
+              onClick={e => {
+                e.preventDefault();
+                onStartBuilding();
+              }}
+              className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-7 py-3 rounded-lg text-sm font-bold font-display shadow-docu-subtle hover:shadow-docu-medium transition flex items-center justify-center gap-2 cursor-pointer text-center"
             >
               <span>Start Building</span>
               <svg
@@ -220,13 +236,11 @@ export function WelcomePage({
                   d="M14 5l7 7m0 0l-7 7m7-7H3"
                 />
               </svg>
-            </button>
+            </a>
 
-            <button
-              type="button"
-              disabled={isParsing}
-              onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto bg-white hover:bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] hover:border-[#D4D4D8] px-6 py-3 rounded-lg text-sm font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-docu-subtle"
+            <label
+              htmlFor="welcome-file-input"
+              className="w-full sm:w-auto bg-white hover:bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7] hover:border-[#D4D4D8] px-6 py-3 rounded-lg text-sm font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer shadow-docu-subtle select-none"
             >
               {isParsing ? (
                 <div className="w-4 h-4 border-2 border-[#E4E4E7] border-t-[#2563EB] rounded-full animate-spin shrink-0" />
@@ -248,7 +262,7 @@ export function WelcomePage({
               <span>
                 {isParsing ? "Importing Resume..." : "Upload Existing Resume"}
               </span>
-            </button>
+            </label>
           </div>
 
           {parseError && (
@@ -780,12 +794,16 @@ export function WelcomePage({
             </p>
           </div>
 
-          <button
-            onClick={onStartBuilding}
-            className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-7 py-3 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer active:scale-95 text-center"
+          <a
+            href="/studio"
+            onClick={e => {
+              e.preventDefault();
+              onStartBuilding();
+            }}
+            className="w-full sm:w-auto bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-7 py-3 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer active:scale-95 text-center inline-block"
           >
             Open Studio
-          </button>
+          </a>
         </div>
       </main>
 

@@ -153,6 +153,19 @@ export function Sapphire({ data }: { data: ResumeData }) {
                           <span>{basics.location}</span>
                         </div>
                       )}
+                      {basics.website && (
+                        <div className="flex items-center gap-1.5">
+                          <span>🔗</span>
+                          <a
+                            href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline text-white hover:opacity-80 transition"
+                          >
+                            {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ) : (

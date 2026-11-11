@@ -1,7 +1,17 @@
 'use client'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { ResumeData, ResumeSuggestion, AuditSummary, JobTailorResult, RESUME_STORAGE_KEY, sanitizeResumeData } from './types'
+import {
+  ResumeData,
+  ResumeSuggestion,
+  AuditSummary,
+  JobTailorResult,
+  JobApplication,
+  OutreachContact,
+  OutreachStatus,
+  RESUME_STORAGE_KEY,
+  sanitizeResumeData,
+} from './types'
 
 type Store = {
   data: ResumeData
@@ -13,6 +23,9 @@ type Store = {
   hasHydrated: boolean
   xp: number
   completedActions: string[]
+  jobApplications: JobApplication[]
+  outreachContacts: OutreachContact[]
+  activeJobApplicationId: string | null
   setHasHydrated: (val: boolean) => void
   set: (d: ResumeData) => void
   undo: () => void
@@ -32,6 +45,14 @@ type Store = {
   applyTailoredBullet: (expId: string, originalText: string, suggestedText: string) => boolean
   applyTailoredSkills: (skills: string[]) => number
   applyAllTailored: (result: JobTailorResult) => void
+  saveJobApplication: (app: Omit<JobApplication, 'id' | 'createdAt' | 'updatedAt'>) => string
+  updateJobApplication: (id: string, updates: Partial<JobApplication>) => void
+  deleteJobApplication: (id: string) => void
+  setActiveJobApplicationId: (id: string | null) => void
+  addOutreachContact: (contact: Omit<OutreachContact, 'id' | 'dateDiscovered'>) => string
+  updateOutreachContact: (id: string, updates: Partial<OutreachContact>) => void
+  deleteOutreachContact: (id: string) => void
+  updateOutreachStatus: (id: string, status: OutreachStatus) => void
 }
 
 function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boolean {
@@ -209,7 +230,9 @@ const initialData: ResumeData = {
     location: 'San Francisco, CA',
     summary:
       'Strategic operations and program leader with 8+ years of experience directing cross-functional initiatives, streamlining enterprise workflows, and delivering multi-million-dollar operational efficiencies.',
-    photoUrl: ''
+    photoUrl: '',
+    website: 'https://alexmorgan.dev',
+    websiteLabel: 'View Projects'
   },
   experience: [
     {
@@ -266,6 +289,9 @@ export const useStore = create<Store>()(
       hasHydrated: false,
       xp: 35,
       completedActions: ['Profile initialized (+15 XP)', 'Preloaded Director Experience (+20 XP)'],
+      jobApplications: [],
+      outreachContacts: [],
+      activeJobApplicationId: null,
 
       setHasHydrated: (hasHydrated) => set({ hasHydrated }),
       resetToDefault: () =>
@@ -581,7 +607,148 @@ export const useStore = create<Store>()(
 
       return state
     })
-  }
+  },
+
+  saveJobApplication: (appData) => {
+    let createdId = ''
+    set((state) => {
+      const now = new Date().toISOString()
+      const existing = state.jobApplications.find(
+        (a) =>
+          a.companyName.trim().toLowerCase() === appData.companyName.trim().toLowerCase() &&
+          a.targetRole.trim().toLowerCase() === appData.targetRole.trim().toLowerCase()
+      )
+
+      let nextApps: JobApplication[]
+      if (existing) {
+        createdId = existing.id
+        nextApps = state.jobApplications.map((a) =>
+          a.id === existing.id
+            ? { ...a, ...appData, updatedAt: now }
+            : a
+        )
+      } else {
+        createdId = `app-${Date.now()}`
+        const newApp: JobApplication = {
+          ...appData,
+          id: createdId,
+          createdAt: now,
+          updatedAt: now,
+        }
+        nextApps = [newApp, ...state.jobApplications]
+      }
+
+      const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 15))
+      const nextActions = [
+        `Saved Job Application: ${appData.targetRole} at ${appData.companyName} (+15 XP)`,
+        ...(state.completedActions || []).slice(0, 19),
+      ]
+
+      return {
+        jobApplications: nextApps,
+        activeJobApplicationId: createdId,
+        xp: nextXp,
+        completedActions: nextActions,
+      }
+    })
+    return createdId
+  },
+
+  updateJobApplication: (id, updates) =>
+    set((state) => ({
+      jobApplications: state.jobApplications.map((a) =>
+        a.id === id ? { ...a, ...updates, updatedAt: new Date().toISOString() } : a
+      ),
+    })),
+
+  deleteJobApplication: (id) =>
+    set((state) => ({
+      jobApplications: state.jobApplications.filter((a) => a.id !== id),
+      outreachContacts: state.outreachContacts.filter((c) => c.jobApplicationId !== id),
+      activeJobApplicationId: state.activeJobApplicationId === id ? null : state.activeJobApplicationId,
+    })),
+
+  setActiveJobApplicationId: (id) => set({ activeJobApplicationId: id }),
+
+  addOutreachContact: (contactData) => {
+    let contactId = ''
+    set((state) => {
+      const now = new Date().toISOString()
+      contactId = `contact-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+      const newContact: OutreachContact = {
+        ...contactData,
+        id: contactId,
+        dateDiscovered: now,
+      }
+
+      const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 10))
+      const nextActions = [
+        `Added Hiring Contact: ${contactData.fullName} (${contactData.currentTitle}) (+10 XP)`,
+        ...(state.completedActions || []).slice(0, 19),
+      ]
+
+      return {
+        outreachContacts: [newContact, ...state.outreachContacts],
+        xp: nextXp,
+        completedActions: nextActions,
+      }
+    })
+    return contactId
+  },
+
+  updateOutreachContact: (id, updates) =>
+    set((state) => ({
+      outreachContacts: state.outreachContacts.map((c) =>
+        c.id === id ? { ...c, ...updates, lastInteractionDate: new Date().toISOString() } : c
+      ),
+    })),
+
+  deleteOutreachContact: (id) =>
+    set((state) => ({
+      outreachContacts: state.outreachContacts.filter((c) => c.id !== id),
+    })),
+
+  updateOutreachStatus: (id, status) =>
+    set((state) => {
+      const now = new Date().toISOString()
+      const contact = state.outreachContacts.find((c) => c.id === id)
+      if (!contact) return state
+
+      let dateContacted = contact.dateContacted
+      if (status === 'contacted' && !dateContacted) {
+        dateContacted = now
+      }
+
+      let bonusXp = 0
+      let actionText = ''
+      if (status === 'contacted' && contact.status !== 'contacted') {
+        bonusXp = 15
+        actionText = `Sent outreach to ${contact.fullName} (+15 XP)`
+      } else if (status === 'replied' && contact.status !== 'replied') {
+        bonusXp = 25
+        actionText = `Received response from ${contact.fullName} (+25 XP)`
+      }
+
+      const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + bonusXp))
+      const nextActions = actionText
+        ? [actionText, ...(state.completedActions || []).slice(0, 19)]
+        : state.completedActions
+
+      return {
+        outreachContacts: state.outreachContacts.map((c) =>
+          c.id === id
+            ? {
+                ...c,
+                status,
+                dateContacted,
+                lastInteractionDate: now,
+              }
+            : c
+        ),
+        xp: nextXp,
+        completedActions: nextActions,
+      }
+    })
   }),
   {
     name: RESUME_STORAGE_KEY,
@@ -597,6 +764,21 @@ export const useStore = create<Store>()(
     onRehydrateStorage: () => (state) => {
       if (state?.data) {
         state.data = sanitizeResumeData(state.data)
+      }
+      if (state && !Array.isArray(state.jobApplications)) {
+        state.jobApplications = []
+      }
+      if (state && !Array.isArray(state.outreachContacts)) {
+        state.outreachContacts = []
+      }
+      if (state && !Array.isArray(state.history)) {
+        state.history = []
+      }
+      if (state && !Array.isArray(state.redoHistory)) {
+        state.redoHistory = []
+      }
+      if (state && !Array.isArray(state.suggestions)) {
+        state.suggestions = []
       }
       if (state?.data?.basics?.headline === 'Staff Software Engineer') {
         state.resetToDefault()
@@ -615,7 +797,10 @@ export const useStore = create<Store>()(
       suggestions: state.suggestions,
       auditSummary: state.auditSummary,
       xp: state.xp,
-      completedActions: state.completedActions
+      completedActions: state.completedActions,
+      jobApplications: state.jobApplications,
+      outreachContacts: state.outreachContacts,
+      activeJobApplicationId: state.activeJobApplicationId
     })
   }
 )

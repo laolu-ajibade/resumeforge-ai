@@ -197,7 +197,7 @@ export function Timeline({ data }: { data: ResumeData }) {
                   )}
 
                   {/* Contact details */}
-                  {(basics.phone || basics.email || basics.location) && (
+                  {(basics.phone || basics.email || basics.location || basics.website) && (
                     <div className="flex flex-col gap-1 mt-2.5 text-xs opacity-80 font-medium border-b border-slate-200 pb-3">
                       <div className="flex flex-wrap items-center gap-4">
                         {basics.phone && (
@@ -210,6 +210,19 @@ export function Timeline({ data }: { data: ResumeData }) {
                           <span className="flex items-center gap-1.5">
                             <span className="opacity-60">✉</span>
                             <span>{basics.email}</span>
+                          </span>
+                        )}
+                        {basics.website && (
+                          <span className="flex items-center gap-1.5">
+                            <span className="opacity-60">🔗</span>
+                            <a
+                              href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:opacity-100 transition"
+                            >
+                              {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                            </a>
                           </span>
                         )}
                       </div>

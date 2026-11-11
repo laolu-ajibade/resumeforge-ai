@@ -123,6 +123,20 @@ export function Modern({ data }: { data: ResumeData }) {
                             <span>{basics.location}</span>
                           </>
                         )}
+                        {basics.website && (
+                          <>
+                            <span className="opacity-40">•</span>
+                            <a
+                              href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:opacity-100 transition"
+                              style={{ color: accentBarColor }}
+                            >
+                              {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                            </a>
+                          </>
+                        )}
                       </div>
                     </header>
                   )

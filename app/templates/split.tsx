@@ -97,6 +97,20 @@ export function Split({ data }: { data: ResumeData }) {
                       <span>{basics.email}</span>
                       {basics.phone && <span>• {basics.phone}</span>}
                       {basics.location && <span>• {basics.location}</span>}
+                      {basics.website && (
+                        <span>
+                          •{" "}
+                          <a
+                            href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:opacity-100 transition"
+                            style={{ color: primaryColor }}
+                          >
+                            {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                          </a>
+                        </span>
+                      )}
                     </p>
                   </div>
                   {basics.photoUrl && (

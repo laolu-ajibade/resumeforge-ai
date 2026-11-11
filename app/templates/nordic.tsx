@@ -235,6 +235,19 @@ export function Nordic({ data }: { data: ResumeData }) {
                             <span>{basics.location}</span>
                           </div>
                         )}
+                        {basics.website && (
+                          <div className="flex items-center gap-2 text-zinc-300">
+                            <span className="text-zinc-400">🔗</span>
+                            <a
+                              href={basics.website.startsWith('http') ? basics.website : `https://${basics.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline text-zinc-200 hover:text-white transition truncate"
+                            >
+                              {basics.websiteLabel || basics.website.replace(/^https?:\/\//, '')}
+                            </a>
+                          </div>
+                        )}
                       </div>
                     )
                   }

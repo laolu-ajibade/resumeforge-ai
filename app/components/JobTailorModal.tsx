@@ -8,20 +8,27 @@ import { buildInterviewPrepDocumentHtml } from "../lib/interviewPrepPdf";
 interface JobTailorModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenHiringTeam?: (context: {
+    companyName: string;
+    targetRole: string;
+    jobDescription: string;
+    appId?: string;
+  }) => void;
 }
 
-export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
+export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorModalProps) {
   const {
     data,
     applyTailoredSummary,
     applyTailoredBullet,
     applyTailoredSkills,
     applyAllTailored,
+    saveJobApplication,
   } = useStore();
 
   const [step, setStep] = useState<"input" | "review">("input");
   const [jobDescription, setJobDescription] = useState("");
-  const [targetRole, setTargetRole] = useState(data.basics.headline || "");
+  const [targetRole, setTargetRole] = useState(data?.basics?.headline || "");
   const [companyName, setCompanyName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -40,10 +47,10 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
 
   // Sync targetRole default with headline when modal opens
   useEffect(() => {
-    if (isOpen && !targetRole && data.basics.headline) {
+    if (isOpen && !targetRole && data?.basics?.headline) {
       setTargetRole(data.basics.headline);
     }
-  }, [isOpen, data.basics.headline, targetRole]);
+  }, [isOpen, data?.basics?.headline, targetRole]);
 
   // Close on Escape key
   useEffect(() => {
@@ -247,6 +254,24 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
     setAllApplied(true);
   }
 
+  function handleSaveAndFindHiringTeam() {
+    const appId = saveJobApplication({
+      companyName: companyName.trim() || "Target Company",
+      targetRole: targetRole.trim() || data.basics.headline || "Target Role",
+      jobDescription: jobDescription.trim(),
+      tailorResult: tailorResult || undefined,
+    });
+    onClose();
+    if (onOpenHiringTeam) {
+      onOpenHiringTeam({
+        companyName: companyName.trim() || "Target Company",
+        targetRole: targetRole.trim() || data.basics.headline || "Target Role",
+        jobDescription: jobDescription.trim(),
+        appId,
+      });
+    }
+  }
+
   const isSummaryAligned = Boolean(
     tailorResult?.tailoredSummary &&
     tailorResult.tailoredSummary.trim() === (data.basics.summary || "").trim()
@@ -281,8 +306,8 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
               </h2>
               <p className="text-xs text-[#52525B]">
                 {step === "input"
-                  ? "Paste the target job description to pinpoint keyword gaps, fine-tune your resume, and generate likely interview questions."
-                  : `Tailored alignment for ${tailorResult?.targetRole || "target role"}`}
+                  ? "Analyze any job description to naturally align your resume with core domain standards for this position and related roles in the industry."
+                  : `Natural domain alignment for ${tailorResult?.targetRole || "target role"}`}
               </p>
             </div>
           </div>
@@ -375,10 +400,10 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
 
               <div className="p-3 bg-[#F4F4F5] border border-[#D5E2EE] rounded-lg text-xs text-[#334E68] space-y-1">
                 <div className="font-bold font-display text-[#18181B] flex items-center gap-1.5">
-                  <span>🛡️</span> Truth-Grounded Tailoring Guarantee
+                  <span>🛡️</span> Natural & Truth-Grounded Tailoring Guarantee
                 </div>
                 <p className="text-[11px] text-[#486581] leading-relaxed">
-                  ResumeForge AI only reframes your authentic experience to elevate matching keywords and generate likely interview questions. We will never invent fake companies, fabricate degrees, or introduce artificial metrics into your career records.
+                  ResumeForge AI reframes your authentic experience to naturally match industry expectations for this role and related positions. We avoid awkward JD keyword parroting so your resume reads authentically and remains versatile across the job market.
                 </p>
               </div>
             </div>
@@ -408,10 +433,10 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                       <div className="hidden sm:block h-8 w-[1px] bg-[#E4E4E7]" />
                       <div className="text-xs text-[#52525B]">
                         <span className="font-bold text-[#18181B]">
-                          +{tailorResult.matchScoreAfter - tailorResult.matchScoreBefore}% ATS Keyword Boost
+                          +{tailorResult.matchScoreAfter - tailorResult.matchScoreBefore}% Market & Role Alignment
                         </span>
                         <p className="text-[11px] text-[#64748B]">
-                          Based on requirement density and phrasing alignment.
+                          Elevated domain positioning without awkward keyword stuffing.
                         </p>
                       </div>
                     </div>
@@ -842,6 +867,16 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                   <div className="px-3 py-1.5 bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
                     <span>✓</span> {allApplied ? "All Changes Applied" : "Resume Already Up to Par"}
                   </div>
+                )}
+                {onOpenHiringTeam && (
+                  <button
+                    type="button"
+                    onClick={handleSaveAndFindHiringTeam}
+                    className="w-full sm:w-auto px-4 py-2 text-xs font-bold rounded-lg transition text-center cursor-pointer bg-[#2563EB] text-white hover:bg-[#1D4ED8] flex items-center justify-center gap-1.5"
+                  >
+                    <span>👥</span>
+                    <span>Save & Find Hiring Team →</span>
+                  </button>
                 )}
                 <button
                   type="button"
