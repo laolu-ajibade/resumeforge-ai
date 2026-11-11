@@ -192,6 +192,15 @@ export function StudioEditor() {
   const isInitialMount = useRef(true)
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
+  // Experience & bullet drag-and-drop state
+  const [draggedBullet, setDraggedBullet] = useState<{ expId: string; index: number } | null>(null)
+  const [dragOverBullet, setDragOverBullet] = useState<{ expId: string; index: number } | null>(null)
+  const [draggableBulletKey, setDraggableBulletKey] = useState<string | null>(null)
+
+  const [draggedExpIndex, setDraggedExpIndex] = useState<number | null>(null)
+  const [dragOverExpIndex, setDragOverExpIndex] = useState<number | null>(null)
+  const [draggableExpIndex, setDraggableExpIndex] = useState<number | null>(null)
+
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false
@@ -732,6 +741,33 @@ export function StudioEditor() {
         const cur = Array.isArray(exp.highlights) ? exp.highlights : []
         return { ...exp, highlights: cur.filter((_, i) => i !== idx) }
       })
+    })
+  }
+
+  function reorderHighlights(expId: string, fromIndex: number, toIndex: number) {
+    if (fromIndex === toIndex) return
+    set({
+      ...data,
+      experience: data.experience.map((exp) => {
+        if (exp.id !== expId) return exp
+        const cur = [...(Array.isArray(exp.highlights) ? exp.highlights : [])]
+        if (fromIndex < 0 || fromIndex >= cur.length || toIndex < 0 || toIndex >= cur.length) return exp
+        const [moved] = cur.splice(fromIndex, 1)
+        cur.splice(toIndex, 0, moved)
+        return { ...exp, highlights: cur }
+      })
+    })
+  }
+
+  function reorderExperience(fromIndex: number, toIndex: number) {
+    if (fromIndex === toIndex) return
+    const cur = [...data.experience]
+    if (fromIndex < 0 || fromIndex >= cur.length || toIndex < 0 || toIndex >= cur.length) return
+    const [moved] = cur.splice(fromIndex, 1)
+    cur.splice(toIndex, 0, moved)
+    set({
+      ...data,
+      experience: cur
     })
   }
 
@@ -2139,16 +2175,65 @@ export function StudioEditor() {
                     No experience entries. Click &quot;+ Add Role&quot; above.
                   </div>
                 ) : (
-                  data.experience.map((exp, expIdx) => (
-                    <div
-                      key={exp.id || expIdx}
-                      className={`border border-[#E4E4E7] rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
-                        exp.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
-                      }`}
-                    >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
-                        <div className="flex items-center gap-2 truncate max-w-[260px]">
-                          <span className="text-[#52525B] cursor-grab">⠿</span>
+                  data.experience.map((exp, expIdx) => {
+                    const isExpDragging = draggedExpIndex === expIdx
+                    const isExpDragOver = dragOverExpIndex === expIdx && draggedExpIndex !== expIdx
+
+                    return (
+                      <div
+                        key={exp.id || expIdx}
+                        draggable={draggableExpIndex === expIdx}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('text/plain', `exp:${expIdx}`)
+                          e.dataTransfer.effectAllowed = 'move'
+                          setDraggedExpIndex(expIdx)
+                        }}
+                        onDragOver={(e) => {
+                          if (draggedExpIndex !== null) {
+                            e.preventDefault()
+                            e.dataTransfer.dropEffect = 'move'
+                            if (dragOverExpIndex !== expIdx) {
+                              setDragOverExpIndex(expIdx)
+                            }
+                          }
+                        }}
+                        onDrop={(e) => {
+                          if (draggedExpIndex !== null) {
+                            e.preventDefault()
+                            reorderExperience(draggedExpIndex, expIdx)
+                            setDraggedExpIndex(null)
+                            setDragOverExpIndex(null)
+                            setDraggableExpIndex(null)
+                          }
+                        }}
+                        onDragEnd={() => {
+                          setDraggedExpIndex(null)
+                          setDragOverExpIndex(null)
+                          setDraggableExpIndex(null)
+                        }}
+                        className={`border rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
+                          exp.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                        } ${
+                          isExpDragging
+                            ? 'opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]'
+                            : isExpDragOver
+                            ? 'border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]'
+                            : 'border-[#E4E4E7]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
+                          <div className="flex items-center gap-2 truncate max-w-[260px]">
+                            <span
+                              className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing select-none px-0.5"
+                              onMouseEnter={() => setDraggableExpIndex(expIdx)}
+                              onMouseLeave={() => {
+                                if (draggedExpIndex === null) setDraggableExpIndex(null)
+                              }}
+                              onMouseDown={() => setDraggableExpIndex(expIdx)}
+                              title="Drag to reorder position"
+                            >
+                              ⠿
+                            </span>
                           <span className="text-xs font-bold text-[#18181B] truncate">
                             {exp.position || "Untitled"}{" "}
                             {exp.company ? `@ ${exp.company}` : ""}
@@ -2273,6 +2358,7 @@ export function StudioEditor() {
                             BULLET POINTS
                           </label>
                           <button
+                            type="button"
                             onClick={() => addHighlight(exp.id)}
                             className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer flex items-center gap-1"
                           >
@@ -2280,29 +2366,85 @@ export function StudioEditor() {
                           </button>
                         </div>
 
-                        {(Array.isArray(exp.highlights) ? exp.highlights : []).map((h, hIdx) => (
-                          <div key={hIdx} className="flex items-start gap-1.5 p-2 rounded-xl bg-[#FAFAFA] border border-[#E4E4E7]">
-                            <span className="text-[#52525B] cursor-grab mt-1 text-xs">⠿</span>
-                            <textarea
-                              rows={2}
-                              className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
-                              value={h}
-                              onChange={e =>
-                                updateHighlight(exp.id, hIdx, e.target.value)
-                              }
-                            />
-                            <button
-                              onClick={() => deleteHighlight(exp.id, hIdx)}
-                              className="text-[#52525B] hover:text-[#DC2626] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
-                              title="Delete bullet"
+                        {(Array.isArray(exp.highlights) ? exp.highlights : []).map((h, hIdx) => {
+                          const bulletKey = `${exp.id}-${hIdx}`
+                          const isDragging = draggedBullet?.expId === exp.id && draggedBullet?.index === hIdx
+                          const isDragOver = dragOverBullet?.expId === exp.id && dragOverBullet?.index === hIdx && draggedBullet?.index !== hIdx
+
+                          return (
+                            <div
+                              key={hIdx}
+                              draggable={draggableBulletKey === bulletKey}
+                              onDragStart={(e) => {
+                                e.dataTransfer.setData('text/plain', `${exp.id}:${hIdx}`)
+                                e.dataTransfer.effectAllowed = 'move'
+                                setDraggedBullet({ expId: exp.id, index: hIdx })
+                              }}
+                              onDragOver={(e) => {
+                                e.preventDefault()
+                                e.dataTransfer.dropEffect = 'move'
+                                if (draggedBullet?.expId === exp.id && dragOverBullet?.index !== hIdx) {
+                                  setDragOverBullet({ expId: exp.id, index: hIdx })
+                                }
+                              }}
+                              onDrop={(e) => {
+                                e.preventDefault()
+                                if (draggedBullet && draggedBullet.expId === exp.id) {
+                                  reorderHighlights(exp.id, draggedBullet.index, hIdx)
+                                }
+                                setDraggedBullet(null)
+                                setDragOverBullet(null)
+                                setDraggableBulletKey(null)
+                              }}
+                              onDragEnd={() => {
+                                setDraggedBullet(null)
+                                setDragOverBullet(null)
+                                setDraggableBulletKey(null)
+                              }}
+                              className={`flex items-start gap-1.5 p-2 rounded-xl border transition ${
+                                isDragging
+                                  ? 'opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]'
+                                  : isDragOver
+                                  ? 'border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]'
+                                  : 'bg-[#FAFAFA] border-[#E4E4E7]'
+                              }`}
                             >
-                              ✕
-                            </button>
-                          </div>
-                        ))}
+                              <span
+                                className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing mt-1 text-xs select-none px-0.5"
+                                onMouseEnter={() => setDraggableBulletKey(bulletKey)}
+                                onMouseLeave={() => {
+                                  if (!draggedBullet) setDraggableBulletKey(null)
+                                }}
+                                onMouseDown={() => setDraggableBulletKey(bulletKey)}
+                                title="Drag to reorder bullet"
+                              >
+                                ⠿
+                              </span>
+                              <textarea
+                                rows={2}
+                                className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
+                                value={h}
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onChange={e =>
+                                  updateHighlight(exp.id, hIdx, e.target.value)
+                                }
+                              />
+                              <button
+                                type="button"
+                                onClick={() => deleteHighlight(exp.id, hIdx)}
+                                onMouseDown={(e) => e.stopPropagation()}
+                                className="text-[#52525B] hover:text-[#DC2626] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
+                                title="Delete bullet"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          )
+                        })}
                       </div>
                     </div>
-                  ))
+                    )
+                  })
                 )}
               </div>
             )}

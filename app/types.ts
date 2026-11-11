@@ -444,21 +444,19 @@ declare global {
 
 export function sanitizeHighlights(val: unknown): string[] {
   if (Array.isArray(val)) {
-    return val
-      .map((item) => {
-        if (typeof item === 'string') return item.trim();
-        if (item && typeof item === 'object') {
-          return String(
-            (item as any).text ||
-              (item as any).bullet ||
-              (item as any).content ||
-              Object.values(item)[0] ||
-              ''
-          ).trim();
-        }
-        return String(item ?? '').trim();
-      })
-      .filter(Boolean);
+    return val.map((item) => {
+      if (typeof item === 'string') return item;
+      if (item && typeof item === 'object') {
+        return String(
+          (item as any).text ||
+            (item as any).bullet ||
+            (item as any).content ||
+            Object.values(item)[0] ||
+            ''
+        );
+      }
+      return String(item ?? '');
+    });
   }
   if (typeof val === 'string') {
     const trimmed = val.trim();
@@ -466,15 +464,13 @@ export function sanitizeHighlights(val: unknown): string[] {
     if (trimmed.includes('\n')) {
       return trimmed
         .split(/\r?\n/)
-        .map((s) => s.trim().replace(/^[-•*]\s*/, ''))
-        .filter(Boolean);
+        .map((s) => s.trim().replace(/^[-•*]\s*/, ''));
     }
     return [trimmed.replace(/^[-•*]\s*/, '')];
   }
   if (val && typeof val === 'object') {
     return Object.values(val)
-      .map((v) => (typeof v === 'string' ? v.trim() : String(v ?? '').trim()))
-      .filter(Boolean);
+      .map((v) => (typeof v === 'string' ? v : String(v ?? '')));
   }
   return [];
 }
@@ -565,14 +561,14 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
     })),
     skills: rawSkills.map((sk: any, i: number) => {
       if (typeof sk === 'string') {
-        return { category: 'Skills', items: [sk.trim()].filter(Boolean), hidden: false };
+        return { category: 'Skills', items: [sk.trim()], hidden: false };
       }
       return {
         category: String(sk?.category || `Category ${i + 1}`).trim(),
         items: Array.isArray(sk?.items)
-          ? sk.items.map((item: any) => String(item || '').trim()).filter(Boolean)
+          ? sk.items.map((item: any) => (typeof item === 'string' ? item : String(item || '')))
           : typeof sk?.items === 'string'
-          ? sk.items.split(/[,•\n]/).map((item: string) => item.trim()).filter(Boolean)
+          ? sk.items.split(/[,•\n]/).map((item: string) => item.trim())
           : [],
         hidden: Boolean(sk?.hidden)
       };
@@ -581,9 +577,9 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       id: String(sec?.id || `custom-${i + 1}`),
       title: String(sec?.title || `Section ${i + 1}`).trim(),
       items: Array.isArray(sec?.items)
-        ? sec.items.map((item: any) => String(item || '').trim()).filter(Boolean)
+        ? sec.items.map((item: any) => (typeof item === 'string' ? item : String(item || '')))
         : typeof sec?.items === 'string'
-        ? sec.items.split(/\r?\n/).map((item: string) => item.trim()).filter(Boolean)
+        ? sec.items.split(/\r?\n/).map((item: string) => item.trim())
         : [],
       hidden: Boolean(sec?.hidden)
     })),
