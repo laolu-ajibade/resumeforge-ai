@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useStore } from "../store";
 import { JobTailorResult, TailoredBulletDiff } from "../types";
+import { buildInterviewPrepDocumentHtml } from "../lib/interviewPrepPdf";
 
 interface JobTailorModalProps {
   isOpen: boolean;
@@ -33,6 +34,8 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
   const [allApplied, setAllApplied] = useState(false);
   const [copiedQuestionIdx, setCopiedQuestionIdx] = useState<number | null>(null);
   const [copiedAllQuestions, setCopiedAllQuestions] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfExportSuccess, setPdfExportSuccess] = useState(false);
 
   // Sync targetRole default with headline when modal opens
   useEffect(() => {
@@ -91,6 +94,55 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
       setTimeout(() => setCopiedAllQuestions(false), 2000);
     } catch {
       // Fallback if clipboard API is blocked
+    }
+  }
+
+  async function handleDownloadQuestionsPdf() {
+    if (!tailorResult?.likelyInterviewQuestions?.length || isExportingPdf) return;
+
+    setIsExportingPdf(true);
+    setPdfExportSuccess(false);
+
+    try {
+      const html = buildInterviewPrepDocumentHtml({
+        questions: tailorResult.likelyInterviewQuestions,
+        targetRole: targetRole || tailorResult.targetRole || data.basics.headline,
+        companyName: companyName || undefined,
+        candidateName: data.basics.fullName || undefined,
+      });
+
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ html }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: "Export failed" }));
+        throw new Error(err.error || "Export failed");
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const safeCompany = companyName ? companyName.trim().replace(/[/\\?%*:|"<>]/g, "_").replace(/\s+/g, "_") : "Role";
+      const safeRole = (targetRole || "Interview").trim().replace(/[/\\?%*:|"<>]/g, "_").replace(/\s+/g, "_");
+      a.download = `${safeCompany}_${safeRole}_Interview_Questions.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setPdfExportSuccess(true);
+      setTimeout(() => {
+        setPdfExportSuccess(false);
+      }, 2500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to download interview questions PDF.";
+      setErrorMessage(msg);
+    } finally {
+      setIsExportingPdf(false);
     }
   }
 
@@ -584,13 +636,45 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                           High-probability questions tailored to this role&apos;s challenges and requirements:
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleCopyAllQuestions}
-                        className="self-start sm:self-auto px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1E40AF] bg-[#EFF6FF] hover:bg-[#D8E4FF] border border-[#BFDBFE] rounded-lg transition cursor-pointer"
-                      >
-                        {copiedAllQuestions ? "All Questions Copied ✓" : "Copy All Questions"}
-                      </button>
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={handleCopyAllQuestions}
+                          className="px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1E40AF] bg-[#EFF6FF] hover:bg-[#D8E4FF] border border-[#BFDBFE] rounded-lg transition cursor-pointer"
+                        >
+                          {copiedAllQuestions ? "All Questions Copied ✓" : "Copy All Questions"}
+                        </button>
+
+                        <div className="group relative inline-flex items-center">
+                          <button
+                            type="button"
+                            onClick={handleDownloadQuestionsPdf}
+                            disabled={isExportingPdf}
+                            title="Download Interview Prep Guide (PDF)"
+                            aria-label="Download Interview Prep Guide as PDF"
+                            className="p-1.5 text-[#52525B] hover:text-[#18181B] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center h-[26px] w-[26px]"
+                          >
+                            {isExportingPdf ? (
+                              <svg className="w-3.5 h-3.5 animate-spin text-[#2563EB]" viewBox="0 0 24 24" fill="none">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                              </svg>
+                            ) : pdfExportSuccess ? (
+                              <svg className="w-3.5 h-3.5 text-[#15803D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            ) : (
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                              </svg>
+                            )}
+                          </button>
+
+                          <span className="pointer-events-none absolute bottom-full mb-1.5 right-0 whitespace-nowrap rounded bg-[#18181B] px-2 py-1 text-[10px] font-medium text-white shadow-sm transition-opacity opacity-0 group-hover:opacity-100 z-30">
+                            {isExportingPdf ? "Generating PDF..." : pdfExportSuccess ? "PDF Downloaded ✓" : "Download Interview Prep Guide (PDF)"}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="space-y-2.5">

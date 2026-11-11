@@ -232,6 +232,13 @@ export type InterviewQuestion = {
   whatTheyAreLookingFor: string;
 };
 
+export type InterviewPrepExportParams = {
+  questions: InterviewQuestion[];
+  targetRole?: string;
+  companyName?: string;
+  candidateName?: string;
+};
+
 export type JobTailorResult = {
   matchScoreBefore: number;
   matchScoreAfter: number;
