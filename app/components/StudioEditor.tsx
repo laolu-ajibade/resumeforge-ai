@@ -1,69 +1,82 @@
-'use client'
+"use client";
 
-import { useStore } from '../store'
-import { Cupertino } from '../templates/cupertino'
-import { Harvard } from '../templates/harvard'
-import { Timeline } from '../templates/timeline'
-import { Sapphire } from '../templates/sapphire'
-import { Monogram } from '../templates/monogram'
-import { Split } from '../templates/split'
-import { Gold } from '../templates/gold'
-import { Emerald } from '../templates/emerald'
-import { Connected } from '../templates/connected'
-import { Nordic } from '../templates/nordic'
-import { Banner } from '../templates/banner'
-import { Modern } from '../templates/modern'
-import { TemplateGalleryModal, TEMPLATES_CATALOG } from './TemplateGalleryModal'
-import { ResumePreviewModal } from './ResumePreviewModal'
-import { JobTailorModal } from './JobTailorModal'
-import { HiringTeamDiscoveryModal } from './HiringTeamDiscoveryModal'
-import { FeedbackWidget } from './FeedbackWidget'
-import { XpTrackerCompact } from './XpTracker'
-import { useState, useEffect, useRef, useMemo } from 'react'
-import { useRouter } from 'next/navigation'
+import { useStore } from "../store";
+import { Cupertino } from "../templates/cupertino";
+import { Harvard } from "../templates/harvard";
+import { Timeline } from "../templates/timeline";
+import { Sapphire } from "../templates/sapphire";
+import { Monogram } from "../templates/monogram";
+import { Split } from "../templates/split";
+import { Gold } from "../templates/gold";
+import { Emerald } from "../templates/emerald";
+import { Connected } from "../templates/connected";
+import { Nordic } from "../templates/nordic";
+import { Banner } from "../templates/banner";
+import { Modern } from "../templates/modern";
+import {
+  TemplateGalleryModal,
+  TEMPLATES_CATALOG,
+} from "./TemplateGalleryModal";
+import { ResumePreviewModal } from "./ResumePreviewModal";
+import { JobTailorModal } from "./JobTailorModal";
+import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
+import { FeedbackWidget } from "./FeedbackWidget";
+import { XpTrackerCompact } from "./XpTracker";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
   ResumeData,
   ResumeSuggestion,
   TemplateId,
   TEMPLATE_DEFAULT_COLORS,
-} from '../types'
+} from "../types";
 
 function encodeWAV(samples: Float32Array, sampleRate: number): Blob {
-  const buffer = new ArrayBuffer(44 + samples.length * 2)
-  const view = new DataView(buffer)
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
 
   const writeString = (offset: number, str: string) => {
     for (let i = 0; i < str.length; i++) {
-      view.setUint8(offset + i, str.charCodeAt(i))
+      view.setUint8(offset + i, str.charCodeAt(i));
     }
-  }
+  };
 
-  writeString(0, 'RIFF')
-  view.setUint32(4, 36 + samples.length * 2, true)
-  writeString(8, 'WAVE')
-  writeString(12, 'fmt ')
-  view.setUint32(16, 16, true)
-  view.setUint16(20, 1, true)
-  view.setUint16(22, 1, true)
-  view.setUint32(24, sampleRate, true)
-  view.setUint32(28, sampleRate * 2, true)
-  view.setUint16(32, 2, true)
-  view.setUint16(34, 16, true)
-  writeString(36, 'data')
-  view.setUint32(40, samples.length * 2, true)
+  writeString(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, "data");
+  view.setUint32(40, samples.length * 2, true);
 
-  let offset = 44
+  let offset = 44;
   for (let i = 0; i < samples.length; i++, offset += 2) {
-    const s = Math.max(-1, Math.min(1, samples[i]))
-    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
 
-  return new Blob([buffer], { type: 'audio/wav' })
+  return new Blob([buffer], { type: "audio/wav" });
 }
 
-type TabType = 'basics' | 'experience' | 'education' | 'skills' | 'sections' | 'review' | 'import'
+type TabType =
+  | "basics"
+  | "experience"
+  | "education"
+  | "skills"
+  | "sections"
+  | "review"
+  | "import";
 
-const TEMPLATE_COMPONENTS: Record<TemplateId, React.ComponentType<{ data: ResumeData }>> = {
+const TEMPLATE_COMPONENTS: Record<
+  TemplateId,
+  React.ComponentType<{ data: ResumeData }>
+> = {
   timeline: Timeline,
   sapphire: Sapphire,
   monogram: Monogram,
@@ -75,13 +88,14 @@ const TEMPLATE_COMPONENTS: Record<TemplateId, React.ComponentType<{ data: Resume
   gold: Gold,
   emerald: Emerald,
   banner: Banner,
-  modern: Modern
-}
+  modern: Modern,
+};
 
 function RadialGauge({ score }: { score: number }) {
-  const radius = 22
-  const circumference = 2 * Math.PI * radius
-  const offset = circumference - (Math.min(Math.max(score, 0), 100) / 100) * circumference
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const offset =
+    circumference - (Math.min(Math.max(score, 0), 100) / 100) * circumference;
 
   return (
     <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
@@ -111,7 +125,7 @@ function RadialGauge({ score }: { score: number }) {
         {score}%
       </span>
     </div>
-  )
+  );
 }
 
 export function StudioEditor() {
@@ -133,370 +147,423 @@ export function StudioEditor() {
     applyAllSuggestions,
     dismissSuggestion,
     clearSuggestions,
-    loadNewResume
-  } = useStore()
+    loadNewResume,
+  } = useStore();
 
-  const [mounted, setMounted] = useState(false)
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true)
-  }, [])
+    setMounted(true);
+  }, []);
 
-  const [activeTab, setActiveTab] = useState<TabType>('basics')
-  const [chat, setChat] = useState('')
-  const [pastedText, setPastedText] = useState('')
-  const [isExporting, setIsExporting] = useState(false)
-  const [isChatting, setIsChatting] = useState(false)
-  const [isParsing, setIsParsing] = useState(false)
-  const router = useRouter()
-  const [isGalleryOpen, setIsGalleryOpen] = useState(false)
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-  const [isTailorModalOpen, setIsTailorModalOpen] = useState(false)
-  const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState<TabType>("basics");
+  const [chat, setChat] = useState("");
+  const [pastedText, setPastedText] = useState("");
+  const [isExporting, setIsExporting] = useState(false);
+  const [isChatting, setIsChatting] = useState(false);
+  const [isParsing, setIsParsing] = useState(false);
+  const router = useRouter();
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isTailorModalOpen, setIsTailorModalOpen] = useState(false);
+  const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false);
   const [hiringTeamContext, setHiringTeamContext] = useState<{
     companyName: string;
     targetRole: string;
     jobDescription: string;
     appId?: string;
   }>({
-    companyName: '',
-    targetRole: '',
-    jobDescription: '',
-  })
-  const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('preview')
-  const [isEditorCollapsed, setIsEditorCollapsed] = useState(false)
+    companyName: "",
+    targetRole: "",
+    jobDescription: "",
+  });
+  const [mobileTab, setMobileTab] = useState<"editor" | "preview">("preview");
+  const [isEditorCollapsed, setIsEditorCollapsed] = useState(false);
   const [zoomScale, setZoomScale] = useState<number>(() => {
-    if (typeof window !== 'undefined' && window.innerWidth > 0) {
-      const width = window.innerWidth
-      const padding = width < 640 ? 20 : width < 1024 ? 36 : 48
-      const availableWidth = Math.max(width - (width < 1024 ? padding : padding + 628), 200)
-      return Math.max(Math.min(Math.round((availableWidth / 816) * 100), 100), 25)
+    if (typeof window !== "undefined" && window.innerWidth > 0) {
+      const width = window.innerWidth;
+      const padding = width < 640 ? 20 : width < 1024 ? 36 : 48;
+      const availableWidth = Math.max(
+        width - (width < 1024 ? padding : padding + 628),
+        200,
+      );
+      return Math.max(
+        Math.min(Math.round((availableWidth / 816) * 100), 100),
+        25,
+      );
     }
-    return 100
-  })
-  const [resumeHeight, setResumeHeight] = useState<number>(1056)
-  const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false)
-  const templateDropdownRef = useRef<HTMLDivElement>(null)
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [successMsg, setSuccessMsg] = useState<string | null>(null)
-  const [hasRoasted, setHasRoasted] = useState(false)
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false)
-  const moreMenuRef = useRef<HTMLDivElement>(null)
-  const [isRecording, setIsRecording] = useState(false)
-  const [isTranscribing, setIsTranscribing] = useState(false)
-  const audioContextRef = useRef<AudioContext | null>(null)
-  const mediaStreamRef = useRef<MediaStream | null>(null)
-  const processorRef = useRef<ScriptProcessorNode | null>(null)
-  const audioChunksRef = useRef<Float32Array[]>([])
+    return 100;
+  });
+  const [resumeHeight, setResumeHeight] = useState<number>(1056);
+  const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false);
+  const templateDropdownRef = useRef<HTMLDivElement>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [hasRoasted, setHasRoasted] = useState(false);
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const audioChunksRef = useRef<Float32Array[]>([]);
 
   // Dynamic Auto-save status tracking
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved')
-  const isInitialMount = useRef(true)
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const [saveStatus, setSaveStatus] = useState<"saved" | "saving">("saved");
+  const isInitialMount = useRef(true);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Experience & bullet drag-and-drop state
-  const [draggedBullet, setDraggedBullet] = useState<{ expId: string; index: number } | null>(null)
-  const [dragOverBullet, setDragOverBullet] = useState<{ expId: string; index: number } | null>(null)
-  const [draggableBulletKey, setDraggableBulletKey] = useState<string | null>(null)
+  const [draggedBullet, setDraggedBullet] = useState<{
+    expId: string;
+    index: number;
+  } | null>(null);
+  const [dragOverBullet, setDragOverBullet] = useState<{
+    expId: string;
+    index: number;
+  } | null>(null);
+  const [draggableBulletKey, setDraggableBulletKey] = useState<string | null>(
+    null,
+  );
 
-  const [draggedExpIndex, setDraggedExpIndex] = useState<number | null>(null)
-  const [dragOverExpIndex, setDragOverExpIndex] = useState<number | null>(null)
-  const [draggableExpIndex, setDraggableExpIndex] = useState<number | null>(null)
+  const [draggedExpIndex, setDraggedExpIndex] = useState<number | null>(null);
+  const [dragOverExpIndex, setDragOverExpIndex] = useState<number | null>(null);
+  const [draggableExpIndex, setDraggableExpIndex] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     if (isInitialMount.current) {
-      isInitialMount.current = false
-      return
+      isInitialMount.current = false;
+      return;
     }
 
-    setSaveStatus('saving')
+    setSaveStatus("saving");
 
     if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current)
+      clearTimeout(saveTimeoutRef.current);
     }
 
     saveTimeoutRef.current = setTimeout(() => {
-      setSaveStatus('saved')
-    }, 600)
+      setSaveStatus("saved");
+    }, 600);
 
     return () => {
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
-    }
-  }, [data])
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    };
+  }, [data]);
 
   // Derived mobile/tablet sidebar visibility state
-  const isSidebarOpen = !isEditorCollapsed && mobileTab === 'editor'
+  const isSidebarOpen = !isEditorCollapsed && mobileTab === "editor";
 
   // Close dropdowns on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (templateDropdownRef.current && !templateDropdownRef.current.contains(e.target as Node)) {
-        setIsTemplateDropdownOpen(false)
+      if (
+        templateDropdownRef.current &&
+        !templateDropdownRef.current.contains(e.target as Node)
+      ) {
+        setIsTemplateDropdownOpen(false);
       }
-      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-        setIsMoreMenuOpen(false)
+      if (
+        moreMenuRef.current &&
+        !moreMenuRef.current.contains(e.target as Node)
+      ) {
+        setIsMoreMenuOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // Auto-fit preview zoom scale based on viewport width
   const autoFitPreview = () => {
-    const pane = document.getElementById('preview-pane')
-    const width = (pane && pane.clientWidth > 0)
-      ? pane.clientWidth
-      : (typeof window !== 'undefined' ? window.innerWidth : 816)
+    const pane = document.getElementById("preview-pane");
+    const width =
+      pane && pane.clientWidth > 0
+        ? pane.clientWidth
+        : typeof window !== "undefined"
+          ? window.innerWidth
+          : 816;
 
-    const isSmall = width < 640
-    const isMedium = width < 1024
-    const padding = isSmall ? 20 : isMedium ? 36 : 48
-    const availableWidth = Math.max(width - padding, 200)
-    const fit = Math.min(Math.round((availableWidth / 816) * 100), 100)
-    setZoomScale(Math.max(fit, 25))
-  }
+    const isSmall = width < 640;
+    const isMedium = width < 1024;
+    const padding = isSmall ? 20 : isMedium ? 36 : 48;
+    const availableWidth = Math.max(width - padding, 200);
+    const fit = Math.min(Math.round((availableWidth / 816) * 100), 100);
+    setZoomScale(Math.max(fit, 25));
+  };
 
   // Auto-fit preview zoom scale on viewport resize, device orientation change, or tab switch
   useEffect(() => {
-    if (!mounted) return
+    if (!mounted) return;
 
     const updateFit = () => {
-      autoFitPreview()
-    }
+      autoFitPreview();
+    };
 
-    updateFit()
-    const timer = setTimeout(updateFit, 50)
-    const timer2 = setTimeout(updateFit, 200)
+    updateFit();
+    const timer = setTimeout(updateFit, 50);
+    const timer2 = setTimeout(updateFit, 200);
 
-    const pane = document.getElementById('preview-pane')
-    let ro: ResizeObserver | null = null
-    if (pane && typeof ResizeObserver !== 'undefined') {
+    const pane = document.getElementById("preview-pane");
+    let ro: ResizeObserver | null = null;
+    if (pane && typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
-        updateFit()
-      })
-      ro.observe(pane)
+        updateFit();
+      });
+      ro.observe(pane);
     }
 
-    window.addEventListener('resize', updateFit)
-    window.addEventListener('orientationchange', updateFit)
+    window.addEventListener("resize", updateFit);
+    window.addEventListener("orientationchange", updateFit);
 
     return () => {
-      clearTimeout(timer)
-      clearTimeout(timer2)
-      if (ro) ro.disconnect()
-      window.removeEventListener('resize', updateFit)
-      window.removeEventListener('orientationchange', updateFit)
-    }
-  }, [mounted, mobileTab, isEditorCollapsed])
-
+      clearTimeout(timer);
+      clearTimeout(timer2);
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", updateFit);
+      window.removeEventListener("orientationchange", updateFit);
+    };
+  }, [mounted, mobileTab, isEditorCollapsed]);
 
   function handleSelectTab(tab: TabType) {
-    setActiveTab(tab)
-    if (isEditorCollapsed) setIsEditorCollapsed(false)
-    if (mobileTab !== 'editor') setMobileTab('editor')
+    setActiveTab(tab);
+    if (isEditorCollapsed) setIsEditorCollapsed(false);
+    if (mobileTab !== "editor") setMobileTab("editor");
   }
 
   // Trigger AI Review / Audit (isRoast = true ONLY when explicitly requested via Roast button)
   async function onReview(isRoast = false) {
-    setHasRoasted(isRoast)
-    setIsAuditing(true)
-    setErrorMsg(null)
-    setSuccessMsg(null)
+    setHasRoasted(isRoast);
+    setIsAuditing(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
     try {
-      const res = await fetch('/api/review', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data })
-      })
+      const res = await fetch("/api/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data }),
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Audit failed' }))
-        throw new Error(err.error || 'Failed to audit resume')
+        const err = await res.json().catch(() => ({ error: "Audit failed" }));
+        throw new Error(err.error || "Failed to audit resume");
       }
 
-      const result = await res.json()
+      const result = await res.json();
       if (
         !result?.audit ||
-        typeof result.audit.overallScore !== 'number' ||
-        typeof result.audit.metricScore !== 'number' ||
-        typeof result.audit.clarityScore !== 'number' ||
-        typeof result.audit.atsScore !== 'number'
+        typeof result.audit.overallScore !== "number" ||
+        typeof result.audit.metricScore !== "number" ||
+        typeof result.audit.clarityScore !== "number" ||
+        typeof result.audit.atsScore !== "number"
       ) {
-        throw new Error('AI review failed to produce valid audit scores. Please retry.')
+        throw new Error(
+          "AI review failed to produce valid audit scores. Please retry.",
+        );
       }
 
-      setAuditSummary(result.audit)
-      setSuggestions(Array.isArray(result.suggestions) ? result.suggestions : [])
+      setAuditSummary(result.audit);
+      setSuggestions(
+        Array.isArray(result.suggestions) ? result.suggestions : [],
+      );
       setSuccessMsg(
         isRoast
-          ? 'Roast ready! Brace yourself for executive feedback.'
-          : `Audit complete! Generated ${result.suggestions?.length || 0} improvement suggestions.`
-      )
-      setTimeout(() => setSuccessMsg(null), 4000)
+          ? "Roast ready! Brace yourself for executive feedback."
+          : `Audit complete! Generated ${result.suggestions?.length || 0} improvement suggestions.`,
+      );
+      setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Audit error')
+      setErrorMsg(err.message || "Audit error");
     } finally {
-      setIsAuditing(false)
+      setIsAuditing(false);
     }
   }
 
   // Apply Suggestion with AI
   function handleApplySuggestion(sug: ResumeSuggestion) {
-    const ok = applySuggestion(sug.id)
+    const ok = applySuggestion(sug.id);
     if (ok) {
-      setSuccessMsg(`Applied: "${sug.title}"`)
-      setTimeout(() => setSuccessMsg(null), 3000)
+      setSuccessMsg(`Applied: "${sug.title}"`);
+      setTimeout(() => setSuccessMsg(null), 3000);
     } else {
-      setErrorMsg(`Could not automatically locate the target text. Click "Edit in Form" to update manually.`)
-      setTimeout(() => setErrorMsg(null), 4000)
+      setErrorMsg(
+        `Could not automatically locate the target text. Click "Edit in Form" to update manually.`,
+      );
+      setTimeout(() => setErrorMsg(null), 4000);
     }
   }
 
   // Deep-link to Edit Manually
   function handleEditManually(sug: ResumeSuggestion) {
-    if (sug.section === 'experience') setActiveTab('experience')
-    else if (sug.section === 'education') setActiveTab('education')
-    else if (sug.section === 'skills') setActiveTab('skills')
-    else setActiveTab('basics')
+    if (sug.section === "experience") setActiveTab("experience");
+    else if (sug.section === "education") setActiveTab("education");
+    else if (sug.section === "skills") setActiveTab("skills");
+    else setActiveTab("basics");
   }
 
   // Freeform Chat Handler
   async function onChat(promptMessage?: string) {
-    const msg = (promptMessage || chat).trim()
-    if (!msg || isChatting) return
-    setIsChatting(true)
-    setErrorMsg(null)
-    setSuccessMsg(null)
+    const msg = (promptMessage || chat).trim();
+    if (!msg || isChatting) return;
+    setIsChatting(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data, message: msg })
-      })
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data, message: msg }),
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'AI request failed' }))
-        throw new Error(err.error || 'AI request failed')
+        const err = await res
+          .json()
+          .catch(() => ({ error: "AI request failed" }));
+        throw new Error(err.error || "AI request failed");
       }
 
-      const updated = await res.json()
-      set({ ...updated, meta: data.meta })
-      setChat('')
-      setSuccessMsg('Resume updated by AI!')
-      setTimeout(() => setSuccessMsg(null), 3500)
+      const updated = await res.json();
+      set({ ...updated, meta: data.meta });
+      setChat("");
+      setSuccessMsg("Resume updated by AI!");
+      setTimeout(() => setSuccessMsg(null), 3500);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Chat error')
+      setErrorMsg(err.message || "Chat error");
     } finally {
-      setIsChatting(false)
+      setIsChatting(false);
     }
   }
 
   // Voice Recording & AI Transcription
   async function toggleVoiceRecording() {
     if (isRecording) {
-      setIsRecording(false)
+      setIsRecording(false);
 
       if (processorRef.current) {
-        try { processorRef.current.disconnect() } catch {}
+        try {
+          processorRef.current.disconnect();
+        } catch {}
       }
       if (audioContextRef.current) {
-        try { audioContextRef.current.close() } catch {}
+        try {
+          audioContextRef.current.close();
+        } catch {}
       }
       if (mediaStreamRef.current) {
-        try { mediaStreamRef.current.getTracks().forEach((t) => t.stop()) } catch {}
+        try {
+          mediaStreamRef.current.getTracks().forEach(t => t.stop());
+        } catch {}
       }
 
-      const chunks = audioChunksRef.current
-      if (!chunks || chunks.length === 0) return
+      const chunks = audioChunksRef.current;
+      if (!chunks || chunks.length === 0) return;
 
-      const totalLength = chunks.reduce((acc, c) => acc + c.length, 0)
+      const totalLength = chunks.reduce((acc, c) => acc + c.length, 0);
       if (totalLength < 3000) {
-        setErrorMsg('Audio clip too short. Please speak your instruction and click to transcribe.')
-        setTimeout(() => setErrorMsg(null), 3500)
-        return
+        setErrorMsg(
+          "Audio clip too short. Please speak your instruction and click to transcribe.",
+        );
+        setTimeout(() => setErrorMsg(null), 3500);
+        return;
       }
 
-      const merged = new Float32Array(totalLength)
-      let offset = 0
+      const merged = new Float32Array(totalLength);
+      let offset = 0;
       for (const chunk of chunks) {
-        merged.set(chunk, offset)
-        offset += chunk.length
+        merged.set(chunk, offset);
+        offset += chunk.length;
       }
 
-      const sampleRate = audioContextRef.current?.sampleRate || 16000
-      const wavBlob = encodeWAV(merged, sampleRate)
+      const sampleRate = audioContextRef.current?.sampleRate || 16000;
+      const wavBlob = encodeWAV(merged, sampleRate);
 
-      setIsTranscribing(true)
-      setErrorMsg(null)
+      setIsTranscribing(true);
+      setErrorMsg(null);
       try {
-        const res = await fetch('/api/transcribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'audio/wav' },
-          body: wavBlob
-        })
+        const res = await fetch("/api/transcribe", {
+          method: "POST",
+          headers: { "Content-Type": "audio/wav" },
+          body: wavBlob,
+        });
 
         if (!res.ok) {
-          const err = await res.json().catch(() => ({ error: 'Transcription failed' }))
-          throw new Error(err.error || 'Failed to transcribe audio')
+          const err = await res
+            .json()
+            .catch(() => ({ error: "Transcription failed" }));
+          throw new Error(err.error || "Failed to transcribe audio");
         }
 
-        const json = await res.json()
+        const json = await res.json();
         if (json.text && json.text.trim()) {
-          setChat(json.text.trim())
-          setSuccessMsg(`Dictated: "${json.text.trim()}"`)
-          setTimeout(() => setSuccessMsg(null), 3000)
+          setChat(json.text.trim());
+          setSuccessMsg(`Dictated: "${json.text.trim()}"`);
+          setTimeout(() => setSuccessMsg(null), 3000);
         } else {
-          setErrorMsg('No speech detected. Please speak clearly into your microphone.')
-          setTimeout(() => setErrorMsg(null), 3500)
+          setErrorMsg(
+            "No speech detected. Please speak clearly into your microphone.",
+          );
+          setTimeout(() => setErrorMsg(null), 3500);
         }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Transcription error'
-        setErrorMsg(msg)
-        setTimeout(() => setErrorMsg(null), 4000)
+        const msg = err instanceof Error ? err.message : "Transcription error";
+        setErrorMsg(msg);
+        setTimeout(() => setErrorMsg(null), 4000);
       } finally {
-        setIsTranscribing(false)
+        setIsTranscribing(false);
       }
-      return
+      return;
     }
 
     if (!navigator?.mediaDevices?.getUserMedia) {
-      setErrorMsg('Microphone access is not supported on this browser.')
-      setTimeout(() => setErrorMsg(null), 4000)
-      return
+      setErrorMsg("Microphone access is not supported on this browser.");
+      setTimeout(() => setErrorMsg(null), 4000);
+      return;
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      mediaStreamRef.current = stream
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
 
-      const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-      const audioCtx = new AudioContextClass()
-      audioContextRef.current = audioCtx
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      const audioCtx = new AudioContextClass();
+      audioContextRef.current = audioCtx;
 
-      const source = audioCtx.createMediaStreamSource(stream)
-      const processor = audioCtx.createScriptProcessor(4096, 1, 1)
-      processorRef.current = processor
+      const source = audioCtx.createMediaStreamSource(stream);
+      const processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      processorRef.current = processor;
 
-      audioChunksRef.current = []
+      audioChunksRef.current = [];
 
-      processor.onaudioprocess = (e) => {
-        const inputData = e.inputBuffer.getChannelData(0)
-        audioChunksRef.current.push(new Float32Array(inputData))
-      }
+      processor.onaudioprocess = e => {
+        const inputData = e.inputBuffer.getChannelData(0);
+        audioChunksRef.current.push(new Float32Array(inputData));
+      };
 
-      source.connect(processor)
-      processor.connect(audioCtx.destination)
+      source.connect(processor);
+      processor.connect(audioCtx.destination);
 
-      setIsRecording(true)
-      setErrorMsg(null)
+      setIsRecording(true);
+      setErrorMsg(null);
     } catch (err: unknown) {
-      setIsRecording(false)
-      const msg = err instanceof Error ? err.message : String(err)
-      if (msg.includes('Permission') || msg.includes('NotAllowed') || msg.includes('Permission denied')) {
-        setErrorMsg('Microphone access denied. Please click the lock or camera icon in your address bar to allow microphone permissions.')
+      setIsRecording(false);
+      const msg = err instanceof Error ? err.message : String(err);
+      if (
+        msg.includes("Permission") ||
+        msg.includes("NotAllowed") ||
+        msg.includes("Permission denied")
+      ) {
+        setErrorMsg(
+          "Microphone access denied. Please click the lock or camera icon in your address bar to allow microphone permissions.",
+        );
       } else {
-        setErrorMsg('Could not start microphone: ' + msg)
+        setErrorMsg("Could not start microphone: " + msg);
       }
-      setTimeout(() => setErrorMsg(null), 4000)
+      setTimeout(() => setErrorMsg(null), 4000);
     }
   }
 
@@ -504,155 +571,164 @@ export function StudioEditor() {
   useEffect(() => {
     return () => {
       if (processorRef.current) {
-        try { processorRef.current.disconnect() } catch {}
+        try {
+          processorRef.current.disconnect();
+        } catch {}
       }
       if (audioContextRef.current) {
-        try { audioContextRef.current.close() } catch {}
+        try {
+          audioContextRef.current.close();
+        } catch {}
       }
       if (mediaStreamRef.current) {
-        try { mediaStreamRef.current.getTracks().forEach((t) => t.stop()) } catch {}
+        try {
+          mediaStreamRef.current.getTracks().forEach(t => t.stop());
+        } catch {}
       }
-    }
-  }, [])
+    };
+  }, []);
 
   // PDF Export
   async function onExport() {
-    const el = document.getElementById('resume')
-    if (!el || isExporting) return
-    setIsExporting(true)
-    setErrorMsg(null)
+    const el = document.getElementById("resume");
+    if (!el || isExporting) return;
+    setIsExporting(true);
+    setErrorMsg(null);
     try {
-      const res = await fetch('/api/export', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ html: el.outerHTML })
-      })
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ html: el.outerHTML }),
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Export failed' }))
+        const err = await res.json().catch(() => ({ error: "Export failed" }));
         if (
           res.status === 503 ||
-          err.code === 'CHROME_NOT_FOUND' ||
-          err.error?.includes('Chrome') ||
-          err.details?.includes('Chrome')
+          err.code === "CHROME_NOT_FOUND" ||
+          err.error?.includes("Chrome") ||
+          err.details?.includes("Chrome")
         ) {
-          setSuccessMsg('Opening native print dialog to save as PDF...')
+          setSuccessMsg("Opening native print dialog to save as PDF...");
           setTimeout(() => {
-            window.print()
-            setSuccessMsg(null)
-          }, 400)
-          return
+            window.print();
+            setSuccessMsg(null);
+          }, 400);
+          return;
         }
-        throw new Error(err.error || 'Export failed')
+        throw new Error(err.error || "Export failed");
       }
 
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      const safeName = data.basics.fullName.trim().replace(/\s+/g, '_') || 'Resume'
-      a.download = `${safeName}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const safeName =
+        data.basics.fullName.trim().replace(/\s+/g, "_") || "Resume";
+      a.download = `${safeName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     } catch (err: any) {
-      if (err.message?.includes('Chrome') || err.message?.includes('chrome')) {
-        setSuccessMsg('Opening native print dialog to save as PDF...')
+      if (err.message?.includes("Chrome") || err.message?.includes("chrome")) {
+        setSuccessMsg("Opening native print dialog to save as PDF...");
         setTimeout(() => {
-          window.print()
-          setSuccessMsg(null)
-        }, 400)
+          window.print();
+          setSuccessMsg(null);
+        }, 400);
       } else {
-        setErrorMsg(err.message || 'Export error')
+        setErrorMsg(err.message || "Export error");
       }
     } finally {
-      setIsExporting(false)
+      setIsExporting(false);
     }
   }
 
   // File Upload Ingestion
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file || isParsing) return
-    setIsParsing(true)
-    setErrorMsg(null)
-    setSuccessMsg(null)
+    const file = e.target.files?.[0];
+    if (!file || isParsing) return;
+    setIsParsing(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await fetch('/api/parse', { method: 'POST', body: fd })
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/parse", { method: "POST", body: fd });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Parse failed' }))
-        throw new Error(err.error || 'Failed to parse file')
+        const err = await res.json().catch(() => ({ error: "Parse failed" }));
+        throw new Error(err.error || "Failed to parse file");
       }
 
-      const parsed = await res.json()
+      const parsed = await res.json();
       const hasContent =
         Boolean(parsed?.basics?.fullName?.trim()) ||
         Boolean(parsed?.experience?.length) ||
         Boolean(parsed?.education?.length) ||
-        Boolean(parsed?.skills?.length)
+        Boolean(parsed?.skills?.length);
 
       if (!parsed || !parsed.basics || !hasContent) {
         throw new Error(
-          'Could not extract readable resume sections from this file. Please ensure it contains readable text or images, or paste text directly.'
-        )
+          "Could not extract readable resume sections from this file. Please ensure it contains readable text or images, or paste text directly.",
+        );
       }
       if (!parsed.basics.fullName?.trim()) {
-        parsed.basics.fullName = 'Candidate'
+        parsed.basics.fullName = "Candidate";
       }
-      setHasRoasted(false)
-      loadNewResume(parsed)
-      setActiveTab('basics')
-      const templateName = parsed?.meta?.templateId || 'cupertino'
-      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`)
-      setTimeout(() => setSuccessMsg(null), 4000)
+      setHasRoasted(false);
+      loadNewResume(parsed);
+      setActiveTab("basics");
+      const templateName = parsed?.meta?.templateId || "cupertino";
+      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`);
+      setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Parse error')
+      setErrorMsg(err.message || "Parse error");
     } finally {
-      setIsParsing(false)
-      e.target.value = ''
+      setIsParsing(false);
+      e.target.value = "";
     }
   }
 
   // Plain Text / Markdown Paste Ingestion Fallback
   async function onImportPastedText() {
-    if (!pastedText.trim() || isParsing) return
-    setIsParsing(true)
-    setErrorMsg(null)
-    setSuccessMsg(null)
+    if (!pastedText.trim() || isParsing) return;
+    setIsParsing(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
     try {
-      const res = await fetch('/api/parse', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: pastedText.trim() })
-      })
+      const res = await fetch("/api/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: pastedText.trim() }),
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Import failed' }))
-        throw new Error(err.error || 'Failed to import pasted text')
+        const err = await res.json().catch(() => ({ error: "Import failed" }));
+        throw new Error(err.error || "Failed to import pasted text");
       }
 
-      const parsed = await res.json()
+      const parsed = await res.json();
       if (!parsed || !parsed.basics) {
-        throw new Error('Failed to parse resume text. Please check the text format.')
+        throw new Error(
+          "Failed to parse resume text. Please check the text format.",
+        );
       }
       if (!parsed.basics.fullName?.trim()) {
-        parsed.basics.fullName = 'Candidate'
+        parsed.basics.fullName = "Candidate";
       }
-      setHasRoasted(false)
-      loadNewResume(parsed)
-      setPastedText('')
-      setActiveTab('basics')
-      const templateName = parsed?.meta?.templateId || 'cupertino'
-      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`)
-      setTimeout(() => setSuccessMsg(null), 4000)
+      setHasRoasted(false);
+      loadNewResume(parsed);
+      setPastedText("");
+      setActiveTab("basics");
+      const templateName = parsed?.meta?.templateId || "cupertino";
+      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`);
+      setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Import error')
+      setErrorMsg(err.message || "Import error");
     } finally {
-      setIsParsing(false)
+      setIsParsing(false);
     }
   }
 
@@ -662,301 +738,341 @@ export function StudioEditor() {
       ...data,
       basics: {
         ...data.basics,
-        [field]: value
-      }
-    })
+        [field]: value,
+      },
+    });
   }
 
   function updateExperience(id: string, field: string, value: any) {
     set({
       ...data,
-      experience: data.experience.map((exp) => (exp.id === id ? { ...exp, [field]: value } : exp))
-    })
+      experience: data.experience.map(exp =>
+        exp.id === id ? { ...exp, [field]: value } : exp,
+      ),
+    });
   }
 
   function addExperience() {
-    const newId = `exp-${Date.now()}`
+    const newId = `exp-${Date.now()}`;
     set({
       ...data,
       experience: [
         {
           id: newId,
-          company: 'New Company',
-          position: 'Role Title',
-          startDate: '2023',
-          endDate: 'Present',
-          highlights: ['Accomplished project milestone resulting in measurable team impact.']
+          company: "New Company",
+          position: "Role Title",
+          startDate: "2023",
+          endDate: "Present",
+          highlights: [
+            "Accomplished project milestone resulting in measurable team impact.",
+          ],
         },
-        ...data.experience
-      ]
-    })
+        ...data.experience,
+      ],
+    });
   }
 
   function deleteExperience(id: string) {
     set({
       ...data,
-      experience: data.experience.filter((exp) => exp.id !== id)
-    })
+      experience: data.experience.filter(exp => exp.id !== id),
+    });
   }
 
   function addHighlight(expId: string) {
     set({
       ...data,
-      experience: data.experience.map((exp) => {
-        if (exp.id !== expId) return exp
-        const cur = Array.isArray(exp.highlights) ? exp.highlights : []
-        return { ...exp, highlights: [...cur, ''] }
-      })
-    })
+      experience: data.experience.map(exp => {
+        if (exp.id !== expId) return exp;
+        const cur = Array.isArray(exp.highlights) ? exp.highlights : [];
+        return { ...exp, highlights: [...cur, ""] };
+      }),
+    });
   }
 
   function updateHighlight(expId: string, idx: number, value: string) {
     set({
       ...data,
-      experience: data.experience.map((exp) => {
-        if (exp.id !== expId) return exp
-        const next = [...(Array.isArray(exp.highlights) ? exp.highlights : [])]
-        next[idx] = value
-        return { ...exp, highlights: next }
-      })
-    })
+      experience: data.experience.map(exp => {
+        if (exp.id !== expId) return exp;
+        const next = [...(Array.isArray(exp.highlights) ? exp.highlights : [])];
+        next[idx] = value;
+        return { ...exp, highlights: next };
+      }),
+    });
   }
 
   function deleteHighlight(expId: string, idx: number) {
     set({
       ...data,
-      experience: data.experience.map((exp) => {
-        if (exp.id !== expId) return exp
-        const cur = Array.isArray(exp.highlights) ? exp.highlights : []
-        return { ...exp, highlights: cur.filter((_, i) => i !== idx) }
-      })
-    })
+      experience: data.experience.map(exp => {
+        if (exp.id !== expId) return exp;
+        const cur = Array.isArray(exp.highlights) ? exp.highlights : [];
+        return { ...exp, highlights: cur.filter((_, i) => i !== idx) };
+      }),
+    });
   }
 
-  function reorderHighlights(expId: string, fromIndex: number, toIndex: number) {
-    if (fromIndex === toIndex) return
+  function reorderHighlights(
+    expId: string,
+    fromIndex: number,
+    toIndex: number,
+  ) {
+    if (fromIndex === toIndex) return;
     set({
       ...data,
-      experience: data.experience.map((exp) => {
-        if (exp.id !== expId) return exp
-        const cur = [...(Array.isArray(exp.highlights) ? exp.highlights : [])]
-        if (fromIndex < 0 || fromIndex >= cur.length || toIndex < 0 || toIndex >= cur.length) return exp
-        const [moved] = cur.splice(fromIndex, 1)
-        cur.splice(toIndex, 0, moved)
-        return { ...exp, highlights: cur }
-      })
-    })
+      experience: data.experience.map(exp => {
+        if (exp.id !== expId) return exp;
+        const cur = [...(Array.isArray(exp.highlights) ? exp.highlights : [])];
+        if (
+          fromIndex < 0 ||
+          fromIndex >= cur.length ||
+          toIndex < 0 ||
+          toIndex >= cur.length
+        )
+          return exp;
+        const [moved] = cur.splice(fromIndex, 1);
+        cur.splice(toIndex, 0, moved);
+        return { ...exp, highlights: cur };
+      }),
+    });
   }
 
   function reorderExperience(fromIndex: number, toIndex: number) {
-    if (fromIndex === toIndex) return
-    const cur = [...data.experience]
-    if (fromIndex < 0 || fromIndex >= cur.length || toIndex < 0 || toIndex >= cur.length) return
-    const [moved] = cur.splice(fromIndex, 1)
-    cur.splice(toIndex, 0, moved)
+    if (fromIndex === toIndex) return;
+    const cur = [...data.experience];
+    if (
+      fromIndex < 0 ||
+      fromIndex >= cur.length ||
+      toIndex < 0 ||
+      toIndex >= cur.length
+    )
+      return;
+    const [moved] = cur.splice(fromIndex, 1);
+    cur.splice(toIndex, 0, moved);
     set({
       ...data,
-      experience: cur
-    })
+      experience: cur,
+    });
   }
 
   function updateEducation(id: string, field: string, value: string) {
     set({
       ...data,
-      education: data.education.map((edu) => (edu.id === id ? { ...edu, [field]: value } : edu))
-    })
+      education: data.education.map(edu =>
+        edu.id === id ? { ...edu, [field]: value } : edu,
+      ),
+    });
   }
 
   function addEducation() {
-    const newId = `edu-${Date.now()}`
+    const newId = `edu-${Date.now()}`;
     set({
       ...data,
       education: [
         {
           id: newId,
-          institution: 'University Name',
-          degree: 'B.S. in Business Administration',
-          endDate: '2022'
+          institution: "University Name",
+          degree: "B.S. in Business Administration",
+          endDate: "2022",
         },
-        ...data.education
-      ]
-    })
+        ...data.education,
+      ],
+    });
   }
 
   function deleteEducation(id: string) {
     set({
       ...data,
-      education: data.education.filter((edu) => edu.id !== id)
-    })
+      education: data.education.filter(edu => edu.id !== id),
+    });
   }
 
   function updateSkillCategory(idx: number, category: string) {
-    const next = [...data.skills]
-    next[idx] = { ...next[idx], category }
-    set({ ...data, skills: next })
+    const next = [...data.skills];
+    next[idx] = { ...next[idx], category };
+    set({ ...data, skills: next });
   }
 
   function updateSkillItems(idx: number, rawString: string) {
     const items = rawString
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
-    const next = [...data.skills]
-    next[idx] = { ...next[idx], items }
-    set({ ...data, skills: next })
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+    const next = [...data.skills];
+    next[idx] = { ...next[idx], items };
+    set({ ...data, skills: next });
   }
 
   function addSkillCategory() {
     set({
       ...data,
-      skills: [...data.skills, { category: 'Key Competencies', items: ['Project Management', 'Client Relations', 'Process Improvement'] }]
-    })
+      skills: [
+        ...data.skills,
+        {
+          category: "Key Competencies",
+          items: [
+            "Project Management",
+            "Client Relations",
+            "Process Improvement",
+          ],
+        },
+      ],
+    });
   }
 
   function deleteSkillCategory(idx: number) {
     set({
       ...data,
-      skills: data.skills.filter((_, i) => i !== idx)
-    })
+      skills: data.skills.filter((_, i) => i !== idx),
+    });
   }
 
   function toggleExperienceVisibility(id: string) {
     set({
       ...data,
-      experience: data.experience.map((exp) =>
-        exp.id === id ? { ...exp, hidden: !exp.hidden } : exp
-      )
-    })
+      experience: data.experience.map(exp =>
+        exp.id === id ? { ...exp, hidden: !exp.hidden } : exp,
+      ),
+    });
   }
 
   function toggleEducationVisibility(id: string) {
     set({
       ...data,
-      education: data.education.map((edu) =>
-        edu.id === id ? { ...edu, hidden: !edu.hidden } : edu
-      )
-    })
+      education: data.education.map(edu =>
+        edu.id === id ? { ...edu, hidden: !edu.hidden } : edu,
+      ),
+    });
   }
 
   function toggleSkillVisibility(idx: number) {
     set({
       ...data,
       skills: data.skills.map((s, i) =>
-        i === idx ? { ...s, hidden: !s.hidden } : s
-      )
-    })
+        i === idx ? { ...s, hidden: !s.hidden } : s,
+      ),
+    });
   }
 
-  function toggleSectionVisibility(sectionKey: 'experience' | 'education' | 'skills') {
-    const currentHidden = data.meta.hiddenSections || []
-    const isHidden = currentHidden.includes(sectionKey)
+  function toggleSectionVisibility(
+    sectionKey: "experience" | "education" | "skills",
+  ) {
+    const currentHidden = data.meta.hiddenSections || [];
+    const isHidden = currentHidden.includes(sectionKey);
     const nextHidden = isHidden
-      ? currentHidden.filter((k) => k !== sectionKey)
-      : [...currentHidden, sectionKey]
+      ? currentHidden.filter(k => k !== sectionKey)
+      : [...currentHidden, sectionKey];
     set({
       ...data,
       meta: {
         ...data.meta,
-        hiddenSections: nextHidden
-      }
-    })
+        hiddenSections: nextHidden,
+      },
+    });
   }
 
   function addCustomSection() {
-    const newId = `sec-${Date.now()}`
+    const newId = `sec-${Date.now()}`;
     set({
       ...data,
       customSections: [
         ...(data.customSections || []),
-        { id: newId, title: 'New Section', items: ['Item detail here'] }
-      ]
-    })
+        { id: newId, title: "New Section", items: ["Item detail here"] },
+      ],
+    });
   }
 
   function updateCustomSectionTitle(idx: number, title: string) {
-    const next = [...(data.customSections || [])]
-    if (!next[idx]) return
-    next[idx] = { ...next[idx], title }
-    set({ ...data, customSections: next })
+    const next = [...(data.customSections || [])];
+    if (!next[idx]) return;
+    next[idx] = { ...next[idx], title };
+    set({ ...data, customSections: next });
   }
 
   function deleteCustomSection(idx: number) {
-    const next = [...(data.customSections || [])]
-    next.splice(idx, 1)
-    set({ ...data, customSections: next })
+    const next = [...(data.customSections || [])];
+    next.splice(idx, 1);
+    set({ ...data, customSections: next });
   }
 
   function addCustomItem(secIdx: number) {
-    const next = [...(data.customSections || [])]
-    if (!next[secIdx]) return
-    next[secIdx] = { ...next[secIdx], items: [...next[secIdx].items, ''] }
-    set({ ...data, customSections: next })
+    const next = [...(data.customSections || [])];
+    if (!next[secIdx]) return;
+    next[secIdx] = { ...next[secIdx], items: [...next[secIdx].items, ""] };
+    set({ ...data, customSections: next });
   }
 
   function updateCustomItem(secIdx: number, itemIdx: number, value: string) {
-    const next = [...(data.customSections || [])]
-    if (!next[secIdx]) return
-    const nextItems = [...next[secIdx].items]
-    nextItems[itemIdx] = value
-    next[secIdx] = { ...next[secIdx], items: nextItems }
-    set({ ...data, customSections: next })
+    const next = [...(data.customSections || [])];
+    if (!next[secIdx]) return;
+    const nextItems = [...next[secIdx].items];
+    nextItems[itemIdx] = value;
+    next[secIdx] = { ...next[secIdx], items: nextItems };
+    set({ ...data, customSections: next });
   }
 
   function deleteCustomItem(secIdx: number, itemIdx: number) {
-    const next = [...(data.customSections || [])]
-    if (!next[secIdx]) return
+    const next = [...(data.customSections || [])];
+    if (!next[secIdx]) return;
     next[secIdx] = {
       ...next[secIdx],
-      items: next[secIdx].items.filter((_, i) => i !== itemIdx)
-    }
-    set({ ...data, customSections: next })
+      items: next[secIdx].items.filter((_, i) => i !== itemIdx),
+    };
+    set({ ...data, customSections: next });
   }
 
   // Filter out hidden sections and hidden items from preview and export
   const displayData = useMemo<ResumeData>(() => {
-    const isExpSectionHidden = (data.meta.hiddenSections || []).includes('experience')
-    const isEduSectionHidden = (data.meta.hiddenSections || []).includes('education')
-    const isSkillsSectionHidden = (data.meta.hiddenSections || []).includes('skills')
+    const isExpSectionHidden = (data.meta.hiddenSections || []).includes(
+      "experience",
+    );
+    const isEduSectionHidden = (data.meta.hiddenSections || []).includes(
+      "education",
+    );
+    const isSkillsSectionHidden = (data.meta.hiddenSections || []).includes(
+      "skills",
+    );
 
     return {
       ...data,
       experience: isExpSectionHidden
         ? []
-        : data.experience.filter((exp) => !exp.hidden),
+        : data.experience.filter(exp => !exp.hidden),
       education: isEduSectionHidden
         ? []
-        : data.education.filter((edu) => !edu.hidden),
-      skills: isSkillsSectionHidden
-        ? []
-        : data.skills.filter((s) => !s.hidden),
-      customSections: (data.customSections || []).filter((cs) => !cs.hidden),
-    }
-  }, [data])
+        : data.education.filter(edu => !edu.hidden),
+      skills: isSkillsSectionHidden ? [] : data.skills.filter(s => !s.hidden),
+      customSections: (data.customSections || []).filter(cs => !cs.hidden),
+    };
+  }, [data]);
 
   // Observe unscaled resume element height so the scaled wrapper fits cleanly without dead space
   useEffect(() => {
-    const resumeEl = document.getElementById('resume')
-    if (!resumeEl) return
+    const resumeEl = document.getElementById("resume");
+    if (!resumeEl) return;
 
     const updateHeight = () => {
       if (resumeEl.offsetHeight > 0) {
-        setResumeHeight(resumeEl.offsetHeight)
+        setResumeHeight(resumeEl.offsetHeight);
       }
-    }
-    updateHeight()
+    };
+    updateHeight();
 
-    let ro: ResizeObserver | null = null
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(updateHeight)
-      ro.observe(resumeEl)
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateHeight);
+      ro.observe(resumeEl);
     }
 
     return () => {
-      if (ro) ro.disconnect()
-    }
-  }, [data, displayData])
+      if (ro) ro.disconnect();
+    };
+  }, [data, displayData]);
 
-  const unappliedCount = suggestions.filter((s) => !s.applied && !s.dismissed).length
+  const unappliedCount = suggestions.filter(
+    s => !s.applied && !s.dismissed,
+  ).length;
 
   if (!mounted) {
     return (
@@ -969,19 +1085,27 @@ export function StudioEditor() {
           />
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 border-2 border-zinc-300 border-t-zinc-800 rounded-full animate-spin" />
-            <span className="text-xs font-medium text-zinc-500">Loading ResumeForge AI...</span>
+            <span className="text-xs font-medium text-zinc-500">
+              Loading ResumeForge AI...
+            </span>
           </div>
         </div>
       </div>
-    )
+    );
   }
 
-
-  const ActiveTemplate = TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino
-  const currentTemplate = data.meta.templateId || 'cupertino'
-  const defaultColors = TEMPLATE_DEFAULT_COLORS[currentTemplate] || { primary: '#2563EB', text: '#18181B' }
-  const currentPrimaryColor = data.meta.primaryColor || data.meta.accentColor || data.meta.sidebarColor || defaultColors.primary
-  const currentTextColor = data.meta.textColor || defaultColors.text
+  const ActiveTemplate = TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino;
+  const currentTemplate = data.meta.templateId || "cupertino";
+  const defaultColors = TEMPLATE_DEFAULT_COLORS[currentTemplate] || {
+    primary: "#2563EB",
+    text: "#18181B",
+  };
+  const currentPrimaryColor =
+    data.meta.primaryColor ||
+    data.meta.accentColor ||
+    data.meta.sidebarColor ||
+    defaultColors.primary;
+  const currentTextColor = data.meta.textColor || defaultColors.text;
 
   return (
     <div className="flex flex-col h-screen h-[100dvh] bg-[#FAFAFA] text-[#18181B] font-body antialiased overflow-hidden">
@@ -990,7 +1114,7 @@ export function StudioEditor() {
         {/* Left: Brand & Status */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <div
-            onClick={() => router.push('/')}
+            onClick={() => router.push("/")}
             className="flex items-center gap-2 cursor-pointer group min-w-0"
             title="Return to Home"
           >
@@ -1020,7 +1144,7 @@ export function StudioEditor() {
             Studio
           </button>
           <button
-            onClick={() => router.push('/templates')}
+            onClick={() => router.push("/templates")}
             className="px-3.5 sm:px-4 py-1 rounded-lg text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
           >
             Templates
@@ -1032,9 +1156,13 @@ export function StudioEditor() {
           {/* Dynamic Auto-save Status Indicator (Linear/Figma style) */}
           <div
             className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs transition-colors"
-            title={saveStatus === 'saving' ? 'Saving changes locally...' : 'All changes saved to your browser'}
+            title={
+              saveStatus === "saving"
+                ? "Saving changes locally..."
+                : "All changes saved to your browser"
+            }
           >
-            {saveStatus === 'saving' ? (
+            {saveStatus === "saving" ? (
               <>
                 <svg
                   className="w-3.5 h-3.5 text-[#2563EB] animate-spin shrink-0"
@@ -1045,7 +1173,9 @@ export function StudioEditor() {
                 >
                   <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                 </svg>
-                <span className="text-[11px] font-semibold text-[#52525B] hidden sm:inline">Saving...</span>
+                <span className="text-[11px] font-semibold text-[#52525B] hidden sm:inline">
+                  Saving...
+                </span>
               </>
             ) : (
               <>
@@ -1060,7 +1190,9 @@ export function StudioEditor() {
                 >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                <span className="text-[11px] font-semibold text-[#16A34A] hidden sm:inline">Saved</span>
+                <span className="text-[11px] font-semibold text-[#16A34A] hidden sm:inline">
+                  Saved
+                </span>
               </>
             )}
           </div>
@@ -1075,7 +1207,15 @@ export function StudioEditor() {
                 title="Undo last change"
                 className="p-1.5 hover:bg-white rounded hover:text-[#18181B] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
               >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M9 14 4 9l5-5" />
                   <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
                 </svg>
@@ -1088,7 +1228,15 @@ export function StudioEditor() {
                 title="Redo next change"
                 className="p-1.5 hover:bg-white rounded hover:text-[#18181B] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
               >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="m15 14 5-5-5-5" />
                   <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
                 </svg>
@@ -1262,10 +1410,20 @@ export function StudioEditor() {
                 <span>Experience</span>
               </div>
               <div className="flex items-center gap-1">
-                {(data.meta.hiddenSections || []).includes('experience') && (
+                {(data.meta.hiddenSections || []).includes("experience") && (
                   <span title="Section Hidden" className="inline-flex">
-                    <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    <svg
+                      className="w-3.5 h-3.5 text-amber-600 shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                      />
                     </svg>
                   </span>
                 )}
@@ -1273,9 +1431,9 @@ export function StudioEditor() {
                   className={`text-[11px] font-bold ${
                     activeTab === "experience"
                       ? "text-[#2563EB]"
-                      : (data.meta.hiddenSections || []).includes('experience')
-                      ? "text-amber-700"
-                      : "text-[#71717A]"
+                      : (data.meta.hiddenSections || []).includes("experience")
+                        ? "text-amber-700"
+                        : "text-[#71717A]"
                   }`}
                 >
                   {data.experience.length}
@@ -1308,10 +1466,20 @@ export function StudioEditor() {
                 <span>Education</span>
               </div>
               <div className="flex items-center gap-1">
-                {(data.meta.hiddenSections || []).includes('education') && (
+                {(data.meta.hiddenSections || []).includes("education") && (
                   <span title="Section Hidden" className="inline-flex">
-                    <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    <svg
+                      className="w-3.5 h-3.5 text-amber-600 shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                      />
                     </svg>
                   </span>
                 )}
@@ -1319,9 +1487,9 @@ export function StudioEditor() {
                   className={`text-[11px] font-bold ${
                     activeTab === "education"
                       ? "text-[#2563EB]"
-                      : (data.meta.hiddenSections || []).includes('education')
-                      ? "text-amber-700"
-                      : "text-[#71717A]"
+                      : (data.meta.hiddenSections || []).includes("education")
+                        ? "text-amber-700"
+                        : "text-[#71717A]"
                   }`}
                 >
                   {data.education.length}
@@ -1354,10 +1522,20 @@ export function StudioEditor() {
                 <span>Skills</span>
               </div>
               <div className="flex items-center gap-1">
-                {(data.meta.hiddenSections || []).includes('skills') && (
+                {(data.meta.hiddenSections || []).includes("skills") && (
                   <span title="Section Hidden" className="inline-flex">
-                    <svg className="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    <svg
+                      className="w-3.5 h-3.5 text-amber-600 shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                      />
                     </svg>
                   </span>
                 )}
@@ -1365,9 +1543,9 @@ export function StudioEditor() {
                   className={`text-[11px] font-bold ${
                     activeTab === "skills"
                       ? "text-[#2563EB]"
-                      : (data.meta.hiddenSections || []).includes('skills')
-                      ? "text-amber-700"
-                      : "text-[#71717A]"
+                      : (data.meta.hiddenSections || []).includes("skills")
+                        ? "text-amber-700"
+                        : "text-[#71717A]"
                   }`}
                 >
                   {data.skills.length}
@@ -1438,9 +1616,7 @@ export function StudioEditor() {
               </div>
               <span
                 className={`text-[11px] font-bold ${
-                  activeTab === "review"
-                    ? "text-[#2563EB]"
-                    : "text-[#16A34A]"
+                  activeTab === "review" ? "text-[#2563EB]" : "text-[#16A34A]"
                 }`}
               >
                 {unappliedCount}
@@ -1478,9 +1654,24 @@ export function StudioEditor() {
               onClick={() => {}}
               className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B] transition cursor-pointer"
             >
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <svg
+                className="w-4 h-4 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
               </svg>
               <span>Settings</span>
             </button>
@@ -1533,9 +1724,8 @@ export function StudioEditor() {
                   className="flex items-center justify-between gap-2 bg-white hover:bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-semibold text-[#18181B] py-1.5 pl-3 pr-2.5 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition shadow-docu-subtle"
                 >
                   <span className="truncate max-w-[150px]">
-                    {TEMPLATES_CATALOG.find(
-                      t => t.id === data.meta.templateId,
-                    )?.name || "Select Template"}
+                    {TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)
+                      ?.name || "Select Template"}
                   </span>
                   <svg
                     className={`w-3.5 h-3.5 text-[#52525B] transition-transform duration-150 ${
@@ -1564,14 +1754,18 @@ export function StudioEditor() {
                           key={t.id}
                           type="button"
                           onClick={() => {
-                            const newTmplDefaults = TEMPLATE_DEFAULT_COLORS[t.id];
+                            const newTmplDefaults =
+                              TEMPLATE_DEFAULT_COLORS[t.id];
                             set({
                               ...data,
                               meta: {
                                 ...data.meta,
                                 templateId: t.id,
-                                primaryColor: newTmplDefaults?.primary || data.meta.primaryColor,
-                                textColor: newTmplDefaults?.text || data.meta.textColor,
+                                primaryColor:
+                                  newTmplDefaults?.primary ||
+                                  data.meta.primaryColor,
+                                textColor:
+                                  newTmplDefaults?.text || data.meta.textColor,
                                 sidebarColor: newTmplDefaults?.primary,
                                 accentColor: newTmplDefaults?.primary,
                               },
@@ -1691,7 +1885,10 @@ export function StudioEditor() {
               <button
                 type="button"
                 onClick={() => {
-                  const defaults = TEMPLATE_DEFAULT_COLORS[currentTemplate] || { primary: "#2563EB", text: "#18181B" };
+                  const defaults = TEMPLATE_DEFAULT_COLORS[currentTemplate] || {
+                    primary: "#2563EB",
+                    text: "#18181B",
+                  };
                   set({
                     ...data,
                     meta: {
@@ -2065,8 +2262,10 @@ export function StudioEditor() {
                     <input
                       className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                       value={data.basics.websiteLabel || ""}
-                      onChange={e => updateBasics("websiteLabel", e.target.value)}
-                      placeholder="e.g. View Projects, Portfolio"
+                      onChange={e =>
+                        updateBasics("websiteLabel", e.target.value)
+                      }
+                      placeholder="e.g. Website, View Projects, Portfolio"
                     />
                   </div>
                   <div>
@@ -2083,14 +2282,28 @@ export function StudioEditor() {
                       />
                       {data.basics.website && (
                         <a
-                          href={data.basics.website.startsWith("http") ? data.basics.website : `https://${data.basics.website}`}
+                          href={
+                            data.basics.website.startsWith("http")
+                              ? data.basics.website
+                              : `https://${data.basics.website}`
+                          }
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Open link in new tab"
                           className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#52525B] hover:text-[#2563EB] transition"
                         >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                            />
                           </svg>
                         </a>
                       )}
@@ -2121,7 +2334,9 @@ export function StudioEditor() {
                     <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                       WORK HISTORY ({data.experience.length})
                     </span>
-                    {(data.meta.hiddenSections || []).includes('experience') && (
+                    {(data.meta.hiddenSections || []).includes(
+                      "experience",
+                    ) && (
                       <span className="text-[10px] font-semibold text-amber-700 italic">
                         (Section Hidden)
                       </span>
@@ -2130,23 +2345,58 @@ export function StudioEditor() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => toggleSectionVisibility('experience')}
+                      onClick={() => toggleSectionVisibility("experience")}
                       className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
-                        (data.meta.hiddenSections || []).includes('experience')
-                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                          : 'bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]'
+                        (data.meta.hiddenSections || []).includes("experience")
+                          ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                          : "bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]"
                       }`}
-                      title={(data.meta.hiddenSections || []).includes('experience') ? 'Show entire Experience section on resume' : 'Hide entire Experience section from resume'}
-                      aria-label={(data.meta.hiddenSections || []).includes('experience') ? 'Show entire Experience section on resume' : 'Hide entire Experience section from resume'}
+                      title={
+                        (data.meta.hiddenSections || []).includes("experience")
+                          ? "Show entire Experience section on resume"
+                          : "Hide entire Experience section from resume"
+                      }
+                      aria-label={
+                        (data.meta.hiddenSections || []).includes("experience")
+                          ? "Show entire Experience section on resume"
+                          : "Hide entire Experience section from resume"
+                      }
                     >
-                      {(data.meta.hiddenSections || []).includes('experience') ? (
-                        <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                      {(data.meta.hiddenSections || []).includes(
+                        "experience",
+                      ) ? (
+                        <svg
+                          className="w-3.5 h-3.5 text-amber-600"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                          />
                         </svg>
                       ) : (
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
                         </svg>
                       )}
                     </button>
@@ -2165,49 +2415,50 @@ export function StudioEditor() {
                   </div>
                 ) : (
                   data.experience.map((exp, expIdx) => {
-                    const isExpDragging = draggedExpIndex === expIdx
-                    const isExpDragOver = dragOverExpIndex === expIdx && draggedExpIndex !== expIdx
+                    const isExpDragging = draggedExpIndex === expIdx;
+                    const isExpDragOver =
+                      dragOverExpIndex === expIdx && draggedExpIndex !== expIdx;
 
                     return (
                       <div
                         key={exp.id || expIdx}
                         draggable={draggableExpIndex === expIdx}
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData('text/plain', `exp:${expIdx}`)
-                          e.dataTransfer.effectAllowed = 'move'
-                          setDraggedExpIndex(expIdx)
+                        onDragStart={e => {
+                          e.dataTransfer.setData("text/plain", `exp:${expIdx}`);
+                          e.dataTransfer.effectAllowed = "move";
+                          setDraggedExpIndex(expIdx);
                         }}
-                        onDragOver={(e) => {
+                        onDragOver={e => {
                           if (draggedExpIndex !== null) {
-                            e.preventDefault()
-                            e.dataTransfer.dropEffect = 'move'
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "move";
                             if (dragOverExpIndex !== expIdx) {
-                              setDragOverExpIndex(expIdx)
+                              setDragOverExpIndex(expIdx);
                             }
                           }
                         }}
-                        onDrop={(e) => {
+                        onDrop={e => {
                           if (draggedExpIndex !== null) {
-                            e.preventDefault()
-                            reorderExperience(draggedExpIndex, expIdx)
-                            setDraggedExpIndex(null)
-                            setDragOverExpIndex(null)
-                            setDraggableExpIndex(null)
+                            e.preventDefault();
+                            reorderExperience(draggedExpIndex, expIdx);
+                            setDraggedExpIndex(null);
+                            setDragOverExpIndex(null);
+                            setDraggableExpIndex(null);
                           }
                         }}
                         onDragEnd={() => {
-                          setDraggedExpIndex(null)
-                          setDragOverExpIndex(null)
-                          setDraggableExpIndex(null)
+                          setDraggedExpIndex(null);
+                          setDragOverExpIndex(null);
+                          setDraggableExpIndex(null);
                         }}
                         className={`border rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
-                          exp.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                          exp.hidden ? "opacity-60 bg-[#FAFAFA]" : ""
                         } ${
                           isExpDragging
-                            ? 'opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]'
+                            ? "opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]"
                             : isExpDragOver
-                            ? 'border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]'
-                            : 'border-[#E4E4E7]'
+                              ? "border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]"
+                              : "border-[#E4E4E7]"
                         }`}
                       >
                         <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
@@ -2216,223 +2467,303 @@ export function StudioEditor() {
                               className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing select-none px-0.5"
                               onMouseEnter={() => setDraggableExpIndex(expIdx)}
                               onMouseLeave={() => {
-                                if (draggedExpIndex === null) setDraggableExpIndex(null)
+                                if (draggedExpIndex === null)
+                                  setDraggableExpIndex(null);
                               }}
                               onMouseDown={() => setDraggableExpIndex(expIdx)}
                               title="Drag to reorder position"
                             >
                               ⠿
                             </span>
-                          <span className="text-xs font-bold text-[#18181B] truncate">
-                            {exp.position || "Untitled"}{" "}
-                            {exp.company ? `@ ${exp.company}` : ""}
-                          </span>
-                          {exp.hidden && (
-                            <span className="text-[10px] font-semibold text-amber-700 italic">
-                              (Hidden)
+                            <span className="text-xs font-bold text-[#18181B] truncate">
+                              {exp.position || "Untitled"}{" "}
+                              {exp.company ? `@ ${exp.company}` : ""}
                             </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => toggleExperienceVisibility(exp.id)}
-                            className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
-                              exp.hidden
-                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
-                                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
-                            }`}
-                            title={exp.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
-                            aria-label={exp.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
-                          >
-                            {exp.hidden ? (
-                              <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                              </svg>
-                            ) : (
-                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                              </svg>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteExperience(exp.id)}
-                            className="text-xs text-[#DC2626] hover:text-[#B91C1C] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer flex items-center gap-1"
-                            title="Delete this role"
-                          >
-                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                            Position
-                          </label>
-                          <input
-                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                            value={exp.position}
-                            onChange={e =>
-                              updateExperience(
-                                exp.id,
-                                "position",
-                                e.target.value,
-                              )
-                            }
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                            Company
-                          </label>
-                          <input
-                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                            value={exp.company}
-                            onChange={e =>
-                              updateExperience(
-                                exp.id,
-                                "company",
-                                e.target.value,
-                              )
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                            Start Date
-                          </label>
-                          <input
-                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                            value={exp.startDate}
-                            onChange={e =>
-                              updateExperience(
-                                exp.id,
-                                "startDate",
-                                e.target.value,
-                              )
-                            }
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                            End Date
-                          </label>
-                          <input
-                            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                            value={exp.endDate}
-                            onChange={e =>
-                              updateExperience(
-                                exp.id,
-                                "endDate",
-                                e.target.value,
-                              )
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      {/* Highlights */}
-                      <div className="flex flex-col gap-2 pt-1">
-                        <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
-                            BULLET POINTS
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => addHighlight(exp.id)}
-                            className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer flex items-center gap-1"
-                          >
-                            <span>⊕</span> Add Bullet
-                          </button>
-                        </div>
-
-                        {(Array.isArray(exp.highlights) ? exp.highlights : []).map((h, hIdx) => {
-                          const bulletKey = `${exp.id}-${hIdx}`
-                          const isDragging = draggedBullet?.expId === exp.id && draggedBullet?.index === hIdx
-                          const isDragOver = dragOverBullet?.expId === exp.id && dragOverBullet?.index === hIdx && draggedBullet?.index !== hIdx
-
-                          return (
-                            <div
-                              key={hIdx}
-                              draggable={draggableBulletKey === bulletKey}
-                              onDragStart={(e) => {
-                                e.dataTransfer.setData('text/plain', `${exp.id}:${hIdx}`)
-                                e.dataTransfer.effectAllowed = 'move'
-                                setDraggedBullet({ expId: exp.id, index: hIdx })
-                              }}
-                              onDragOver={(e) => {
-                                e.preventDefault()
-                                e.dataTransfer.dropEffect = 'move'
-                                if (draggedBullet?.expId === exp.id && dragOverBullet?.index !== hIdx) {
-                                  setDragOverBullet({ expId: exp.id, index: hIdx })
-                                }
-                              }}
-                              onDrop={(e) => {
-                                e.preventDefault()
-                                if (draggedBullet && draggedBullet.expId === exp.id) {
-                                  reorderHighlights(exp.id, draggedBullet.index, hIdx)
-                                }
-                                setDraggedBullet(null)
-                                setDragOverBullet(null)
-                                setDraggableBulletKey(null)
-                              }}
-                              onDragEnd={() => {
-                                setDraggedBullet(null)
-                                setDragOverBullet(null)
-                                setDraggableBulletKey(null)
-                              }}
-                              className={`flex items-start gap-1.5 p-2 rounded-xl border transition ${
-                                isDragging
-                                  ? 'opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]'
-                                  : isDragOver
-                                  ? 'border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]'
-                                  : 'bg-[#FAFAFA] border-[#E4E4E7]'
-                              }`}
-                            >
-                              <span
-                                className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing mt-1 text-xs select-none px-0.5"
-                                onMouseEnter={() => setDraggableBulletKey(bulletKey)}
-                                onMouseLeave={() => {
-                                  if (!draggedBullet) setDraggableBulletKey(null)
-                                }}
-                                onMouseDown={() => setDraggableBulletKey(bulletKey)}
-                                title="Drag to reorder bullet"
-                              >
-                                ⠿
+                            {exp.hidden && (
+                              <span className="text-[10px] font-semibold text-amber-700 italic">
+                                (Hidden)
                               </span>
-                              <textarea
-                                rows={2}
-                                className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
-                                value={h}
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onChange={e =>
-                                  updateHighlight(exp.id, hIdx, e.target.value)
-                                }
-                              />
-                              <button
-                                type="button"
-                                onClick={() => deleteHighlight(exp.id, hIdx)}
-                                onMouseDown={(e) => e.stopPropagation()}
-                                className="text-[#52525B] hover:text-[#DC2626] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
-                                title="Delete bullet"
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleExperienceVisibility(exp.id)}
+                              className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
+                                exp.hidden
+                                  ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+                                  : "text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]"
+                              }`}
+                              title={
+                                exp.hidden
+                                  ? "Show on resume (currently hidden)"
+                                  : "Hide from resume"
+                              }
+                              aria-label={
+                                exp.hidden
+                                  ? "Show on resume (currently hidden)"
+                                  : "Hide from resume"
+                              }
+                            >
+                              {exp.hidden ? (
+                                <svg
+                                  className="w-3.5 h-3.5 text-amber-600"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                                  />
+                                </svg>
+                              ) : (
+                                <svg
+                                  className="w-3.5 h-3.5"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                  />
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                  />
+                                </svg>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteExperience(exp.id)}
+                              className="text-xs text-[#DC2626] hover:text-[#B91C1C] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer flex items-center gap-1"
+                              title="Delete this role"
+                            >
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
                               >
-                                ✕
-                              </button>
-                            </div>
-                          )
-                        })}
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
+                              </svg>
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                              Position
+                            </label>
+                            <input
+                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                              value={exp.position}
+                              onChange={e =>
+                                updateExperience(
+                                  exp.id,
+                                  "position",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                              Company
+                            </label>
+                            <input
+                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                              value={exp.company}
+                              onChange={e =>
+                                updateExperience(
+                                  exp.id,
+                                  "company",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                              Start Date
+                            </label>
+                            <input
+                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                              value={exp.startDate}
+                              onChange={e =>
+                                updateExperience(
+                                  exp.id,
+                                  "startDate",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                              End Date
+                            </label>
+                            <input
+                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                              value={exp.endDate}
+                              onChange={e =>
+                                updateExperience(
+                                  exp.id,
+                                  "endDate",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        {/* Highlights */}
+                        <div className="flex flex-col gap-2 pt-1">
+                          <div className="flex items-center justify-between">
+                            <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
+                              BULLET POINTS
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => addHighlight(exp.id)}
+                              className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer flex items-center gap-1"
+                            >
+                              <span>⊕</span> Add Bullet
+                            </button>
+                          </div>
+
+                          {(Array.isArray(exp.highlights)
+                            ? exp.highlights
+                            : []
+                          ).map((h, hIdx) => {
+                            const bulletKey = `${exp.id}-${hIdx}`;
+                            const isDragging =
+                              draggedBullet?.expId === exp.id &&
+                              draggedBullet?.index === hIdx;
+                            const isDragOver =
+                              dragOverBullet?.expId === exp.id &&
+                              dragOverBullet?.index === hIdx &&
+                              draggedBullet?.index !== hIdx;
+
+                            return (
+                              <div
+                                key={hIdx}
+                                draggable={draggableBulletKey === bulletKey}
+                                onDragStart={e => {
+                                  e.dataTransfer.setData(
+                                    "text/plain",
+                                    `${exp.id}:${hIdx}`,
+                                  );
+                                  e.dataTransfer.effectAllowed = "move";
+                                  setDraggedBullet({
+                                    expId: exp.id,
+                                    index: hIdx,
+                                  });
+                                }}
+                                onDragOver={e => {
+                                  e.preventDefault();
+                                  e.dataTransfer.dropEffect = "move";
+                                  if (
+                                    draggedBullet?.expId === exp.id &&
+                                    dragOverBullet?.index !== hIdx
+                                  ) {
+                                    setDragOverBullet({
+                                      expId: exp.id,
+                                      index: hIdx,
+                                    });
+                                  }
+                                }}
+                                onDrop={e => {
+                                  e.preventDefault();
+                                  if (
+                                    draggedBullet &&
+                                    draggedBullet.expId === exp.id
+                                  ) {
+                                    reorderHighlights(
+                                      exp.id,
+                                      draggedBullet.index,
+                                      hIdx,
+                                    );
+                                  }
+                                  setDraggedBullet(null);
+                                  setDragOverBullet(null);
+                                  setDraggableBulletKey(null);
+                                }}
+                                onDragEnd={() => {
+                                  setDraggedBullet(null);
+                                  setDragOverBullet(null);
+                                  setDraggableBulletKey(null);
+                                }}
+                                className={`flex items-start gap-1.5 p-2 rounded-xl border transition ${
+                                  isDragging
+                                    ? "opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]"
+                                    : isDragOver
+                                      ? "border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]"
+                                      : "bg-[#FAFAFA] border-[#E4E4E7]"
+                                }`}
+                              >
+                                <span
+                                  className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing mt-1 text-xs select-none px-0.5"
+                                  onMouseEnter={() =>
+                                    setDraggableBulletKey(bulletKey)
+                                  }
+                                  onMouseLeave={() => {
+                                    if (!draggedBullet)
+                                      setDraggableBulletKey(null);
+                                  }}
+                                  onMouseDown={() =>
+                                    setDraggableBulletKey(bulletKey)
+                                  }
+                                  title="Drag to reorder bullet"
+                                >
+                                  ⠿
+                                </span>
+                                <textarea
+                                  rows={2}
+                                  className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
+                                  value={h}
+                                  onMouseDown={e => e.stopPropagation()}
+                                  onChange={e =>
+                                    updateHighlight(
+                                      exp.id,
+                                      hIdx,
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => deleteHighlight(exp.id, hIdx)}
+                                  onMouseDown={e => e.stopPropagation()}
+                                  className="text-[#52525B] hover:text-[#DC2626] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
+                                  title="Delete bullet"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                    )
+                    );
                   })
                 )}
               </div>
@@ -2446,7 +2777,7 @@ export function StudioEditor() {
                     <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                       Education ({data.education.length})
                     </span>
-                    {(data.meta.hiddenSections || []).includes('education') && (
+                    {(data.meta.hiddenSections || []).includes("education") && (
                       <span className="text-[10px] font-semibold text-amber-700 italic">
                         (Section Hidden)
                       </span>
@@ -2455,23 +2786,58 @@ export function StudioEditor() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => toggleSectionVisibility('education')}
+                      onClick={() => toggleSectionVisibility("education")}
                       className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
-                        (data.meta.hiddenSections || []).includes('education')
-                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                          : 'bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]'
+                        (data.meta.hiddenSections || []).includes("education")
+                          ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                          : "bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]"
                       }`}
-                      title={(data.meta.hiddenSections || []).includes('education') ? 'Show entire Education section on resume' : 'Hide entire Education section from resume'}
-                      aria-label={(data.meta.hiddenSections || []).includes('education') ? 'Show entire Education section on resume' : 'Hide entire Education section from resume'}
+                      title={
+                        (data.meta.hiddenSections || []).includes("education")
+                          ? "Show entire Education section on resume"
+                          : "Hide entire Education section from resume"
+                      }
+                      aria-label={
+                        (data.meta.hiddenSections || []).includes("education")
+                          ? "Show entire Education section on resume"
+                          : "Hide entire Education section from resume"
+                      }
                     >
-                      {(data.meta.hiddenSections || []).includes('education') ? (
-                        <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                      {(data.meta.hiddenSections || []).includes(
+                        "education",
+                      ) ? (
+                        <svg
+                          className="w-3.5 h-3.5 text-amber-600"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                          />
                         </svg>
                       ) : (
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
                         </svg>
                       )}
                     </button>
@@ -2486,14 +2852,15 @@ export function StudioEditor() {
 
                 {data.education.length === 0 ? (
                   <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
-                    No education entries. Click &quot;+ Add Education&quot; above.
+                    No education entries. Click &quot;+ Add Education&quot;
+                    above.
                   </div>
                 ) : (
                   data.education.map((edu, eduIdx) => (
                     <div
                       key={edu.id || eduIdx}
                       className={`border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 bg-white flex flex-col gap-3 shadow-docu-subtle transition ${
-                        edu.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                        edu.hidden ? "opacity-60 bg-[#FAFAFA]" : ""
                       }`}
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
@@ -2513,20 +2880,53 @@ export function StudioEditor() {
                             onClick={() => toggleEducationVisibility(edu.id)}
                             className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
                               edu.hidden
-                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
-                                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
+                                ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+                                : "text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]"
                             }`}
-                            title={edu.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
-                            aria-label={edu.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                            title={
+                              edu.hidden
+                                ? "Show on resume (currently hidden)"
+                                : "Hide from resume"
+                            }
+                            aria-label={
+                              edu.hidden
+                                ? "Show on resume (currently hidden)"
+                                : "Hide from resume"
+                            }
                           >
                             {edu.hidden ? (
-                              <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                              <svg
+                                className="w-3.5 h-3.5 text-amber-600"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                                />
                               </svg>
                             ) : (
-                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                />
                               </svg>
                             )}
                           </button>
@@ -2598,7 +2998,7 @@ export function StudioEditor() {
                     <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                       Skill Groups ({data.skills.length})
                     </span>
-                    {(data.meta.hiddenSections || []).includes('skills') && (
+                    {(data.meta.hiddenSections || []).includes("skills") && (
                       <span className="text-[10px] font-semibold text-amber-700 italic">
                         (Section Hidden)
                       </span>
@@ -2607,23 +3007,56 @@ export function StudioEditor() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => toggleSectionVisibility('skills')}
+                      onClick={() => toggleSectionVisibility("skills")}
                       className={`p-1.5 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
-                        (data.meta.hiddenSections || []).includes('skills')
-                          ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
-                          : 'bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]'
+                        (data.meta.hiddenSections || []).includes("skills")
+                          ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                          : "bg-white text-[#52525B] border-[#E4E4E7] hover:text-[#18181B] hover:bg-[#F4F4F5]"
                       }`}
-                      title={(data.meta.hiddenSections || []).includes('skills') ? 'Show entire Skills section on resume' : 'Hide entire Skills section from resume'}
-                      aria-label={(data.meta.hiddenSections || []).includes('skills') ? 'Show entire Skills section on resume' : 'Hide entire Skills section from resume'}
+                      title={
+                        (data.meta.hiddenSections || []).includes("skills")
+                          ? "Show entire Skills section on resume"
+                          : "Hide entire Skills section from resume"
+                      }
+                      aria-label={
+                        (data.meta.hiddenSections || []).includes("skills")
+                          ? "Show entire Skills section on resume"
+                          : "Hide entire Skills section from resume"
+                      }
                     >
-                      {(data.meta.hiddenSections || []).includes('skills') ? (
-                        <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                      {(data.meta.hiddenSections || []).includes("skills") ? (
+                        <svg
+                          className="w-3.5 h-3.5 text-amber-600"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                          />
                         </svg>
                       ) : (
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          />
                         </svg>
                       )}
                     </button>
@@ -2645,7 +3078,7 @@ export function StudioEditor() {
                     <div
                       key={sIdx}
                       className={`border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 bg-white flex flex-col gap-3 shadow-docu-subtle transition ${
-                        s.hidden ? 'opacity-60 bg-[#FAFAFA]' : ''
+                        s.hidden ? "opacity-60 bg-[#FAFAFA]" : ""
                       }`}
                     >
                       <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
@@ -2665,20 +3098,53 @@ export function StudioEditor() {
                             onClick={() => toggleSkillVisibility(sIdx)}
                             className={`p-1.5 rounded-lg transition cursor-pointer flex items-center gap-1 text-xs ${
                               s.hidden
-                                ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200'
-                                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]'
+                                ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+                                : "text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]"
                             }`}
-                            title={s.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
-                            aria-label={s.hidden ? 'Show on resume (currently hidden)' : 'Hide from resume'}
+                            title={
+                              s.hidden
+                                ? "Show on resume (currently hidden)"
+                                : "Hide from resume"
+                            }
+                            aria-label={
+                              s.hidden
+                                ? "Show on resume (currently hidden)"
+                                : "Hide from resume"
+                            }
                           >
                             {s.hidden ? (
-                              <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                              <svg
+                                className="w-3.5 h-3.5 text-amber-600"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                                />
                               </svg>
                             ) : (
-                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                />
                               </svg>
                             )}
                           </button>
@@ -2750,7 +3216,9 @@ export function StudioEditor() {
 
                 {!data.customSections || data.customSections.length === 0 ? (
                   <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
-                    No additional sections added. Click &quot;+ Add Section&quot; to add Languages, References, or Certifications.
+                    No additional sections added. Click &quot;+ Add
+                    Section&quot; to add Languages, References, or
+                    Certifications.
                   </div>
                 ) : (
                   data.customSections.map((sec, secIdx) => (
@@ -2829,8 +3297,18 @@ export function StudioEditor() {
                   <div className="bg-[#FFF8F5] text-[#9A3412] border border-[#FFD8B0] rounded-lg p-4 text-xs flex flex-col gap-2 shadow-docu-subtle">
                     <div className="flex items-center justify-between font-bold text-[#C2410C]">
                       <span className="flex items-center gap-1.5 font-display text-[11px] uppercase tracking-wider">
-                        <svg className="w-4 h-4 text-[#EA580B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        <svg
+                          className="w-4 h-4 text-[#EA580B]"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                          />
                         </svg>
                         AI Audit Error
                       </span>
@@ -2947,7 +3425,9 @@ export function StudioEditor() {
                         No AI Review Results Yet
                       </h3>
                       <p className="text-xs text-[#52525B] leading-relaxed">
-                        Run a fact-based ATS audit to inspect this resume for quantifiable metrics, action verb strength, and ATS parsing readiness.
+                        Run a fact-based ATS audit to inspect this resume for
+                        quantifiable metrics, action verb strength, and ATS
+                        parsing readiness.
                       </p>
                     </div>
                     <button
@@ -2996,7 +3476,8 @@ export function StudioEditor() {
                       Auditing resume against ATS standards...
                     </p>
                     <p className="text-[11px] text-[#52525B]">
-                      Analyzing metrics, action verbs, and structural readability.
+                      Analyzing metrics, action verbs, and structural
+                      readability.
                     </p>
                   </div>
                 )}
@@ -3242,8 +3723,18 @@ export function StudioEditor() {
                           <div className="bg-[#F0FDF4]/40 border border-[#BBF7D0] rounded-xl p-2.5">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-[9px] font-bold uppercase tracking-wider text-[#16A34A] font-display flex items-center gap-1">
-                                <svg className="w-3 h-3 text-[#16A34A]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                <svg
+                                  className="w-3 h-3 text-[#16A34A]"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M5 13l4 4L19 7"
+                                  />
                                 </svg>
                                 SUGGESTED REVISION
                               </span>
@@ -3309,7 +3800,9 @@ export function StudioEditor() {
                         </span>
                       </div>
                       <p className="text-[11px] text-[#52525B] leading-relaxed">
-                        Paste a target job posting to bridge keyword gaps, fine-tune your resume, and generate likely interview questions.
+                        Paste a target job posting to bridge keyword gaps,
+                        fine-tune your resume, and generate likely interview
+                        questions.
                       </p>
                     </div>
                   </div>
@@ -3339,7 +3832,9 @@ export function StudioEditor() {
                         </span>
                       </div>
                       <p className="text-[11px] text-[#52525B] leading-relaxed">
-                        Identify decision-makers, launch targeted LinkedIn & Google searches, craft authentic outreach, and track communication.
+                        Identify decision-makers, launch targeted LinkedIn &
+                        Google searches, craft authentic outreach, and track
+                        communication.
                       </p>
                     </div>
                   </div>
@@ -3347,11 +3842,11 @@ export function StudioEditor() {
                     type="button"
                     onClick={() => {
                       setHiringTeamContext({
-                        companyName: '',
-                        targetRole: data.basics.headline || '',
-                        jobDescription: '',
-                      })
-                      setIsHiringTeamModalOpen(true)
+                        companyName: "",
+                        targetRole: data.basics.headline || "",
+                        jobDescription: "",
+                      });
+                      setIsHiringTeamModalOpen(true);
                     }}
                     className="w-full py-2 px-3 text-xs font-bold text-[#18181B] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl transition cursor-pointer shadow-docu-subtle flex items-center justify-center gap-1.5"
                   >
@@ -3571,7 +4066,8 @@ export function StudioEditor() {
                     {isParsing && (
                       <div className="flex items-center gap-2 text-xs text-[#2563EB] mt-3 font-semibold font-display">
                         <div className="w-3.5 h-3.5 border-2 border-[#E4E4E7] border-t-[#2563EB] rounded-full animate-spin" />
-                        Analyzing layout and transcribing resume verbatim into editor...
+                        Analyzing layout and transcribing resume verbatim into
+                        editor...
                       </div>
                     )}
                   </div>
@@ -3634,8 +4130,18 @@ export function StudioEditor() {
                 className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] hover:border-[#71717A] rounded-xl px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs font-semibold text-[#18181B] transition cursor-pointer hover:bg-[#FAFAFA]"
                 title="Expand Editor Panel"
               >
-                <svg className="w-3.5 h-3.5 text-[#2563EB]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                <svg
+                  className="w-3.5 h-3.5 text-[#2563EB]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 5l7 7-7 7M5 5l7 7-7 7"
+                  />
                 </svg>
                 <span>Expand Editor</span>
               </button>
@@ -3676,15 +4182,17 @@ export function StudioEditor() {
             className="flex justify-center transition-[width,height] duration-150 print:w-auto print:h-auto"
             style={{
               width: `${Math.round(816 * (zoomScale / 100))}px`,
-              height: resumeHeight ? `${Math.round(resumeHeight * (zoomScale / 100))}px` : 'auto',
+              height: resumeHeight
+                ? `${Math.round(resumeHeight * (zoomScale / 100))}px`
+                : "auto",
             }}
           >
             <div
               className="transition-transform duration-150 origin-top shadow-xl shadow-stone-900/10 print:shadow-none print:transform-none shrink-0"
               style={{
                 transform: `scale(${zoomScale / 100})`,
-                transformOrigin: 'top center',
-                width: '816px',
+                transformOrigin: "top center",
+                width: "816px",
               }}
             >
               <div id="resume" className="h-fit">
@@ -3705,7 +4213,9 @@ export function StudioEditor() {
               if (unappliedCount === 0 || isAuditing) return;
               const appliedCount = applyAllSuggestions();
               if (appliedCount > 0) {
-                setSuccessMsg(`Quick Polish applied ${appliedCount} AI recommendation${appliedCount > 1 ? "s" : ""}!`);
+                setSuccessMsg(
+                  `Quick Polish applied ${appliedCount} AI recommendation${appliedCount > 1 ? "s" : ""}!`,
+                );
                 setTimeout(() => setSuccessMsg(null), 3500);
               }
             }}
@@ -3721,7 +4231,15 @@ export function StudioEditor() {
                 : "No pending AI recommendations to apply"
             }
           >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
               <path d="M5 3v4" />
               <path d="M19 17v4" />
@@ -3744,7 +4262,11 @@ export function StudioEditor() {
             className="hover:bg-[#FFF4DF] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Tough Love Roast"
           >
-            <svg className="w-3.5 h-3.5 text-[#EA580B]" viewBox="0 0 24 24" fill="currentColor">
+            <svg
+              className="w-3.5 h-3.5 text-[#EA580B]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
               <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
             </svg>
             <span>Roast</span>
@@ -3763,7 +4285,15 @@ export function StudioEditor() {
             className="hover:bg-[#F4F4F5] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Re-score ATS & Metrics"
           >
-            <svg className={`w-3.5 h-3.5 text-[#52525B] ${isAuditing ? "animate-spin" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className={`w-3.5 h-3.5 text-[#52525B] ${isAuditing ? "animate-spin" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
               <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -3780,8 +4310,18 @@ export function StudioEditor() {
               className="hover:bg-[#F4F4F5] text-[#52525B] px-2 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
               title="More Actions"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 12h.01M12 12h.01M19 12h.01" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M5 12h.01M12 12h.01M19 12h.01"
+                />
               </svg>
             </button>
             {isMoreMenuOpen && (
@@ -4029,9 +4569,9 @@ export function StudioEditor() {
         <JobTailorModal
           isOpen={isTailorModalOpen}
           onClose={() => setIsTailorModalOpen(false)}
-          onOpenHiringTeam={(ctx) => {
-            setHiringTeamContext(ctx)
-            setIsHiringTeamModalOpen(true)
+          onOpenHiringTeam={ctx => {
+            setHiringTeamContext(ctx);
+            setIsHiringTeamModalOpen(true);
           }}
         />
       )}
