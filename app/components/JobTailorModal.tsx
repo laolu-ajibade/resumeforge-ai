@@ -31,6 +31,7 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
   const [appliedSummary, setAppliedSummary] = useState(false);
   const [appliedBullets, setAppliedBullets] = useState<Record<string, boolean>>({});
   const [appliedSkills, setAppliedSkills] = useState(false);
+  const [addedSkillMap, setAddedSkillMap] = useState<Record<string, boolean>>({});
   const [allApplied, setAllApplied] = useState(false);
   const [copiedQuestionIdx, setCopiedQuestionIdx] = useState<number | null>(null);
   const [copiedAllQuestions, setCopiedAllQuestions] = useState(false);
@@ -200,9 +201,31 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
     setAppliedBullets((prev) => ({ ...prev, [`${bullet.id}-${index}`]: true }));
   }
 
+  function isSkillAdded(skillName: string): boolean {
+    if (addedSkillMap[skillName] || appliedSkills) return true;
+    const lower = skillName.trim().toLowerCase();
+    return data.skills.some((cat) =>
+      cat.items.some((item) => item.trim().toLowerCase() === lower)
+    );
+  }
+
+  function handleApplySingleSkill(skill: string) {
+    if (isSkillAdded(skill)) return;
+    applyTailoredSkills([skill]);
+    setAddedSkillMap((prev) => ({ ...prev, [skill]: true }));
+  }
+
   function handleApplySkills() {
     if (!tailorResult?.suggestedSkillsToAdd) return;
-    applyTailoredSkills(tailorResult.suggestedSkillsToAdd);
+    const unadded = tailorResult.suggestedSkillsToAdd.filter((s) => !isSkillAdded(s));
+    if (unadded.length > 0) {
+      applyTailoredSkills(unadded);
+    }
+    const newMap: Record<string, boolean> = { ...addedSkillMap };
+    tailorResult.suggestedSkillsToAdd.forEach((s) => {
+      newMap[s] = true;
+    });
+    setAddedSkillMap(newMap);
     setAppliedSkills(true);
   }
 
@@ -215,6 +238,11 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
       allB[`${b.id}-${i}`] = true;
     });
     setAppliedBullets(allB);
+    const newMap: Record<string, boolean> = { ...addedSkillMap };
+    tailorResult.suggestedSkillsToAdd.forEach((s) => {
+      newMap[s] = true;
+    });
+    setAddedSkillMap(newMap);
     setAppliedSkills(true);
     setAllApplied(true);
   }
@@ -230,6 +258,12 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
       ((!isSummaryAligned && !appliedSummary && Boolean(tailorResult.tailoredSummary)) ||
         (tailorResult.tailoredBullets.length > 0 &&
           tailorResult.tailoredBullets.some((b, i) => !appliedBullets[`${b.id}-${i}`])))
+  );
+
+  const allSkillsAdded = Boolean(
+    tailorResult?.suggestedSkillsToAdd &&
+      tailorResult.suggestedSkillsToAdd.length > 0 &&
+      tailorResult.suggestedSkillsToAdd.every((s) => isSkillAdded(s))
   );
 
   return (
@@ -596,14 +630,14 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                       <button
                         type="button"
                         onClick={handleApplySkills}
-                        disabled={appliedSkills}
+                        disabled={appliedSkills || allSkillsAdded}
                         className={`px-3 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                          appliedSkills
+                          appliedSkills || allSkillsAdded
                             ? "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"
                             : "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
                         }`}
                       >
-                        {appliedSkills ? "Added to Skills ✓" : "Add to Skills"}
+                        {appliedSkills || allSkillsAdded ? "Added to Skills ✓" : "Add All to Skills"}
                       </button>
                     </div>
 
@@ -612,14 +646,26 @@ export function JobTailorModal({ isOpen, onClose }: JobTailorModalProps) {
                     </p>
 
                     <div className="flex flex-wrap gap-1.5">
-                      {tailorResult.suggestedSkillsToAdd.map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-2.5 py-1 text-xs font-medium bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] rounded-lg"
-                        >
-                          + {skill}
-                        </span>
-                      ))}
+                      {tailorResult.suggestedSkillsToAdd.map((skill) => {
+                        const isAdded = isSkillAdded(skill);
+                        return (
+                          <button
+                            key={skill}
+                            type="button"
+                            onClick={() => handleApplySingleSkill(skill)}
+                            disabled={isAdded}
+                            title={isAdded ? `"${skill}" is already added to skills` : `Click to add "${skill}" to skills`}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-lg transition flex items-center gap-1.5 ${
+                              isAdded
+                                ? "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] cursor-default"
+                                : "bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE] border border-[#BFDBFE] cursor-pointer"
+                            }`}
+                          >
+                            <span>{isAdded ? "✓" : "+"}</span>
+                            <span>{skill}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

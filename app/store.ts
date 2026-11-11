@@ -134,6 +134,72 @@ function applySingleSuggestion(nextData: ResumeData, sug: ResumeSuggestion): boo
   return applied
 }
 
+function insertSkillIntoBestCategory(
+  skills: { category: string; items: string[] }[],
+  skillToAdd: string
+): void {
+  const trimmed = skillToAdd.trim()
+  if (!trimmed) return
+
+  const lower = trimmed.toLowerCase()
+  const alreadyExists = skills.some((c) =>
+    c.items.some((item) => item.trim().toLowerCase() === lower)
+  )
+  if (alreadyExists) return
+
+  const isLanguage =
+    /^(javascript|typescript|python|java|php|c\+\+|c#|ruby|golang|go|rust|swift|kotlin|sql|html|css|sass|scala|r|dart|shell|bash|perl)$/i.test(
+      lower
+    )
+  const isFramework =
+    /(framework|library|react|next\.js|vue|angular|laravel|django|flask|fastapi|express|node\.js|spring|rails|svelte|tailwind|redux|graphql)/i.test(
+      lower
+    )
+  const isDatabase =
+    /(database|sql|nosql|mysql|postgresql|postgres|mongodb|redis|elasticsearch|sqlite|dynamodb|oracle|cassandra|storage|optimization)/i.test(
+      lower
+    )
+  const isDevOpsCloud =
+    /(cloud|devops|docker|kubernetes|ci\/cd|pipeline|terraform|jenkins|git|aws|gcp|azure|ansible|linux|helm|monitoring)/i.test(
+      lower
+    )
+
+  // 1. Direct domain match against candidate's existing categories
+  let targetCat = -1
+
+  if (isLanguage) {
+    targetCat = skills.findIndex((c) => /language|programming|coding/i.test(c.category))
+  } else if (isFramework) {
+    targetCat = skills.findIndex((c) => /framework|librar|technolog/i.test(c.category))
+  } else if (isDatabase) {
+    targetCat = skills.findIndex((c) => /database|data\s*store|data\b/i.test(c.category))
+  } else if (isDevOpsCloud) {
+    targetCat = skills.findIndex((c) => /cloud|devops|infra|tool/i.test(c.category))
+  }
+
+  // 2. Fallback to existing non-language category (e.g. Core Competencies, Other Skills, Tools)
+  if (targetCat === -1) {
+    targetCat = skills.findIndex(
+      (c) =>
+        !/language|programming|coding/i.test(c.category) &&
+        /other|competenc|skill|specialt|methodolog|practice|management|strategy/i.test(c.category)
+    )
+  }
+
+  // 3. Fallback to any category that is NOT strictly a language list
+  if (targetCat === -1) {
+    targetCat = skills.findIndex((c) => !/language|programming|coding/i.test(c.category))
+  }
+
+  // 4. Append to target category if found, otherwise create an appropriate category
+  if (targetCat !== -1) {
+    skills[targetCat].items.push(trimmed)
+  } else {
+    const newCategory = isLanguage ? 'Languages' : 'Other Skills'
+    skills.push({ category: newCategory, items: [trimmed] })
+  }
+}
+
 const initialData: ResumeData = {
   basics: {
     fullName: 'Alex Morgan',
@@ -422,10 +488,8 @@ export const useStore = create<Store>()(
       const newItems = skillsToAdd.filter((s) => s.trim() && !existingSkills.has(s.trim().toLowerCase()))
       if (newItems.length === 0) return state
 
-      if (nextData.skills.length > 0) {
-        nextData.skills[0].items = [...nextData.skills[0].items, ...newItems]
-      } else {
-        nextData.skills.push({ category: 'Core Competencies', items: newItems })
+      for (const item of newItems) {
+        insertSkillIntoBestCategory(nextData.skills, item)
       }
       addedCount = newItems.length
 
@@ -493,10 +557,8 @@ export const useStore = create<Store>()(
           (s) => s.trim() && !existingSkills.has(s.trim().toLowerCase())
         )
         if (newItems.length > 0) {
-          if (nextData.skills.length > 0) {
-            nextData.skills[0].items = [...nextData.skills[0].items, ...newItems]
-          } else {
-            nextData.skills.push({ category: 'Core Competencies', items: newItems })
+          for (const item of newItems) {
+            insertSkillIntoBestCategory(nextData.skills, item)
           }
           modifications += newItems.length
         }
