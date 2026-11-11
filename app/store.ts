@@ -28,6 +28,7 @@ type Store = {
   activeJobApplicationId: string | null
   setHasHydrated: (val: boolean) => void
   set: (d: ResumeData) => void
+  loadNewResume: (newResume: Partial<ResumeData>) => void
   undo: () => void
   redo: () => void
   setSuggestions: (suggestions: ResumeSuggestion[]) => void
@@ -320,12 +321,41 @@ export const useStore = create<Store>()(
       resetXp: () =>
         set(() => ({ xp: 15, completedActions: ['Reset career progression to Lightweight (15 XP)'] })),
 
-  set: (nextData) =>
-    set((state) => ({
-      history: [...state.history.slice(-25), state.data],
-      redoHistory: [],
-      data: sanitizeResumeData(nextData, state.data)
-    })),
+      set: (nextData) =>
+        set((state) => ({
+          history: [...state.history.slice(-25), state.data],
+          redoHistory: [],
+          data: sanitizeResumeData(nextData, state.data)
+        })),
+
+      loadNewResume: (newResume) => {
+        if (typeof window !== 'undefined') {
+          try {
+            window.localStorage.removeItem(RESUME_STORAGE_KEY)
+          } catch (err) {
+            console.error('Failed to clear localStorage on new upload', err)
+          }
+        }
+
+        const cleanResume = sanitizeResumeData(newResume)
+        if (!cleanResume.basics.fullName?.trim()) {
+          cleanResume.basics.fullName = 'Candidate'
+        }
+
+        set({
+          data: cleanResume,
+          history: [],
+          redoHistory: [],
+          suggestions: [],
+          auditSummary: null,
+          isAuditing: false,
+          jobApplications: [],
+          outreachContacts: [],
+          activeJobApplicationId: null,
+          xp: 25,
+          completedActions: ['New resume imported (+25 XP)']
+        })
+      },
 
   undo: () =>
     set((state) => {

@@ -9,7 +9,7 @@ import { TemplateId } from './types'
 
 export default function HomePage() {
   const router = useRouter()
-  const { data, set } = useStore()
+  const { data, set, loadNewResume } = useStore()
   const [mounted, setMounted] = useState(false)
   const [isParsing, setIsParsing] = useState(false)
   const [parseError, setParseError] = useState<string | null>(null)
@@ -41,13 +41,7 @@ export default function HomePage() {
       }
       const parsed = await res.json()
       if (parsed) {
-        const nextMeta = { ...data.meta, ...(parsed.meta || {}) }
-        const nextBasics = {
-          ...data.basics,
-          ...(parsed.basics || {}),
-          photoUrl: parsed.basics?.photoUrl || data.basics?.photoUrl || ''
-        }
-        set({ ...data, ...parsed, basics: nextBasics, meta: nextMeta })
+        loadNewResume(parsed)
         navigateToStudio()
       }
     } catch (err: any) {

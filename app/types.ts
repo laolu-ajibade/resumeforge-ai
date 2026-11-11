@@ -591,7 +591,7 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       textColor: raw.meta?.textColor || fallback?.meta?.textColor,
       hiddenSections: Array.isArray(raw.meta?.hiddenSections)
         ? raw.meta.hiddenSections
-        : fallback?.meta?.hiddenSections
+        : fallback?.meta?.hiddenSections || []
     }
   };
 }

@@ -132,7 +132,8 @@ export function StudioEditor() {
     applySuggestion,
     applyAllSuggestions,
     dismissSuggestion,
-    clearSuggestions
+    clearSuggestions,
+    loadNewResume
   } = useStore()
 
   const [mounted, setMounted] = useState(false)
@@ -602,17 +603,11 @@ export function StudioEditor() {
       if (!parsed.basics.fullName?.trim()) {
         parsed.basics.fullName = 'Candidate'
       }
-      clearSuggestions()
       setHasRoasted(false)
-      const nextMeta = { ...data.meta, ...(parsed.meta || {}) }
-      const nextBasics = {
-        ...data.basics,
-        ...(parsed.basics || {}),
-        photoUrl: parsed.basics?.photoUrl || data.basics?.photoUrl || ''
-      }
-      set({ ...data, ...parsed, basics: nextBasics, meta: nextMeta })
+      loadNewResume(parsed)
       setActiveTab('basics')
-      setSuccessMsg(`Resume imported! Auto-detected layout "${nextMeta.templateId}".`)
+      const templateName = parsed?.meta?.templateId || 'cupertino'
+      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`)
       setTimeout(() => setSuccessMsg(null), 4000)
     } catch (err: any) {
       setErrorMsg(err.message || 'Parse error')
@@ -647,18 +642,12 @@ export function StudioEditor() {
       if (!parsed.basics.fullName?.trim()) {
         parsed.basics.fullName = 'Candidate'
       }
-      clearSuggestions()
       setHasRoasted(false)
-      const nextMeta = { ...data.meta, ...(parsed.meta || {}) }
-      const nextBasics = {
-        ...data.basics,
-        ...(parsed.basics || {}),
-        photoUrl: parsed.basics?.photoUrl || data.basics?.photoUrl || ''
-      }
-      set({ ...data, ...parsed, basics: nextBasics, meta: nextMeta })
+      loadNewResume(parsed)
       setPastedText('')
       setActiveTab('basics')
-      setSuccessMsg(`Resume imported! Auto-detected layout "${nextMeta.templateId}".`)
+      const templateName = parsed?.meta?.templateId || 'cupertino'
+      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`)
       setTimeout(() => setSuccessMsg(null), 4000)
     } catch (err: any) {
       setErrorMsg(err.message || 'Import error')
