@@ -1661,6 +1661,40 @@ export function StudioEditor() {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
               </label>
+
+              {/* Reset Color Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  const defaults = TEMPLATE_DEFAULT_COLORS[currentTemplate] || { primary: "#2563EB", text: "#18181B" };
+                  set({
+                    ...data,
+                    meta: {
+                      ...data.meta,
+                      primaryColor: defaults.primary,
+                      accentColor: defaults.primary,
+                      sidebarColor: defaults.primary,
+                      textColor: defaults.text,
+                    },
+                  });
+                }}
+                title="Reset template colors to default"
+                aria-label="Reset template colors to default"
+                className="w-6 h-6 rounded-md border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-[#52525B] hover:text-[#18181B] flex items-center justify-center shrink-0 shadow-docu-subtle transition cursor-pointer"
+              >
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
             </div>
           </div>
 
