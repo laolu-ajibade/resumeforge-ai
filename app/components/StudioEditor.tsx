@@ -1242,7 +1242,7 @@ export function StudioEditor() {
               alt="ResumeForge AI Logo"
               className="h-8 w-auto sm:h-9 object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate">
+            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate hidden sm:inline">
               ResumeForge AI
             </span>
           </div>
