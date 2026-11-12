@@ -2408,9 +2408,8 @@ export function StudioEditor() {
                     No experience entries. Click &quot;+ Add Role&quot; above.
                   </div>
                 ) : (
-                  data.experience.map((exp, expIdx) => {
-                    return (
-                      <div
+                  data.experience.map((exp, expIdx) => (
+                    <div
                         key={exp.id || expIdx}
                         className={`border border-[#E4E4E7] rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
                           exp.hidden ? "opacity-60 bg-[#FAFAFA]" : ""
@@ -2756,9 +2755,8 @@ export function StudioEditor() {
                           })}
                         </div>
                       </div>
-                    );
-                  })
-                )}
+                    ))
+                  )}
               </div>
             )}
 
