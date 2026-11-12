@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { X } from 'lucide-react'
 import { TemplateId, ResumeData } from '../types'
 import { Timeline } from '../templates/timeline'
 import { Sapphire } from '../templates/sapphire'
@@ -345,8 +346,6 @@ export function TemplateGalleryModal({
 }: Props) {
   const [filter, setFilter] = useState<'all' | 'two-column' | 'single-column'>('all')
 
-  if (!isOpen) return null
-
   // Close on Escape key
   useEffect(() => {
     if (!isOpen) return
@@ -356,6 +355,8 @@ export function TemplateGalleryModal({
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [isOpen, onClose])
+
+  if (!isOpen) return null
 
   const filteredTemplates = TEMPLATES_CATALOG.filter((t) => {
     if (filter === 'all') return true
@@ -383,10 +384,11 @@ export function TemplateGalleryModal({
             {/* Close Button on Mobile */}
             <button
               onClick={onClose}
-              className="md:hidden w-8 h-8 rounded-md border border-[#E4E4E7] hover:bg-[#F4F4F5] flex items-center justify-center text-[#52525B] hover:text-[#18181B] text-sm font-semibold transition cursor-pointer shrink-0"
+              className="md:hidden w-8 h-8 rounded-md border border-[#E4E4E7] hover:bg-[#F4F4F5] flex items-center justify-center text-[#52525B] hover:text-[#18181B] transition cursor-pointer shrink-0"
               title="Close modal (Esc)"
+              aria-label="Close modal"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
 
@@ -422,10 +424,11 @@ export function TemplateGalleryModal({
             {/* Close Button on Desktop */}
             <button
               onClick={onClose}
-              className="hidden md:flex w-8 h-8 rounded-md border border-[#E4E4E7] hover:bg-[#F4F4F5] items-center justify-center text-[#52525B] hover:text-[#18181B] text-sm font-semibold transition cursor-pointer shrink-0"
+              className="hidden md:flex w-8 h-8 rounded-md border border-[#E4E4E7] hover:bg-[#F4F4F5] items-center justify-center text-[#52525B] hover:text-[#18181B] transition cursor-pointer shrink-0"
               title="Close modal (Esc)"
+              aria-label="Close modal"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -492,11 +495,11 @@ export function TemplateGalleryModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-[#E4E4E7] bg-white flex items-center justify-between text-xs text-[#52525B]">
-          <span>Click any card to immediately apply to your resume</span>
+        <div className="px-4 sm:px-6 py-3 border-t border-[#E4E4E7] bg-white flex items-center justify-between text-xs text-[#52525B] gap-2">
+          <span className="truncate text-[11px] sm:text-xs">Click any card to apply</span>
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold transition shadow-docu-subtle cursor-pointer"
+            className="px-4 sm:px-5 py-1.5 sm:py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold transition shadow-docu-subtle cursor-pointer shrink-0 text-xs sm:text-sm"
           >
             Done
           </button>

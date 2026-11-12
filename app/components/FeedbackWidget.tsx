@@ -309,7 +309,7 @@ export function FeedbackWidget({
           onPointerCancel={handlePointerCancel}
           aria-label="Give Feedback (Drag up or down to reposition)"
           style={{ top: `${posY}px` }}
-          className={`fixed right-6 lg:right-8 z-40 bg-[#2563EB] hover:bg-[#1D4ED8] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-xl shadow-blue-950/20 touch-none select-none transition-transform ${
+          className={`fixed right-4 sm:right-6 lg:right-8 z-40 bg-[#2563EB] hover:bg-[#1D4ED8] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-xl shadow-blue-950/20 touch-none select-none transition-transform ${
             isDragging
               ? 'cursor-grabbing scale-105 shadow-2xl ring-2 ring-[#BFDBFE]'
               : 'cursor-ns-resize hover:scale-105 active:scale-95'
@@ -326,7 +326,7 @@ export function FeedbackWidget({
       {isOpen && (
         <div
           style={{ top: `${modalTop}px` }}
-          className="fixed right-6 lg:right-8 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-[#18181b] border border-[#27272a] rounded-lg shadow-2xl p-6 text-white animate-in fade-in slide-in-from-bottom-3 duration-200"
+          className="fixed right-4 sm:right-6 lg:right-8 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-[#18181b] border border-[#27272a] rounded-lg shadow-2xl p-4 sm:p-6 text-white animate-in fade-in slide-in-from-bottom-3 duration-200"
         >
           {/* STEP 1: Star Rating */}
           {step === 1 && (

@@ -1610,7 +1610,7 @@ export function StudioEditor() {
                   onClick={() => setIsTemplateDropdownOpen(prev => !prev)}
                   className="flex items-center justify-between gap-2 bg-white hover:bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-semibold text-[#18181B] py-1.5 pl-3 pr-2.5 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition shadow-docu-subtle"
                 >
-                  <span className="truncate max-w-[150px]">
+                  <span className="truncate max-w-[110px] sm:max-w-[150px]">
                     {TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)
                       ?.name || "Select Template"}
                   </span>

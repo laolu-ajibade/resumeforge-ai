@@ -293,7 +293,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18181B]/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18181B]/60 backdrop-blur-xs">
       <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-white rounded-lg border border-[#E4E4E7] shadow-docu-large overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] bg-[#FAFAFA]">
