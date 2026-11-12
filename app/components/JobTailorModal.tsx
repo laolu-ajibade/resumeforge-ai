@@ -20,6 +20,7 @@ interface JobTailorModalProps {
 export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorModalProps) {
   const {
     data,
+    applyTailoredHeadline,
     applyTailoredSummary,
     applyTailoredBullet,
     applyTailoredSkills,
@@ -36,6 +37,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   const [tailorResult, setTailorResult] = useState<JobTailorResult | null>(null);
 
   // Granular apply tracking
+  const [appliedHeadline, setAppliedHeadline] = useState(false);
   const [appliedSummary, setAppliedSummary] = useState(false);
   const [appliedBullets, setAppliedBullets] = useState<Record<string, boolean>>({});
   const [appliedSkills, setAppliedSkills] = useState(false);
@@ -183,6 +185,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
 
       const result: JobTailorResult = await res.json();
       setTailorResult(result);
+      setAppliedHeadline(false);
       setAppliedSummary(false);
       setAppliedBullets({});
       setAppliedSkills(false);
@@ -196,6 +199,13 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function handleApplyHeadline() {
+    const hl = tailorResult?.tailoredHeadline || tailorResult?.targetRole;
+    if (!hl) return;
+    applyTailoredHeadline(hl);
+    setAppliedHeadline(true);
   }
 
   function handleApplySummary() {
@@ -240,6 +250,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   function handleApplyAll() {
     if (!tailorResult) return;
     applyAllTailored(tailorResult);
+    setAppliedHeadline(true);
     setAppliedSummary(true);
     const allB: Record<string, boolean> = {};
     tailorResult.tailoredBullets.forEach((b, i) => {
@@ -273,6 +284,12 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
     }
   }
 
+  const effectiveHeadline = tailorResult?.tailoredHeadline || tailorResult?.targetRole;
+  const isHeadlineAligned = Boolean(
+    effectiveHeadline &&
+    effectiveHeadline.trim().toLowerCase() === (data.basics.headline || "").trim().toLowerCase()
+  );
+
   const isSummaryAligned = Boolean(
     tailorResult?.tailoredSummary &&
     tailorResult.tailoredSummary.trim() === (data.basics.summary || "").trim()
@@ -281,7 +298,8 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   const hasRemainingResumeChanges = Boolean(
     tailorResult &&
       !allApplied &&
-      ((!isSummaryAligned && !appliedSummary && Boolean(tailorResult.tailoredSummary)) ||
+      ((!isHeadlineAligned && !appliedHeadline && Boolean(effectiveHeadline)) ||
+        (!isSummaryAligned && !appliedSummary && Boolean(tailorResult.tailoredSummary)) ||
         (tailorResult.tailoredBullets.length > 0 &&
           tailorResult.tailoredBullets.some((b, i) => !appliedBullets[`${b.id}-${i}`])))
   );
@@ -522,6 +540,60 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                     </div>
                   </div>
                 </div>
+
+                {/* Tailored Professional Headline */}
+                {effectiveHeadline && (
+                  <div className="p-4 bg-white border border-[#E4E4E7] rounded-lg space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-[#18181B] font-display">
+                        Tailored Professional Headline
+                      </h4>
+                      {isHeadlineAligned ? (
+                        <span className="px-2.5 py-1 text-xs font-semibold bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] rounded-lg">
+                          Already Aligned ✓
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleApplyHeadline}
+                          disabled={appliedHeadline}
+                          className={`px-3 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                            appliedHeadline
+                              ? "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"
+                              : "bg-[#2563EB] text-white hover:bg-[#1E40AF]"
+                          }`}
+                        >
+                          {appliedHeadline ? "Applied ✓" : "Apply Headline"}
+                        </button>
+                      )}
+                    </div>
+
+                    {isHeadlineAligned ? (
+                      <p className="text-[11px] text-[#52525B] leading-relaxed">
+                        Your existing professional headline already aligns with this target position.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
+                        <div className="p-3 bg-[#FAFAFA] border border-[#E2E8F0] rounded-lg">
+                          <span className="block text-[10px] uppercase font-bold text-[#64748B] mb-1">
+                            Current Headline
+                          </span>
+                          <p className="text-[#475569] leading-relaxed text-[11px]">
+                            {data.basics.headline || "No headline currently set."}
+                          </p>
+                        </div>
+                        <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg">
+                          <span className="block text-[10px] uppercase font-bold text-[#166534] mb-1">
+                            Target Tailored Headline
+                          </span>
+                          <p className="text-[#15803D] leading-relaxed text-[11px] font-medium">
+                            {effectiveHeadline}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Tailored Professional Summary */}
                 {tailorResult.tailoredSummary && (

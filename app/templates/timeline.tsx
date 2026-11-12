@@ -33,18 +33,17 @@ export function Timeline({ data }: { data: ResumeData }) {
   })
 
   // Dynamic capacity packing for Right Main Column
-  // Letter page height: 1056px, usable height with p-8 padding is ~992px
-  const PAGE_CAPACITY = 940
+  // Letter page height: 1056px, safe printable capacity is 860px
+  const PAGE_CAPACITY = 860
   const mainPages: MainSectionItem[][] = []
   let currentMain: MainSectionItem[] = []
-  let currentMainHeight = 50 // Page 1 top header compact allowance
+  let currentMainHeight = 45 // Page 1 top header compact allowance
 
   function getBulletHeight(text: string) {
-    const len = (text || '').length
-    if (len > 240) return 44
-    if (len > 160) return 32
-    if (len > 80) return 22
-    return 16
+    const len = (text || '').trim().length
+    if (len === 0) return 18
+    const lines = Math.max(1, Math.ceil(len / 70))
+    return lines * 18 + 2
   }
 
   // 1. Summary
@@ -129,7 +128,8 @@ export function Timeline({ data }: { data: ResumeData }) {
 
   // 4. Main custom sections
   mainCustomSections.forEach((sec) => {
-    const secH = 35 + sec.items.length * 24 + 10
+    const itemsH = sec.items.reduce((sum, it) => sum + getBulletHeight(it), 0)
+    const secH = 35 + itemsH + 10
     if (currentMainHeight + secH > PAGE_CAPACITY && currentMain.length > 0) {
       mainPages.push(currentMain)
       currentMain = []

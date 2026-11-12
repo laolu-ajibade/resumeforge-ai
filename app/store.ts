@@ -42,6 +42,7 @@ type Store = {
   addXp: (amount: number, actionName?: string) => void;
   setXp: (xp: number) => void;
   resetXp: () => void;
+  applyTailoredHeadline: (headline: string) => void;
   applyTailoredSummary: (summary: string) => void;
   applyTailoredBullet: (
     expId: string,
@@ -545,6 +546,25 @@ export const useStore = create<Store>()(
         return appliedCount;
       },
 
+      applyTailoredHeadline: (headline: string) => {
+        set(state => {
+          const nextData: ResumeData = JSON.parse(JSON.stringify(state.data));
+          nextData.basics.headline = headline.trim();
+          const nextXp = Math.min(100, Math.max(0, (state.xp || 0) + 10));
+          const nextActions = [
+            "Applied Tailored Headline (+10 XP)",
+            ...(state.completedActions || []).slice(0, 19),
+          ];
+          return {
+            data: nextData,
+            history: [...state.history.slice(-25), state.data],
+            redoHistory: [],
+            xp: nextXp,
+            completedActions: nextActions,
+          };
+        });
+      },
+
       applyTailoredSummary: (summary: string) => {
         set(state => {
           const nextData: ResumeData = JSON.parse(JSON.stringify(state.data));
@@ -662,6 +682,18 @@ export const useStore = create<Store>()(
         set(state => {
           const nextData: ResumeData = JSON.parse(JSON.stringify(state.data));
           let modifications = 0;
+
+          const newHeadline =
+            result.tailoredHeadline?.trim() ||
+            (result.targetRole?.trim() &&
+            result.targetRole.trim().toLowerCase() !== "target role"
+              ? result.targetRole.trim()
+              : null);
+
+          if (newHeadline && newHeadline !== nextData.basics.headline) {
+            nextData.basics.headline = newHeadline;
+            modifications++;
+          }
 
           if (result.tailoredSummary && result.tailoredSummary.trim()) {
             nextData.basics.summary = result.tailoredSummary.trim();

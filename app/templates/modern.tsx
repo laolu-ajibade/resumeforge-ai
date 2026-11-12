@@ -14,17 +14,16 @@ export function Modern({ data }: { data: ResumeData }) {
   const textColor = meta?.textColor || '#18181b'
 
   // Dynamic Page Packing Algorithm
-  const PAGE_CAPACITY = 940
+  const PAGE_CAPACITY = 860
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
 
   function getBulletHeight(text: string) {
-    const len = (text || '').length
-    if (len > 240) return 44
-    if (len > 160) return 32
-    if (len > 80) return 22
-    return 16
+    const len = (text || '').trim().length
+    if (len === 0) return 18
+    const lines = Math.max(1, Math.ceil(len / 95))
+    return lines * 18 + 2
   }
 
   function pushItem(item: PageItem, height: number) {
@@ -38,11 +37,11 @@ export function Modern({ data }: { data: ResumeData }) {
   }
 
   // 1. Header (Centered Name & Contact)
-  pushItem({ type: 'header' }, 90)
+  pushItem({ type: 'header' }, 75)
 
   // 2. Summary
   if (basics.summary) {
-    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 85) * 18)
+    const sumH = Math.min(180, 28 + Math.ceil(basics.summary.length / 100) * 18 + 8)
     pushItem({ type: 'summary' }, sumH)
   }
 
@@ -51,11 +50,11 @@ export function Modern({ data }: { data: ResumeData }) {
     const highlightsH = Array.isArray(exp.highlights)
       ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
       : 0
-    const expH = 45 + highlightsH + 12
+    const expH = 35 + highlightsH + 10
     if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
       const available = PAGE_CAPACITY - currentHeight
       let splitIdx = 0
-      let runningH = 45 + 8
+      let runningH = 35 + 8
       if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
         for (let i = 0; i < exp.highlights.length; i++) {
           const bH = getBulletHeight(exp.highlights[i])
@@ -118,7 +117,8 @@ export function Modern({ data }: { data: ResumeData }) {
 
   // 6. Custom Sections
   ;(customSections || []).forEach((sec) => {
-    const secH = 35 + sec.items.length * 22 + 10
+    const itemsH = sec.items.reduce((sum, it) => sum + getBulletHeight(it), 0)
+    const secH = 35 + itemsH + 10
     pushItem({ type: 'customSection', data: sec }, secH)
   })
 

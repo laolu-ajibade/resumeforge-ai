@@ -15,15 +15,14 @@ export function Sapphire({ data }: { data: ResumeData }) {
   const textColor = meta?.textColor || '#18181b'
 
   function getBulletHeight(text: string) {
-    const len = (text || '').length
-    if (len > 240) return 44
-    if (len > 160) return 32
-    if (len > 80) return 22
-    return 16
+    const len = (text || '').trim().length
+    if (len === 0) return 18
+    const lines = Math.max(1, Math.ceil(len / 70))
+    return lines * 18 + 2
   }
 
-  const PAGE_1_CAPACITY = 980
-  const PAGE_2_CAPACITY = 940
+  const PAGE_1_CAPACITY = 800
+  const PAGE_2_CAPACITY = 860
 
   // Main column packing (Work History & Summary)
   const mainPages: MainItem[][] = []

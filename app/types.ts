@@ -247,6 +247,7 @@ export type JobTailorResult = {
   matchScoreBefore: number;
   matchScoreAfter: number;
   targetRole: string;
+  tailoredHeadline?: string;
   matchedKeywords: string[];
   missingKeywords: string[];
   tailoredSummary: string;

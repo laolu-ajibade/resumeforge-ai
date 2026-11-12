@@ -1096,6 +1096,7 @@ export const JobTailorSchema = z.object({
   matchScoreBefore: z.number(),
   matchScoreAfter: z.number(),
   targetRole: z.string(),
+  tailoredHeadline: z.string().optional(),
   matchedKeywords: z.array(z.string()),
   missingKeywords: z.array(z.string()),
   tailoredSummary: z.string(),
@@ -1181,12 +1182,17 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
    - Extract the highest-priority keywords, hard skills, tools, and domain methodologies from the job description.
    - Identify exactly which keywords are matched, and which are MISSING.
    - If the job description requires tools or qualifications the candidate genuinely lacks, put them in "missingKeywords". DO NOT falsely claim the candidate used them.
-6. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
-   - Based on the tone, language, and values of companies like ${targetCompany || "top industry leaders in this sector"}, ensure the resume summary and core skills present the candidate as an established, native industry insider rather than a generic outsider applicant.
-7. TAILORED PROFESSIONAL SUMMARY:
+6. DETECT POSITION & TAILOR PROFESSIONAL HEADLINE:
+   - Carefully inspect the job description to identify the exact position / job title being hired for (e.g. 'Senior Backend Engineer', 'Staff Platform Engineer', 'Lead Product Manager').
+   - Return this detected position in "targetRole" (even if the candidate had a generic or different title).
+   - Produce a "tailoredHeadline" (concise 1-line professional headline, e.g. 'Senior Backend Engineer | High-Throughput APIs & Distributed Systems' or matching the detected position) that aligns the candidate's professional headline directly with the target position.
+   - If no specific position is mentioned, retain or sharpen the candidate's existing headline.
+7. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
+   - Based on the tone, language, and values of companies like ${targetCompany || "top industry leaders in this sector"}, ensure the resume summary, headline, and core skills present the candidate as an established, native industry insider rather than a generic outsider applicant.
+8. TAILORED PROFESSIONAL SUMMARY:
    - If the current summary is already up to par and conveys relevant positioning, retain it.
    - Otherwise, produce a sharp, 2-3 sentence executive summary that positions the candidate as a senior practitioner in this domain, connecting their real foundation to core industry challenges with authoritative, versatile language.
-8. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
+9. TAILORED HIGHLIGHTS (FORMULA: ACTION VERB + TASK + MEASURABLE RESULT):
    - Select only the existing bullets that genuinely benefit from sharpening (up to 4 bullets max, or 0 if already up to par).
    - Restructure each selected bullet using the strict formula: [High-Impact Action Verb] + [Specific Task / Context] + [Measurable Result / Impact].
    - For each bullet, provide:
@@ -1196,13 +1202,13 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
      * original: the verbatim original bullet from the candidate's resume
      * suggested: the upgraded bullet reflecting broad domain impact and relevant competencies while staying 100% truthful, organic, and reusable for related roles
      * rationale: 1 brief sentence explaining how this naturally elevates the candidate's domain authority without looking overly tailored to a single posting
-9. SUGGESTED SKILLS TO ADD:
+10. SUGGESTED SKILLS TO ADD:
    - 3 to 6 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background.
-10. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
+11. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
    - Based directly on the specific duties, challenges, technical stack, and qualifications in the job description, generate at least 5 realistic, high-probability interview questions that an interviewer or hiring panel will ask this candidate.
    - Categorize each question into: "technical", "behavioral", "situational", or "domain".
    - Provide whatTheyAreLookingFor: 1 clear, practical sentence highlighting what competencies the interviewer is evaluating and what the candidate should emphasize from their authentic background.
-11. SCORING & STRATEGY:
+12. SCORING & STRATEGY:
    - matchScoreBefore: Integer 0-100 indicating baseline match before tailoring.
    - matchScoreAfter: Integer 0-100 indicating projected match after applying the tailored changes.
    - strategicAdvice: 1-2 practical, high-value sentences advising the candidate on positioning their authentic achievements across this role and related opportunities in the market.
@@ -1218,15 +1224,17 @@ CANDIDATE BASELINE RESUME:
 ${JSON.stringify(condensedResume, null, 2)}
 
 INSTRUCTIONS ON NATURAL POSITIONING & INTERVIEW PREPARATION:
-1. If the resume is already up to par with the job description, do NOT make unnecessary edits. Set "isUpToPar": true and explain in "upToParReasoning" that the resume already aligns well. If the summary or highlights are already strong, retain the original summary as "tailoredSummary" and return an empty array [] for "tailoredBullets".
-2. NATURAL POSITIONING & MULTI-ROLE REUSABILITY: Do NOT make it obvious the resume was artificially tuned to this single job description. Reframe accomplishments so they fit naturally into this role while remaining universally strong, authentic, and reusable for other related roles in the industry. Avoid copy-pasting JD-specific jargon.
-3. Formulate at least 5 likely interview questions derived directly from the job description's core responsibilities and technical expectations.
+1. Detect any specific position / job title in the job description and output it in "targetRole", and craft a "tailoredHeadline" fitting that position.
+2. If the resume is already up to par with the job description, do NOT make unnecessary edits. Set "isUpToPar": true and explain in "upToParReasoning" that the resume already aligns well. If the summary or highlights are already strong, retain the original summary as "tailoredSummary" and return an empty array [] for "tailoredBullets".
+3. NATURAL POSITIONING & MULTI-ROLE REUSABILITY: Do NOT make it obvious the resume was artificially tuned to this single job description. Reframe accomplishments so they fit naturally into this role while remaining universally strong, authentic, and reusable for other related roles in the industry. Avoid copy-pasting JD-specific jargon.
+4. Formulate at least 5 likely interview questions derived directly from the job description's core responsibilities and technical expectations.
 
 Return ONLY valid JSON matching this schema:
 {
   "matchScoreBefore": 48,
   "matchScoreAfter": 88,
   "targetRole": "${currentRole}",
+  "tailoredHeadline": "${currentRole} | Core Competencies & Specialization",
   "isUpToPar": false,
   "upToParReasoning": "Resume has strong fundamentals, but requires explicit alignment with target cloud architecture and distributed database requirements.",
   "matchedKeywords": ["React", "TypeScript", "Performance Optimization"],
@@ -1354,6 +1362,10 @@ Return ONLY valid JSON matching this schema:
       Math.max(0, Number(raw?.matchScoreAfter) || 85),
     ),
     targetRole: String(raw?.targetRole || currentRole),
+    tailoredHeadline:
+      typeof raw?.tailoredHeadline === "string" && raw.tailoredHeadline.trim()
+        ? raw.tailoredHeadline.trim()
+        : String(raw?.targetRole || currentRole),
     isUpToPar,
     upToParReasoning: String(
       raw?.upToParReasoning ||

@@ -12,17 +12,16 @@ export function Split({ data }: { data: ResumeData }) {
   const primaryColor = meta?.primaryColor || meta?.accentColor || '#18181b'
   const textColor = meta?.textColor || '#18181b'
 
-  const PAGE_CAPACITY = 940
+  const PAGE_CAPACITY = 860
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 50 // Page 1 top header compact allowance
 
   function getBulletHeight(text: string) {
-    const len = (text || '').length
-    if (len > 240) return 44
-    if (len > 160) return 32
-    if (len > 80) return 22
-    return 16
+    const len = (text || '').trim().length
+    if (len === 0) return 18
+    const lines = Math.max(1, Math.ceil(len / 95))
+    return lines * 18 + 2
   }
 
   function pushItem(item: PageItem, height: number) {
@@ -37,7 +36,7 @@ export function Split({ data }: { data: ResumeData }) {
 
   // 1. Summary
   if (basics.summary) {
-    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 85) * 18)
+    const sumH = Math.min(180, 28 + Math.ceil(basics.summary.length / 100) * 18 + 8)
     pushItem({ type: 'summary' }, sumH)
   }
 
@@ -46,12 +45,13 @@ export function Split({ data }: { data: ResumeData }) {
     const highlightsH = Array.isArray(exp.highlights)
       ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
       : 0
-    const expH = 45 + highlightsH + 12
     const isFirst = !currentPage.some((i) => i.type === 'experience')
+    const headerOffset = isFirst ? 28 : 0
+    const expH = headerOffset + 35 + highlightsH + 10
     if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
       const available = PAGE_CAPACITY - currentHeight
       let splitIdx = 0
-      let runningH = 45 + 8
+      let runningH = headerOffset + 35 + 8
       if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
         for (let i = 0; i < exp.highlights.length; i++) {
           const bH = getBulletHeight(exp.highlights[i])
@@ -117,7 +117,8 @@ export function Split({ data }: { data: ResumeData }) {
 
   // 5. Custom Sections
   ;(customSections || []).forEach((sec) => {
-    const secH = 35 + sec.items.length * 22 + 10
+    const itemsH = sec.items.reduce((sum, it) => sum + getBulletHeight(it), 0)
+    const secH = 35 + itemsH + 10
     pushItem({ type: 'customSection', data: sec }, secH)
   })
 
