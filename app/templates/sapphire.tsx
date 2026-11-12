@@ -122,8 +122,8 @@ export function Sapphire({ data }: { data: ResumeData }) {
               style={{ borderColor: primaryColor }}
             >
               <div>
-                {/* Header (Page 1) */}
-                {isFirstPage ? (
+                {/* Header (Page 1 only) */}
+                {isFirstPage && (
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-3">
                       <div>
@@ -181,11 +181,6 @@ export function Sapphire({ data }: { data: ResumeData }) {
                         </div>
                       )}
                     </div>
-                  </div>
-                ) : (
-                  <div className="mb-4 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs opacity-70">
-                    <span className="font-semibold opacity-90">{basics.fullName}</span>
-                    <span className="font-medium" style={{ color: primaryColor }}>Page {pageIdx + 1}</span>
                   </div>
                 )}
 

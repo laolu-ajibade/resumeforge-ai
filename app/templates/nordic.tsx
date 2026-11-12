@@ -130,8 +130,8 @@ export function Nordic({ data }: { data: ResumeData }) {
             {/* Left Main Column (68% - 555px) */}
             <div className="w-[555px] p-10 flex flex-col justify-between" style={{ color: textColor }}>
               <div>
-                {/* Header (Page 1) */}
-                {isFirstPage ? (
+                {/* Header (Page 1 only) */}
+                {isFirstPage && (
                   <div className="mb-6 pb-4 border-b border-zinc-200">
                     <h1 className="text-3xl font-extrabold tracking-tight">
                       {basics.fullName}
@@ -141,11 +141,6 @@ export function Nordic({ data }: { data: ResumeData }) {
                         {basics.headline}
                       </p>
                     )}
-                  </div>
-                ) : (
-                  <div className="mb-4 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs opacity-75">
-                    <span className="font-bold">{basics.fullName}</span>
-                    <span>Page {pageIdx + 1}</span>
                   </div>
                 )}
 

@@ -85,8 +85,8 @@ export function Split({ data }: { data: ResumeData }) {
             style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             <div>
-              {/* Header */}
-              {isFirstPage ? (
+              {/* Header (Page 1 only) */}
+              {isFirstPage && (
                 <div
                   className="mb-6 pb-4 border-b-2 flex items-center justify-between"
                   style={{ borderColor: primaryColor }}
@@ -130,11 +130,6 @@ export function Split({ data }: { data: ResumeData }) {
                       className="w-16 h-16 rounded object-cover border border-zinc-300 shadow-xs shrink-0"
                     />
                   )}
-                </div>
-              ) : (
-                <div className="mb-6 pb-2 border-b border-zinc-200 flex justify-between items-center text-xs opacity-70">
-                  <span className="font-bold uppercase">{basics.fullName}</span>
-                  <span>Page {pageIdx + 1}</span>
                 </div>
               )}
 

@@ -123,8 +123,8 @@ export function Monogram({ data }: { data: ResumeData }) {
             style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
             <div>
-              {/* Deep Navy Header Banner */}
-              {isFirstPage ? (
+              {/* Deep Navy Header Banner (Page 1 only) */}
+              {isFirstPage && (
                 <div
                   className="text-white px-10 py-7 flex items-center justify-between"
                   style={{ backgroundColor: primaryColor }}
@@ -169,14 +169,6 @@ export function Monogram({ data }: { data: ResumeData }) {
                       </div>
                     )}
                   </div>
-                </div>
-              ) : (
-                <div
-                  className="text-white px-10 py-3 flex items-center justify-between text-xs"
-                  style={{ backgroundColor: primaryColor }}
-                >
-                  <span className="font-serif italic font-medium">{basics.fullName}</span>
-                  <span className="text-slate-400">Page {pageIdx + 1}</span>
                 </div>
               )}
 
