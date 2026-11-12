@@ -4,7 +4,7 @@ type PageItem =
   | { type: 'header' }
   | { type: 'summary' }
   | { type: 'skills' }
-  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean; isContinuation?: boolean }
   | { type: 'education' }
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
@@ -14,16 +14,17 @@ export function Harvard({ data }: { data: ResumeData }) {
   const textColor = meta?.textColor || '#000000'
 
   // Dynamic Page Packing Algorithm
-  const PAGE_CAPACITY = 890
+  const PAGE_CAPACITY = 940
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
 
   function getBulletHeight(text: string) {
     const len = (text || '').length
-    if (len > 170) return 48
-    if (len > 85) return 32
-    return 20
+    if (len > 240) return 44
+    if (len > 160) return 32
+    if (len > 80) return 22
+    return 16
   }
 
   function pushItem(item: PageItem, height: number) {
@@ -58,6 +59,58 @@ export function Harvard({ data }: { data: ResumeData }) {
       : 0
     const expH = 45 + highlightsH + 12
     const isFirst = !currentPage.some((i) => i.type === 'experience')
+    if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
+      const available = PAGE_CAPACITY - currentHeight
+      let splitIdx = 0
+      let runningH = 45 + 8
+      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+        for (let i = 0; i < exp.highlights.length; i++) {
+          const bH = getBulletHeight(exp.highlights[i])
+          if (runningH + bH <= available) {
+            runningH += bH
+            splitIdx = i + 1
+          } else {
+            break
+          }
+        }
+      }
+
+      if (splitIdx === exp.highlights.length) {
+        currentPage.push({
+          type: 'experience',
+          data: exp,
+          isFirstOnPage: isFirst
+        })
+        currentHeight += runningH
+        return
+      }
+
+      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+        currentPage.push({
+          type: 'experience',
+          data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) },
+          isFirstOnPage: isFirst
+        })
+        pages.push(currentPage)
+        currentPage = []
+        currentHeight = 0
+
+        const remainingExp = {
+          ...exp,
+          id: `${exp.id}-cont`,
+          highlights: exp.highlights.slice(splitIdx)
+        }
+        const remH = remainingExp.highlights.reduce((sum, hl) => sum + getBulletHeight(hl), 0) + 8
+        currentPage.push({
+          type: 'experience',
+          data: remainingExp,
+          isFirstOnPage: false,
+          isContinuation: true
+        })
+        currentHeight += remH
+        return
+      }
+    }
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
 
@@ -173,23 +226,27 @@ export function Harvard({ data }: { data: ResumeData }) {
 
               if (item.type === 'experience') {
                 const exp = item.data
-                const showSectionHeader = item.isFirstOnPage
+                const showSectionHeader = !item.isContinuation && item.isFirstOnPage
 
                 return (
                   <section key={itemIdx} className={showSectionHeader ? 'mb-4 mt-2' : 'mb-3'}>
                     {showSectionHeader && (
                       <h2 className="text-xs font-bold uppercase border-b pb-0.5 mb-2 tracking-wider" style={{ borderColor: `${primaryColor}60` }}>
-                        Experience {pages.length > 1 && pageIdx > 0 ? '(Continued)' : ''}
+                        Experience
                       </h2>
                     )}
                     <div>
-                      <div className="flex justify-between font-bold">
-                        <span>{exp.company}</span>
-                        <span className="font-normal text-xs opacity-75">
-                          {exp.startDate} — {exp.endDate}
-                        </span>
-                      </div>
-                      <div className="italic text-xs opacity-80">{exp.position}</div>
+                      {!item.isContinuation && (
+                        <>
+                          <div className="flex justify-between font-bold">
+                            <span>{exp.company}</span>
+                            <span className="font-normal text-xs opacity-75">
+                              {exp.startDate} — {exp.endDate}
+                            </span>
+                          </div>
+                          <div className="italic text-xs opacity-80">{exp.position}</div>
+                        </>
+                      )}
                       {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                         <ul className="list-disc ml-5 mt-1 space-y-0.5 opacity-90">
                           {exp.highlights.map((h, hIdx) => (

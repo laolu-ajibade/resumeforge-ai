@@ -2214,9 +2214,23 @@ export function StudioEditor() {
                         <button
                           type="button"
                           onClick={() => updateBasics("photoUrl", "")}
-                          className="text-[11px] font-semibold text-[#DC2626] hover:text-[#B91C1C] hover:bg-red-50 px-2 py-1 rounded-lg transition"
+                          className="p-1.5 rounded-lg text-[#DC2626] hover:text-[#B91C1C] hover:bg-rose-50 transition cursor-pointer flex items-center justify-center"
+                          title="Remove photo"
+                          aria-label="Remove photo"
                         >
-                          Remove
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
                         </button>
                       )}
                     </div>
@@ -3089,10 +3103,23 @@ export function StudioEditor() {
                           <button
                             type="button"
                             onClick={() => deleteEducation(edu.id)}
-                            className="text-xs text-[#52525B] hover:text-[#DC2626] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#DC2626] hover:text-[#B91C1C] hover:bg-rose-50 transition cursor-pointer flex items-center justify-center"
                             title="Delete education entry"
+                            aria-label="Delete education entry"
                           >
-                            Delete
+                            <svg
+                              className="w-3.5 h-3.5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
                           </button>
                         </div>
                       </div>
@@ -3620,10 +3647,25 @@ export function StudioEditor() {
                           }
                         />
                         <button
+                          type="button"
                           onClick={() => deleteCustomSection(secIdx)}
-                          className="text-xs text-[#52525B] hover:text-[#DC2626] font-medium px-1 py-0.5 transition cursor-pointer"
+                          className="p-1.5 rounded-lg text-[#DC2626] hover:text-[#B91C1C] hover:bg-rose-50 transition cursor-pointer flex items-center justify-center"
+                          title="Delete section"
+                          aria-label="Delete section"
                         >
-                          Delete
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
                         </button>
                       </div>
 

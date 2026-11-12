@@ -4,7 +4,7 @@ type PageItem =
   | { type: 'header' }
   | { type: 'summary' }
   | { type: 'skills' }
-  | { type: 'experience'; data: ResumeData['experience'][0] }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isContinuation?: boolean }
   | { type: 'education' }
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
@@ -14,16 +14,17 @@ export function Modern({ data }: { data: ResumeData }) {
   const textColor = meta?.textColor || '#18181b'
 
   // Dynamic Page Packing Algorithm
-  const PAGE_CAPACITY = 890
+  const PAGE_CAPACITY = 940
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
 
   function getBulletHeight(text: string) {
     const len = (text || '').length
-    if (len > 170) return 48
-    if (len > 85) return 32
-    return 20
+    if (len > 240) return 44
+    if (len > 160) return 32
+    if (len > 80) return 22
+    return 16
   }
 
   function pushItem(item: PageItem, height: number) {
@@ -51,6 +52,55 @@ export function Modern({ data }: { data: ResumeData }) {
       ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
       : 0
     const expH = 45 + highlightsH + 12
+    if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
+      const available = PAGE_CAPACITY - currentHeight
+      let splitIdx = 0
+      let runningH = 45 + 8
+      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+        for (let i = 0; i < exp.highlights.length; i++) {
+          const bH = getBulletHeight(exp.highlights[i])
+          if (runningH + bH <= available) {
+            runningH += bH
+            splitIdx = i + 1
+          } else {
+            break
+          }
+        }
+      }
+
+      if (splitIdx === exp.highlights.length) {
+        currentPage.push({
+          type: 'experience',
+          data: exp
+        })
+        currentHeight += runningH
+        return
+      }
+
+      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+        currentPage.push({
+          type: 'experience',
+          data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) }
+        })
+        pages.push(currentPage)
+        currentPage = []
+        currentHeight = 0
+
+        const remainingExp = {
+          ...exp,
+          id: `${exp.id}-cont`,
+          highlights: exp.highlights.slice(splitIdx)
+        }
+        const remH = remainingExp.highlights.reduce((sum, hl) => sum + getBulletHeight(hl), 0) + 8
+        currentPage.push({
+          type: 'experience',
+          data: remainingExp,
+          isContinuation: true
+        })
+        currentHeight += remH
+        return
+      }
+    }
     pushItem({ type: 'experience', data: exp }, expH)
   })
 
@@ -172,29 +222,31 @@ export function Modern({ data }: { data: ResumeData }) {
 
                 if (item.type === 'experience') {
                   const exp = item.data
-                  const isFirstOnPage = pageItems.findIndex((i) => i.type === 'experience') === idx
+                  const isFirstOverall = !item.isContinuation && !pages.slice(0, pageIdx).some((p) => p.some((i) => i.type === 'experience')) && pageItems.findIndex((i) => i.type === 'experience') === idx
 
                   return (
                     <section key={exp.id} className="flex flex-col gap-2">
-                      {isFirstOnPage && (
+                      {isFirstOverall && (
                         <div
                           className="py-1 px-3 border-y flex items-center justify-between"
                           style={{ backgroundColor: `${accentBarColor}10`, borderColor: `${accentBarColor}25` }}
                         >
                           <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: accentBarColor }}>
-                            Work History{pageIdx > 0 ? ' (Continued)' : ''}
+                            Work History
                           </h2>
                         </div>
                       )}
-                      <div className="flex items-baseline justify-between gap-2 px-1">
-                        <div>
-                          <h3 className="text-xs font-bold">{exp.position}</h3>
-                          <p className="text-xs italic opacity-75">{exp.company}</p>
+                      {!item.isContinuation && (
+                        <div className="flex items-baseline justify-between gap-2 px-1">
+                          <div>
+                            <h3 className="text-xs font-bold">{exp.position}</h3>
+                            <p className="text-xs italic opacity-75">{exp.company}</p>
+                          </div>
+                          <span className="text-xs font-medium opacity-60">
+                            {exp.startDate} — {exp.endDate}
+                          </span>
                         </div>
-                        <span className="text-xs font-medium opacity-60">
-                          {exp.startDate} — {exp.endDate}
-                        </span>
-                      </div>
+                      )}
                       {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                         <ul className="flex flex-col gap-1.5 pl-5 list-disc text-xs leading-relaxed opacity-90">
                           {exp.highlights.map((hl, hIdx) => (

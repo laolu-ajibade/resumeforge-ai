@@ -3,7 +3,7 @@ import { ResumeData } from '../types'
 type PageItem =
   | { type: 'header' }
   | { type: 'summary' }
-  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean; isContinuation?: boolean }
   | { type: 'skills' }
   | { type: 'education' }
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
@@ -13,16 +13,17 @@ export function Emerald({ data }: { data: ResumeData }) {
   const primaryColor = meta?.primaryColor || meta?.accentColor || '#065f46'
   const textColor = meta?.textColor || '#18181b'
 
-  const PAGE_CAPACITY = 890
+  const PAGE_CAPACITY = 940
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
 
   function getBulletHeight(text: string) {
     const len = (text || '').length
-    if (len > 170) return 48
-    if (len > 85) return 32
-    return 20
+    if (len > 240) return 44
+    if (len > 160) return 32
+    if (len > 80) return 22
+    return 16
   }
 
   function pushItem(item: PageItem, height: number) {
@@ -51,6 +52,58 @@ export function Emerald({ data }: { data: ResumeData }) {
       : 0
     const expH = 45 + highlightsH + 12
     const isFirst = !currentPage.some((i) => i.type === 'experience')
+    if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
+      const available = PAGE_CAPACITY - currentHeight
+      let splitIdx = 0
+      let runningH = 45 + 8
+      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+        for (let i = 0; i < exp.highlights.length; i++) {
+          const bH = getBulletHeight(exp.highlights[i])
+          if (runningH + bH <= available) {
+            runningH += bH
+            splitIdx = i + 1
+          } else {
+            break
+          }
+        }
+      }
+
+      if (splitIdx === exp.highlights.length) {
+        currentPage.push({
+          type: 'experience',
+          data: exp,
+          isFirstOnPage: isFirst
+        })
+        currentHeight += runningH
+        return
+      }
+
+      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+        currentPage.push({
+          type: 'experience',
+          data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) },
+          isFirstOnPage: isFirst
+        })
+        pages.push(currentPage)
+        currentPage = []
+        currentHeight = 0
+
+        const remainingExp = {
+          ...exp,
+          id: `${exp.id}-cont`,
+          highlights: exp.highlights.slice(splitIdx)
+        }
+        const remH = remainingExp.highlights.reduce((sum, hl) => sum + getBulletHeight(hl), 0) + 8
+        currentPage.push({
+          type: 'experience',
+          data: remainingExp,
+          isFirstOnPage: false,
+          isContinuation: true
+        })
+        currentHeight += remH
+        return
+      }
+    }
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
 
@@ -156,18 +209,22 @@ export function Emerald({ data }: { data: ResumeData }) {
                   const exp = item.data
                   return (
                     <div key={idx} className="mb-4">
-                      {item.isFirstOnPage && (
-                        <h2 className="text-xs font-bold uppercase tracking-wider mb-2 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}30` }}>
-                          Work History
-                        </h2>
+                      {!item.isContinuation && (
+                        <>
+                          {item.isFirstOnPage && (
+                            <h2 className="text-xs font-bold uppercase tracking-wider mb-2 pb-0.5 border-b" style={{ color: primaryColor, borderColor: `${primaryColor}30` }}>
+                              Work History
+                            </h2>
+                          )}
+                          <div className="flex justify-between items-baseline">
+                            <h3 className="text-xs font-bold">{exp.position}</h3>
+                            <span className="text-[11px] font-sans whitespace-nowrap opacity-60">
+                              {exp.startDate} – {exp.endDate}
+                            </span>
+                          </div>
+                          <div className="text-xs italic mb-1 font-medium" style={{ color: primaryColor }}>{exp.company}</div>
+                        </>
                       )}
-                      <div className="flex justify-between items-baseline">
-                        <h3 className="text-xs font-bold">{exp.position}</h3>
-                        <span className="text-[11px] font-sans whitespace-nowrap opacity-60">
-                          {exp.startDate} – {exp.endDate}
-                        </span>
-                      </div>
-                      <div className="text-xs italic mb-1 font-medium" style={{ color: primaryColor }}>{exp.company}</div>
                       {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                         <ul className="space-y-1 font-sans">
                           {exp.highlights.map((h, hIdx) => (

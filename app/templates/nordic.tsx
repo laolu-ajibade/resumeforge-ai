@@ -2,7 +2,7 @@ import { ResumeData } from '../types'
 
 type MainItem =
   | { type: 'summary' }
-  | { type: 'experience'; data: ResumeData['experience'][0]; isFirst: boolean }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirst: boolean; isContinuation?: boolean }
 
 type SidebarItem =
   | { type: 'contact' }
@@ -23,13 +23,14 @@ export function Nordic({ data }: { data: ResumeData }) {
 
   function getBulletHeight(text: string) {
     const len = (text || '').length
-    if (len > 170) return 48
-    if (len > 85) return 32
-    return 20
+    if (len > 240) return 44
+    if (len > 160) return 32
+    if (len > 80) return 22
+    return 16
   }
 
-  const PAGE_1_CAPACITY = 850 // Accounts for top title/contact (~140px)
-  const PAGE_2_CAPACITY = 930
+  const PAGE_1_CAPACITY = 980
+  const PAGE_2_CAPACITY = 940
 
   // Main column packing
   const mainPages: MainItem[][] = []
@@ -50,6 +51,53 @@ export function Nordic({ data }: { data: ResumeData }) {
     const isFirst = !currentMain.some((i) => i.type === 'experience')
     const maxCapacity = mainPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
     if (mainHeight + h > maxCapacity && currentMain.length > 0) {
+      const available = maxCapacity - mainHeight
+      let splitIdx = 0
+      let runningH = 45 + 8
+      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+        for (let i = 0; i < exp.highlights.length; i++) {
+          const bH = getBulletHeight(exp.highlights[i])
+          if (runningH + bH <= available) {
+            runningH += bH
+            splitIdx = i + 1
+          } else {
+            break
+          }
+        }
+      }
+
+      if (splitIdx === exp.highlights.length) {
+        currentMain.push({ type: 'experience', data: exp, isFirst })
+        mainHeight += runningH
+        return
+      }
+
+      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+        currentMain.push({
+          type: 'experience',
+          data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) },
+          isFirst
+        })
+        mainPages.push(currentMain)
+        currentMain = []
+        mainHeight = 0
+
+        const remainingExp = {
+          ...exp,
+          id: `${exp.id}-cont`,
+          highlights: exp.highlights.slice(splitIdx)
+        }
+        const remH = remainingExp.highlights.reduce((sum, hl) => sum + getBulletHeight(hl), 0) + 8
+        currentMain.push({
+          type: 'experience',
+          data: remainingExp,
+          isFirst: false,
+          isContinuation: true
+        })
+        mainHeight += remH
+        return
+      }
+
       mainPages.push(currentMain)
       currentMain = []
       mainHeight = 0
@@ -164,18 +212,22 @@ export function Nordic({ data }: { data: ResumeData }) {
                       const exp = item.data
                       return (
                         <div key={idx} className="flex flex-col gap-1">
-                          {item.isFirst && (
-                            <h2 className="text-xs font-bold uppercase tracking-wider mb-2 border-b border-zinc-200 pb-1">
-                              Work History
-                            </h2>
+                          {!item.isContinuation && (
+                            <>
+                              {item.isFirst && (
+                                <h2 className="text-xs font-bold uppercase tracking-wider mb-2 border-b border-zinc-200 pb-1">
+                                  Work History
+                                </h2>
+                              )}
+                              <div className="flex justify-between items-baseline">
+                                <h3 className="text-xs font-bold">{exp.position}</h3>
+                                <span className="text-[11px] font-medium opacity-60 whitespace-nowrap">
+                                  {exp.startDate} – {exp.endDate}
+                                </span>
+                              </div>
+                              <div className="text-xs font-medium opacity-75 mb-1">{exp.company}</div>
+                            </>
                           )}
-                          <div className="flex justify-between items-baseline">
-                            <h3 className="text-xs font-bold">{exp.position}</h3>
-                            <span className="text-[11px] font-medium opacity-60 whitespace-nowrap">
-                              {exp.startDate} – {exp.endDate}
-                            </span>
-                          </div>
-                          <div className="text-xs font-medium opacity-75 mb-1">{exp.company}</div>
                           {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
                             <ul className="space-y-1">
                               {exp.highlights.map((h, hIdx) => (

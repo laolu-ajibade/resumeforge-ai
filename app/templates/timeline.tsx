@@ -2,7 +2,7 @@ import { ResumeData } from '../types'
 
 type MainSectionItem =
   | { type: 'summary' }
-  | { type: 'experience'; data: ResumeData['experience'][0] }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isContinuation?: boolean }
   | { type: 'education' }
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
@@ -34,16 +34,17 @@ export function Timeline({ data }: { data: ResumeData }) {
 
   // Dynamic capacity packing for Right Main Column
   // Letter page height: 1056px, usable height with p-8 padding is ~992px
-  const PAGE_CAPACITY = 930
+  const PAGE_CAPACITY = 940
   const mainPages: MainSectionItem[][] = []
   let currentMain: MainSectionItem[] = []
-  let currentMainHeight = 110 // Page 1 header + contact height allowance
+  let currentMainHeight = 50 // Page 1 top header compact allowance
 
   function getBulletHeight(text: string) {
     const len = (text || '').length
-    if (len > 170) return 48
-    if (len > 85) return 32
-    return 20
+    if (len > 240) return 44
+    if (len > 160) return 32
+    if (len > 80) return 22
+    return 16
   }
 
   // 1. Summary
@@ -61,6 +62,51 @@ export function Timeline({ data }: { data: ResumeData }) {
     const isFirstExpOnThisPage = !currentMain.some((i) => i.type === 'experience')
     const expH = (isFirstExpOnThisPage ? 35 : 0) + 45 + highlightsH + 12
     if (currentMainHeight + expH > PAGE_CAPACITY && currentMain.length > 0) {
+      const available = PAGE_CAPACITY - currentMainHeight
+      let splitIdx = 0
+      let runningH = (isFirstExpOnThisPage ? 35 : 0) + 45 + 8
+      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+        for (let i = 0; i < exp.highlights.length; i++) {
+          const bH = getBulletHeight(exp.highlights[i])
+          if (runningH + bH <= available) {
+            runningH += bH
+            splitIdx = i + 1
+          } else {
+            break
+          }
+        }
+      }
+
+      if (splitIdx === exp.highlights.length) {
+        currentMain.push({ type: 'experience', data: exp })
+        currentMainHeight += runningH
+        return
+      }
+
+      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+        currentMain.push({
+          type: 'experience',
+          data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) }
+        })
+        mainPages.push(currentMain)
+        currentMain = []
+        currentMainHeight = 0
+
+        const remainingExp = {
+          ...exp,
+          id: `${exp.id}-cont`,
+          highlights: exp.highlights.slice(splitIdx)
+        }
+        const remH = remainingExp.highlights.reduce((sum, hl) => sum + getBulletHeight(hl), 0) + 8
+        currentMain.push({
+          type: 'experience',
+          data: remainingExp,
+          isContinuation: true
+        })
+        currentMainHeight += remH
+        return
+      }
+
       mainPages.push(currentMain)
       currentMain = []
       currentMainHeight = 0 // page 2+ starts at 0
@@ -107,7 +153,7 @@ export function Timeline({ data }: { data: ResumeData }) {
 
         const hasSummary = pageItems.some((i) => i.type === 'summary')
         const expItemsOnPage = pageItems.filter(
-          (i): i is { type: 'experience'; data: ResumeData['experience'][0] } => i.type === 'experience'
+          (i): i is Extract<MainSectionItem, { type: 'experience' }> => i.type === 'experience'
         )
         const hasEducation = pageItems.some((i) => i.type === 'education')
         const customSecsOnPage = pageItems.filter(
@@ -261,26 +307,32 @@ export function Timeline({ data }: { data: ResumeData }) {
               {/* Experience (Timeline Style) */}
               {expItemsOnPage.length > 0 && (
                 <div className="mb-6">
-                  <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
-                    {pageIdx > 0 && !hasSummary ? 'Experience (Continued)' : 'Experience'}
-                  </h2>
+                  {(!expItemsOnPage[0]?.isContinuation || isFirstPage) && (
+                    <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
+                      Experience
+                    </h2>
+                  )}
                   <div className="relative pl-5 border-l-2 border-slate-300 ml-2 space-y-5">
                     {expItemsOnPage.map((item) => {
                       const exp = item.data
                       return (
                         <div key={exp.id || `${exp.company}-${exp.position}`} className="relative group">
-                          {/* Timeline Node Circle */}
-                          <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
+                          {!item.isContinuation && (
+                            <>
+                              {/* Timeline Node Circle */}
+                              <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-slate-600 shadow-sm" />
 
-                          <div className="flex justify-between items-baseline mb-0.5">
-                            <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
-                            <span className="text-xs font-semibold opacity-70">
-                              {exp.startDate} – {exp.endDate}
-                            </span>
-                          </div>
+                              <div className="flex justify-between items-baseline mb-0.5">
+                                <h3 className="font-bold text-[13.5px]">{exp.position}</h3>
+                                <span className="text-xs font-semibold opacity-70">
+                                  {exp.startDate} – {exp.endDate}
+                                </span>
+                              </div>
 
-                          {exp.company && (
-                            <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
+                              {exp.company && (
+                                <div className="text-xs font-medium opacity-80 mb-1.5">{exp.company}</div>
+                              )}
+                            </>
                           )}
 
                           {Array.isArray(exp.highlights) && exp.highlights.length > 0 && (
