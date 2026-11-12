@@ -3670,6 +3670,135 @@ export function StudioEditor() {
                     </div>
                   ))
                 )}
+
+                {/* Page Footer & Page Numbers Settings */}
+                <div className="border border-[#E4E4E7] rounded-lg p-4 bg-white flex flex-col gap-3 shadow-docu-subtle mt-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-xs font-bold text-[#18181B] font-display uppercase tracking-wider">
+                        Page Footer & Numbers
+                      </h3>
+                      <p className="text-[11px] text-[#71717A] mt-0.5">
+                        Hidden by default. Optionally display page counting and a custom footer note on each sheet.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between py-2 border-t border-[#F4F4F5]">
+                    <div>
+                      <span className="text-xs font-bold text-[#18181B] font-display">
+                        Page Numbers
+                      </span>
+                      <p className="text-[11px] text-[#71717A]">
+                        Show &quot;Page X of Y&quot; on the bottom-right
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(data.meta?.showPageNumbers)}
+                      onClick={() => {
+                        set({
+                          ...data,
+                          meta: {
+                            ...data.meta,
+                            showPageNumbers: !data.meta?.showPageNumbers,
+                          },
+                        });
+                      }}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                        data.meta?.showPageNumbers
+                          ? "bg-[#2563EB]"
+                          : "bg-[#E4E4E7]"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                          data.meta?.showPageNumbers
+                            ? "translate-x-4"
+                            : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 pt-2 border-t border-[#F4F4F5]">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-[#18181B] font-display">
+                        Footer Note / Contact
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            set({
+                              ...data,
+                              meta: {
+                                ...data.meta,
+                                footerText: data.basics.fullName || "",
+                              },
+                            });
+                          }}
+                          className="text-[10px] text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer"
+                        >
+                          Use Name
+                        </button>
+                        <span className="text-[#D4D4D8] text-[10px]">•</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            set({
+                              ...data,
+                              meta: {
+                                ...data.meta,
+                                footerText: data.basics.email || "",
+                              },
+                            });
+                          }}
+                          className="text-[10px] text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer"
+                        >
+                          Use Email
+                        </button>
+                        {data.meta?.footerText && (
+                          <>
+                            <span className="text-[#D4D4D8] text-[10px]">•</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                set({
+                                  ...data,
+                                  meta: {
+                                    ...data.meta,
+                                    footerText: "",
+                                  },
+                                });
+                              }}
+                              className="text-[10px] text-[#DC2626] hover:text-[#B91C1C] font-semibold transition cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={data.meta?.footerText || ""}
+                      onChange={e => {
+                        set({
+                          ...data,
+                          meta: {
+                            ...data.meta,
+                            footerText: e.target.value,
+                          },
+                        });
+                      }}
+                      placeholder="Empty by default (e.g. Full Name, Email, or note)"
+                      className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] placeholder-[#A1A1AA] focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                    />
+                  </div>
+                </div>
               </div>
             )}
 

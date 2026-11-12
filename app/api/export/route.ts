@@ -75,25 +75,47 @@ export async function POST(req: NextRequest) {
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @page {
-      size: letter;
+      size: 8.5in 11in;
       margin: 0;
     }
-    body {
-      margin: 0;
-      padding: 0;
-      background: white;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+    *, *::before, *::after {
+      box-sizing: border-box !important;
+    }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: white !important;
+      width: 8.5in !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    /* Prevent flex gap and flex fragmentation bugs in Chromium */
+    #resume, #resume > div {
+      display: block !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 8.5in !important;
     }
     .resume-page {
-      page-break-after: always;
-      break-after: page;
-      min-height: 1056px;
+      width: 8.5in !important;
+      height: 11in !important;
+      max-height: 11in !important;
+      min-height: 11in !important;
+      box-sizing: border-box !important;
+      page-break-before: auto !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      margin: 0 !important;
+      overflow: hidden !important;
       box-shadow: none !important;
+      position: relative !important;
     }
     .resume-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
+      page-break-after: avoid !important;
+      break-after: avoid !important;
     }
   </style>
 </head>
@@ -102,11 +124,15 @@ export async function POST(req: NextRequest) {
 </body>
 </html>`
 
+    await page.setViewport({ width: 816, height: 1056, deviceScaleFactor: 2 })
     await page.setContent(fullHtml, { waitUntil: 'networkidle0' })
+    await page.emulateMediaType('print')
+    await page.evaluateHandle('document.fonts.ready')
 
     const pdfBuffer = await page.pdf({
       format: 'Letter',
       printBackground: true,
+      preferCSSPageSize: true,
       margin: { top: 0, right: 0, bottom: 0, left: 0 }
     })
 

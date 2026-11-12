@@ -335,6 +335,8 @@ const initialData: ResumeData = {
   customSections: [],
   meta: {
     templateId: "cupertino",
+    showPageNumbers: false,
+    footerText: "",
   },
 };
 

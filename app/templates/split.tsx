@@ -12,10 +12,17 @@ export function Split({ data }: { data: ResumeData }) {
   const primaryColor = meta?.primaryColor || meta?.accentColor || '#18181b'
   const textColor = meta?.textColor || '#18181b'
 
-  const PAGE_CAPACITY = 820
+  const PAGE_CAPACITY = 890
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
-  let currentHeight = 0
+  let currentHeight = 100 // Page 1 top header height allowance
+
+  function getBulletHeight(text: string) {
+    const len = (text || '').length
+    if (len > 170) return 48
+    if (len > 85) return 32
+    return 20
+  }
 
   function pushItem(item: PageItem, height: number) {
     if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
@@ -29,20 +36,23 @@ export function Split({ data }: { data: ResumeData }) {
 
   // 1. Summary
   if (basics.summary) {
-    pushItem({ type: 'summary' }, 110)
+    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 85) * 18)
+    pushItem({ type: 'summary' }, sumH)
   }
 
   // 2. Experience
   experience.forEach((exp) => {
-    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
-    const expH = 45 + highlightsCount * 22 + 15
+    const highlightsH = Array.isArray(exp.highlights)
+      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
+      : 0
+    const expH = 45 + highlightsH + 12
     const isFirst = !currentPage.some((i) => i.type === 'experience')
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
 
   // 3. Skills
   if (skills && skills.length > 0) {
-    const skillsH = 35 + skills.length * 24
+    const skillsH = 30 + skills.reduce((acc, s) => acc + (s.items.join(', ').length > 85 ? 36 : 20), 0)
     pushItem({ type: 'skills' }, skillsH)
   }
 
@@ -244,11 +254,15 @@ export function Split({ data }: { data: ResumeData }) {
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="pt-4 border-t border-zinc-100 flex justify-between items-center text-[10px] text-zinc-400">
-              <span>{basics.email}</span>
-              <span>Page {pageIdx + 1} of {pages.length}</span>
-            </div>
+            {/* Footer (Configurable: Hidden by default) */}
+            {(meta?.showPageNumbers || meta?.footerText?.trim()) && (
+              <div className="pt-4 border-t border-zinc-100 flex justify-between items-center text-[10px] text-zinc-400">
+                <span>{meta?.footerText || ''}</span>
+                {meta?.showPageNumbers && (
+                  <span>Page {pageIdx + 1} of {pages.length}</span>
+                )}
+              </div>
+            )}
           </div>
         )
       })}

@@ -19,10 +19,17 @@ export function Connected({ data }: { data: ResumeData }) {
     return name.slice(0, 2).toUpperCase()
   }
 
-  const PAGE_CAPACITY = 820
+  const PAGE_CAPACITY = 890
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
+
+  function getBulletHeight(text: string) {
+    const len = (text || '').length
+    if (len > 170) return 48
+    if (len > 85) return 32
+    return 20
+  }
 
   function pushItem(item: PageItem, height: number) {
     if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
@@ -39,20 +46,23 @@ export function Connected({ data }: { data: ResumeData }) {
 
   // 2. Summary
   if (basics.summary) {
-    pushItem({ type: 'summary' }, 110)
+    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 85) * 18)
+    pushItem({ type: 'summary' }, sumH)
   }
 
   // 3. Experience
   experience.forEach((exp) => {
-    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
-    const expH = 50 + highlightsCount * 22 + 15
+    const highlightsH = Array.isArray(exp.highlights)
+      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
+      : 0
+    const expH = 45 + highlightsH + 12
     const isFirst = !currentPage.some((i) => i.type === 'experience')
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
 
   // 4. Skills
   if (skills && skills.length > 0) {
-    const skillsH = 35 + skills.length * 24
+    const skillsH = 30 + skills.reduce((acc, s) => acc + (s.items.join(', ').length > 85 ? 36 : 20), 0)
     pushItem({ type: 'skills' }, skillsH)
   }
 
@@ -267,11 +277,15 @@ export function Connected({ data }: { data: ResumeData }) {
               })}
             </div>
 
-            {/* Footer */}
-            <div className="pt-4 border-t flex justify-between items-center text-[10px] opacity-50" style={{ borderColor: `${primaryColor}20` }}>
-              <span>{basics.email}</span>
-              <span>Page {pageIdx + 1} of {pages.length}</span>
-            </div>
+            {/* Footer (Configurable: Hidden by default) */}
+            {(meta?.showPageNumbers || meta?.footerText?.trim()) && (
+              <div className="pt-4 border-t flex justify-between items-center text-[10px] opacity-50" style={{ borderColor: `${primaryColor}20` }}>
+                <span>{meta?.footerText || ''}</span>
+                {meta?.showPageNumbers && (
+                  <span>Page {pageIdx + 1} of {pages.length}</span>
+                )}
+              </div>
+            )}
           </div>
         )
       })}

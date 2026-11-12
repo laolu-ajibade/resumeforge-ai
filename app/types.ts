@@ -63,6 +63,8 @@ export type ResumeData = {
     primaryColor?: string;
     textColor?: string;
     hiddenSections?: ("experience" | "education" | "skills" | string)[];
+    showPageNumbers?: boolean;
+    footerText?: string;
   };
 };
 
@@ -591,7 +593,15 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       textColor: raw.meta?.textColor || fallback?.meta?.textColor,
       hiddenSections: Array.isArray(raw.meta?.hiddenSections)
         ? raw.meta.hiddenSections
-        : fallback?.meta?.hiddenSections || []
+        : fallback?.meta?.hiddenSections || [],
+      showPageNumbers:
+        typeof raw.meta?.showPageNumbers === 'boolean'
+          ? raw.meta.showPageNumbers
+          : fallback?.meta?.showPageNumbers ?? false,
+      footerText:
+        typeof raw.meta?.footerText === 'string'
+          ? raw.meta.footerText
+          : fallback?.meta?.footerText ?? ''
     }
   };
 }

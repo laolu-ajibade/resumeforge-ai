@@ -33,11 +33,18 @@ export function Timeline({ data }: { data: ResumeData }) {
   })
 
   // Dynamic capacity packing for Right Main Column
-  // Letter page height: 1056px, printable safe height: ~820px
-  const PAGE_CAPACITY = 820
+  // Letter page height: 1056px, usable height with p-8 padding is ~992px
+  const PAGE_CAPACITY = 930
   const mainPages: MainSectionItem[][] = []
   let currentMain: MainSectionItem[] = []
-  let currentMainHeight = 135 // Page 1 header + contact height
+  let currentMainHeight = 110 // Page 1 header + contact height allowance
+
+  function getBulletHeight(text: string) {
+    const len = (text || '').length
+    if (len > 170) return 48
+    if (len > 85) return 32
+    return 20
+  }
 
   // 1. Summary
   if (basics.summary) {
@@ -48,16 +55,18 @@ export function Timeline({ data }: { data: ResumeData }) {
 
   // 2. Experience items
   experience.forEach((exp) => {
-    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
+    const highlightsH = Array.isArray(exp.highlights)
+      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
+      : 0
     const isFirstExpOnThisPage = !currentMain.some((i) => i.type === 'experience')
-    const expH = (isFirstExpOnThisPage ? 35 : 0) + 50 + highlightsCount * 22 + 15
+    const expH = (isFirstExpOnThisPage ? 35 : 0) + 45 + highlightsH + 12
     if (currentMainHeight + expH > PAGE_CAPACITY && currentMain.length > 0) {
       mainPages.push(currentMain)
       currentMain = []
       currentMainHeight = 0 // page 2+ starts at 0
     }
     currentMain.push({ type: 'experience', data: exp })
-    currentMainHeight += (currentMain.filter((i) => i.type === 'experience').length === 1 ? 35 : 0) + 50 + highlightsCount * 22 + 15
+    currentMainHeight += expH
   })
 
   // 3. Education block
@@ -183,7 +192,8 @@ export function Timeline({ data }: { data: ResumeData }) {
             </div>
 
             {/* Right Main Column */}
-            <div className="flex-1 p-8 pl-9 flex flex-col" style={{ color: textColor }}>
+            <div className="flex-1 p-8 pl-9 flex flex-col justify-between" style={{ color: textColor }}>
+              <div>
               {/* Header (First page only) */}
               {isFirstPage && (
                 <div className="mb-5">
@@ -327,6 +337,17 @@ export function Timeline({ data }: { data: ResumeData }) {
                   </div>
                 )
               })}
+              </div>
+
+              {/* Footer (Configurable: Hidden by default) */}
+              {(meta?.showPageNumbers || meta?.footerText?.trim()) && (
+                <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-[10px] opacity-50 mt-4 font-sans">
+                  <span>{meta?.footerText || ''}</span>
+                  {meta?.showPageNumbers && (
+                    <span>Page {pageIdx + 1} of {totalPages}</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )

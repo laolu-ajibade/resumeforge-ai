@@ -14,8 +14,15 @@ export function Sapphire({ data }: { data: ResumeData }) {
   const primaryColor = meta?.primaryColor || meta?.accentColor || '#0284c7'
   const textColor = meta?.textColor || '#18181b'
 
-  const MAIN_PAGE_CAPACITY = 760
-  const SIDEBAR_PAGE_CAPACITY = 760
+  function getBulletHeight(text: string) {
+    const len = (text || '').length
+    if (len > 170) return 48
+    if (len > 85) return 32
+    return 20
+  }
+
+  const PAGE_1_CAPACITY = 840 // Accounts for outer sapphire border & top contact banner (~160px)
+  const PAGE_2_CAPACITY = 930
 
   // Main column packing (Work History & Summary)
   const mainPages: MainItem[][] = []
@@ -23,15 +30,19 @@ export function Sapphire({ data }: { data: ResumeData }) {
   let mainHeight = 0
 
   if (basics.summary) {
+    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
     currentMain.push({ type: 'summary' })
-    mainHeight += 110
+    mainHeight += sumH
   }
 
   experience.forEach((exp) => {
-    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
-    const h = 50 + highlightsCount * 22 + 15
+    const highlightsH = Array.isArray(exp.highlights)
+      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
+      : 0
+    const h = 45 + highlightsH + 12
     const isFirst = !currentMain.some((i) => i.type === 'experience')
-    if (mainHeight + h > MAIN_PAGE_CAPACITY && currentMain.length > 0) {
+    const maxCapacity = mainPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (mainHeight + h > maxCapacity && currentMain.length > 0) {
       mainPages.push(currentMain)
       currentMain = []
       mainHeight = 0
@@ -50,8 +61,9 @@ export function Sapphire({ data }: { data: ResumeData }) {
   let sidebarHeight = 0
 
   ;(skills || []).forEach((sk) => {
-    const h = 35 + sk.items.length * 20 + 10
-    if (sidebarHeight + h > SIDEBAR_PAGE_CAPACITY && currentSidebar.length > 0) {
+    const h = 28 + Math.ceil(sk.items.length / 3.5) * 26
+    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -61,8 +73,9 @@ export function Sapphire({ data }: { data: ResumeData }) {
   })
 
   if (education && education.length > 0) {
-    const h = 40 + education.length * 40
-    if (sidebarHeight + h > SIDEBAR_PAGE_CAPACITY && currentSidebar.length > 0) {
+    const h = 35 + education.length * 36
+    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -73,7 +86,8 @@ export function Sapphire({ data }: { data: ResumeData }) {
 
   ;(customSections || []).forEach((sec) => {
     const h = 35 + sec.items.length * 22 + 10
-    if (sidebarHeight + h > SIDEBAR_PAGE_CAPACITY && currentSidebar.length > 0) {
+    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -303,11 +317,15 @@ export function Sapphire({ data }: { data: ResumeData }) {
                 </div>
               </div>
 
-              {/* Bottom Subtle Bar */}
-              <div className="pt-2 border-t border-zinc-100 flex justify-between items-center text-[10px] text-zinc-400">
-                <span>{basics.email}</span>
-                <span>Page {pageIdx + 1} of {totalPages}</span>
-              </div>
+              {/* Bottom Subtle Bar (Configurable: Hidden by default) */}
+              {(meta?.showPageNumbers || meta?.footerText?.trim()) && (
+                <div className="pt-2 border-t border-zinc-100 flex justify-between items-center text-[10px] text-zinc-400">
+                  <span>{meta?.footerText || ''}</span>
+                  {meta?.showPageNumbers && (
+                    <span>Page {pageIdx + 1} of {totalPages}</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )

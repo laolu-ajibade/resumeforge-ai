@@ -14,10 +14,17 @@ export function Harvard({ data }: { data: ResumeData }) {
   const textColor = meta?.textColor || '#000000'
 
   // Dynamic Page Packing Algorithm
-  const PAGE_CAPACITY = 820
+  const PAGE_CAPACITY = 890
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
+
+  function getBulletHeight(text: string) {
+    const len = (text || '').length
+    if (len > 170) return 48
+    if (len > 85) return 32
+    return 20
+  }
 
   function pushItem(item: PageItem, height: number) {
     if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
@@ -34,19 +41,22 @@ export function Harvard({ data }: { data: ResumeData }) {
 
   // 2. Summary
   if (basics.summary) {
-    pushItem({ type: 'summary' }, 110)
+    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 85) * 18)
+    pushItem({ type: 'summary' }, sumH)
   }
 
   // 3. Skills & Interests
   if (skills && skills.length > 0) {
-    const skillsH = 35 + skills.length * 20
+    const skillsH = 30 + skills.reduce((acc, s) => acc + (s.items.join(', ').length > 85 ? 36 : 20), 0)
     pushItem({ type: 'skills' }, skillsH)
   }
 
   // 4. Experiences
   experience.forEach((exp) => {
-    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
-    const expH = 45 + highlightsCount * 20 + 15
+    const highlightsH = Array.isArray(exp.highlights)
+      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
+      : 0
+    const expH = 45 + highlightsH + 12
     const isFirst = !currentPage.some((i) => i.type === 'experience')
     pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
@@ -85,10 +95,11 @@ export function Harvard({ data }: { data: ResumeData }) {
         return (
           <div
             key={pageIdx}
-            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 font-serif text-[13px] leading-normal box-border shadow-md print:shadow-none relative"
+            className="resume-page w-[816px] min-h-[1056px] bg-white p-12 font-serif text-[13px] leading-normal box-border shadow-md print:shadow-none relative flex flex-col justify-between"
             style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
-            {pageItems.map((item, itemIdx) => {
+            <div>
+              {pageItems.map((item, itemIdx) => {
               if (item.type === 'header') {
                 return (
                   <header key={itemIdx} className="text-center pb-3 mb-4 border-b" style={{ borderColor: primaryColor }}>
@@ -230,6 +241,17 @@ export function Harvard({ data }: { data: ResumeData }) {
 
               return null
             })}
+            </div>
+
+            {/* Footer (Configurable: Hidden by default) */}
+            {(meta?.showPageNumbers || meta?.footerText?.trim()) && (
+              <div className="pt-4 border-t border-zinc-200 flex justify-between items-center text-[10px] opacity-50 font-sans">
+                <span>{meta?.footerText || ''}</span>
+                {meta?.showPageNumbers && (
+                  <span>Page {pageIdx + 1} of {pages.length}</span>
+                )}
+              </div>
+            )}
           </div>
         )
       })}

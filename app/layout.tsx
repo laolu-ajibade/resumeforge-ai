@@ -408,17 +408,18 @@ export default function RootLayout({
               /* Print Media Styles for clean paper output */
               @media print {
                 @page {
-                  size: letter;
+                  size: 8.5in 11in;
                   margin: 0;
                 }
                 body {
                   overflow: visible !important;
                   background: white !important;
-                  -webkit-print-color-adjust: exact;
-                  print-color-adjust: exact;
+                  -webkit-print-color-adjust: exact !important;
+                  print-color-adjust: exact !important;
                 }
                 header,
                 nav,
+                aside,
                 button,
                 .no-print {
                   display: none !important;
@@ -432,16 +433,38 @@ export default function RootLayout({
                   margin: 0 !important;
                   overflow: visible !important;
                 }
+                #preview-pane .transition-transform {
+                  transform: none !important;
+                  width: auto !important;
+                  margin: 0 !important;
+                  box-shadow: none !important;
+                }
+                #resume,
+                #resume > div {
+                  display: block !important;
+                  gap: 0 !important;
+                  margin: 0 !important;
+                  padding: 0 !important;
+                }
                 .resume-page {
-                  page-break-after: always;
-                  break-after: page;
+                  width: 8.5in !important;
+                  height: 11in !important;
+                  max-height: 11in !important;
+                  min-height: 11in !important;
+                  box-sizing: border-box !important;
+                  page-break-before: auto !important;
+                  page-break-after: always !important;
+                  break-after: page !important;
+                  page-break-inside: avoid !important;
+                  break-inside: avoid !important;
                   box-shadow: none !important;
                   margin: 0 auto !important;
+                  overflow: hidden !important;
                   transform: none !important;
                 }
                 .resume-page:last-child {
-                  page-break-after: auto;
-                  break-after: auto;
+                  page-break-after: avoid !important;
+                  break-after: avoid !important;
                 }
               }
 

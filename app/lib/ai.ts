@@ -657,6 +657,8 @@ Target JSON Structure:
       templateId: normalizedTemplateId,
       sidebarColor: raw?.meta?.sidebarColor || undefined,
       accentColor: raw?.meta?.accentColor || undefined,
+      showPageNumbers: false,
+      footerText: "",
     },
     basics: {
       fullName: String(raw?.basics?.fullName || "").trim(),

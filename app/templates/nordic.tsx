@@ -21,8 +21,15 @@ export function Nordic({ data }: { data: ResumeData }) {
     return name.slice(0, 2).toUpperCase()
   }
 
-  const MAIN_PAGE_CAPACITY = 780
-  const SIDEBAR_PAGE_CAPACITY = 780
+  function getBulletHeight(text: string) {
+    const len = (text || '').length
+    if (len > 170) return 48
+    if (len > 85) return 32
+    return 20
+  }
+
+  const PAGE_1_CAPACITY = 850 // Accounts for top title/contact (~140px)
+  const PAGE_2_CAPACITY = 930
 
   // Main column packing
   const mainPages: MainItem[][] = []
@@ -30,15 +37,19 @@ export function Nordic({ data }: { data: ResumeData }) {
   let mainHeight = 0
 
   if (basics.summary) {
+    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
     currentMain.push({ type: 'summary' })
-    mainHeight += 115
+    mainHeight += sumH
   }
 
   experience.forEach((exp) => {
-    const highlightsCount = Array.isArray(exp.highlights) ? exp.highlights.length : 0
-    const h = 50 + highlightsCount * 22 + 15
+    const highlightsH = Array.isArray(exp.highlights)
+      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
+      : 0
+    const h = 45 + highlightsH + 12
     const isFirst = !currentMain.some((i) => i.type === 'experience')
-    if (mainHeight + h > MAIN_PAGE_CAPACITY && currentMain.length > 0) {
+    const maxCapacity = mainPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (mainHeight + h > maxCapacity && currentMain.length > 0) {
       mainPages.push(currentMain)
       currentMain = []
       mainHeight = 0
@@ -58,11 +69,12 @@ export function Nordic({ data }: { data: ResumeData }) {
 
   // Contact on Page 1
   currentSidebar.push({ type: 'contact' })
-  sidebarHeight += 140
+  sidebarHeight += 120
 
   if (education && education.length > 0) {
-    const h = 40 + education.length * 42
-    if (sidebarHeight + h > SIDEBAR_PAGE_CAPACITY && currentSidebar.length > 0) {
+    const h = 35 + education.length * 36
+    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -73,7 +85,8 @@ export function Nordic({ data }: { data: ResumeData }) {
 
   ;(customSections || []).forEach((sec) => {
     const h = 35 + sec.items.length * 22 + 10
-    if (sidebarHeight + h > SIDEBAR_PAGE_CAPACITY && currentSidebar.length > 0) {
+    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -83,8 +96,9 @@ export function Nordic({ data }: { data: ResumeData }) {
   })
 
   ;(skills || []).forEach((sk) => {
-    const h = 35 + sk.items.length * 20 + 10
-    if (sidebarHeight + h > SIDEBAR_PAGE_CAPACITY && currentSidebar.length > 0) {
+    const h = 28 + Math.ceil(sk.items.length / 3.5) * 26
+    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
+    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -188,11 +202,15 @@ export function Nordic({ data }: { data: ResumeData }) {
                 </div>
               </div>
 
-              {/* Left Column Footer */}
-              <div className="pt-3 border-t border-zinc-100 flex justify-between text-[10px] opacity-40">
-                <span>{basics.email}</span>
-                <span>Page {pageIdx + 1} of {totalPages}</span>
-              </div>
+              {/* Left Column Footer (Configurable: Hidden by default) */}
+              {(meta?.showPageNumbers || meta?.footerText?.trim()) && (
+                <div className="pt-3 border-t border-zinc-100 flex justify-between text-[10px] opacity-50 font-sans">
+                  <span>{meta?.footerText || ''}</span>
+                  {meta?.showPageNumbers && (
+                    <span>Page {pageIdx + 1} of {totalPages}</span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Right Sidebar (32% - 261px) */}
@@ -308,10 +326,6 @@ export function Nordic({ data }: { data: ResumeData }) {
                   }
                   return null
                 })}
-              </div>
-
-              <div className="text-right text-[10px] text-zinc-500 pt-3">
-                Nordic Right-Sidebar
               </div>
             </div>
           </div>
