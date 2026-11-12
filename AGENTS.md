@@ -5,6 +5,7 @@
 > **Target Framework:** Next.js 14.2 (App Router)  
 > **Primary Language:** TypeScript 5.5+ (Strict Mode, Zero `any`)  
 > **Styling & Design System:** Tailwind CSS (CDN-compiled for Puppeteer & Client UI) + Print Media CSS
+> **Iconography:** Lucide React (`lucide-react`) for all UI icons
 > **Database:** Mongoose/MongoDB (future feature)
 > **State Management:** Zustand 4.5.5 with `persist` middleware (`localStorage: resume_builder_user_state_v1`), 25-step undo buffer, XP gamification  
 > **AI Engine:** Google Gemini 3.5 Flash Lite (`@google/genai` / REST) with multimodal vision & audio ingestion, plus OpenRouter fallback  
@@ -40,6 +41,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 13. **Strict No-Pulse Animation & No Idle Decorative Dots Rule** — NEVER use `animate-pulse` anywhere in the application design (no pulsing badges, buttons, cards, loading containers, or icons). Furthermore, NEVER use idle, useless decorative indicator dots such as `<span className="w-2 h-2 rounded-full bg-accent" />` or `rounded-full bg-accent animate-pulse` doing nothing next to titles, section headers, badges, or buttons. UI headers, badges, buttons, and sections must be clean and functional without gratuitous pulsing dots or meaningless colored circles.
 14. **Strict Prohibition of Badges & Eyebrow Badges** — NO Badge (specifically a Pill Badge or Capsule Badge) or Eyebrow Badge (or Hero Pill Badge / Kicker Badge above headings) are to be included anywhere in the application UNLESS the user specifically and explicitly instructs to do so. Even if specifically instructed, you MUST explicitly warn the user and confirm before including it.
 15. **Strict Need-to-Know Copywriting & No Third-Party / Vendor Mentions** — NEVER mention third-party service providers (Paystack, Resend, Cloudflare, Google SSO internal names, etc.), technical plumbing, or irrelevant geo-demographic rhetoric in user-facing UI or copy. Every caption, label, and description must be strictly on a need-to-know basis that directly assists the user without unnecessary operational clutter.
+16. **Strict Standardized Iconography (`lucide-react`)** — ALWAYS use the `lucide-react` package for all UI icons across the entire application (components, modals, headers, sidebars, buttons, toolbars, feedback widgets, form controls, and print resume templates). NEVER write or embed raw, hardcoded inline `<svg>` blocks for standard UI iconography. Standard icons (e.g. `Plus`, `Trash2`, `Eye`, `EyeOff`, `ChevronRight`, `ChevronsUpDown`, `ChevronsDownUp`, `X`, `Check`, `Download`, `Printer`, `Loader2`, `Sparkles`, `ArrowRight`, `ArrowLeft`, `Mail`, `Phone`, `MapPin`, `Globe`) must be imported directly from `lucide-react`. The ONLY permitted exception is non-icon algorithmic graphics (such as dynamic radial progress rings with SVG circle geometries).
 
 
 ---
@@ -476,6 +478,12 @@ Every template renders multi-page resumes as distinct Letter sheets (`w-[816px] 
 - **Strict Prohibition:** NO Badge (specifically a Pill Badge or Capsule Badge) or Eyebrow Badge (or Hero Pill Badge / Kicker Badge above headings) are to be included anywhere in the application UNLESS the user specifically and explicitly instructs to do so.
 - **Mandatory Warning & Confirmation:** Even if specifically instructed by the user, you MUST explicitly warn the user and confirm before including it.
 - **Clean Typography Alternative:** UI components must use clean, purposeful typography, standard headings, inline text labels, or structured metadata without wrapping them in pill, capsule, or floating badge containers.
+
+### 8.7 Standardized Iconography (`lucide-react`)
+
+- **Exclusive Use of `lucide-react`:** Always use `lucide-react` for all UI icons across components, pages, modals, toolbars, buttons, widgets, form controls, and print resume templates.
+- **No Raw Inline SVGs for UI Icons:** Never write or copy inline `<svg>` blocks for standard iconography. All standard icons (`Plus`, `Trash2`, `Eye`, `EyeOff`, `ChevronRight`, `ChevronsUpDown`, `ChevronsDownUp`, `X`, `Check`, `Download`, `Printer`, `Loader2`, `Sparkles`, `ArrowRight`, `ArrowLeft`, `Mail`, `Phone`, `MapPin`, `Globe`, etc.) must be imported directly from `lucide-react`.
+- **Exceptions:** Custom SVG markup is strictly reserved for non-icon algorithmic graphics (such as SVG radial score progress rings with dynamic `strokeDasharray`/`strokeDashoffset`).
 
 ---
 

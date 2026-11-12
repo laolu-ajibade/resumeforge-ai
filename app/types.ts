@@ -605,3 +605,15 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
     }
   };
 }
+
+export interface ToggleAllButtonProps {
+  /** Whether all items in this section are currently collapsed */
+  allCollapsed: boolean;
+  /** Callback fired when the toggle button is clicked */
+  onToggle: () => void;
+  /** Optional noun for items in this section (e.g. "roles", "skills") */
+  itemLabel?: string;
+  /** Optional custom class name */
+  className?: string;
+}
+

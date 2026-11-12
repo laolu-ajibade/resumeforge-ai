@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import { ArrowLeft, ArrowRight, Check, Loader2, MessageSquareMore, Star, X } from 'lucide-react'
 import {
   FeedbackRating,
   FEEDBACK_STORAGE_KEY,
@@ -317,21 +318,7 @@ export function FeedbackWidget({
           }`}
           title="Share Feedback (Drag up or down to move)"
         >
-          {/* Chat bubble icon with 3 dots */}
-          <svg
-            className="w-5 h-5 pointer-events-none"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-            <circle cx="8" cy="12" r="0.5" fill="currentColor" stroke="none" />
-            <circle cx="12" cy="12" r="0.5" fill="currentColor" stroke="none" />
-            <circle cx="16" cy="12" r="0.5" fill="currentColor" stroke="none" />
-          </svg>
+          <MessageSquareMore className="w-5 h-5 pointer-events-none" />
         </button>
       )}
 
@@ -354,9 +341,7 @@ export function FeedbackWidget({
                   aria-label="Close feedback modal"
                   className="w-7 h-7 rounded-full bg-[#27272a] hover:bg-[#3f3f46] text-neutral-400 hover:text-white flex items-center justify-center shrink-0 transition-colors"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
@@ -377,20 +362,14 @@ export function FeedbackWidget({
                       className="p-1 text-neutral-400 hover:text-amber-400 transition-transform hover:scale-110 focus:outline-none"
                       aria-label={`Rate ${starVal} out of 5 stars`}
                     >
-                      <svg
+                      <Star
                         className={`w-9 h-9 transition-colors ${
                           isFilled
                             ? 'text-amber-400 fill-amber-400'
                             : 'text-[#52525b] fill-none'
                         }`}
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
+                        strokeWidth={1.5}
+                      />
                     </button>
                   )
                 })}
@@ -411,9 +390,7 @@ export function FeedbackWidget({
                 }`}
               >
                 <span>Next</span>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -428,9 +405,7 @@ export function FeedbackWidget({
                   aria-label="Back to rating"
                   className="w-7 h-7 rounded-full bg-[#27272a] hover:bg-[#3f3f46] text-neutral-400 hover:text-white flex items-center justify-center transition-colors"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                  </svg>
+                  <ArrowLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
@@ -438,9 +413,7 @@ export function FeedbackWidget({
                   aria-label="Close feedback modal"
                   className="w-7 h-7 rounded-full bg-[#27272a] hover:bg-[#3f3f46] text-neutral-400 hover:text-white flex items-center justify-center transition-colors"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
@@ -472,18 +445,13 @@ export function FeedbackWidget({
               >
                 {isSubmitting ? (
                   <>
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                    </svg>
+                    <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Submitting...</span>
                   </>
                 ) : (
                   <>
                     <span>Submit</span>
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+                    <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
@@ -494,9 +462,7 @@ export function FeedbackWidget({
           {step === 3 && (
             <div className="py-8 flex flex-col items-center justify-center text-center">
               <div className="w-12 h-12 rounded-full bg-[#16A34A] text-white flex items-center justify-center mb-3 shadow-md">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-                </svg>
+                <Check className="w-6 h-6 stroke-[2.5]" />
               </div>
               <h4 className="text-lg font-bold text-white mb-1">Thank you!</h4>
               <p className="text-xs text-neutral-400">

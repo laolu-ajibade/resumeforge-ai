@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "tsc app/components/ToggleAllButton.tsx app/components/__tests__/ToggleAllButton.test.tsx --outDir .test-dist --module commonjs --target es2020 --jsx react-jsx --esModuleInterop && node .test-dist/components/__tests__/ToggleAllButton.test.js && rm -rf .test-dist"
   },
   "dependencies": {
     "@sparticuz/chromium": "^153.0.0",
+    "lucide-react": "^1.72.0",
     "next": "^14.2.15",
     "puppeteer": "^22.15.0",
     "react": "^18.3.1",

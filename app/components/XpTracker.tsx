@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useStore } from '../store'
 import { calculateRank, RANK_CONFIGS, UserRank } from '../types'
 
@@ -41,14 +42,10 @@ export function XpTrackerCompact() {
             />
           </div>
         </div>
-        <svg
+        <ChevronDown
           className={`w-3 h-3 text-[#71717A] transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-        </svg>
+          strokeWidth={2.5}
+        />
       </button>
 
       {/* Dropdown Modal: Full XP Engine, Tiers & Mock Action Triggers */}

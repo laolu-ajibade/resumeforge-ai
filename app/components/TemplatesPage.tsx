@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { TemplateId } from "../types";
 import { TEMPLATES_CATALOG, TemplateMockup } from "./TemplateGalleryModal";
 
@@ -79,19 +80,7 @@ export function TemplatesPage({
             className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <span><span className="hidden xs:inline">Open </span>Studio</span>
-            <svg
-              className="w-3.5 h-3.5 shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           </button>
         </div>
       </header>

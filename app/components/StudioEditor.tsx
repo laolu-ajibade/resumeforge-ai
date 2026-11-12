@@ -22,6 +22,46 @@ import { JobTailorModal } from "./JobTailorModal";
 import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
 import { FeedbackWidget } from "./FeedbackWidget";
 import { XpTrackerCompact } from "./XpTracker";
+import { ToggleAllButton } from "./ToggleAllButton";
+import {
+  AlertTriangle,
+  Bell,
+  Briefcase,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronUp,
+  Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  FileCheck,
+  FileText,
+  Flame,
+  GraduationCap,
+  LayoutGrid,
+  Loader2,
+  MapPin,
+  MessageSquare,
+  Mic,
+  MoreHorizontal,
+  Plus,
+  Redo2,
+  RefreshCw,
+  RotateCcw,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  Trash2,
+  Undo2,
+  Upload,
+  User,
+  X,
+  Zap,
+} from "lucide-react";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -1243,32 +1283,14 @@ export function StudioEditor() {
           >
             {saveStatus === "saving" ? (
               <>
-                <svg
-                  className="w-3.5 h-3.5 text-[#2563EB] animate-spin shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-                </svg>
+                <Loader2 className="w-3.5 h-3.5 text-[#2563EB] animate-spin shrink-0" />
                 <span className="text-[11px] font-semibold text-[#52525B] hidden sm:inline">
                   Saving...
                 </span>
               </>
             ) : (
               <>
-                <svg
-                  className="w-3.5 h-3.5 text-[#16A34A] shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <Check className="w-3.5 h-3.5 text-[#16A34A] shrink-0" strokeWidth={2.5} />
                 <span className="text-[11px] font-semibold text-[#16A34A] hidden sm:inline">
                   Saved
                 </span>
@@ -1286,18 +1308,7 @@ export function StudioEditor() {
                 title="Undo last change"
                 className="p-1.5 hover:bg-white rounded hover:text-[#18181B] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
               >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M9 14 4 9l5-5" />
-                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
-                </svg>
+                <Undo2 className="w-3.5 h-3.5" strokeWidth={2.5} />
               </button>
 
               {/* Redo icon button */}
@@ -1307,18 +1318,7 @@ export function StudioEditor() {
                 title="Redo next change"
                 className="p-1.5 hover:bg-white rounded hover:text-[#18181B] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center justify-center cursor-pointer"
               >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m15 14 5-5-5-5" />
-                  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
-                </svg>
+                <Redo2 className="w-3.5 h-3.5" strokeWidth={2.5} />
               </button>
 
               <div className="w-px h-3.5 bg-[#E4E4E7] mx-0.5" />
@@ -1347,19 +1347,7 @@ export function StudioEditor() {
               className="relative p-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] text-[#52525B] select-none cursor-default"
               title="Notifications"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
+              <Bell className="w-4 h-4" />
             </div>
           </div>
 
@@ -1369,25 +1357,7 @@ export function StudioEditor() {
             className="hidden lg:flex border border-[#E4E4E7] hover:bg-[#FAFAFA] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#18181B] transition items-center gap-1.5 shadow-docu-subtle cursor-pointer shrink-0"
             title="Preview full resume distraction-free"
           >
-            <svg
-              className="w-3.5 h-3.5 text-[#52525B]"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-              />
-            </svg>
+            <Eye className="w-3.5 h-3.5 text-[#52525B]" />
             <span>Preview</span>
           </button>
 
@@ -1400,19 +1370,7 @@ export function StudioEditor() {
             {isExporting ? (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
             ) : (
-              <svg
-                className="w-3.5 h-3.5 text-white/90"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
+              <Download className="w-3.5 h-3.5 text-white/90" strokeWidth={2.5} />
             )}
             <span>{isExporting ? "Exporting..." : "Export PDF"}</span>
           </button>
@@ -1447,19 +1405,7 @@ export function StudioEditor() {
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  />
-                </svg>
+                <User className="w-4 h-4 shrink-0" />
                 <span>Basics</span>
               </div>
             </button>
@@ -1473,37 +1419,13 @@ export function StudioEditor() {
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
+                <Briefcase className="w-4 h-4 shrink-0" />
                 <span>Experience</span>
               </div>
               <div className="flex items-center gap-1">
                 {(data.meta.hiddenSections || []).includes("experience") && (
                   <span title="Section Hidden" className="inline-flex">
-                    <svg
-                      className="w-3.5 h-3.5 text-amber-600 shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                      />
-                    </svg>
+                    <EyeOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   </span>
                 )}
                 <span
@@ -1529,37 +1451,13 @@ export function StudioEditor() {
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"
-                  />
-                </svg>
+                <GraduationCap className="w-4 h-4 shrink-0" />
                 <span>Education</span>
               </div>
               <div className="flex items-center gap-1">
                 {(data.meta.hiddenSections || []).includes("education") && (
                   <span title="Section Hidden" className="inline-flex">
-                    <svg
-                      className="w-3.5 h-3.5 text-amber-600 shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                      />
-                    </svg>
+                    <EyeOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   </span>
                 )}
                 <span
@@ -1585,37 +1483,13 @@ export function StudioEditor() {
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
+                <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Skills</span>
               </div>
               <div className="flex items-center gap-1">
                 {(data.meta.hiddenSections || []).includes("skills") && (
                   <span title="Section Hidden" className="inline-flex">
-                    <svg
-                      className="w-3.5 h-3.5 text-amber-600 shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                      />
-                    </svg>
+                    <EyeOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   </span>
                 )}
                 <span
@@ -1641,19 +1515,7 @@ export function StudioEditor() {
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-                  />
-                </svg>
+                <LayoutGrid className="w-4 h-4 shrink-0" />
                 <span>Custom Sections</span>
               </div>
               {(data.customSections || []).length > 0 && (
@@ -1678,19 +1540,7 @@ export function StudioEditor() {
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <svg
-                  className="w-4 h-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
+                <Zap className="w-4 h-4 shrink-0" />
                 <span>AI Review</span>
               </div>
               <span
@@ -1713,19 +1563,7 @@ export function StudioEditor() {
                   : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
               }`}
             >
-              <svg
-                className="w-4 h-4 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                />
-              </svg>
+              <Upload className="w-4 h-4 shrink-0" />
               <span>Import Resume</span>
             </button>
 
@@ -1733,25 +1571,7 @@ export function StudioEditor() {
               onClick={() => {}}
               className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B] transition cursor-pointer"
             >
-              <svg
-                className="w-4 h-4 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
+              <Settings className="w-4 h-4 shrink-0" />
               <span>Settings</span>
             </button>
           </div>
@@ -1779,19 +1599,7 @@ export function StudioEditor() {
               title="Collapse editor panel to expand preview"
               aria-label="Collapse editor panel"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-                />
-              </svg>
+              <ChevronsLeft className="w-4 h-4" />
             </button>
 
             {/* Template selector & Swatches */}
@@ -1806,21 +1614,11 @@ export function StudioEditor() {
                     {TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)
                       ?.name || "Select Template"}
                   </span>
-                  <svg
+                  <ChevronDown
                     className={`w-3.5 h-3.5 text-[#52525B] transition-transform duration-150 ${
                       isTemplateDropdownOpen ? "rotate-180" : ""
                     }`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
+                  />
                 </button>
 
                 {/* Custom Dropdown Menu */}
@@ -1858,19 +1656,7 @@ export function StudioEditor() {
                           }`}
                         >
                           {isSelected ? (
-                            <svg
-                              className="w-3.5 h-3.5 text-[#2563EB] shrink-0"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2.5}
-                                d="M5 13l4 4L19 7"
-                              />
-                            </svg>
+                            <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" strokeWidth={2.5} />
                           ) : (
                             <div className="w-3.5 h-3.5 shrink-0" />
                           )}
@@ -1983,18 +1769,7 @@ export function StudioEditor() {
                 aria-label="Reset template colors to default"
                 className="w-6 h-6 rounded-md border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-[#52525B] hover:text-[#18181B] flex items-center justify-center shrink-0 shadow-docu-subtle transition cursor-pointer"
               >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -2161,19 +1936,7 @@ export function StudioEditor() {
                       />
                     ) : (
                       <div className="w-14 h-14 rounded-full bg-[#FAFAFA] border border-[#E4E4E7] flex items-center justify-center text-[#52525B]">
-                        <svg
-                          className="w-6 h-6 opacity-70"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={1.5}
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
+                        <User className="w-6 h-6 opacity-70" strokeWidth={1.5} />
                       </div>
                     )}
                   </div>
@@ -2218,19 +1981,7 @@ export function StudioEditor() {
                           title="Remove photo"
                           aria-label="Remove photo"
                         >
-                          <svg
-                            className="w-3.5 h-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
@@ -2249,26 +2000,7 @@ export function StudioEditor() {
                       placeholder="e.g. Alex Morgan"
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#16A34A]">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="9"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 12l2 2 4-4"
-                        />
-                      </svg>
+                      <CheckCircle2 className="w-4 h-4" />
                     </div>
                   </div>
                 </div>
@@ -2324,25 +2056,7 @@ export function StudioEditor() {
                       placeholder="e.g. San Francisco, CA"
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#52525B]">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
+                      <MapPin className="w-4 h-4" />
                     </div>
                   </div>
                 </div>
@@ -2385,19 +2099,7 @@ export function StudioEditor() {
                           title="Open link in new tab"
                           className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#52525B] hover:text-[#2563EB] transition"
                         >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                            />
-                          </svg>
+                          <ExternalLink className="w-4 h-4" />
                         </a>
                       )}
                     </div>
@@ -2458,69 +2160,33 @@ export function StudioEditor() {
                       {(data.meta.hiddenSections || []).includes(
                         "experience",
                       ) ? (
-                        <svg
-                          className="w-3.5 h-3.5 text-amber-600"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                          />
-                        </svg>
+                        <EyeOff className="w-3.5 h-3.5 text-amber-600" />
                       ) : (
-                        <svg
-                          className="w-3.5 h-3.5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                          />
-                        </svg>
+                        <Eye className="w-3.5 h-3.5" />
                       )}
                     </button>
                     {data.experience.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={toggleAllExperienceCollapse}
-                        className="border border-[#E4E4E7] hover:bg-[#F4F4F5] text-[#52525B] hover:text-[#18181B] px-2.5 py-1.5 rounded-lg text-xs font-semibold font-display transition cursor-pointer"
-                        title={
-                          data.experience.some(exp => !collapsedExpIds[exp.id])
-                            ? "Minimize all roles"
-                            : "Expand all roles"
-                        }
-                      >
-                        {data.experience.some(exp => !collapsedExpIds[exp.id])
-                          ? "Minimize All"
-                          : "Expand All"}
-                      </button>
+                      <ToggleAllButton
+                        allCollapsed={!data.experience.some(exp => !collapsedExpIds[exp.id])}
+                        onToggle={toggleAllExperienceCollapse}
+                        itemLabel="roles"
+                      />
                     )}
                     <button
+                      type="button"
                       onClick={addExperience}
-                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
+                      title="Add role"
+                      aria-label="Add role"
+                      className="w-7 h-7 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition cursor-pointer flex items-center justify-center shadow-docu-subtle focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                     >
-                      <span>+</span> Add Role
+                      <Plus size={16} strokeWidth={2.5} className="shrink-0" />
                     </button>
                   </div>
                 </div>
 
                 {data.experience.length === 0 ? (
                   <div className="text-center py-8 text-[#52525B] text-xs border border-dashed border-[#E4E4E7] rounded-lg p-6 bg-[#FAFAFA]">
-                    No experience entries. Click &quot;+ Add Role&quot; above.
+                    No experience entries. Click &quot;+&quot; above.
                   </div>
                 ) : (
                   data.experience.map((exp, expIdx) => {
@@ -2560,21 +2226,11 @@ export function StudioEditor() {
                                 isCollapsed ? "Expand role" : "Minimize role"
                               }
                             >
-                              <svg
+                              <ChevronDown
                                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
                                   isCollapsed ? "-rotate-90" : ""
                                 }`}
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M19 9l-7 7-7-7"
-                                />
-                              </svg>
+                              />
                             </button>
                             <div className="flex flex-col min-w-0">
                               <div className="flex items-center gap-1.5 truncate">
@@ -2611,19 +2267,7 @@ export function StudioEditor() {
                               title={expIdx === 0 ? "Top position" : "Move position up"}
                               aria-label="Move position up"
                             >
-                              <svg
-                                className="w-3.5 h-3.5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M5 15l7-7 7 7"
-                                />
-                              </svg>
+                              <ChevronUp className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
@@ -2638,19 +2282,7 @@ export function StudioEditor() {
                               }
                               aria-label="Move position down"
                             >
-                              <svg
-                                className="w-3.5 h-3.5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M19 9l-7 7-7-7"
-                                />
-                              </svg>
+                              <ChevronDown className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
@@ -2672,39 +2304,9 @@ export function StudioEditor() {
                               }
                             >
                               {exp.hidden ? (
-                                <svg
-                                  className="w-3.5 h-3.5 text-amber-600"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                                  />
-                                </svg>
+                                <EyeOff className="w-3.5 h-3.5 text-amber-600" />
                               ) : (
-                                <svg
-                                  className="w-3.5 h-3.5"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                  />
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                  />
-                                </svg>
+                                <Eye className="w-3.5 h-3.5" />
                               )}
                             </button>
                             <button
@@ -2714,19 +2316,7 @@ export function StudioEditor() {
                               title="Delete this role"
                               aria-label="Delete this role"
                             >
-                              <svg
-                                className="w-3.5 h-3.5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                />
-                              </svg>
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
@@ -2976,46 +2566,19 @@ export function StudioEditor() {
                       {(data.meta.hiddenSections || []).includes(
                         "education",
                       ) ? (
-                        <svg
-                          className="w-3.5 h-3.5 text-amber-600"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                          />
-                        </svg>
+                        <EyeOff className="w-3.5 h-3.5 text-amber-600" />
                       ) : (
-                        <svg
-                          className="w-3.5 h-3.5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                          />
-                        </svg>
+                        <Eye className="w-3.5 h-3.5" />
                       )}
                     </button>
                     <button
+                      type="button"
                       onClick={addEducation}
-                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
+                      title="Add education"
+                      aria-label="Add education"
+                      className="w-7 h-7 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition cursor-pointer flex items-center justify-center shadow-docu-subtle focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                     >
-                      <span>+</span> Add Education
+                      <Plus size={16} strokeWidth={2.5} className="shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -3065,39 +2628,9 @@ export function StudioEditor() {
                             }
                           >
                             {edu.hidden ? (
-                              <svg
-                                className="w-3.5 h-3.5 text-amber-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                                />
-                              </svg>
+                              <EyeOff className="w-3.5 h-3.5 text-amber-600" />
                             ) : (
-                              <svg
-                                className="w-3.5 h-3.5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                />
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                />
-                              </svg>
+                              <Eye className="w-3.5 h-3.5" />
                             )}
                           </button>
                           <button
@@ -3107,19 +2640,7 @@ export function StudioEditor() {
                             title="Delete education entry"
                             aria-label="Delete education entry"
                           >
-                            <svg
-                              className="w-3.5 h-3.5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -3208,62 +2729,26 @@ export function StudioEditor() {
                       }
                     >
                       {(data.meta.hiddenSections || []).includes("skills") ? (
-                        <svg
-                          className="w-3.5 h-3.5 text-amber-600"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                          />
-                        </svg>
+                        <EyeOff className="w-3.5 h-3.5 text-amber-600" />
                       ) : (
-                        <svg
-                          className="w-3.5 h-3.5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                          />
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                          />
-                        </svg>
+                        <Eye className="w-3.5 h-3.5" />
                       )}
                     </button>
                     {data.skills.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={toggleAllSkillsCollapse}
-                        className="border border-[#E4E4E7] hover:bg-[#F4F4F5] text-[#52525B] hover:text-[#18181B] px-2.5 py-1.5 rounded-lg text-xs font-semibold font-display transition cursor-pointer"
-                        title={
-                          data.skills.some((_, idx) => !collapsedSkillIds[idx])
-                            ? "Minimize all skills"
-                            : "Expand all skills"
-                        }
-                      >
-                        {data.skills.some((_, idx) => !collapsedSkillIds[idx])
-                          ? "Minimize All"
-                          : "Expand All"}
-                      </button>
+                      <ToggleAllButton
+                        allCollapsed={!data.skills.some((_, idx) => !collapsedSkillIds[idx])}
+                        onToggle={toggleAllSkillsCollapse}
+                        itemLabel="skills"
+                      />
                     )}
                     <button
+                      type="button"
                       onClick={addSkillCategory}
-                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
+                      title="Add skill group"
+                      aria-label="Add skill group"
+                      className="w-7 h-7 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition cursor-pointer flex items-center justify-center shadow-docu-subtle focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                     >
-                      <span>+</span> Add Group
+                      <Plus size={16} strokeWidth={2.5} className="shrink-0" />
                     </button>
                   </div>
                 </div>
@@ -3314,21 +2799,11 @@ export function StudioEditor() {
                                   : "Minimize skill group"
                               }
                             >
-                              <svg
+                              <ChevronDown
                                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
                                   isCollapsed ? "-rotate-90" : ""
                                 }`}
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M19 9l-7 7-7-7"
-                                />
-                              </svg>
+                              />
                             </button>
                             <div className="flex flex-col min-w-0">
                               <div className="flex items-center gap-1.5 truncate">
@@ -3373,39 +2848,9 @@ export function StudioEditor() {
                               }
                             >
                               {s.hidden ? (
-                                <svg
-                                  className="w-3.5 h-3.5 text-amber-600"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                                  />
-                                </svg>
+                                <EyeOff className="w-3.5 h-3.5 text-amber-600" />
                               ) : (
-                                <svg
-                                  className="w-3.5 h-3.5"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                  />
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                  />
-                                </svg>
+                                <Eye className="w-3.5 h-3.5" />
                               )}
                             </button>
                             <button
@@ -3415,19 +2860,7 @@ export function StudioEditor() {
                               title="Delete skill group"
                               aria-label="Delete skill group"
                             >
-                              <svg
-                                className="w-3.5 h-3.5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                />
-                              </svg>
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
@@ -3532,19 +2965,7 @@ export function StudioEditor() {
                                     className="text-[#71717A] hover:text-[#DC2626] hover:bg-[#F4F4F5] p-0.5 rounded transition cursor-pointer"
                                     title="Remove competency"
                                   >
-                                    <svg
-                                      className="w-3 h-3"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M6 18L18 6M6 6l12 12"
-                                      />
-                                    </svg>
+                                    <X className="w-3 h-3" />
                                   </button>
                                 </span>
                               );
@@ -3618,10 +3039,13 @@ export function StudioEditor() {
                     Additional Sections ({(data.customSections || []).length})
                   </span>
                   <button
+                    type="button"
                     onClick={addCustomSection}
-                    className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
+                    title="Add section"
+                    aria-label="Add section"
+                    className="w-7 h-7 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition cursor-pointer flex items-center justify-center shadow-docu-subtle focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
                   >
-                    <span>+</span> Add Section
+                    <Plus size={16} strokeWidth={2.5} className="shrink-0" />
                   </button>
                 </div>
 
@@ -3653,19 +3077,7 @@ export function StudioEditor() {
                           title="Delete section"
                           aria-label="Delete section"
                         >
-                          <svg
-                            className="w-3.5 h-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
@@ -3852,19 +3264,7 @@ export function StudioEditor() {
                   <div className="bg-[#FFF8F5] text-[#9A3412] border border-[#FFD8B0] rounded-lg p-4 text-xs flex flex-col gap-2 shadow-docu-subtle">
                     <div className="flex items-center justify-between font-bold text-[#C2410C]">
                       <span className="flex items-center gap-1.5 font-display text-[11px] uppercase tracking-wider">
-                        <svg
-                          className="w-4 h-4 text-[#EA580B]"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                          />
-                        </svg>
+                        <AlertTriangle className="w-4 h-4 text-[#EA580B]" />
                         AI Audit Error
                       </span>
                       <button
@@ -3891,17 +3291,7 @@ export function StudioEditor() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="w-6 h-6 rounded-lg bg-[#EFF6FF] flex items-center justify-center text-[#2563EB] shrink-0 border border-[#BFDBFE]">
-                            <svg
-                              className="w-3.5 h-3.5 animate-spin"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-                            </svg>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2.5} />
                           </span>
                           <span className="text-[10px] font-bold tracking-wider uppercase font-display text-[#2563EB]">
                             TOUGH LOVE ROAST
@@ -3921,13 +3311,7 @@ export function StudioEditor() {
                     <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5 transition-all text-[#18181B]">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase font-display text-[#EA580B]">
-                          <svg
-                            className="w-3.5 h-3.5 text-[#EA580B]"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-                          </svg>
+                          <Flame className="w-3.5 h-3.5 text-[#EA580B]" fill="currentColor" />
                           <span>TOUGH LOVE ROAST</span>
                         </div>
                         <span className="text-xs font-bold text-[#9A3412] font-display">
@@ -3961,19 +3345,7 @@ export function StudioEditor() {
                 {!auditSummary && !isAuditing && (
                   <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3.5 shadow-docu-subtle">
                     <div className="w-12 h-12 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <path d="m9 15 2 2 4-4" />
-                      </svg>
+                      <FileCheck className="w-6 h-6" />
                     </div>
                     <div className="flex flex-col gap-1 max-w-sm">
                       <h3 className="text-base font-bold font-display text-[#18181B]">
@@ -3990,20 +3362,7 @@ export function StudioEditor() {
                       onClick={() => onReview(false)}
                       className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 rounded-xl text-xs font-bold font-display flex items-center gap-2 transition active:scale-95 cursor-pointer shadow-docu-subtle"
                     >
-                      <svg
-                        className="w-4 h-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                        <path d="M16 16h5v5" />
-                      </svg>
+                      <RefreshCw className="w-4 h-4" />
                       <span>Run AI Review</span>
                     </button>
                   </div>
@@ -4013,19 +3372,7 @@ export function StudioEditor() {
                 {isAuditing && !auditSummary && (
                   <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3 shadow-docu-subtle">
                     <div className="w-10 h-10 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
-                      <svg
-                        className="w-5 h-5 animate-spin"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"
-                        />
-                      </svg>
+                      <Loader2 className="w-5 h-5 animate-spin" strokeWidth={2.5} />
                     </div>
                     <p className="text-xs font-bold text-[#18181B] font-display">
                       Auditing resume against ATS standards...
@@ -4046,19 +3393,7 @@ export function StudioEditor() {
                         AI OPTIMIZATION
                       </div>
                       <span className="text-xs font-bold text-[#16A34A] font-display flex items-center gap-1">
-                        <svg
-                          className="w-3 h-3 text-[#16A34A]"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
+                        <Check className="w-3 h-3 text-[#16A34A]" strokeWidth={2.5} />
                         {auditSummary.benchmarkLabel ||
                           (data.basics.headline
                             ? `Target: ${data.basics.headline}`
@@ -4126,19 +3461,7 @@ export function StudioEditor() {
                       auditSummary.keyStrengths.length > 0 && (
                         <div className="bg-[#F0FDF4]/50 border border-[#BBF7D0] rounded-lg p-3 text-xs flex flex-col gap-1.5">
                           <div className="flex items-center gap-1.5 text-[#16A34A] font-bold text-[11px] uppercase tracking-wide font-display">
-                            <svg
-                              className="w-3.5 h-3.5 text-[#16A34A]"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2.5}
-                                d="M5 13l4 4L19 7"
-                              />
-                            </svg>
+                            <Check className="w-3.5 h-3.5 text-[#16A34A]" strokeWidth={2.5} />
                             KEY STRENGTHS DETECTED
                           </div>
                           <ul className="space-y-1 text-[#166534] text-xs pl-5 list-disc marker:text-[#16A34A]">
@@ -4156,19 +3479,7 @@ export function StudioEditor() {
                       auditSummary.topPriorities.length > 0 && (
                         <div className="bg-[#FFF8F5] border border-[#FFD8B0] rounded-lg p-3 text-xs flex flex-col gap-1.5">
                           <div className="flex items-center gap-1.5 text-[#C2410C] font-bold text-[11px] uppercase tracking-wide font-display">
-                            <svg
-                              className="w-3.5 h-3.5 text-[#EA580B]"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2.5}
-                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                              />
-                            </svg>
+                            <AlertTriangle className="w-3.5 h-3.5 text-[#EA580B]" strokeWidth={2.5} />
                             TOP ATS PRIORITIES
                           </div>
                           <ul className="space-y-1 text-[#9A3412] text-xs pl-5 list-disc marker:text-[#EA580B]">
@@ -4278,19 +3589,7 @@ export function StudioEditor() {
                           <div className="bg-[#F0FDF4]/40 border border-[#BBF7D0] rounded-xl p-2.5">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-[9px] font-bold uppercase tracking-wider text-[#16A34A] font-display flex items-center gap-1">
-                                <svg
-                                  className="w-3 h-3 text-[#16A34A]"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M5 13l4 4L19 7"
-                                  />
-                                </svg>
+                                <Check className="w-3 h-3 text-[#16A34A]" strokeWidth={2} />
                                 SUGGESTED REVISION
                               </span>
                               <span className="bg-[#16A34A] text-white text-[9px] font-bold px-1.5 py-0.2 rounded font-display">
@@ -4316,19 +3615,7 @@ export function StudioEditor() {
                             disabled={isApplied}
                             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer active:scale-98"
                           >
-                            <svg
-                              className="w-3.5 h-3.5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-                              />
-                            </svg>
+                            <Sparkles className="w-3.5 h-3.5" />
                             <span>
                               {isApplied ? "Applied ✓" : "Apply with AI"}
                             </span>
@@ -4414,19 +3701,7 @@ export function StudioEditor() {
                 <div className="border border-[#E4E4E7] rounded-lg p-3 bg-white flex flex-col gap-2 mt-2 shadow-docu-subtle">
                   <div className="flex items-center justify-between text-xs">
                     <span className="flex items-center gap-1.5 text-xs font-bold font-display text-[#18181B]">
-                      <svg
-                        className="w-3.5 h-3.5 text-[#2563EB]"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-                        />
-                      </svg>
+                      <MessageSquare className="w-3.5 h-3.5 text-[#2563EB]" />
                       Custom AI Request
                     </span>
                     {isRecording ? (
@@ -4435,15 +3710,7 @@ export function StudioEditor() {
                       </span>
                     ) : isTranscribing ? (
                       <span className="text-[10px] text-[#2563EB] font-bold flex items-center gap-1 font-display">
-                        <svg
-                          className="w-3 h-3 animate-spin text-[#2563EB]"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                        >
-                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-                        </svg>
+                        <Loader2 className="w-3 h-3 animate-spin text-[#2563EB]" strokeWidth={2.5} />
                         Transcribing with AI...
                       </span>
                     ) : (
@@ -4498,37 +3765,11 @@ export function StudioEditor() {
                         }`}
                       >
                         {isTranscribing ? (
-                          <svg
-                            className="w-3.5 h-3.5 animate-spin"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                          >
-                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-                          </svg>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2.5} />
                         ) : isRecording ? (
-                          <svg
-                            className="w-3.5 h-3.5"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <rect x="6" y="6" width="12" height="12" rx="2" />
-                          </svg>
+                          <Square className="w-3.5 h-3.5 fill-current" />
                         ) : (
-                          <svg
-                            className="w-3.5 h-3.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                            <line x1="12" x2="12" y1="19" y2="22" />
-                          </svg>
+                          <Mic className="w-3.5 h-3.5" />
                         )}
                       </button>
                     </div>
@@ -4685,19 +3926,7 @@ export function StudioEditor() {
                 className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] hover:border-[#71717A] rounded-xl px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs font-semibold text-[#18181B] transition cursor-pointer hover:bg-[#FAFAFA]"
                 title="Expand Editor Panel"
               >
-                <svg
-                  className="w-3.5 h-3.5 text-[#2563EB]"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 5l7 7-7 7M5 5l7 7-7 7"
-                  />
-                </svg>
+                <ChevronsRight className="w-3.5 h-3.5 text-[#2563EB]" />
                 <span>Expand Editor</span>
               </button>
             )}
@@ -4813,21 +4042,7 @@ export function StudioEditor() {
                 : "No pending AI recommendations to apply"
             }
           >
-            <svg
-              className="w-3.5 h-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-              <path d="M5 3v4" />
-              <path d="M19 17v4" />
-              <path d="M3 5h4" />
-              <path d="M17 19h4" />
-            </svg>
+            <Sparkles className="w-3.5 h-3.5" />
             <span>Quick Polish</span>
           </button>
 
@@ -4844,13 +4059,7 @@ export function StudioEditor() {
             className="hover:bg-[#FFF4DF] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Tough Love Roast"
           >
-            <svg
-              className="w-3.5 h-3.5 text-[#EA580B]"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-            </svg>
+            <Flame className="w-3.5 h-3.5 text-[#EA580B]" fill="currentColor" />
             <span>Roast</span>
           </button>
 
@@ -4867,20 +4076,9 @@ export function StudioEditor() {
             className="hover:bg-[#F4F4F5] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Re-score ATS & Metrics"
           >
-            <svg
+            <RefreshCw
               className={`w-3.5 h-3.5 text-[#52525B] ${isAuditing ? "animate-spin" : ""}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
+            />
             <span>Re-score</span>
           </button>
 
@@ -4892,19 +4090,7 @@ export function StudioEditor() {
               className="hover:bg-[#F4F4F5] text-[#52525B] px-2 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
               title="More Actions"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M5 12h.01M12 12h.01M19 12h.01"
-                />
-              </svg>
+              <MoreHorizontal className="w-4 h-4" />
             </button>
             {isMoreMenuOpen && (
               <div className="absolute right-0 bottom-full mb-2 w-48 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-0.5">
@@ -4957,19 +4143,7 @@ export function StudioEditor() {
               : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
+          <FileText className="w-5 h-5" />
           <span className="text-[10px] font-display mt-0.5">Resume</span>
         </button>
 
@@ -4979,19 +4153,7 @@ export function StudioEditor() {
           onClick={() => setIsGalleryOpen(true)}
           className="flex flex-col items-center justify-center flex-1 pb-1 text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
         >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
-            />
-          </svg>
+          <LayoutGrid className="w-5 h-5" />
           <span className="text-[10px] font-display mt-0.5">Templates</span>
         </button>
 
@@ -5017,33 +4179,9 @@ export function StudioEditor() {
             }
           >
             {isSidebarOpen ? (
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              <X className="w-5 h-5" strokeWidth={2.5} />
             ) : (
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
+              <Plus className="w-6 h-6" strokeWidth={2.5} />
             )}
           </button>
           <span className="text-[10px] font-bold font-display text-[#2563EB] mt-0.5">
@@ -5067,17 +4205,9 @@ export function StudioEditor() {
               : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
-          <svg
+          <Flame
             className={`w-5 h-5 ${isAuditing ? "animate-spin" : ""}`}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-          </svg>
+          />
           <span className="text-[10px] font-display mt-0.5">
             {isAuditing ? "Roasting" : "Roast"}
           </span>
@@ -5093,19 +4223,7 @@ export function StudioEditor() {
           {isExporting ? (
             <div className="w-5 h-5 border-2 border-[#52525B]/30 border-t-[#2563EB] rounded-full animate-spin shrink-0 mb-0.5" />
           ) : (
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-              />
-            </svg>
+            <Download className="w-5 h-5" />
           )}
           <span className="text-[10px] font-display mt-0.5">
             {isExporting ? "Exporting" : "Export"}

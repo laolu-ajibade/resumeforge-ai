@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { Download, Printer, X } from 'lucide-react'
 
 interface ResumePreviewModalProps {
   isOpen: boolean
@@ -140,9 +141,7 @@ export function ResumePreviewModal({
             className="border border-zinc-700 hover:border-zinc-500 bg-zinc-800 hover:bg-zinc-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-200 hover:text-white transition flex items-center gap-1.5 cursor-pointer"
             title="Print resume directly"
           >
-            <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
+            <Printer className="w-3.5 h-3.5 text-zinc-400" />
             <span className="hidden sm:inline">Print</span>
           </button>
 
@@ -154,9 +153,7 @@ export function ResumePreviewModal({
             {isExporting ? (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
             ) : (
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
+              <Download className="w-3.5 h-3.5" />
             )}
             <span>{isExporting ? 'Exporting...' : 'Export PDF'}</span>
           </button>
@@ -166,7 +163,7 @@ export function ResumePreviewModal({
             className="w-8 h-8 rounded-md border border-zinc-700 hover:bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white text-sm font-bold transition cursor-pointer ml-1"
             title="Close preview (Esc)"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
       </header>
