@@ -25,6 +25,7 @@ import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
 import {
   AlertTriangle,
+  ArrowLeft,
   Bell,
   Briefcase,
   Check,
@@ -55,6 +56,7 @@ import {
   ShieldCheck,
   Sparkles,
   Square,
+  SquarePen,
   Trash2,
   Undo2,
   Upload,
@@ -303,6 +305,18 @@ export function StudioEditor() {
 
   // Derived mobile/tablet sidebar visibility state
   const isSidebarOpen = !isEditorCollapsed && mobileTab === "editor";
+
+  // Mobile back button navigation handler
+  const handleMobileBack = () => {
+    // 1. If drawer is open on mobile, back collapses it to reveal the preview sheet
+    if (isSidebarOpen) {
+      setMobileTab("preview");
+      setIsEditorCollapsed(true);
+      return;
+    }
+    // 2. The final back routes directly to the welcome home page
+    router.push("/");
+  };
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -1232,9 +1246,22 @@ export function StudioEditor() {
       <header className="h-16 bg-white border-b border-[#E4E4E7] px-3 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-docu-subtle gap-2">
         {/* Left: Brand & Status */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          {/* Mobile Back Button */}
+          <button
+            type="button"
+            onClick={handleMobileBack}
+            className="sm:hidden p-1.5 -ml-1 text-[#18181B] hover:bg-[#F4F4F5] active:bg-[#E4E4E7] rounded-lg transition flex items-center gap-1 cursor-pointer shrink-0"
+            aria-label="Back to previous page"
+            title="Back"
+          >
+            <ArrowLeft className="w-5 h-5 text-[#18181B]" />
+            <span className="text-xs font-semibold text-[#52525B]">Back</span>
+          </button>
+
+          {/* Desktop Logo & Brand */}
           <div
             onClick={() => router.push("/")}
-            className="flex items-center gap-2 cursor-pointer group min-w-0"
+            className="hidden sm:flex items-center gap-2 cursor-pointer group min-w-0"
             title="Return to Home"
           >
             <img
@@ -1242,7 +1269,7 @@ export function StudioEditor() {
               alt="ResumeForge AI Logo"
               className="h-8 w-auto sm:h-9 object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate hidden sm:inline">
+            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate">
               ResumeForge AI
             </span>
           </div>
@@ -1587,7 +1614,7 @@ export function StudioEditor() {
         >
           {/* Content Panel Header */}
           <div className="p-3 px-4 border-b border-[#E4E4E7] bg-white flex items-center justify-between shrink-0">
-            {/* Collapse Editor Button */}
+            {/* Collapse Editor Button (Desktop only; on mobile the top Back and bottom Close buttons handle navigation) */}
             <button
               type="button"
               onClick={() => {
@@ -1595,7 +1622,7 @@ export function StudioEditor() {
                 setMobileTab("preview");
                 setTimeout(() => autoFitPreview(), 50);
               }}
-              className="p-1.5 -ml-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer border border-transparent hover:border-[#E4E4E7]"
+              className="hidden lg:flex p-1.5 -ml-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer border border-transparent hover:border-[#E4E4E7]"
               title="Collapse editor panel to expand preview"
               aria-label="Collapse editor panel"
             >
@@ -3915,7 +3942,7 @@ export function StudioEditor() {
         >
           {/* Top Floating Controls Bar */}
           <div className="mb-4 sticky top-0 z-20 flex items-center justify-center gap-2 flex-wrap">
-            {/* Expand Editor Button (shown when editor is collapsed on desktop) */}
+            {/* Expand Editor Button (shown when editor is collapsed on desktop; mobile uses bottom Editor button) */}
             {isEditorCollapsed && (
               <button
                 type="button"
@@ -3923,7 +3950,7 @@ export function StudioEditor() {
                   setIsEditorCollapsed(false);
                   setMobileTab("editor");
                 }}
-                className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] hover:border-[#71717A] rounded-xl px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs font-semibold text-[#18181B] transition cursor-pointer hover:bg-[#FAFAFA]"
+                className="hidden lg:flex bg-white/95 backdrop-blur-xs border border-[#E4E4E7] hover:border-[#71717A] rounded-xl px-3 py-1 shadow-docu-subtle items-center gap-1.5 text-xs font-semibold text-[#18181B] transition cursor-pointer hover:bg-[#FAFAFA]"
                 title="Expand Editor Panel"
               >
                 <ChevronsRight className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -4157,7 +4184,7 @@ export function StudioEditor() {
           <span className="text-[10px] font-display mt-0.5">Templates</span>
         </button>
 
-        {/* Tab 3: Raised Center Button (Sidebar Open/Close) */}
+        {/* Tab 3: Raised Center Button (Editor Open/Close) */}
         <div className="flex flex-col items-center justify-center flex-1 relative -top-3">
           <button
             type="button"
@@ -4174,18 +4201,18 @@ export function StudioEditor() {
             className="w-12 h-12 rounded-full bg-[#2563EB] active:bg-[#1D4ED8] text-white flex items-center justify-center shadow-docu-medium ring-4 ring-white transition cursor-pointer active:scale-95"
             title={
               isSidebarOpen
-                ? "Close Sidebar (View Resume)"
-                : "Open Sidebar (Edit Resume)"
+                ? "Close Editor (View Resume)"
+                : "Open Editor (Edit Resume)"
             }
           >
             {isSidebarOpen ? (
               <X className="w-5 h-5" strokeWidth={2.5} />
             ) : (
-              <Plus className="w-6 h-6" strokeWidth={2.5} />
+              <SquarePen className="w-5 h-5" strokeWidth={2.2} />
             )}
           </button>
           <span className="text-[10px] font-bold font-display text-[#2563EB] mt-0.5">
-            {isSidebarOpen ? "Close" : "Sidebar"}
+            {isSidebarOpen ? "Close" : "Edit"}
           </span>
         </div>
 
@@ -4232,43 +4259,55 @@ export function StudioEditor() {
       </nav>
 
       {/* Template Gallery Modal */}
-      <TemplateGalleryModal
-        isOpen={isGalleryOpen}
-        onClose={() => setIsGalleryOpen(false)}
-        currentTemplateId={data.meta.templateId}
-        onSelectTemplate={newTemplateId => {
-          set({
-            ...data,
-            meta: {
-              ...data.meta,
-              templateId: newTemplateId,
-            },
-          });
-          setSuccessMsg(`Template applied: ${newTemplateId}`);
-          setTimeout(() => setSuccessMsg(null), 3000);
-        }}
-      />
+      {isGalleryOpen && (
+        <TemplateGalleryModal
+          isOpen={isGalleryOpen}
+          onClose={() => setIsGalleryOpen(false)}
+          currentTemplateId={data.meta.templateId}
+          onSelectTemplate={newTemplateId => {
+            set({
+              ...data,
+              meta: {
+                ...data.meta,
+                templateId: newTemplateId,
+              },
+            });
+            setSuccessMsg(`Template applied: ${newTemplateId}`);
+            setTimeout(() => setSuccessMsg(null), 3000);
+          }}
+        />
+      )}
 
       {/* Full-Screen Resume Preview Modal */}
-      <ResumePreviewModal
-        isOpen={isPreviewOpen}
-        onClose={() => setIsPreviewOpen(false)}
-        templateName={
-          TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)?.name ||
-          "Resume"
-        }
-        fullName={data.basics.fullName}
-        onExport={onExport}
-        isExporting={isExporting}
-      >
-        <ActiveTemplate data={displayData} />
-      </ResumePreviewModal>
+      {isPreviewOpen && (
+        <ResumePreviewModal
+          isOpen={isPreviewOpen}
+          onClose={() => setIsPreviewOpen(false)}
+          templateName={
+            TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)?.name ||
+            "Resume"
+          }
+          fullName={data.basics.fullName}
+          onExport={onExport}
+          isExporting={isExporting}
+        >
+          <ActiveTemplate data={displayData} />
+        </ResumePreviewModal>
+      )}
 
       {/* Target Job Tailoring Modal */}
       {isTailorModalOpen && (
         <JobTailorModal
           isOpen={isTailorModalOpen}
-          onClose={() => setIsTailorModalOpen(false)}
+          onClose={() => {
+            setIsTailorModalOpen(false);
+            // On mobile viewports, automatically switch from editor form to resume preview so user immediately views updated resume
+            setMobileTab("preview");
+            if (typeof window !== "undefined" && window.innerWidth < 1024) {
+              setIsEditorCollapsed(true);
+            }
+            setTimeout(() => autoFitPreview(), 50);
+          }}
           onOpenHiringTeam={ctx => {
             setHiringTeamContext(ctx);
             setIsHiringTeamModalOpen(true);
@@ -4280,7 +4319,14 @@ export function StudioEditor() {
       {isHiringTeamModalOpen && (
         <HiringTeamDiscoveryModal
           isOpen={isHiringTeamModalOpen}
-          onClose={() => setIsHiringTeamModalOpen(false)}
+          onClose={() => {
+            setIsHiringTeamModalOpen(false);
+            setMobileTab("preview");
+            if (typeof window !== "undefined" && window.innerWidth < 1024) {
+              setIsEditorCollapsed(true);
+            }
+            setTimeout(() => autoFitPreview(), 50);
+          }}
           initialCompany={hiringTeamContext.companyName}
           initialRole={hiringTeamContext.targetRole}
           initialJobDescription={hiringTeamContext.jobDescription}

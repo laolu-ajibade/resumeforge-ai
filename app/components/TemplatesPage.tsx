@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ArrowLeft } from "lucide-react";
 import { TemplateId } from "../types";
 import { TEMPLATES_CATALOG, TemplateMockup } from "./TemplateGalleryModal";
 
@@ -37,14 +37,31 @@ export function TemplatesPage({
     return true;
   });
 
+  const handleBack = () => {
+    onBackToHome();
+  };
+
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#18181B] font-body flex flex-col w-full overflow-x-hidden">
       {/* Top Navigation */}
       <header className="h-16 bg-white border-b border-[#E4E4E7] px-3.5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 gap-2">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          {/* Mobile Back Button */}
+          <button
+            type="button"
+            onClick={handleBack}
+            className="sm:hidden p-1.5 -ml-1 text-[#18181B] hover:bg-[#F4F4F5] active:bg-[#E4E4E7] rounded-lg transition flex items-center gap-1 cursor-pointer shrink-0"
+            aria-label="Back to previous page"
+            title="Back"
+          >
+            <ArrowLeft className="w-5 h-5 text-[#18181B]" />
+            <span className="text-xs font-semibold text-[#52525B]">Back</span>
+          </button>
+
+          {/* Desktop Logo & Brand */}
           <div
             onClick={onBackToHome}
-            className="flex items-center gap-2 cursor-pointer group min-w-0"
+            className="hidden sm:flex items-center gap-2 cursor-pointer group min-w-0"
             title="Return to Home"
           >
             <img
@@ -52,7 +69,7 @@ export function TemplatesPage({
               alt="ResumeForge AI"
               className="h-8 w-auto sm:h-9 object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate hidden sm:inline">
+            <span className="font-bold text-sm sm:text-base font-display tracking-tight text-[#18181B] group-hover:text-[#2563EB] transition truncate">
               ResumeForge AI
             </span>
           </div>
@@ -74,7 +91,7 @@ export function TemplatesPage({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="hidden sm:flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             onClick={onOpenStudio}
             className="bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.98] text-white px-3 sm:px-4 py-2 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1.5 cursor-pointer shrink-0"
