@@ -226,12 +226,6 @@ export function StudioEditor() {
     null,
   );
 
-  const [draggedExpIndex, setDraggedExpIndex] = useState<number | null>(null);
-  const [dragOverExpIndex, setDragOverExpIndex] = useState<number | null>(null);
-  const [draggableExpIndex, setDraggableExpIndex] = useState<number | null>(
-    null,
-  );
-
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -2415,66 +2409,15 @@ export function StudioEditor() {
                   </div>
                 ) : (
                   data.experience.map((exp, expIdx) => {
-                    const isExpDragging = draggedExpIndex === expIdx;
-                    const isExpDragOver =
-                      dragOverExpIndex === expIdx && draggedExpIndex !== expIdx;
-
                     return (
                       <div
                         key={exp.id || expIdx}
-                        draggable={draggableExpIndex === expIdx}
-                        onDragStart={e => {
-                          e.dataTransfer.setData("text/plain", `exp:${expIdx}`);
-                          e.dataTransfer.effectAllowed = "move";
-                          setDraggedExpIndex(expIdx);
-                        }}
-                        onDragOver={e => {
-                          if (draggedExpIndex !== null) {
-                            e.preventDefault();
-                            e.dataTransfer.dropEffect = "move";
-                            if (dragOverExpIndex !== expIdx) {
-                              setDragOverExpIndex(expIdx);
-                            }
-                          }
-                        }}
-                        onDrop={e => {
-                          if (draggedExpIndex !== null) {
-                            e.preventDefault();
-                            reorderExperience(draggedExpIndex, expIdx);
-                            setDraggedExpIndex(null);
-                            setDragOverExpIndex(null);
-                            setDraggableExpIndex(null);
-                          }
-                        }}
-                        onDragEnd={() => {
-                          setDraggedExpIndex(null);
-                          setDragOverExpIndex(null);
-                          setDraggableExpIndex(null);
-                        }}
-                        className={`border rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
+                        className={`border border-[#E4E4E7] rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
                           exp.hidden ? "opacity-60 bg-[#FAFAFA]" : ""
-                        } ${
-                          isExpDragging
-                            ? "opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]"
-                            : isExpDragOver
-                              ? "border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]"
-                              : "border-[#E4E4E7]"
                         }`}
                       >
                         <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
                           <div className="flex items-center gap-2 truncate max-w-[260px]">
-                            <span
-                              className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing select-none px-0.5"
-                              onMouseEnter={() => setDraggableExpIndex(expIdx)}
-                              onMouseLeave={() => {
-                                if (draggedExpIndex === null)
-                                  setDraggableExpIndex(null);
-                              }}
-                              onMouseDown={() => setDraggableExpIndex(expIdx)}
-                              title="Drag to reorder position"
-                            >
-                              ⠿
-                            </span>
                             <span className="text-xs font-bold text-[#18181B] truncate">
                               {exp.position || "Untitled"}{" "}
                               {exp.company ? `@ ${exp.company}` : ""}
@@ -2486,6 +2429,56 @@ export function StudioEditor() {
                             )}
                           </div>
                           <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={expIdx === 0}
+                              onMouseDown={e => e.stopPropagation()}
+                              onClick={() => reorderExperience(expIdx, expIdx - 1)}
+                              className="p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+                              title={expIdx === 0 ? "Top position" : "Move position up"}
+                              aria-label="Move position up"
+                            >
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M5 15l7-7 7 7"
+                                />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={expIdx === data.experience.length - 1}
+                              onMouseDown={e => e.stopPropagation()}
+                              onClick={() => reorderExperience(expIdx, expIdx + 1)}
+                              className="p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
+                              title={
+                                expIdx === data.experience.length - 1
+                                  ? "Bottom position"
+                                  : "Move position down"
+                              }
+                              aria-label="Move position down"
+                            >
+                              <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 9l-7 7-7-7"
+                                />
+                              </svg>
+                            </button>
                             <button
                               type="button"
                               onClick={() => toggleExperienceVisibility(exp.id)}
