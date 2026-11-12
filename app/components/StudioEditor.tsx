@@ -226,6 +226,17 @@ export function StudioEditor() {
     null,
   );
 
+  // Skills interactive tag manager state
+  const [newSkillDrafts, setNewSkillDrafts] = useState<Record<number, string>>({});
+  const [editingSkill, setEditingSkill] = useState<{
+    catIdx: number;
+    itemIdx: number;
+  } | null>(null);
+  const [editingSkillText, setEditingSkillText] = useState<string>("");
+
+  // Experience minimize/accordion state (map of role id to boolean)
+  const [collapsedExpIds, setCollapsedExpIds] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -764,6 +775,7 @@ export function StudioEditor() {
         ...data.experience,
       ],
     });
+    setCollapsedExpIds(prev => ({ ...prev, [newId]: false }));
   }
 
   function deleteExperience(id: string) {
@@ -771,6 +783,28 @@ export function StudioEditor() {
       ...data,
       experience: data.experience.filter(exp => exp.id !== id),
     });
+    setCollapsedExpIds(prev => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }
+
+  function toggleExperienceCollapse(id: string) {
+    setCollapsedExpIds(prev => ({ ...prev, [id]: !prev[id] }));
+  }
+
+  function toggleAllExperienceCollapse() {
+    const areAnyExpanded = data.experience.some(exp => !collapsedExpIds[exp.id]);
+    if (areAnyExpanded) {
+      const all: Record<string, boolean> = {};
+      data.experience.forEach(exp => {
+        all[exp.id] = true;
+      });
+      setCollapsedExpIds(all);
+    } else {
+      setCollapsedExpIds({});
+    }
   }
 
   function addHighlight(expId: string) {
@@ -888,13 +922,33 @@ export function StudioEditor() {
     set({ ...data, skills: next });
   }
 
-  function updateSkillItems(idx: number, rawString: string) {
-    const items = rawString
-      .split(",")
-      .map(s => s.trim())
-      .filter(Boolean);
+  function addSkillItem(catIdx: number, itemText: string) {
+    const trimmed = itemText.trim();
+    if (!trimmed) return;
+    // Split only by newlines if multi-line text is pasted, preserving all commas verbatim
+    const lines = trimmed.includes("\n")
+      ? trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+      : [trimmed];
     const next = [...data.skills];
-    next[idx] = { ...next[idx], items };
+    const curItems = Array.isArray(next[catIdx].items) ? [...next[catIdx].items] : [];
+    next[catIdx] = { ...next[catIdx], items: [...curItems, ...lines] };
+    set({ ...data, skills: next });
+  }
+
+  function updateSingleSkillItem(catIdx: number, itemIdx: number, value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    const next = [...data.skills];
+    const curItems = Array.isArray(next[catIdx].items) ? [...next[catIdx].items] : [];
+    curItems[itemIdx] = trimmed;
+    next[catIdx] = { ...next[catIdx], items: curItems };
+    set({ ...data, skills: next });
+  }
+
+  function removeSkillItem(catIdx: number, itemIdx: number) {
+    const next = [...data.skills];
+    const curItems = Array.isArray(next[catIdx].items) ? [...next[catIdx].items] : [];
+    next[catIdx] = { ...next[catIdx], items: curItems.filter((_, i) => i !== itemIdx) };
     set({ ...data, skills: next });
   }
 
@@ -2394,6 +2448,22 @@ export function StudioEditor() {
                         </svg>
                       )}
                     </button>
+                    {data.experience.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={toggleAllExperienceCollapse}
+                        className="border border-[#E4E4E7] hover:bg-[#F4F4F5] text-[#52525B] hover:text-[#18181B] px-2.5 py-1.5 rounded-lg text-xs font-semibold font-display transition cursor-pointer"
+                        title={
+                          data.experience.some(exp => !collapsedExpIds[exp.id])
+                            ? "Minimize all roles"
+                            : "Expand all roles"
+                        }
+                      >
+                        {data.experience.some(exp => !collapsedExpIds[exp.id])
+                          ? "Minimize All"
+                          : "Expand All"}
+                      </button>
+                    )}
                     <button
                       onClick={addExperience}
                       className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition flex items-center gap-1 cursor-pointer"
@@ -2408,24 +2478,83 @@ export function StudioEditor() {
                     No experience entries. Click &quot;+ Add Role&quot; above.
                   </div>
                 ) : (
-                  data.experience.map((exp, expIdx) => (
-                    <div
+                  data.experience.map((exp, expIdx) => {
+                    const isCollapsed = !!collapsedExpIds[exp.id];
+                    return (
+                      <div
                         key={exp.id || expIdx}
-                        className={`border border-[#E4E4E7] rounded-lg p-4 bg-white flex flex-col gap-3 relative shadow-docu-subtle transition ${
-                          exp.hidden ? "opacity-60 bg-[#FAFAFA]" : ""
-                        }`}
+                        className={`border border-[#E4E4E7] rounded-lg bg-white relative shadow-docu-subtle transition ${
+                          isCollapsed ? "p-3" : "p-4 flex flex-col gap-3"
+                        } ${exp.hidden ? "opacity-60 bg-[#FAFAFA]" : ""}`}
                       >
-                        <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
-                          <div className="flex items-center gap-2 truncate max-w-[260px]">
-                            <span className="text-xs font-bold text-[#18181B] truncate">
-                              {exp.position || "Untitled"}{" "}
-                              {exp.company ? `@ ${exp.company}` : ""}
-                            </span>
-                            {exp.hidden && (
-                              <span className="text-[10px] font-semibold text-amber-700 italic">
-                                (Hidden)
-                              </span>
-                            )}
+                        <div
+                          className={`flex items-center justify-between gap-2 ${
+                            isCollapsed ? "" : "pb-2 border-b border-[#F4F4F5]"
+                          }`}
+                        >
+                          <div
+                            onClick={() => toggleExperienceCollapse(exp.id)}
+                            className="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer group"
+                            title={
+                              isCollapsed
+                                ? "Click to expand role"
+                                : "Click to minimize role"
+                            }
+                          >
+                            <button
+                              type="button"
+                              onClick={e => {
+                                e.stopPropagation();
+                                toggleExperienceCollapse(exp.id);
+                              }}
+                              className="p-1 rounded text-[#52525B] group-hover:text-[#2563EB] group-hover:bg-[#F4F4F5] transition shrink-0"
+                              title={
+                                isCollapsed ? "Expand role" : "Minimize role"
+                              }
+                              aria-label={
+                                isCollapsed ? "Expand role" : "Minimize role"
+                              }
+                            >
+                              <svg
+                                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                                  isCollapsed ? "-rotate-90" : ""
+                                }`}
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 9l-7 7-7-7"
+                                />
+                              </svg>
+                            </button>
+                            <div className="flex flex-col min-w-0">
+                              <div className="flex items-center gap-1.5 truncate">
+                                <span className="text-xs font-bold text-[#18181B] group-hover:text-[#2563EB] transition truncate">
+                                  {exp.position || "Untitled Position"}{" "}
+                                  {exp.company ? `@ ${exp.company}` : ""}
+                                </span>
+                                {exp.hidden && (
+                                  <span className="text-[10px] font-semibold text-amber-700 italic shrink-0">
+                                    (Hidden)
+                                  </span>
+                                )}
+                              </div>
+                              {isCollapsed && (
+                                <span className="text-[10px] text-[#71717A] truncate">
+                                  {[exp.startDate, exp.endDate]
+                                    .filter(Boolean)
+                                    .join(" – ") || "No dates"}{" "}
+                                  • {(exp.highlights || []).length}{" "}
+                                  {(exp.highlights || []).length === 1
+                                    ? "bullet"
+                                    : "bullets"}
+                                </span>
+                              )}
+                            </div>
                           </div>
                           <div className="flex items-center gap-1">
                             <button
@@ -2536,8 +2665,9 @@ export function StudioEditor() {
                             <button
                               type="button"
                               onClick={() => deleteExperience(exp.id)}
-                              className="text-xs text-[#DC2626] hover:text-[#B91C1C] font-medium px-1.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer flex items-center gap-1"
+                              className="p-1.5 rounded-lg text-[#DC2626] hover:text-[#B91C1C] hover:bg-rose-50 transition cursor-pointer flex items-center justify-center"
                               title="Delete this role"
+                              aria-label="Delete this role"
                             >
                               <svg
                                 className="w-3.5 h-3.5"
@@ -2552,12 +2682,13 @@ export function StudioEditor() {
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                                 />
                               </svg>
-                              Delete
                             </button>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {!isCollapsed && (
+                          <div className="flex flex-col gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           <div>
                             <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
                               Position
@@ -2755,7 +2886,10 @@ export function StudioEditor() {
                           })}
                         </div>
                       </div>
-                    ))
+                    )}
+                  </div>
+                );
+              })
                   )}
               </div>
             )}
@@ -3164,25 +3298,158 @@ export function StudioEditor() {
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
-                          Skills (comma-separated)
-                        </label>
-                        <input
-                          className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                          value={s.items.join(", ")}
-                          onChange={e => updateSkillItems(sIdx, e.target.value)}
-                        />
-                      </div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <label className="text-[11px] font-semibold text-[#52525B] font-display">
+                            Skills & Competencies ({(s.items || []).length})
+                          </label>
+                        </div>
 
-                      <div className="flex flex-wrap gap-1.5 mt-1">
-                        {s.items.map((item, itemIdx) => (
-                          <span
-                            key={itemIdx}
-                            className="bg-[#F4F4F5] border border-[#E4E4E7] text-[#18181B] px-2.5 py-0.5 rounded-lg text-xs font-medium font-display"
+                        {/* Interactive Tag Chips Container */}
+                        <div className="min-h-[44px] p-2 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-wrap gap-1.5">
+                          {!s.items || s.items.length === 0 ? (
+                            <span className="text-[11px] text-[#71717A] italic py-1 px-1">
+                              No skills added yet. Type below and press Enter.
+                            </span>
+                          ) : (
+                            s.items.map((item, itemIdx) => {
+                              const isEditing =
+                                editingSkill?.catIdx === sIdx &&
+                                editingSkill?.itemIdx === itemIdx;
+
+                              if (isEditing) {
+                                return (
+                                  <input
+                                    key={itemIdx}
+                                    autoFocus
+                                    type="text"
+                                    value={editingSkillText}
+                                    onChange={e =>
+                                      setEditingSkillText(e.target.value)
+                                    }
+                                    onBlur={() => {
+                                      if (editingSkillText.trim()) {
+                                        updateSingleSkillItem(
+                                          sIdx,
+                                          itemIdx,
+                                          editingSkillText.trim(),
+                                        );
+                                      }
+                                      setEditingSkill(null);
+                                    }}
+                                    onKeyDown={e => {
+                                      if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        if (editingSkillText.trim()) {
+                                          updateSingleSkillItem(
+                                            sIdx,
+                                            itemIdx,
+                                            editingSkillText.trim(),
+                                          );
+                                        }
+                                        setEditingSkill(null);
+                                      } else if (e.key === "Escape") {
+                                        setEditingSkill(null);
+                                      }
+                                    }}
+                                    className="bg-white border border-[#2563EB] rounded-lg px-2.5 py-1 text-xs text-[#18181B] font-medium outline-none ring-2 ring-[#2563EB]/20 shadow-docu-subtle"
+                                  />
+                                );
+                              }
+
+                              return (
+                                <span
+                                  key={itemIdx}
+                                  className="group inline-flex items-center gap-1.5 bg-white border border-[#E4E4E7] hover:border-[#2563EB] text-[#18181B] pl-2.5 pr-1.5 py-1 rounded-lg text-xs font-medium shadow-docu-subtle transition"
+                                >
+                                  <span
+                                    onClick={() => {
+                                      setEditingSkill({
+                                        catIdx: sIdx,
+                                        itemIdx,
+                                      });
+                                      setEditingSkillText(item);
+                                    }}
+                                    className="cursor-pointer hover:text-[#2563EB] select-text"
+                                    title="Click to edit competency"
+                                  >
+                                    {item}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      removeSkillItem(sIdx, itemIdx)
+                                    }
+                                    className="text-[#71717A] hover:text-[#DC2626] hover:bg-[#F4F4F5] p-0.5 rounded transition cursor-pointer"
+                                    title="Remove competency"
+                                  >
+                                    <svg
+                                      className="w-3 h-3"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M6 18L18 6M6 6l12 12"
+                                      />
+                                    </svg>
+                                  </button>
+                                </span>
+                              );
+                            })
+                          )}
+                        </div>
+
+                        {/* Add Skill Input Bar */}
+                        <div className="flex items-center gap-2 mt-2">
+                          <input
+                            type="text"
+                            placeholder="Add skill or competency (press Enter to add)..."
+                            value={newSkillDrafts[sIdx] || ""}
+                            onChange={e =>
+                              setNewSkillDrafts(prev => ({
+                                ...prev,
+                                [sIdx]: e.target.value,
+                              }))
+                            }
+                            onKeyDown={e => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                const val = (
+                                  newSkillDrafts[sIdx] || ""
+                                ).trim();
+                                if (val) {
+                                  addSkillItem(sIdx, val);
+                                  setNewSkillDrafts(prev => ({
+                                    ...prev,
+                                    [sIdx]: "",
+                                  }));
+                                }
+                              }
+                            }}
+                            className="flex-1 bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const val = (
+                                newSkillDrafts[sIdx] || ""
+                              ).trim();
+                              if (val) {
+                                addSkillItem(sIdx, val);
+                                setNewSkillDrafts(prev => ({
+                                  ...prev,
+                                  [sIdx]: "",
+                                }));
+                              }
+                            }}
+                            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer"
                           >
-                            {item}
-                          </span>
-                        ))}
+                            + Add
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))
@@ -4137,6 +4404,33 @@ export function StudioEditor() {
                 <span>Expand Editor</span>
               </button>
             )}
+
+            {/* Sheet Capacity Indicator */}
+            <div
+              className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] rounded-lg px-2.5 sm:px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs text-[#52525B] select-none"
+              title={
+                resumeHeight <= 1056
+                  ? `Single-Sheet Resume (${resumeHeight}px / 1056px Letter height)`
+                  : `Multi-Sheet Resume (${Math.ceil(resumeHeight / 1056)} Sheets • ${resumeHeight}px total height)`
+              }
+            >
+              <span className="text-[11px] font-bold font-display text-[#18181B]">
+                {resumeHeight <= 1056
+                  ? "1 Sheet"
+                  : `${Math.ceil(resumeHeight / 1056)} Sheets`}
+              </span>
+              <span className="text-[10px] text-[#71717A] hidden sm:inline">
+                {Math.min(
+                  Math.round(
+                    (resumeHeight /
+                      (Math.max(1, Math.ceil(resumeHeight / 1056)) * 1056)) *
+                      100,
+                  ),
+                  100,
+                )}
+                % capacity
+              </span>
+            </div>
 
             {/* Zoom Controls */}
             <div className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] rounded-lg px-2.5 sm:px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-[#52525B]">
