@@ -26,6 +26,7 @@ import { ToggleAllButton } from "./ToggleAllButton";
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Bell,
   Briefcase,
   Check,
@@ -170,6 +171,14 @@ function RadialGauge({ score }: { score: number }) {
   );
 }
 
+const EXECUTIVE_COLOR_PALETTES = [
+  { name: "Executive Navy", primary: "#1E3A8A", text: "#0F172A" },
+  { name: "Corporate Slate", primary: "#334155", text: "#1E293B" },
+  { name: "Forest Emerald", primary: "#14532D", text: "#14532D" },
+  { name: "Deep Burgundy", primary: "#7F1D1D", text: "#450A0A" },
+  { name: "Charcoal Onyx", primary: "#18181B", text: "#18181B" },
+];
+
 export function StudioEditor() {
   const {
     data,
@@ -236,6 +245,10 @@ export function StudioEditor() {
     return 100;
   });
   const [resumeHeight, setResumeHeight] = useState<number>(1056);
+  const [sheetCount, setSheetCount] = useState<number>(1);
+  const [optimizingBulletKey, setOptimizingBulletKey] = useState<string | null>(null);
+  const [activeBulletPopover, setActiveBulletPopover] = useState<string | null>(null);
+  const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false);
   const templateDropdownRef = useRef<HTMLDivElement>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -278,6 +291,20 @@ export function StudioEditor() {
 
   // Experience minimize/accordion state (map of role id to boolean)
   const [collapsedExpIds, setCollapsedExpIds] = useState<Record<string, boolean>>({});
+
+  // Smart mobile accordion: default older roles (index > 0) to collapsed on mobile viewports
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768 && data.experience.length > 1) {
+      setCollapsedExpIds(prev => {
+        if (Object.keys(prev).length > 0) return prev;
+        const initialMap: Record<string, boolean> = {};
+        data.experience.forEach((exp, idx) => {
+          if (idx > 0) initialMap[exp.id] = true;
+        });
+        return initialMap;
+      });
+    }
+  }, [data.experience.length]);
 
   // Skills minimize/accordion state (map of category index to boolean)
   const [collapsedSkillIds, setCollapsedSkillIds] = useState<Record<number, boolean>>({});
@@ -333,10 +360,113 @@ export function StudioEditor() {
       ) {
         setIsMoreMenuOpen(false);
       }
+      setActiveBulletPopover(null);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Global desktop keyboard shortcuts (Cmd+Z: Undo, Cmd+Shift+Z: Redo, Cmd+\: Toggle Sidebar)
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      const isMod = e.metaKey || e.ctrlKey;
+      if (isMod && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        const target = e.target as HTMLElement;
+        const isInput =
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.isContentEditable);
+        if (!isInput && history.length > 0) {
+          e.preventDefault();
+          undo();
+        }
+      } else if (
+        isMod &&
+        ((e.key.toLowerCase() === "z" && e.shiftKey) ||
+          e.key.toLowerCase() === "y")
+      ) {
+        const target = e.target as HTMLElement;
+        const isInput =
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.isContentEditable);
+        if (!isInput && redoHistory.length > 0) {
+          e.preventDefault();
+          redo();
+        }
+      } else if (isMod && e.key === "\\") {
+        e.preventDefault();
+        setIsEditorCollapsed(prev => !prev);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [history.length, redoHistory.length, undo, redo]);
+
+  // Insert a new bullet directly below the specified index (Cmd+Enter accelerator)
+  function insertHighlight(expId: string, afterIdx: number) {
+    set({
+      ...data,
+      experience: data.experience.map(exp => {
+        if (exp.id !== expId) return exp;
+        const cur = Array.isArray(exp.highlights) ? [...exp.highlights] : [];
+        cur.splice(afterIdx + 1, 0, "");
+        return { ...exp, highlights: cur };
+      }),
+    });
+  }
+
+  // In-line bullet AI optimizer calling existing persona and translation endpoints
+  async function optimizeBulletWithAI(
+    expId: string,
+    idx: number,
+    bulletText: string,
+    mode: "impact" | "tighten",
+  ) {
+    if (!bulletText.trim()) return;
+    const bulletKey = `${expId}-${idx}`;
+    setOptimizingBulletKey(bulletKey);
+    setActiveBulletPopover(null);
+    try {
+      if (mode === "impact") {
+        const res = await fetch("/api/persona-review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bullet: bulletText, persona: "boast" }),
+        });
+        if (!res.ok) throw new Error("Could not enhance bullet");
+        const json = await res.json();
+        if (json.improvedBullet) {
+          updateHighlight(expId, idx, json.improvedBullet);
+          setSuccessMsg("Bullet enhanced with quantifiable impact!");
+          setTimeout(() => setSuccessMsg(null), 3000);
+        }
+      } else {
+        const res = await fetch("/api/translate-skill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: bulletText }),
+        });
+        if (!res.ok) throw new Error("Could not tighten bullet");
+        const json = await res.json();
+        if (json.translated) {
+          updateHighlight(expId, idx, json.translated);
+          setSuccessMsg("Bullet tightened with strong action verbs!");
+          setTimeout(() => setSuccessMsg(null), 3000);
+        }
+      }
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(
+        err.message || "AI bullet enhancement failed. Please try again.",
+      );
+      setTimeout(() => setErrorMsg(null), 4000);
+    } finally {
+      setOptimizingBulletKey(null);
+    }
+  }
 
   // Auto-fit preview zoom scale based on viewport width
   const autoFitPreview = () => {
@@ -393,6 +523,8 @@ export function StudioEditor() {
     setActiveTab(tab);
     if (isEditorCollapsed) setIsEditorCollapsed(false);
     if (mobileTab !== "editor") setMobileTab("editor");
+    const scrollEl = document.getElementById("editor-scroll-container");
+    if (scrollEl) scrollEl.scrollTop = 0;
   }
 
   // Trigger AI Review / Audit (isRoast = true ONLY when explicitly requested via Roast button)
@@ -1188,6 +1320,12 @@ export function StudioEditor() {
     const updateHeight = () => {
       if (resumeEl.offsetHeight > 0) {
         setResumeHeight(resumeEl.offsetHeight);
+        const pages = resumeEl.querySelectorAll(".resume-page").length;
+        if (pages > 0) {
+          setSheetCount(pages);
+        } else {
+          setSheetCount(Math.max(1, Math.round(resumeEl.offsetHeight / 1088)));
+        }
       }
     };
     updateHeight();
@@ -1449,7 +1587,7 @@ export function StudioEditor() {
                 <Briefcase className="w-4 h-4 shrink-0" />
                 <span>Experience</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {(data.meta.hiddenSections || []).includes("experience") && (
                   <span title="Section Hidden" className="inline-flex">
                     <EyeOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -1481,7 +1619,7 @@ export function StudioEditor() {
                 <GraduationCap className="w-4 h-4 shrink-0" />
                 <span>Education</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {(data.meta.hiddenSections || []).includes("education") && (
                   <span title="Section Hidden" className="inline-flex">
                     <EyeOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -1513,7 +1651,7 @@ export function StudioEditor() {
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Skills</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {(data.meta.hiddenSections || []).includes("skills") && (
                   <span title="Section Hidden" className="inline-flex">
                     <EyeOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -1612,8 +1750,8 @@ export function StudioEditor() {
               : "w-full md:flex-1 lg:flex-initial lg:w-[420px] xl:w-[460px] 2xl:w-[480px]"
           } shrink-0 bg-white border-r border-[#E4E4E7] flex-col h-full z-10 transition-all`}
         >
-          {/* Content Panel Header */}
-          <div className="p-3 px-4 border-b border-[#E4E4E7] bg-white flex items-center justify-between shrink-0">
+          {/* Content Panel Header (Hidden on mobile to reclaim 52px of vertical form space; mobile uses bottom Templates tab) */}
+          <div className="hidden md:flex p-3 px-4 border-b border-[#E4E4E7] bg-white items-center justify-between shrink-0">
             {/* Collapse Editor Button (Desktop only; on mobile the top Back and bottom Close buttons handle navigation) */}
             <button
               type="button"
@@ -1802,10 +1940,10 @@ export function StudioEditor() {
           </div>
 
           {/* Mobile Category Navigation Bar (Visible only on screens < md) */}
-          <div className="md:hidden flex items-center gap-1.5 p-2 bg-[#FAFAFA] border-b border-[#E4E4E7] overflow-x-auto no-scrollbar shrink-0">
+          <div className="md:hidden flex items-center gap-2 p-2.5 px-3 bg-[#FAFAFA] border-b border-[#E4E4E7] overflow-x-auto no-scrollbar shrink-0">
             <button
               onClick={() => handleSelectTab("basics")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "basics"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1815,7 +1953,7 @@ export function StudioEditor() {
             </button>
             <button
               onClick={() => handleSelectTab("experience")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "experience"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1823,7 +1961,7 @@ export function StudioEditor() {
             >
               <span>Experience</span>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                   activeTab === "experience"
                     ? "bg-white/20 text-white"
                     : "bg-[#E4E4E7] text-[#52525B]"
@@ -1834,7 +1972,7 @@ export function StudioEditor() {
             </button>
             <button
               onClick={() => handleSelectTab("education")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "education"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1842,7 +1980,7 @@ export function StudioEditor() {
             >
               <span>Education</span>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                   activeTab === "education"
                     ? "bg-white/20 text-white"
                     : "bg-[#E4E4E7] text-[#52525B]"
@@ -1853,7 +1991,7 @@ export function StudioEditor() {
             </button>
             <button
               onClick={() => handleSelectTab("skills")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "skills"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1861,7 +1999,7 @@ export function StudioEditor() {
             >
               <span>Skills</span>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                   activeTab === "skills"
                     ? "bg-white/20 text-white"
                     : "bg-[#E4E4E7] text-[#52525B]"
@@ -1872,7 +2010,7 @@ export function StudioEditor() {
             </button>
             <button
               onClick={() => handleSelectTab("sections")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "sections"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1880,7 +2018,7 @@ export function StudioEditor() {
             >
               <span>Sections</span>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                   activeTab === "sections"
                     ? "bg-white/20 text-white"
                     : "bg-[#E4E4E7] text-[#52525B]"
@@ -1891,7 +2029,7 @@ export function StudioEditor() {
             </button>
             <button
               onClick={() => handleSelectTab("review")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "review"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1899,7 +2037,7 @@ export function StudioEditor() {
             >
               <span>AI Review</span>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                   activeTab === "review"
                     ? "bg-white/20 text-white"
                     : "bg-[#E4E4E7] text-[#52525B]"
@@ -1910,7 +2048,7 @@ export function StudioEditor() {
             </button>
             <button
               onClick={() => handleSelectTab("import")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "import"
                   ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
                   : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
@@ -1946,8 +2084,13 @@ export function StudioEditor() {
 
           {/* Scrollable Tab Content Body */}
           <div
-            className="flex-1 overflow-y-auto p-4 pb-24 lg:pb-4 flex flex-col gap-4 no-scrollbar"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            id="editor-scroll-container"
+            className="flex-1 overflow-y-auto p-4 pb-28 lg:pb-6 flex flex-col gap-4 no-scrollbar"
+            style={{
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              scrollPaddingBottom: "96px",
+            }}
           >
             {/* TAB 1: BASICS */}
             {activeTab === "basics" && (
@@ -2145,6 +2288,18 @@ export function StudioEditor() {
                     placeholder="Summary of your background, core expertise, and measurable accomplishments..."
                   />
                 </div>
+
+                {/* Section Next Step Progression */}
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab("experience")}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-docu-subtle cursor-pointer"
+                  >
+                    <span>Next: Work Experience</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -2221,6 +2376,9 @@ export function StudioEditor() {
                     return (
                       <div
                         key={exp.id || expIdx}
+                        data-entity-id={exp.id}
+                        onMouseEnter={() => setHoveredEntityId(exp.id)}
+                        onMouseLeave={() => setHoveredEntityId(null)}
                         className={`border border-[#E4E4E7] rounded-lg bg-white relative shadow-docu-subtle transition ${
                           isCollapsed ? "p-3" : "p-4 flex flex-col gap-3"
                         } ${exp.hidden ? "opacity-60 bg-[#FAFAFA]" : ""}`}
@@ -2403,9 +2561,23 @@ export function StudioEditor() {
                             />
                           </div>
                           <div>
-                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                              End Date
-                            </label>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
+                                End Date
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => updateExperience(exp.id, "endDate", "Present")}
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded transition cursor-pointer ${
+                                  exp.endDate?.trim().toLowerCase() === "present"
+                                    ? "bg-[#2563EB] text-white"
+                                    : "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#18181B] border border-[#E4E4E7]"
+                                }`}
+                                title="Set end date to Present"
+                              >
+                                Present
+                              </button>
+                            </div>
                             <input
                               className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                               value={exp.endDate}
@@ -2525,7 +2697,14 @@ export function StudioEditor() {
                                   rows={2}
                                   className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
                                   value={h}
+                                  placeholder="Accomplishment or project (Cmd+Enter to add new)..."
                                   onMouseDown={e => e.stopPropagation()}
+                                  onKeyDown={e => {
+                                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                                      e.preventDefault();
+                                      insertHighlight(exp.id, hIdx);
+                                    }
+                                  }}
                                   onChange={e =>
                                     updateHighlight(
                                       exp.id,
@@ -2534,14 +2713,66 @@ export function StudioEditor() {
                                     )
                                   }
                                 />
+                                {/* In-Line Bullet AI Optimizer */}
+                                <div className="relative shrink-0">
+                                  <button
+                                    type="button"
+                                    disabled={optimizingBulletKey === bulletKey || !h.trim()}
+                                    onClick={e => {
+                                      e.stopPropagation();
+                                      setActiveBulletPopover(activeBulletPopover === bulletKey ? null : bulletKey);
+                                    }}
+                                    className={`p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg transition cursor-pointer ${
+                                      optimizingBulletKey === bulletKey
+                                        ? "text-[#2563EB] bg-[#EFF6FF]"
+                                        : "text-[#52525B] hover:text-[#2563EB] hover:bg-[#EFF6FF]"
+                                    } disabled:opacity-25 disabled:pointer-events-none`}
+                                    title="Enhance bullet with AI (or press Cmd+Enter to add new)"
+                                    aria-label="Enhance bullet with AI"
+                                  >
+                                    {optimizingBulletKey === bulletKey ? (
+                                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
+                                    ) : (
+                                      <Sparkles className="w-3.5 h-3.5" />
+                                    )}
+                                  </button>
+
+                                  {activeBulletPopover === bulletKey && (
+                                    <div
+                                      onMouseDown={e => e.stopPropagation()}
+                                      className="absolute right-0 top-full mt-1 w-52 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-1 text-left"
+                                    >
+                                      <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#71717A] border-b border-[#F4F4F5]">
+                                        AI Bullet Assistant
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => optimizeBulletWithAI(exp.id, hIdx, h, "impact")}
+                                        className="px-2 py-1.5 text-left text-xs font-semibold text-[#18181B] hover:bg-[#EFF6FF] hover:text-[#2563EB] rounded-md transition cursor-pointer flex items-center justify-between"
+                                      >
+                                        <span>Quantify Impact</span>
+                                        <span className="text-[10px] text-[#2563EB] font-bold">✨</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => optimizeBulletWithAI(exp.id, hIdx, h, "tighten")}
+                                        className="px-2 py-1.5 text-left text-xs font-semibold text-[#18181B] hover:bg-[#FAFAFA] rounded-md transition cursor-pointer flex items-center justify-between"
+                                      >
+                                        <span>Tighten & Action Verbs</span>
+                                        <span className="text-[10px] text-[#52525B]">→</span>
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
                                 <button
                                   type="button"
                                   onClick={() => deleteHighlight(exp.id, hIdx)}
                                   onMouseDown={e => e.stopPropagation()}
-                                  className="text-[#52525B] hover:text-[#DC2626] text-sm px-1 font-bold mt-0.5 transition cursor-pointer"
+                                  className="text-[#52525B] hover:text-[#DC2626] p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center font-bold transition cursor-pointer"
                                   title="Delete bullet"
+                                  aria-label="Delete bullet"
                                 >
-                                  ✕
+                                  <X className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             );
@@ -2553,6 +2784,18 @@ export function StudioEditor() {
                 );
               })
                   )}
+
+                {/* Section Next Step Progression */}
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab("education")}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-docu-subtle cursor-pointer"
+                  >
+                    <span>Next: Education</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -2703,9 +2946,23 @@ export function StudioEditor() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-[#52525B] block mb-1 font-display">
-                            End Date
-                          </label>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-[11px] font-semibold text-[#52525B] font-display">
+                              End Date
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => updateEducation(edu.id, "endDate", "Present")}
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded transition cursor-pointer ${
+                                edu.endDate?.trim().toLowerCase() === "present"
+                                  ? "bg-[#2563EB] text-white"
+                                  : "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#18181B] border border-[#E4E4E7]"
+                              }`}
+                              title="Set end date to Present"
+                            >
+                              Present
+                            </button>
+                          </div>
                           <input
                             className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
                             value={edu.endDate}
@@ -2718,6 +2975,18 @@ export function StudioEditor() {
                     </div>
                   ))
                 )}
+
+                {/* Section Next Step Progression */}
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab("skills")}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-docu-subtle cursor-pointer"
+                  >
+                    <span>Next: Skills & Expertise</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -3055,6 +3324,18 @@ export function StudioEditor() {
               );
             })
                 )}
+
+                {/* Section Next Step Progression */}
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab("sections")}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-docu-subtle cursor-pointer"
+                  >
+                    <span>Next: Custom Sections</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -3279,6 +3560,18 @@ export function StudioEditor() {
                       className="w-full bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] placeholder-[#A1A1AA] focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                     />
                   </div>
+                </div>
+
+                {/* Section Next Step Progression */}
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab("review")}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-docu-subtle cursor-pointer"
+                  >
+                    <span>Next: AI Review & Audit</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             )}
@@ -3859,6 +4152,22 @@ export function StudioEditor() {
                     </button>
                   </div>
                 </div>
+
+                {/* Section Next Step Progression */}
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileTab("preview");
+                      setIsEditorCollapsed(true);
+                      setTimeout(() => autoFitPreview(), 50);
+                    }}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-docu-subtle cursor-pointer"
+                  >
+                    <span>View Resume on Canvas</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -3962,27 +4271,67 @@ export function StudioEditor() {
             <div
               className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] rounded-lg px-2.5 sm:px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs text-[#52525B] select-none"
               title={
-                resumeHeight <= 1056
+                sheetCount === 1
                   ? `Single-Sheet Resume (${resumeHeight}px / 1056px Letter height)`
-                  : `Multi-Sheet Resume (${Math.ceil(resumeHeight / 1056)} Sheets • ${resumeHeight}px total height)`
+                  : `Multi-Sheet Resume (${sheetCount} Sheets • ${resumeHeight}px total height)`
               }
             >
               <span className="text-[11px] font-bold font-display text-[#18181B]">
-                {resumeHeight <= 1056
+                {sheetCount === 1
                   ? "1 Sheet"
-                  : `${Math.ceil(resumeHeight / 1056)} Sheets`}
+                  : `${sheetCount} Sheets`}
               </span>
               <span className="text-[10px] text-[#71717A] hidden sm:inline">
                 {Math.min(
                   Math.round(
                     (resumeHeight /
-                      (Math.max(1, Math.ceil(resumeHeight / 1056)) * 1056)) *
+                      (Math.max(1, sheetCount) * 1056)) *
                       100,
                   ),
                   100,
                 )}
                 % capacity
               </span>
+            </div>
+
+            {/* Executive ATS Color Palettes (Desktop) */}
+            <div className="hidden md:flex items-center bg-white/95 backdrop-blur-xs border border-[#E4E4E7] rounded-lg px-2.5 py-1 shadow-docu-subtle gap-1.5 text-xs text-[#52525B]">
+              <span className="text-[10px] font-bold text-[#71717A] uppercase tracking-wider mr-0.5">
+                Theme:
+              </span>
+              {EXECUTIVE_COLOR_PALETTES.map(p => {
+                const isActive =
+                  (data.meta.primaryColor || "#18181B").toLowerCase() ===
+                  p.primary.toLowerCase();
+                return (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => {
+                      set({
+                        ...data,
+                        meta: {
+                          ...data.meta,
+                          primaryColor: p.primary,
+                          accentColor: p.primary,
+                          sidebarColor: p.primary,
+                          textColor: p.text,
+                        },
+                      });
+                      setSuccessMsg(`Theme set to ${p.name}`);
+                      setTimeout(() => setSuccessMsg(null), 2500);
+                    }}
+                    title={`${p.name} (${p.primary})`}
+                    aria-label={`Apply ${p.name} color palette`}
+                    className={`w-4 h-4 rounded-full transition-transform cursor-pointer ${
+                      isActive
+                        ? "ring-2 ring-[#2563EB] ring-offset-1 scale-110"
+                        : "hover:scale-110"
+                    }`}
+                    style={{ backgroundColor: p.primary }}
+                  />
+                );
+              })}
             </div>
 
             {/* Zoom Controls */}
