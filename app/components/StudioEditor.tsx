@@ -33,7 +33,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronsLeft,
-  ChevronsRight,
   ChevronUp,
   Download,
   ExternalLink,
@@ -4291,22 +4290,6 @@ export function StudioEditor() {
         >
           {/* Top Floating Controls Bar */}
           <div className="mb-4 sticky top-0 z-20 flex items-center justify-center gap-2 flex-wrap">
-            {/* Expand Editor Button (shown when editor is collapsed on desktop; mobile uses bottom Editor button) */}
-            {isEditorCollapsed && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsEditorCollapsed(false);
-                  setMobileTab("editor");
-                }}
-                className="hidden lg:flex bg-white/95 backdrop-blur-xs border border-[#E4E4E7] hover:border-[#71717A] rounded-xl px-3 py-1 shadow-docu-subtle items-center gap-1.5 text-xs font-semibold text-[#18181B] transition cursor-pointer hover:bg-[#FAFAFA]"
-                title="Expand Editor Panel"
-              >
-                <ChevronsRight className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Expand Editor</span>
-              </button>
-            )}
-
             {/* Sheet Capacity Indicator */}
             <div
               className="bg-white/95 backdrop-blur-xs border border-[#E4E4E7] rounded-lg px-2.5 sm:px-3 py-1 shadow-docu-subtle flex items-center gap-1.5 text-xs text-[#52525B] select-none"
