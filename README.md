@@ -1,6 +1,6 @@
 # ResumeForge AI
 
-A modern, AI-augmented resume builder built with **Next.js 14 (App Router)**, **TypeScript**, **Zustand**, and **Tailwind CSS**. Featuring real-time side-by-side editing, curated typographic templates, Gemini-powered content refinement, automatic document parsing, and pixel-perfect PDF export via Puppeteer...
+A modern, AI-augmented resume builder built with **Next.js 14 (App Router)**, **TypeScript**, **Zustand**, and **Tailwind CSS**. Featuring real-time side-by-side editing, curated typographic templates, Gemini-powered content refinement, automatic document parsing, and pixel-perfect PDF export via Puppeteer.
 
 ---
 
