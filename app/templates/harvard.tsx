@@ -1,10 +1,10 @@
-import { ResumeData } from '../types'
+import { ResumeData, TEMPLATE_PAGE_CAPACITY } from '../types'
 
 type PageItem =
   | { type: 'header' }
   | { type: 'summary' }
   | { type: 'skills' }
-  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOnPage: boolean; isContinuation?: boolean }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOverall: boolean; isContinuation?: boolean }
   | { type: 'education' }
   | { type: 'customSection'; data: NonNullable<ResumeData['customSections']>[0] }
 
@@ -13,8 +13,8 @@ export function Harvard({ data }: { data: ResumeData }) {
   const primaryColor = meta?.primaryColor || meta?.accentColor || '#000000'
   const textColor = meta?.textColor || '#000000'
 
-  // Dynamic Page Packing Algorithm
-  const PAGE_CAPACITY = 860
+  // Dynamic Page Packing Algorithm - Centralized safe printable budget with print clearance
+  const PAGE_CAPACITY = TEMPLATE_PAGE_CAPACITY
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
@@ -22,26 +22,28 @@ export function Harvard({ data }: { data: ResumeData }) {
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
     if (len === 0) return 18
-    const lines = Math.max(1, Math.ceil(len / 95))
-    return lines * 18 + 2
+    const lines = Math.max(1, Math.ceil(len / 90))
+    return lines * 18 + 4
   }
 
   function pushItem(item: PageItem, height: number) {
-    if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
+    const itemGap = currentPage.length > 0 ? 20 : 0
+    if (currentHeight + itemGap + height > PAGE_CAPACITY && currentPage.length > 0) {
       pages.push(currentPage)
       currentPage = []
       currentHeight = 0
     }
+    const addedGap = currentPage.length > 0 ? 20 : 0
     currentPage.push(item)
-    currentHeight += height
+    currentHeight += height + addedGap
   }
 
   // 1. Header (Centered Name & Contact)
-  pushItem({ type: 'header' }, 75)
+  pushItem({ type: 'header' }, 85)
 
   // 2. Summary
   if (basics.summary) {
-    const sumH = Math.min(180, 28 + Math.ceil(basics.summary.length / 100) * 18 + 8)
+    const sumH = Math.min(180, 28 + Math.ceil(basics.summary.length / 95) * 18 + 8)
     pushItem({ type: 'summary' }, sumH)
   }
 
@@ -52,22 +54,31 @@ export function Harvard({ data }: { data: ResumeData }) {
   }
 
   // 4. Experiences
-  experience.forEach((exp) => {
-    const highlightsH = Array.isArray(exp.highlights)
-      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
-      : 0
-    const isFirst = !currentPage.some((i) => i.type === 'experience')
-    const headerOffset = isFirst ? 28 : 0
-    const expH = headerOffset + 35 + highlightsH + 10
-    if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
-      const available = PAGE_CAPACITY - currentHeight
+  experience.forEach((exp, expIdx) => {
+    const isFirstOverall = expIdx === 0
+    const headerOffset = isFirstOverall ? 28 : 0
+    const bulletsH = (Array.isArray(exp.highlights) ? exp.highlights : []).map((h) => getBulletHeight(h))
+    const totalExpH = headerOffset + 38 + bulletsH.reduce((sum, h) => sum + h, 0) + 10
+    const itemGap = currentPage.length > 0 ? 20 : 0
+
+    if (currentHeight + itemGap + totalExpH <= PAGE_CAPACITY) {
+      currentPage.push({
+        type: 'experience',
+        data: exp,
+        isFirstOverall
+      })
+      currentHeight += totalExpH + itemGap
+    } else {
+      // Exceeds page capacity: pack as many bullets as fit on current page
+      const available = PAGE_CAPACITY - (currentHeight + itemGap)
+      const roleH = headerOffset + 38 + 8
       let splitIdx = 0
-      let runningH = headerOffset + 35 + 8
-      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+      let runningH = roleH
+
+      if (Array.isArray(exp.highlights)) {
         for (let i = 0; i < exp.highlights.length; i++) {
-          const bH = getBulletHeight(exp.highlights[i])
-          if (runningH + bH <= available) {
-            runningH += bH
+          if (runningH + bulletsH[i] <= available) {
+            runningH += bulletsH[i]
             splitIdx = i + 1
           } else {
             break
@@ -75,22 +86,14 @@ export function Harvard({ data }: { data: ResumeData }) {
         }
       }
 
-      if (splitIdx === exp.highlights.length) {
-        currentPage.push({
-          type: 'experience',
-          data: exp,
-          isFirstOnPage: isFirst
-        })
-        currentHeight += runningH
-        return
-      }
-
-      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+      if (splitIdx > 0 && splitIdx < exp.highlights.length) {
         currentPage.push({
           type: 'experience',
           data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) },
-          isFirstOnPage: isFirst
+          isFirstOverall
         })
+        currentHeight += runningH + itemGap
+
         pages.push(currentPage)
         currentPage = []
         currentHeight = 0
@@ -104,14 +107,24 @@ export function Harvard({ data }: { data: ResumeData }) {
         currentPage.push({
           type: 'experience',
           data: remainingExp,
-          isFirstOnPage: false,
+          isFirstOverall: false,
           isContinuation: true
         })
         currentHeight += remH
-        return
+      } else {
+        if (currentPage.length > 0) {
+          pages.push(currentPage)
+          currentPage = []
+          currentHeight = 0
+        }
+        currentPage.push({
+          type: 'experience',
+          data: exp,
+          isFirstOverall
+        })
+        currentHeight += totalExpH
       }
     }
-    pushItem({ type: 'experience', data: exp, isFirstOnPage: isFirst }, expH)
   })
 
   // 5. Custom Sections (e.g. Open Source, Projects)
@@ -153,7 +166,10 @@ export function Harvard({ data }: { data: ResumeData }) {
             className="resume-page w-[816px] min-h-[1056px] bg-white p-12 font-serif text-[13px] leading-normal box-border shadow-md print:shadow-none relative flex flex-col justify-between"
             style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
-            <div>
+            <div
+              className={!isLastPage ? "flex flex-col justify-between" : "flex flex-col gap-6"}
+              style={!isLastPage ? { minHeight: `${TEMPLATE_PAGE_CAPACITY}px` } : undefined}
+            >
               {pageItems.map((item, itemIdx) => {
               if (item.type === 'header') {
                 return (
@@ -228,7 +244,7 @@ export function Harvard({ data }: { data: ResumeData }) {
 
               if (item.type === 'experience') {
                 const exp = item.data
-                const showSectionHeader = !item.isContinuation && item.isFirstOnPage
+                const showSectionHeader = !item.isContinuation && item.isFirstOverall
 
                 return (
                   <section key={itemIdx} className={showSectionHeader ? 'mb-4 mt-2' : 'mb-3'}>

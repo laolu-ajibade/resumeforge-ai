@@ -1,6 +1,12 @@
 export const RESUME_STORAGE_KEY = "resume_builder_user_state_v1";
 export const APP_VIEW_STORAGE_KEY = "resumeforge_active_view";
 
+/**
+ * Global Standard Printable Page Capacity & Content Height Budget (Letter format: 816px × 1056px)
+ * Modifying TEMPLATE_PAGE_CAPACITY updates the content threshold and bottom clearance across all 12 templates simultaneously.
+ */
+export const TEMPLATE_PAGE_CAPACITY = 960;
+
 export type AppView = "welcome" | "editor" | "templates";
 
 export type TemplateId =

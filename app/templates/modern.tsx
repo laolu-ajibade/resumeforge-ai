@@ -1,4 +1,4 @@
-import { ResumeData } from '../types'
+import { ResumeData, TEMPLATE_PAGE_CAPACITY } from '../types'
 
 type PageItem =
   | { type: 'header' }
@@ -13,8 +13,8 @@ export function Modern({ data }: { data: ResumeData }) {
   const accentBarColor = meta?.primaryColor || meta?.accentColor || '#1e293b'
   const textColor = meta?.textColor || '#18181b'
 
-  // Dynamic Page Packing Algorithm
-  const PAGE_CAPACITY = 860
+  // Dynamic Page Packing Algorithm - Centralized safe printable budget with print clearance
+  const PAGE_CAPACITY = TEMPLATE_PAGE_CAPACITY
   const pages: PageItem[][] = []
   let currentPage: PageItem[] = []
   let currentHeight = 0
@@ -22,44 +22,56 @@ export function Modern({ data }: { data: ResumeData }) {
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
     if (len === 0) return 18
-    const lines = Math.max(1, Math.ceil(len / 95))
-    return lines * 18 + 2
+    const lines = Math.max(1, Math.ceil(len / 90))
+    return lines * 18 + 4
   }
 
   function pushItem(item: PageItem, height: number) {
-    if (currentHeight + height > PAGE_CAPACITY && currentPage.length > 0) {
+    const itemGap = currentPage.length > 0 ? 20 : 0
+    if (currentHeight + itemGap + height > PAGE_CAPACITY && currentPage.length > 0) {
       pages.push(currentPage)
       currentPage = []
       currentHeight = 0
     }
+    const addedGap = currentPage.length > 0 ? 20 : 0
     currentPage.push(item)
-    currentHeight += height
+    currentHeight += height + addedGap
   }
 
   // 1. Header (Centered Name & Contact)
-  pushItem({ type: 'header' }, 75)
+  pushItem({ type: 'header' }, 85)
 
   // 2. Summary
   if (basics.summary) {
-    const sumH = Math.min(180, 28 + Math.ceil(basics.summary.length / 100) * 18 + 8)
+    const sumH = Math.min(180, 28 + Math.ceil(basics.summary.length / 95) * 18 + 8)
     pushItem({ type: 'summary' }, sumH)
   }
 
   // 3. Experience
-  experience.forEach((exp) => {
-    const highlightsH = Array.isArray(exp.highlights)
-      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
-      : 0
-    const expH = 35 + highlightsH + 10
-    if (currentHeight + expH > PAGE_CAPACITY && currentPage.length > 0) {
-      const available = PAGE_CAPACITY - currentHeight
+  experience.forEach((exp, expIdx) => {
+    const isFirstOverall = expIdx === 0
+    const headerOffset = isFirstOverall ? 28 : 0
+    const bulletsH = (Array.isArray(exp.highlights) ? exp.highlights : []).map((h) => getBulletHeight(h))
+    const totalExpH = 38 + headerOffset + bulletsH.reduce((sum, h) => sum + h, 0) + 10
+    const itemGap = currentPage.length > 0 ? 20 : 0
+
+    if (currentHeight + itemGap + totalExpH <= PAGE_CAPACITY) {
+      currentPage.push({
+        type: 'experience',
+        data: exp
+      })
+      currentHeight += totalExpH + itemGap
+    } else {
+      // Exceeds page capacity: pack as many bullets as fit on current page
+      const available = PAGE_CAPACITY - (currentHeight + itemGap)
+      const roleH = 38 + headerOffset + 8
       let splitIdx = 0
-      let runningH = 35 + 8
-      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+      let runningH = roleH
+
+      if (Array.isArray(exp.highlights)) {
         for (let i = 0; i < exp.highlights.length; i++) {
-          const bH = getBulletHeight(exp.highlights[i])
-          if (runningH + bH <= available) {
-            runningH += bH
+          if (runningH + bulletsH[i] <= available) {
+            runningH += bulletsH[i]
             splitIdx = i + 1
           } else {
             break
@@ -67,20 +79,13 @@ export function Modern({ data }: { data: ResumeData }) {
         }
       }
 
-      if (splitIdx === exp.highlights.length) {
-        currentPage.push({
-          type: 'experience',
-          data: exp
-        })
-        currentHeight += runningH
-        return
-      }
-
-      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+      if (splitIdx > 0 && splitIdx < exp.highlights.length) {
         currentPage.push({
           type: 'experience',
           data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) }
         })
+        currentHeight += runningH + itemGap
+
         pages.push(currentPage)
         currentPage = []
         currentHeight = 0
@@ -97,10 +102,19 @@ export function Modern({ data }: { data: ResumeData }) {
           isContinuation: true
         })
         currentHeight += remH
-        return
+      } else {
+        if (currentPage.length > 0) {
+          pages.push(currentPage)
+          currentPage = []
+          currentHeight = 0
+        }
+        currentPage.push({
+          type: 'experience',
+          data: exp
+        })
+        currentHeight += totalExpH
       }
     }
-    pushItem({ type: 'experience', data: exp }, expH)
   })
 
   // 4. Skills
@@ -147,7 +161,10 @@ export function Modern({ data }: { data: ResumeData }) {
               color: textColor
             }}
           >
-            <div className="flex flex-col gap-6">
+            <div
+              className={!isLastPage ? "flex flex-col justify-between" : "flex flex-col gap-6"}
+              style={!isLastPage ? { minHeight: `${TEMPLATE_PAGE_CAPACITY}px` } : undefined}
+            >
               {pageItems.map((item, idx) => {
                 if (item.type === 'header' && isFirstPage) {
                   return (

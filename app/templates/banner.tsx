@@ -1,9 +1,9 @@
 import { Mail, Phone, MapPin, Globe } from 'lucide-react'
-import { ResumeData } from '../types'
+import { ResumeData, TEMPLATE_PAGE_CAPACITY } from '../types'
 
 type MainItem =
   | { type: 'summary' }
-  | { type: 'experience'; data: ResumeData['experience'][0]; isFirst: boolean; isContinuation?: boolean }
+  | { type: 'experience'; data: ResumeData['experience'][0]; isFirstOverall?: boolean; isContinuation?: boolean }
 
 type SidebarItem =
   | { type: 'skills'; data: ResumeData['skills'][0] }
@@ -22,13 +22,13 @@ export function Banner({ data }: { data: ResumeData }) {
     return lines * 18 + 2
   }
 
-  const PAGE_1_CAPACITY = 800
-  const PAGE_2_CAPACITY = 860
+  // Dynamic Page Packing Algorithm - Centralized safe printable budget with print clearance
+  const PAGE_CAPACITY = TEMPLATE_PAGE_CAPACITY
 
   // Main column packing (Summary & Experience)
   const mainPages: MainItem[][] = []
   let currentMain: MainItem[] = []
-  let mainHeight = 0
+  let mainHeight = 150 // Page 1 top banner allowance
 
   if (basics.summary) {
     const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
@@ -36,22 +36,27 @@ export function Banner({ data }: { data: ResumeData }) {
     mainHeight += sumH
   }
 
-  experience.forEach((exp) => {
-    const highlightsH = Array.isArray(exp.highlights)
-      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
-      : 0
-    const h = 45 + highlightsH + 12
-    const isFirst = !currentMain.some((i) => i.type === 'experience')
-    const maxCapacity = mainPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
-    if (mainHeight + h > maxCapacity && currentMain.length > 0) {
-      const available = maxCapacity - mainHeight
+  experience.forEach((exp, expIdx) => {
+    const isFirstOverall = expIdx === 0
+    const headerOffset = isFirstOverall ? 28 : 0
+    const bulletsH = (Array.isArray(exp.highlights) ? exp.highlights : []).map((h) => getBulletHeight(h))
+    const totalExpH = 45 + headerOffset + bulletsH.reduce((sum, h) => sum + h, 0) + 12
+    const itemGap = currentMain.length > 0 ? 20 : 0
+
+    if (mainHeight + itemGap + totalExpH <= PAGE_CAPACITY) {
+      currentMain.push({ type: 'experience', data: exp, isFirstOverall })
+      mainHeight += totalExpH + itemGap
+    } else {
+      // Exceeds page capacity: pack as many bullets as fit on current page
+      const available = PAGE_CAPACITY - (mainHeight + itemGap)
+      const roleH = 45 + headerOffset + 8
       let splitIdx = 0
-      let runningH = 45 + 8
-      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+      let runningH = roleH
+
+      if (Array.isArray(exp.highlights)) {
         for (let i = 0; i < exp.highlights.length; i++) {
-          const bH = getBulletHeight(exp.highlights[i])
-          if (runningH + bH <= available) {
-            runningH += bH
+          if (runningH + bulletsH[i] <= available) {
+            runningH += bulletsH[i]
             splitIdx = i + 1
           } else {
             break
@@ -59,18 +64,14 @@ export function Banner({ data }: { data: ResumeData }) {
         }
       }
 
-      if (splitIdx === exp.highlights.length) {
-        currentMain.push({ type: 'experience', data: exp, isFirst })
-        mainHeight += runningH
-        return
-      }
-
-      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+      if (splitIdx > 0 && splitIdx < exp.highlights.length) {
         currentMain.push({
           type: 'experience',
           data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) },
-          isFirst
+          isFirstOverall
         })
+        mainHeight += runningH + itemGap
+
         mainPages.push(currentMain)
         currentMain = []
         mainHeight = 0
@@ -84,19 +85,20 @@ export function Banner({ data }: { data: ResumeData }) {
         currentMain.push({
           type: 'experience',
           data: remainingExp,
-          isFirst: false,
+          isFirstOverall: false,
           isContinuation: true
         })
         mainHeight += remH
-        return
+      } else {
+        if (currentMain.length > 0) {
+          mainPages.push(currentMain)
+          currentMain = []
+          mainHeight = 0
+        }
+        currentMain.push({ type: 'experience', data: exp, isFirstOverall: false })
+        mainHeight += totalExpH
       }
-
-      mainPages.push(currentMain)
-      currentMain = []
-      mainHeight = 0
     }
-    currentMain.push({ type: 'experience', data: exp, isFirst })
-    mainHeight += h
   })
 
   if (currentMain.length > 0) {
@@ -106,12 +108,11 @@ export function Banner({ data }: { data: ResumeData }) {
   // Sidebar column packing (Skills, Education, Custom Sections)
   const sidebarPages: SidebarItem[][] = []
   let currentSidebar: SidebarItem[] = []
-  let sidebarHeight = 0
+  let sidebarHeight = 150 // Page 1 top banner allowance
 
   ;(skills || []).forEach((sk) => {
     const h = 28 + Math.ceil(sk.items.length / 3.5) * 26
-    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
-    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
+    if (sidebarHeight + h > PAGE_CAPACITY && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -122,8 +123,7 @@ export function Banner({ data }: { data: ResumeData }) {
 
   if (education && education.length > 0) {
     const h = 35 + education.length * 36
-    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
-    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
+    if (sidebarHeight + h > PAGE_CAPACITY && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -134,8 +134,7 @@ export function Banner({ data }: { data: ResumeData }) {
 
   ;(customSections || []).forEach((sec) => {
     const h = 35 + sec.items.length * 22 + 10
-    const maxCapacity = sidebarPages.length === 0 ? PAGE_1_CAPACITY : PAGE_2_CAPACITY
-    if (sidebarHeight + h > maxCapacity && currentSidebar.length > 0) {
+    if (sidebarHeight + h > PAGE_CAPACITY && currentSidebar.length > 0) {
       sidebarPages.push(currentSidebar)
       currentSidebar = []
       sidebarHeight = 0
@@ -316,7 +315,7 @@ export function Banner({ data }: { data: ResumeData }) {
                 </div>
 
                 {/* Right Column (Width: 8 cols) - Professional Summary & Work History */}
-                <div className="col-span-8 flex flex-col gap-6 pl-2">
+                <div className="col-span-8 flex flex-col gap-5 pl-2">
                   {pageMain.map((item, idx) => {
                     if (item.type === 'summary') {
                       return (
@@ -340,7 +339,7 @@ export function Banner({ data }: { data: ResumeData }) {
                         <div key={exp.id} className="flex flex-col gap-2">
                           {!item.isContinuation && (
                             <>
-                              {item.isFirst && (
+                              {item.isFirstOverall && (
                                 <h2
                                   className="text-xs font-bold uppercase tracking-wider pb-1 border-b"
                                   style={{ color: bannerColor, borderColor: '#e4e4e7' }}

@@ -1,4 +1,4 @@
-import { ResumeData } from '../types'
+import { ResumeData, TEMPLATE_PAGE_CAPACITY } from '../types'
 
 type MainSectionItem =
   | { type: 'summary' }
@@ -32,18 +32,17 @@ export function Timeline({ data }: { data: ResumeData }) {
     return !t.includes('language') && !t.includes('reference')
   })
 
-  // Dynamic capacity packing for Right Main Column
-  // Letter page height: 1056px, safe printable capacity is 860px
-  const PAGE_CAPACITY = 860
+  // Dynamic capacity packing for Right Main Column - Centralized safe printable budget with print clearance
+  const PAGE_CAPACITY = TEMPLATE_PAGE_CAPACITY
   const mainPages: MainSectionItem[][] = []
   let currentMain: MainSectionItem[] = []
-  let currentMainHeight = 45 // Page 1 top header compact allowance
+  let currentMainHeight = 130 // Page 1 top header allowance
 
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
     if (len === 0) return 18
     const lines = Math.max(1, Math.ceil(len / 70))
-    return lines * 18 + 2
+    return lines * 18 + 4
   }
 
   // 1. Summary
@@ -54,21 +53,27 @@ export function Timeline({ data }: { data: ResumeData }) {
   }
 
   // 2. Experience items
-  experience.forEach((exp) => {
-    const highlightsH = Array.isArray(exp.highlights)
-      ? exp.highlights.reduce((sum, h) => sum + getBulletHeight(h), 0)
-      : 0
-    const isFirstExpOnThisPage = !currentMain.some((i) => i.type === 'experience')
-    const expH = (isFirstExpOnThisPage ? 35 : 0) + 45 + highlightsH + 12
-    if (currentMainHeight + expH > PAGE_CAPACITY && currentMain.length > 0) {
-      const available = PAGE_CAPACITY - currentMainHeight
+  experience.forEach((exp, expIdx) => {
+    const isFirstOverall = expIdx === 0
+    const headerOffset = isFirstOverall ? 35 : 0
+    const bulletsH = (Array.isArray(exp.highlights) ? exp.highlights : []).map((h) => getBulletHeight(h))
+    const totalExpH = headerOffset + 45 + bulletsH.reduce((sum, h) => sum + h, 0) + 12
+    const itemGap = currentMain.length > 0 ? 20 : 0
+
+    if (currentMainHeight + itemGap + totalExpH <= PAGE_CAPACITY) {
+      currentMain.push({ type: 'experience', data: exp })
+      currentMainHeight += totalExpH + itemGap
+    } else {
+      // Exceeds page capacity: pack as many bullets as fit on current page
+      const available = PAGE_CAPACITY - (currentMainHeight + itemGap)
+      const roleH = headerOffset + 45 + 8
       let splitIdx = 0
-      let runningH = (isFirstExpOnThisPage ? 35 : 0) + 45 + 8
-      if (available >= 70 && Array.isArray(exp.highlights) && exp.highlights.length >= 2) {
+      let runningH = roleH
+
+      if (Array.isArray(exp.highlights)) {
         for (let i = 0; i < exp.highlights.length; i++) {
-          const bH = getBulletHeight(exp.highlights[i])
-          if (runningH + bH <= available) {
-            runningH += bH
+          if (runningH + bulletsH[i] <= available) {
+            runningH += bulletsH[i]
             splitIdx = i + 1
           } else {
             break
@@ -76,17 +81,13 @@ export function Timeline({ data }: { data: ResumeData }) {
         }
       }
 
-      if (splitIdx === exp.highlights.length) {
-        currentMain.push({ type: 'experience', data: exp })
-        currentMainHeight += runningH
-        return
-      }
-
-      if (splitIdx >= 1 && (exp.highlights.length - splitIdx) >= 1) {
+      if (splitIdx > 0 && splitIdx < exp.highlights.length) {
         currentMain.push({
           type: 'experience',
           data: { ...exp, highlights: exp.highlights.slice(0, splitIdx) }
         })
+        currentMainHeight += runningH + itemGap
+
         mainPages.push(currentMain)
         currentMain = []
         currentMainHeight = 0
@@ -103,15 +104,16 @@ export function Timeline({ data }: { data: ResumeData }) {
           isContinuation: true
         })
         currentMainHeight += remH
-        return
+      } else {
+        if (currentMain.length > 0) {
+          mainPages.push(currentMain)
+          currentMain = []
+          currentMainHeight = 0
+        }
+        currentMain.push({ type: 'experience', data: exp })
+        currentMainHeight += totalExpH
       }
-
-      mainPages.push(currentMain)
-      currentMain = []
-      currentMainHeight = 0 // page 2+ starts at 0
     }
-    currentMain.push({ type: 'experience', data: exp })
-    currentMainHeight += expH
   })
 
   // 3. Education block
@@ -239,7 +241,7 @@ export function Timeline({ data }: { data: ResumeData }) {
 
             {/* Right Main Column */}
             <div className="flex-1 p-8 pl-9 flex flex-col justify-between" style={{ color: textColor }}>
-              <div>
+              <div className="flex flex-col">
               {/* Header (First page only) */}
               {isFirstPage && (
                 <div className="mb-5">
@@ -307,7 +309,7 @@ export function Timeline({ data }: { data: ResumeData }) {
               {/* Experience (Timeline Style) */}
               {expItemsOnPage.length > 0 && (
                 <div className="mb-6">
-                  {(!expItemsOnPage[0]?.isContinuation || isFirstPage) && (
+                  {pageIdx === mainPages.findIndex((p) => p.some((i) => i.type === 'experience')) && (
                     <h2 className="text-xs font-bold tracking-widest uppercase border-b border-slate-200 pb-1 mb-4">
                       Experience
                     </h2>
