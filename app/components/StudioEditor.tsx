@@ -245,7 +245,7 @@ export function StudioEditor() {
     return 100;
   });
   const [resumeHeight, setResumeHeight] = useState<number>(1056);
-  const [sheetCount, setSheetCount] = useState<number>(1);
+  const [domSheetCount, setDomSheetCount] = useState<number | null>(null);
   const [optimizingBulletKey, setOptimizingBulletKey] = useState<string | null>(null);
   const [activeBulletPopover, setActiveBulletPopover] = useState<string | null>(null);
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
@@ -1312,54 +1312,53 @@ export function StudioEditor() {
     };
   }, [data]);
 
-  // Observe unscaled resume element height and page count so the canvas updates immediately on template switch, tab switch, and edits
+  const ActiveTemplate =
+    TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino;
+  const currentTemplate = data.meta.templateId || "cupertino";
+
+  // Synchronously compute the exact sheet capacity directly from the template function
+  // Guaranteed zero-latency, zero-flash on template switch, never requiring a page refresh
+  const sheetCount = useMemo(() => {
+    try {
+      const renderFn = ActiveTemplate as (props: {
+        data: ResumeData;
+      }) => React.ReactElement<{ children?: React.ReactNode }>;
+      const vdom = renderFn({ data: displayData });
+      const children = vdom?.props?.children;
+      if (Array.isArray(children) && children.length > 0) {
+        return children.length;
+      }
+    } catch (err) {
+      console.warn("Failed to synchronously compute template sheet count:", err);
+    }
+    return domSheetCount || 1;
+  }, [ActiveTemplate, displayData, domSheetCount]);
+
+  // Observe unscaled resume element height so the scaled wrapper fits cleanly without dead space
   useEffect(() => {
     const resumeEl = document.getElementById("resume");
     if (!resumeEl) return;
 
-    const updateHeightAndPages = () => {
-      // 1. Query sheet count directly from DOM (.resume-page nodes exist even if container is temporarily display:none)
-      const pages = resumeEl.querySelectorAll(".resume-page").length;
-      if (pages > 0) {
-        setSheetCount(pages);
-      } else if (resumeEl.offsetHeight > 0) {
-        setSheetCount(Math.max(1, Math.round(resumeEl.offsetHeight / 1088)));
-      }
-
-      // 2. Update pixel height if element is rendered and visible
+    const updateHeight = () => {
       if (resumeEl.offsetHeight > 0) {
         setResumeHeight(resumeEl.offsetHeight);
       }
+      const pages = resumeEl.querySelectorAll(".resume-page").length;
+      if (pages > 0) {
+        setDomSheetCount(pages);
+      }
     };
 
-    // Immediate calculation
-    updateHeightAndPages();
+    updateHeight();
 
-    // Microtask & next-frame triggers to catch React DOM template replacement
-    const rafId = requestAnimationFrame(updateHeightAndPages);
-    const t50 = setTimeout(updateHeightAndPages, 50);
-    const t150 = setTimeout(updateHeightAndPages, 150);
-
-    // ResizeObserver for container size adjustments
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateHeightAndPages);
+      ro = new ResizeObserver(updateHeight);
       ro.observe(resumeEl);
     }
 
-    // MutationObserver to immediately catch template DOM swaps (children added/removed)
-    let mo: MutationObserver | null = null;
-    if (typeof MutationObserver !== "undefined") {
-      mo = new MutationObserver(updateHeightAndPages);
-      mo.observe(resumeEl, { childList: true, subtree: true });
-    }
-
     return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(t50);
-      clearTimeout(t150);
       if (ro) ro.disconnect();
-      if (mo) mo.disconnect();
     };
   }, [data, displayData, mobileTab, isSidebarOpen, isEditorCollapsed]);
 
@@ -1387,8 +1386,6 @@ export function StudioEditor() {
     );
   }
 
-  const ActiveTemplate = TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino;
-  const currentTemplate = data.meta.templateId || "cupertino";
   const defaultColors = TEMPLATE_DEFAULT_COLORS[currentTemplate] || {
     primary: "#2563EB",
     text: "#18181B",
