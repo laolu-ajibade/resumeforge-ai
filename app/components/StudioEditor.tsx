@@ -1312,34 +1312,56 @@ export function StudioEditor() {
     };
   }, [data]);
 
-  // Observe unscaled resume element height so the scaled wrapper fits cleanly without dead space
+  // Observe unscaled resume element height and page count so the canvas updates immediately on template switch, tab switch, and edits
   useEffect(() => {
     const resumeEl = document.getElementById("resume");
     if (!resumeEl) return;
 
-    const updateHeight = () => {
+    const updateHeightAndPages = () => {
+      // 1. Query sheet count directly from DOM (.resume-page nodes exist even if container is temporarily display:none)
+      const pages = resumeEl.querySelectorAll(".resume-page").length;
+      if (pages > 0) {
+        setSheetCount(pages);
+      } else if (resumeEl.offsetHeight > 0) {
+        setSheetCount(Math.max(1, Math.round(resumeEl.offsetHeight / 1088)));
+      }
+
+      // 2. Update pixel height if element is rendered and visible
       if (resumeEl.offsetHeight > 0) {
         setResumeHeight(resumeEl.offsetHeight);
-        const pages = resumeEl.querySelectorAll(".resume-page").length;
-        if (pages > 0) {
-          setSheetCount(pages);
-        } else {
-          setSheetCount(Math.max(1, Math.round(resumeEl.offsetHeight / 1088)));
-        }
       }
     };
-    updateHeight();
 
+    // Immediate calculation
+    updateHeightAndPages();
+
+    // Microtask & next-frame triggers to catch React DOM template replacement
+    const rafId = requestAnimationFrame(updateHeightAndPages);
+    const t50 = setTimeout(updateHeightAndPages, 50);
+    const t150 = setTimeout(updateHeightAndPages, 150);
+
+    // ResizeObserver for container size adjustments
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateHeight);
+      ro = new ResizeObserver(updateHeightAndPages);
       ro.observe(resumeEl);
     }
 
+    // MutationObserver to immediately catch template DOM swaps (children added/removed)
+    let mo: MutationObserver | null = null;
+    if (typeof MutationObserver !== "undefined") {
+      mo = new MutationObserver(updateHeightAndPages);
+      mo.observe(resumeEl, { childList: true, subtree: true });
+    }
+
     return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(t50);
+      clearTimeout(t150);
       if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
     };
-  }, [data, displayData]);
+  }, [data, displayData, mobileTab, isSidebarOpen, isEditorCollapsed]);
 
   const unappliedCount = suggestions.filter(
     s => !s.applied && !s.dismissed,
