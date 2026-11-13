@@ -58,6 +58,7 @@ import {
   Sparkles,
   Square,
   SquarePen,
+  Target,
   Trash2,
   Undo2,
   Upload,
@@ -292,22 +293,42 @@ export function StudioEditor() {
   // Experience minimize/accordion state (map of role id to boolean)
   const [collapsedExpIds, setCollapsedExpIds] = useState<Record<string, boolean>>({});
 
-  // Smart mobile accordion: default older roles (index > 0) to collapsed on mobile viewports
+  // Smart mobile accordion: default ALL roles to collapsed on mobile viewports (< 768px)
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768 && data.experience.length > 1) {
+    if (typeof window !== "undefined" && window.innerWidth < 768 && data.experience.length > 0) {
       setCollapsedExpIds(prev => {
-        if (Object.keys(prev).length > 0) return prev;
-        const initialMap: Record<string, boolean> = {};
-        data.experience.forEach((exp, idx) => {
-          if (idx > 0) initialMap[exp.id] = true;
+        const next: Record<string, boolean> = { ...prev };
+        let changed = false;
+        data.experience.forEach(exp => {
+          if (next[exp.id] === undefined) {
+            next[exp.id] = true;
+            changed = true;
+          }
         });
-        return initialMap;
+        return changed ? next : prev;
       });
     }
-  }, [data.experience.length]);
+  }, [data.experience]);
 
   // Skills minimize/accordion state (map of category index to boolean)
   const [collapsedSkillIds, setCollapsedSkillIds] = useState<Record<number, boolean>>({});
+
+  // Mobile accordion: default ALL skill categories to collapsed on mobile viewports (< 768px)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768 && data.skills.length > 0) {
+      setCollapsedSkillIds(prev => {
+        const next: Record<number, boolean> = { ...prev };
+        let changed = false;
+        data.skills.forEach((_, idx) => {
+          if (next[idx] === undefined) {
+            next[idx] = true;
+            changed = true;
+          }
+        });
+        return changed ? next : prev;
+      });
+    }
+  }, [data.skills]);
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -4524,22 +4545,18 @@ export function StudioEditor() {
 
       {/* Mobile & Tablet Bottom Navigation Bar (Screens < lg) */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E4E4E7] px-2 pt-1 pb-2 shadow-lg shadow-black/5 flex items-end justify-around select-none h-16">
-        {/* Tab 1: Resume */}
+        {/* Tab 1: Match Job (Tailor resume to target job description) */}
         <button
           type="button"
-          onClick={() => {
-            setIsEditorCollapsed(true);
-            setMobileTab("preview");
-            setTimeout(() => autoFitPreview(), 50);
-          }}
+          onClick={() => setIsTailorModalOpen(true)}
           className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${
-            !isSidebarOpen
+            isTailorModalOpen
               ? "text-[#2563EB] font-bold"
               : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
-          <FileText className="w-5 h-5" />
-          <span className="text-[10px] font-display mt-0.5">Resume</span>
+          <Target className="w-5 h-5" />
+          <span className="text-[10px] font-display mt-0.5 whitespace-nowrap">Match Job</span>
         </button>
 
         {/* Tab 2: Templates */}
