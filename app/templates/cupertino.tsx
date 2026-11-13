@@ -166,10 +166,7 @@ export function Cupertino({ data }: { data: ResumeData }) {
             className="resume-page w-[816px] min-h-[1056px] bg-white p-12 font-sans text-sm box-border shadow-md print:shadow-none relative flex flex-col justify-between"
             style={{ breakAfter: isLastPage ? 'auto' : 'page', color: textColor }}
           >
-            <div
-              className={!isLastPage ? "flex flex-col justify-between" : "flex flex-col gap-6"}
-              style={!isLastPage ? { minHeight: `${TEMPLATE_PAGE_CAPACITY}px` } : undefined}
-            >
+            <div className="flex flex-col">
               {pageItems.map((item, itemIdx) => {
               if (item.type === 'header') {
                 return (

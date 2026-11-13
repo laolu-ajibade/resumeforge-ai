@@ -161,10 +161,7 @@ export function Modern({ data }: { data: ResumeData }) {
               color: textColor
             }}
           >
-            <div
-              className={!isLastPage ? "flex flex-col justify-between" : "flex flex-col gap-6"}
-              style={!isLastPage ? { minHeight: `${TEMPLATE_PAGE_CAPACITY}px` } : undefined}
-            >
+            <div className="flex flex-col gap-6">
               {pageItems.map((item, idx) => {
                 if (item.type === 'header' && isFirstPage) {
                   return (
