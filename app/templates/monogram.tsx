@@ -22,9 +22,9 @@ export function Monogram({ data }: { data: ResumeData }) {
 
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
-    if (len === 0) return 18
-    const lines = Math.max(1, Math.ceil(len / 70))
-    return lines * 18 + 2
+    if (len === 0) return 16
+    const lines = Math.max(1, Math.ceil(len / 88))
+    return Math.round(lines * 16.5 + 2)
   }
 
   // Dynamic Page Packing Algorithm - Centralized safe printable budget with print clearance
@@ -33,10 +33,10 @@ export function Monogram({ data }: { data: ResumeData }) {
   // Main column packing
   const mainPages: MainItem[][] = []
   let currentMain: MainItem[] = []
-  let mainHeight = 110 // Page 1 top header allowance
+  let mainHeight = 35 // Page 1 top header allowance
 
   if (basics.summary) {
-    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
+    const sumH = Math.min(130, 20 + Math.ceil(basics.summary.length / 88) * 16)
     currentMain.push({ type: 'summary' })
     mainHeight += sumH
   }

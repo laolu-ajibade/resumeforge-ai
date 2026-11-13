@@ -23,9 +23,9 @@ export function Nordic({ data }: { data: ResumeData }) {
 
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
-    if (len === 0) return 18
-    const lines = Math.max(1, Math.ceil(len / 70))
-    return lines * 18 + 2
+    if (len === 0) return 16
+    const lines = Math.max(1, Math.ceil(len / 88))
+    return Math.round(lines * 16.5 + 2)
   }
 
   // Dynamic Page Packing Algorithm - Centralized safe printable budget with print clearance
@@ -34,10 +34,10 @@ export function Nordic({ data }: { data: ResumeData }) {
   // Main column packing
   const mainPages: MainItem[][] = []
   let currentMain: MainItem[] = []
-  let mainHeight = 90 // Page 1 top header allowance
+  let mainHeight = 25 // Page 1 top header allowance
 
   if (basics.summary) {
-    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
+    const sumH = Math.min(130, 20 + Math.ceil(basics.summary.length / 88) * 16)
     currentMain.push({ type: 'summary' })
     mainHeight += sumH
   }
@@ -46,8 +46,8 @@ export function Nordic({ data }: { data: ResumeData }) {
     const isFirstOverall = expIdx === 0
     const headerOffset = isFirstOverall ? 28 : 0
     const bulletsH = (Array.isArray(exp.highlights) ? exp.highlights : []).map((h) => getBulletHeight(h))
-    const totalExpH = 45 + headerOffset + bulletsH.reduce((sum, h) => sum + h, 0) + 12
-    const itemGap = currentMain.length > 0 ? 20 : 0
+    const totalExpH = 38 + headerOffset + bulletsH.reduce((sum, h) => sum + h, 0) + 8
+    const itemGap = currentMain.length > 0 ? 16 : 0
 
     if (mainHeight + itemGap + totalExpH <= PAGE_CAPACITY) {
       currentMain.push({ type: 'experience', data: exp, isFirstOverall })
@@ -55,7 +55,7 @@ export function Nordic({ data }: { data: ResumeData }) {
     } else {
       // Exceeds page capacity: pack as many bullets as fit on current page
       const available = PAGE_CAPACITY - (mainHeight + itemGap)
-      const roleH = 45 + headerOffset + 8
+      const roleH = 38 + headerOffset + 8
       let splitIdx = 0
       let runningH = roleH
 

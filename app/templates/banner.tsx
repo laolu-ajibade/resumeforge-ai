@@ -17,9 +17,9 @@ export function Banner({ data }: { data: ResumeData }) {
 
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
-    if (len === 0) return 18
-    const lines = Math.max(1, Math.ceil(len / 70))
-    return lines * 18 + 2
+    if (len === 0) return 17
+    const lines = Math.max(1, Math.ceil(len / 85))
+    return lines * 17 + 2
   }
 
   // Dynamic Page Packing Algorithm - Centralized safe printable budget with print clearance
@@ -28,10 +28,10 @@ export function Banner({ data }: { data: ResumeData }) {
   // Main column packing (Summary & Experience)
   const mainPages: MainItem[][] = []
   let currentMain: MainItem[] = []
-  let mainHeight = 150 // Page 1 top banner allowance
+  let mainHeight = 100 // Page 1 top banner allowance
 
   if (basics.summary) {
-    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
+    const sumH = Math.min(140, 25 + Math.ceil(basics.summary.length / 85) * 17)
     currentMain.push({ type: 'summary' })
     mainHeight += sumH
   }

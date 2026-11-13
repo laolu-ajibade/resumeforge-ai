@@ -36,18 +36,18 @@ export function Timeline({ data }: { data: ResumeData }) {
   const PAGE_CAPACITY = TEMPLATE_PAGE_CAPACITY
   const mainPages: MainSectionItem[][] = []
   let currentMain: MainSectionItem[] = []
-  let currentMainHeight = 130 // Page 1 top header allowance
+  let currentMainHeight = 80 // Page 1 top header allowance
 
   function getBulletHeight(text: string) {
     const len = (text || '').trim().length
-    if (len === 0) return 18
-    const lines = Math.max(1, Math.ceil(len / 70))
-    return lines * 18 + 4
+    if (len === 0) return 17
+    const lines = Math.max(1, Math.ceil(len / 85))
+    return lines * 17 + 2
   }
 
   // 1. Summary
   if (basics.summary) {
-    const sumH = Math.min(180, 45 + Math.ceil(basics.summary.length / 75) * 18)
+    const sumH = Math.min(140, 25 + Math.ceil(basics.summary.length / 85) * 17)
     currentMain.push({ type: 'summary' })
     currentMainHeight += sumH
   }
