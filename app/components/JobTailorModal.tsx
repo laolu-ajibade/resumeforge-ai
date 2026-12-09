@@ -1,7 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AlertTriangle, Check, Download, Loader2, X } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  ClipboardPaste,
+  Download,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  X,
+} from "lucide-react";
 import { useStore } from "../store";
 import {
   JOB_FIT_MIN_THRESHOLD,
@@ -358,23 +370,50 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
       tailorResult.suggestedSkillsToAdd.every((s) => isSkillAdded(s))
   );
 
+  const isLowFitView =
+    step === "input" &&
+    Boolean(fitCheckResult && fitCheckResult.fitScore < JOB_FIT_MIN_THRESHOLD);
+
+  const fitScore = fitCheckResult?.fitScore ?? 0;
+  const ringRadius = 32;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (Math.min(100, Math.max(0, fitScore)) / 100) * ringCircumference;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18181B]/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-white rounded-lg border border-[#E4E4E7] shadow-docu-large overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-[#18181B]/60 backdrop-blur-xs">
+      <div
+        className="relative w-full max-w-3xl max-h-[94dvh] sm:max-h-[92vh] flex flex-col bg-white rounded-xl border border-[#E4E4E7] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        style={{ boxShadow: "0 24px 48px rgba(24, 24, 27, 0.14)" }}
+      >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] bg-[#FAFAFA]">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] text-base font-bold">
-              🎯
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#E4E4E7] bg-[#FAFAFA]">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className={`flex items-center justify-center w-9 h-9 rounded-xl shrink-0 ${
+                isLowFitView
+                  ? "bg-[#FFF7ED] text-[#EA580B] border border-[#FED7AA]"
+                  : "bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]"
+              }`}
+            >
+              {isLowFitView ? (
+                <AlertTriangle className="w-4 h-4" />
+              ) : (
+                <Target className="w-4 h-4" />
+              )}
             </span>
-            <div>
-              <h2 className="text-base font-bold text-[#18181B] font-display">
-                Tailor Resume to Target Job
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold text-[#18181B] font-display truncate">
+                {isLowFitView
+                  ? "Role Fit Assessment"
+                  : "Tailor Resume to Target Job"}
               </h2>
-              <p className="text-xs text-[#52525B]">
-                {step === "input"
-                  ? "Analyze any job description to naturally align your resume with core domain standards for this position and related roles in the industry."
-                  : `Natural domain alignment for ${tailorResult?.targetRole || "target role"}`}
+              <p className="text-xs text-[#52525B] truncate">
+                {isLowFitView
+                  ? `Comparing your resume against ${targetRole.trim() || "this target role"}`
+                  : step === "input"
+                    ? "Check role fit and align your resume with target job requirements."
+                    : `Natural domain alignment for ${tailorResult?.targetRole || "target role"}`}
               </p>
             </div>
           </div>
@@ -382,7 +421,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer"
+            className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer flex items-center justify-center shrink-0"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -390,157 +429,173 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {errorMessage && (
-            <div className="p-3.5 bg-[#FDF2F2] border border-[#F8B4B4] rounded-lg text-xs font-medium text-[#9B1C1C] flex items-start gap-2.5">
-              <span className="text-sm">⚠️</span>
+            <div className="p-3.5 bg-[#FDF2F2] border border-[#F8B4B4] rounded-xl text-xs font-medium text-[#9B1C1C] flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
               <div className="flex-1">{errorMessage}</div>
               <button
                 type="button"
                 onClick={() => setErrorMessage(null)}
-                className="text-[#9B1C1C] hover:opacity-75"
+                className="text-[#9B1C1C] hover:opacity-75 cursor-pointer"
+                aria-label="Dismiss error"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
           )}
 
           {step === "input" ? (
-            /* STEP 1: Job Input Form */
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[#18181B] mb-1 font-display">
-                    Target Role / Job Title (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={targetRole}
-                    onChange={(e) => setTargetRole(e.target.value)}
-                    placeholder="e.g. Senior Frontend Engineer"
-                    className="w-full px-3 py-2 text-xs bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#18181B] mb-1 font-display">
-                    Company Name (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="e.g. Stripe, Airbnb, etc."
-                    className="w-full px-3 py-2 text-xs bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white transition"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-[#18181B] font-display flex items-center gap-1.5">
-                    Job Description Content
-                    <span className="text-[11px] font-normal text-[#52525B]">(Required)</span>
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[#52525B]">
-                      {jobDescription.length} characters
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handlePasteClipboard}
-                      className="px-2 py-0.5 text-[11px] font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#D8E4FF] rounded-md transition cursor-pointer"
-                    >
-                      📋 Paste Clipboard
-                    </button>
-                  </div>
-                </div>
-                <textarea
-                  value={jobDescription}
-                  onChange={(e) => {
-                    setJobDescription(e.target.value);
-                    if (fitCheckResult) setFitCheckResult(null);
-                  }}
-                  placeholder="Paste the full job posting here (responsibilities, required qualifications, tech stack)..."
-                  rows={9}
-                  className="w-full p-3 text-xs leading-relaxed bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white placeholder:text-[#52525B]/60 transition resize-y font-mono"
-                />
-              </div>
-
-              {fitCheckResult && fitCheckResult.fitScore < JOB_FIT_MIN_THRESHOLD && (
-                <div className="p-4 bg-[#FFF7ED] border border-[#FDBA74] rounded-lg space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5">
-                      <AlertTriangle className="w-4 h-4 text-[#EA580B] shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <div className="text-xs font-bold text-[#9A3412] font-display">
-                          Low Role Fit ({fitCheckResult.fitScore}% Match)
-                        </div>
-                        <p className="text-xs text-[#7C2D12] leading-relaxed">
-                          We don&apos;t think your current resume is a strong fit for this role, so we didn&apos;t update or tweak it.
-                        </p>
-                      </div>
+            isLowFitView && fitCheckResult ? (
+              /* STEP 1B: Dedicated Low-Fit Assessment View (Form hidden) */
+              <div className="space-y-5">
+                {/* Hero Fit Score Card */}
+                <div className="p-5 bg-[#FFF7ED] border border-[#FED7AA] rounded-xl flex flex-col sm:flex-row items-center gap-5">
+                  <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
+                    <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r={ringRadius}
+                        stroke="#FFEDD5"
+                        strokeWidth="7"
+                        fill="transparent"
+                      />
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r={ringRadius}
+                        stroke="#EA580B"
+                        strokeWidth="7"
+                        fill="transparent"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-lg font-extrabold text-[#9A3412] font-display leading-none">
+                        {fitScore}%
+                      </span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#C2410C] mt-0.5">
+                        Match
+                      </span>
                     </div>
-                    <span className="text-sm font-extrabold text-[#EA580B] font-display shrink-0">
-                      {fitCheckResult.fitScore}%
-                    </span>
                   </div>
 
-                  {fitCheckResult.summary && (
-                    <p className="text-[11px] text-[#7C2D12] leading-relaxed">
+                  <div className="space-y-1.5 text-center sm:text-left">
+                    <h3 className="text-sm sm:text-base font-bold text-[#9A3412] font-display">
+                      We don&apos;t think this role is a strong fit
+                    </h3>
+                    <p className="text-xs text-[#7C2D12] leading-relaxed">
+                      Because the match is below {JOB_FIT_MIN_THRESHOLD}%, we skipped tailoring so your resume stays authentic and focused on your actual experience.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Fit Summary */}
+                {fitCheckResult.summary && (
+                  <div className="p-4 bg-white border border-[#E4E4E7] rounded-xl space-y-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
+                      Assessment Summary
+                    </span>
+                    <p className="text-xs text-[#18181B] leading-relaxed">
                       {fitCheckResult.summary}
                     </p>
-                  )}
+                  </div>
+                )}
 
-                  {fitCheckResult.keyGaps.length > 0 && (
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A3412]">
-                        Key Gaps Found
-                      </span>
-                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-[#7C2D12]">
-                        {fitCheckResult.keyGaps.map((gap, idx) => (
-                          <li key={idx}>{gap}</li>
-                        ))}
-                      </ul>
+                {/* Key Gaps Grid */}
+                {fitCheckResult.keyGaps.length > 0 && (
+                  <div className="space-y-2.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#52525B] block">
+                      Key Gaps Identified
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {fitCheckResult.keyGaps.map((gap, idx) => (
+                        <div
+                          key={idx}
+                          className="p-3 bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl flex items-start gap-2.5"
+                        >
+                          <AlertCircle className="w-4 h-4 text-[#EA580B] shrink-0 mt-0.5" />
+                          <span className="text-xs text-[#18181B] leading-snug">
+                            {gap}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setFitCheckResult(null)}
-                      disabled={isLoading}
-                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#FDBA74] bg-white hover:bg-[#FFEDD5] text-xs font-semibold text-[#9A3412] transition cursor-pointer"
-                    >
-                      Edit Job Description
-                    </button>
-                    <button
-                      type="button"
-                      onClick={runTailor}
-                      disabled={isLoading}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#EA580B] hover:bg-[#C2410C] text-white text-xs font-bold font-display transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
-                    >
-                      {isLoading && loadingStage === "tailoring" ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Tailoring Anyway...</span>
-                        </>
-                      ) : (
-                        <span>Analyze &amp; Tailor Anyway</span>
-                      )}
-                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* STEP 1A: Clean Job Input Form */
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525B] mb-1.5 font-display">
+                      Target Role (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={targetRole}
+                      onChange={(e) => setTargetRole(e.target.value)}
+                      placeholder="e.g. Senior Operations Director"
+                      className="w-full px-3.5 py-2.5 text-xs font-medium bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:bg-white transition"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525B] mb-1.5 font-display">
+                      Company Name (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      placeholder="e.g. Stripe, Airbnb"
+                      className="w-full px-3.5 py-2.5 text-xs font-medium bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:bg-white transition"
+                    />
                   </div>
                 </div>
-              )}
 
-              <div className="p-3 bg-[#F4F4F5] border border-[#D5E2EE] rounded-lg text-xs text-[#334E68] space-y-1">
-                <div className="font-bold font-display text-[#18181B] flex items-center gap-1.5">
-                  <span>🛡️</span> Natural & Truth-Grounded Tailoring Guarantee
+                <div>
+                  <div className="flex items-center justify-between mb-1.5 gap-2">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#52525B] font-display">
+                      Job Description
+                    </label>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-[11px] text-[#71717A] tabular-nums">
+                        {jobDescription.length} chars
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handlePasteClipboard}
+                        className="px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] rounded-lg transition cursor-pointer flex items-center gap-1.5"
+                      >
+                        <ClipboardPaste className="w-3.5 h-3.5" />
+                        <span>Paste</span>
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    value={jobDescription}
+                    onChange={(e) => {
+                      setJobDescription(e.target.value);
+                      if (fitCheckResult) setFitCheckResult(null);
+                    }}
+                    placeholder="Paste the full job posting here (responsibilities, required qualifications, tech stack)..."
+                    rows={9}
+                    className="w-full p-3.5 text-xs leading-relaxed bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:bg-white placeholder:text-[#71717A] transition resize-y"
+                  />
                 </div>
-                <p className="text-[11px] text-[#486581] leading-relaxed">
-                  ResumeForge AI reframes your authentic experience to naturally match industry expectations for this role and related positions. We avoid awkward JD keyword parroting so your resume reads authentically and remains versatile across the job market.
-                </p>
+
+                <div className="px-3.5 py-2.5 bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl text-[11px] text-[#52525B] flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <span>
+                    We check role fit first and only reframe your authentic experience—no fabricated skills or keyword stuffing.
+                  </span>
+                </div>
               </div>
-            </div>
+            )
           ) : (
             /* STEP 2: Tailoring Review & Diff Cards */
             tailorResult && (
@@ -992,39 +1047,72 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
         {/* Modal Footer */}
         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#E4E4E7] bg-[#FAFAFA]">
           {step === "input" ? (
-            <>
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isLoading}
-                className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#18181B] text-center transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmitTailor}
-                disabled={isLoading || jobDescription.trim().length < 30}
-                className={`w-full sm:w-auto px-5 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-2 cursor-pointer ${
-                  isLoading || jobDescription.trim().length < 30
-                    ? "bg-[#C8D3E1] text-white cursor-not-allowed"
-                    : "bg-[#2563EB] text-white hover:bg-[#1E40AF] shadow-docu-subtle"
-                }`}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                    {loadingStage === "checking"
-                      ? "Checking Resume Fit..."
-                      : "Analyzing & Tailoring..."}
-                  </>
-                ) : (
-                  <>
-                    <span>🎯</span> Analyze & Tailor Resume
-                  </>
-                )}
-              </button>
-            </>
+            isLowFitView ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setFitCheckResult(null)}
+                  disabled={isLoading}
+                  className="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Edit Job Description</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={runTailor}
+                  disabled={isLoading}
+                  className="w-full sm:w-auto min-h-[42px] px-5 py-2 rounded-xl bg-[#EA580B] hover:bg-[#C2410C] text-white text-xs font-bold font-display shadow-docu-subtle transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isLoading && loadingStage === "tailoring" ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                      <span>Tailoring Anyway...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5 text-white" />
+                      <span>Analyze &amp; Tailor Anyway</span>
+                    </>
+                  )}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={isLoading}
+                  className="w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#18181B] text-center transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSubmitTailor}
+                  disabled={isLoading || jobDescription.trim().length < 30}
+                  className={`w-full sm:w-auto min-h-[42px] px-5 py-2 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
+                    isLoading || jobDescription.trim().length < 30
+                      ? "bg-[#C8D3E1] text-white cursor-not-allowed"
+                      : "bg-[#2563EB] text-white hover:bg-[#1E40AF] shadow-docu-subtle"
+                  }`}
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                      {loadingStage === "checking"
+                        ? "Checking Resume Fit..."
+                        : "Analyzing & Tailoring..."}
+                    </>
+                  ) : (
+                    <>
+                      <Target className="w-3.5 h-3.5 text-white" />
+                      <span>Analyze &amp; Tailor Resume</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )
           ) : (
             <>
               <button
