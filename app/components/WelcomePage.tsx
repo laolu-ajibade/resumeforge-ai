@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ChevronRight,
   FileText,
+  Mail,
   ShieldCheck,
   Target,
   Upload,
@@ -355,24 +356,41 @@ export function WelcomePage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-            {/* Feature 1: Target Job Tailoring */}
+            {/* Feature 1: Role Fit Check & Target Job Tailoring */}
             <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#2563EB] hover:shadow-docu-medium transition-all duration-200 group">
               <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center shrink-0">
                 <Target className="w-5 h-5" />
               </div>
               <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                 <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#2563EB] transition">
-                  Tailor to any job posting in seconds
+                  Check Role Fit &amp; tailor without fluff
                 </h3>
                 <p className="text-sm text-[#52525B] leading-relaxed">
-                  Paste a job description to pinpoint missing keywords,
-                  calculate your match score, and align your bullets to what
-                  recruiters are actually screening for.
+                  Check your Role Fit percentage before making edits. Skip
+                  low-fit postings below 30%, or align your real experience to
+                  target roles without keyword stuffing.
                 </p>
               </div>
             </div>
 
-            {/* Feature 2: Tough Love Roast */}
+            {/* Feature 2: Cover Letters & Apply via Email */}
+            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#16A34A] hover:shadow-docu-medium transition-all duration-200 group">
+              <div className="w-10 h-10 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0">
+                <Mail className="w-5 h-5" />
+              </div>
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#16A34A] transition">
+                  Cover letters &amp; standout application emails
+                </h3>
+                <p className="text-sm text-[#52525B] leading-relaxed">
+                  Draft tailored cover letters and concise, human recruiter
+                  emails using your resume and optional job description, ready
+                  to open in Gmail.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 3: Honest Roast & Surgical Editing */}
             <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#EA580B] hover:shadow-docu-medium transition-all duration-200 group">
               <div className="w-10 h-10 rounded-lg bg-[#FFF1EB] border border-[#FFD8B0] text-[#EA580B] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
@@ -382,42 +400,26 @@ export function WelcomePage({
                   Brutal recruiter feedback before you apply
                 </h3>
                 <p className="text-sm text-[#52525B] leading-relaxed">
-                  Spot 10 second rejection red flags and eliminate vague fluff
-                  with concrete, metric-backed bullet upgrades.
+                  Spot 10-second rejection red flags, jump straight to any
+                  bullet to edit, and upgrade weak claims into measurable
+                  outcomes.
                 </p>
               </div>
             </div>
 
-            {/* Feature 3: Real-Time Dual-Pane Studio */}
-            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#7C3AED] hover:shadow-docu-medium transition-all duration-200 group">
-              <div className="w-10 h-10 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-[#7C3AED] flex items-center justify-center shrink-0">
-                <Zap className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#7C3AED] transition">
-                  Real-time editor with instant visual feedback
-                </h3>
-                <p className="text-sm text-[#52525B] leading-relaxed">
-                  Edit on the left, watch the Letter canvas update on the right.
-                  Dictate accomplishments hands-free, issue custom AI
-                  instructions, and roll back any edit with 25-step undo.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 4: Curated Layouts & PDF */}
+            {/* Feature 4: Curated Layouts, Privacy Controls & PDF */}
             <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#7C3AED] hover:shadow-docu-medium transition-all duration-200 group">
               <div className="w-10 h-10 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-[#7C3AED] flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                 <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#7C3AED] transition">
-                  12 curated layouts with zero page-split clipping
+                  12 curated layouts &amp; live privacy controls
                 </h3>
                 <p className="text-sm text-[#52525B] leading-relaxed">
-                  Clean single and two-column formats built to ATS standards.
-                  Dynamic page packing guarantees bullet points never get sliced
-                  awkwardly across page breaks.
+                  Import PDFs with links intact, hide phone, location, or
+                  website across both documents with one click, and export crisp
+                  Letter PDFs.
                 </p>
               </div>
             </div>
@@ -453,8 +455,8 @@ export function WelcomePage({
                 Upload or paste
               </h3>
               <p className="text-xs text-[#52525B] leading-relaxed">
-                Ingest existing PDFs, Word docs, or raw text. Every role and
-                bullet point is extracted verbatim with zero truncation.
+                Import PDFs, Word docs, or raw text with header links intact, or
+                start fresh with 24-hour local draft saving.
               </p>
             </div>
 
@@ -475,8 +477,8 @@ export function WelcomePage({
                 Choose your layout
               </h3>
               <p className="text-xs text-[#52525B] leading-relaxed">
-                Select from 12 single and two-column layouts engineered for
-                standard Letter dimensions and machine parsers.
+                Select from 12 single and two-column Letter layouts, customize
+                colors, and toggle contact visibility across documents.
               </p>
             </div>
 
@@ -494,11 +496,11 @@ export function WelcomePage({
                 <ChevronRight className="w-3.5 h-3.5 text-[#A1A1AA] hidden lg:block" />
               </div>
               <h3 className="text-sm font-bold text-[#18181B] font-display tracking-tight group-hover:text-[#2563EB] transition-colors">
-                Audit and sharpen
+                Check fit &amp; sharpen
               </h3>
               <p className="text-xs text-[#52525B] leading-relaxed">
-                Score your ATS readiness, add measurable business outcomes, and
-                apply surgical 1-click rewrites.
+                Check Role Fit %, get a Tough Love Roast, or generate a matching
+                cover letter in Executive, Concise, or Technical tone.
               </p>
             </div>
 
@@ -510,16 +512,16 @@ export function WelcomePage({
                     04
                   </span>
                   <span className="text-[11px] font-semibold text-[#71717A] uppercase tracking-wider">
-                    Export
+                    Apply
                   </span>
                 </div>
               </div>
               <h3 className="text-sm font-bold text-[#18181B] font-display tracking-tight group-hover:text-[#2563EB] transition-colors">
-                Compile clean PDF
+                Export &amp; apply via email
               </h3>
               <p className="text-xs text-[#52525B] leading-relaxed">
-                Generate unscaled Letter PDFs via headless Chromium with zero
-                margin drift, watermarks, or paywalls.
+                Download print-perfect Resume and Cover Letter PDFs and open a
+                pre-drafted application email in Gmail.
               </p>
             </div>
           </div>

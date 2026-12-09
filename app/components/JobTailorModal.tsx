@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
+  Copy,
   Download,
   Loader2,
   ShieldCheck,
@@ -1030,40 +1031,40 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                           Likely Interview Questions ({tailorResult.likelyInterviewQuestions.length})
                         </h4>
                         <p className="text-[11px] text-[#52525B]">
-                          High-probability questions tailored to this role&apos;s challenges and requirements:
+                          Questions likely to come up based on this role&apos;s key requirements.
                         </p>
                       </div>
                       <div className="flex items-center gap-2 self-start sm:self-auto">
                         <button
                           type="button"
                           onClick={handleCopyAllQuestions}
-                          className="px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1E40AF] bg-[#EFF6FF] hover:bg-[#D8E4FF] border border-[#BFDBFE] rounded-lg transition cursor-pointer"
+                          title={copiedAllQuestions ? "Copied!" : "Copy All Questions"}
+                          aria-label={copiedAllQuestions ? "All questions copied" : "Copy all questions"}
+                          className="p-1.5 text-[#2563EB] hover:text-[#1E40AF] bg-[#EFF6FF] hover:bg-[#D8E4FF] border border-[#BFDBFE] rounded-lg transition cursor-pointer flex items-center justify-center h-[26px] w-[26px]"
                         >
-                          {copiedAllQuestions ? "All Questions Copied ✓" : "Copy All Questions"}
+                          {copiedAllQuestions ? (
+                            <Check className="w-3.5 h-3.5 text-[#16A34A]" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
                         </button>
 
-                        <div className="group relative inline-flex items-center">
-                          <button
-                            type="button"
-                            onClick={handleDownloadQuestionsPdf}
-                            disabled={isExportingPdf}
-                            title="Download Interview Prep Guide (PDF)"
-                            aria-label="Download Interview Prep Guide as PDF"
-                            className="p-1.5 text-[#52525B] hover:text-[#18181B] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center h-[26px] w-[26px]"
-                          >
-                            {isExportingPdf ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
-                            ) : pdfExportSuccess ? (
-                              <Check className="w-3.5 h-3.5 text-[#15803D]" strokeWidth={2.5} />
-                            ) : (
-                              <Download className="w-3.5 h-3.5" strokeWidth={2} />
-                            )}
-                          </button>
-
-                          <span className="pointer-events-none absolute bottom-full mb-1.5 right-0 whitespace-nowrap rounded bg-[#18181B] px-2 py-1 text-[10px] font-medium text-white shadow-sm transition-opacity opacity-0 group-hover:opacity-100 z-30">
-                            {isExportingPdf ? "Generating PDF..." : pdfExportSuccess ? "PDF Downloaded ✓" : "Download Interview Prep Guide (PDF)"}
-                          </span>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={handleDownloadQuestionsPdf}
+                          disabled={isExportingPdf}
+                          title={isExportingPdf ? "Generating PDF..." : pdfExportSuccess ? "PDF Downloaded!" : "Download Interview Prep Guide (PDF)"}
+                          aria-label="Download Interview Prep Guide as PDF"
+                          className="p-1.5 text-[#52525B] hover:text-[#18181B] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center h-[26px] w-[26px]"
+                        >
+                          {isExportingPdf ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
+                          ) : pdfExportSuccess ? (
+                            <Check className="w-3.5 h-3.5 text-[#15803D]" strokeWidth={2.5} />
+                          ) : (
+                            <Download className="w-3.5 h-3.5" strokeWidth={2} />
+                          )}
+                        </button>
                       </div>
                     </div>
 

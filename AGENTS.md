@@ -7,7 +7,7 @@
 > **Styling & Design System:** Tailwind CSS (CDN-compiled for Puppeteer & Client UI) + Print Media CSS
 > **Iconography:** Lucide React (`lucide-react`) for all UI icons
 > **Database:** Mongoose/MongoDB (future feature)
-> **State Management:** Zustand 4.5.5 with `persist` middleware (`localStorage: resume_builder_user_state_v1`), 25-step undo buffer, XP gamification  
+> **State Management:** Zustand 4.5.5 with `persist` middleware (`localStorage: resume_builder_user_state_v1`, 24h TTL), 25-step undo buffer, XP gamification  
 > **AI Engine:** Google Gemini 3.5 Flash Lite (`@google/genai` / REST) with multimodal vision & audio ingestion, plus OpenRouter fallback  
 > **Audio & Voice Engine:** Client-side HTML5 Web Audio (`AudioContext`, `ScriptProcessorNode`, zero-dependency PCM -> WAV `encodeWAV`) + `POST /api/transcribe` bridge  
 > **PDF Engine:** Puppeteer 22 (Headless Chrome PDF rendering) + `unpdf` 1.8 (Verbatim text extraction)
@@ -25,7 +25,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
    - Types: `app/types.ts`
    - Initial State & Store Actions: `app/store.ts`
    - AI Prompts & Parsing Logic: `app/lib/ai.ts`
-   - API Routes: `app/api/{parse,review,chat,export,transcribe,persona-review,translate-skill}/route.ts`
+   - API Routes: `app/api/{parse,review,chat,export,transcribe,persona-review,translate-skill,tailor,fit-check,cover-letter,generate-email}/route.ts`
    - UI Editor & Preview: `app/page.tsx`
    - Template Catalog & Modals: `app/components/TemplateGalleryModal.tsx`, `app/templates/*.tsx`
 4. **Briefly Explain Changes** — Provide a concise summary of the problem, the fix applied, and any important architectural considerations.
@@ -42,6 +42,7 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 14. **Strict Prohibition of Badges & Eyebrow Badges** — NO Badge (specifically a Pill Badge or Capsule Badge) or Eyebrow Badge (or Hero Pill Badge / Kicker Badge above headings) are to be included anywhere in the application UNLESS the user specifically and explicitly instructs to do so. Even if specifically instructed, you MUST explicitly warn the user and confirm before including it.
 15. **Strict Need-to-Know Copywriting & No Third-Party / Vendor Mentions** — NEVER mention third-party service providers (Paystack, Resend, Cloudflare, Google SSO internal names, etc.), technical plumbing, or irrelevant geo-demographic rhetoric in user-facing UI or copy. Every caption, label, and description must be strictly on a need-to-know basis that directly assists the user without unnecessary operational clutter.
 16. **Strict Standardized Iconography (`lucide-react`)** — ALWAYS use the `lucide-react` package for all UI icons across the entire application (components, modals, headers, sidebars, buttons, toolbars, feedback widgets, form controls, and print resume templates). NEVER write or embed raw, hardcoded inline `<svg>` blocks for standard UI iconography. Standard icons (e.g. `Plus`, `Trash2`, `Eye`, `EyeOff`, `ChevronRight`, `ChevronsUpDown`, `ChevronsDownUp`, `X`, `Check`, `Download`, `Printer`, `Loader2`, `Sparkles`, `ArrowRight`, `ArrowLeft`, `Mail`, `Phone`, `MapPin`, `Globe`) must be imported directly from `lucide-react`. The ONLY permitted exception is non-icon algorithmic graphics (such as dynamic radial progress rings with SVG circle geometries).
+17. **Single Consistent Tooltip Pattern (Native `title` Only)** — Always use the standard native HTML `title="..."` attribute for button and icon tooltips across the entire application. NEVER add custom CSS hover tooltip overlays (`group-hover:opacity-100`) or mix native `title` with custom tooltip elements.
 
 
 ---
@@ -52,17 +53,21 @@ AFTER EVERY CODE CHANGE, WITHOUT EXCEPTION, YOU MUST:
 
 ### Core Domain Workflows
 
-1. **Multimodal Verbatim Ingestion (`/api/parse`):** Ingests PDFs (`.pdf`), Images (`.png`, `.jpg`, `.jpeg`, `.webp` via Gemini vision API), Word documents (`.docx` via zero-dependency XML inflation), plain text (`.txt`, `.md`), and raw pasted text. Extracts complete resumes verbatim without truncating bullet points, auto-detecting layout templates across all 12 templates and extracting sidebar/accent theme colors.
-2. **Real-Time Dual-Pane Customization:** High-density left-hand collapsible editor sidebar synchronized reactively with an 816px × 1056px Letter canvas live preview.
+1. **Multimodal Verbatim Ingestion (`/api/parse`):** Ingests PDFs (`.pdf`), Images (`.png`, `.jpg`, `.jpeg`, `.webp` via Gemini vision API), Word documents (`.docx` via zero-dependency XML inflation), plain text (`.txt`, `.md`), and raw pasted text. Extracts complete resumes verbatim without truncating bullet points, resolves PDF/DOCX hyperlink annotations (`extractPdfLinksWithLabels` / `document.xml.rels`) to preserve header links & labels, and respects `hasUserSelectedTemplate` across re-imports.
+2. **Real-Time Dual-Pane Customization & Visibility Controls:** High-density left-hand collapsible editor sidebar synchronized reactively with an 816px × 1056px Letter canvas live preview, plus `Eye`/`EyeOff` toggles (`hidePhone`, `hideLocation`, `hideWebsite`) synced across both Resume and Cover Letter.
 3. **Curated Typographic Templates:** 12 curated layout templates across single-column and two-column formats with dynamic multi-page capacity packing.
-4. **AI Review & Audit Hub (`/api/review`):** Audits resumes across four core dimensions (Overall, Metric Quantifiability, Structural Clarity, ATS Readability) and outputs concrete, before-and-after suggestions with surgical 1-click in-place application.
-5. **Tough Love Roast (`/api/review`):** Generates satirical, humorous, and high-impact career reality checks with an executive punchline. Styled in solid `#EA580B` and gated to only appear when the user explicitly triggers a roast.
-6. **Persona Reviewer (`/api/persona-review`):** Offers dual-persona single-bullet reviews ('roast' tough love vs 'boast' executive hype), rating bullet gains (`gainScore%`) and producing upgraded, metric-dense revisions.
-7. **Career Jargon & Skill Translation (`/api/translate-skill`):** Translates raw, informal candidate descriptions into high-leverage executive accomplishments with action verbs, business impact, and targeted competencies.
-8. **Voice Dictation & Custom AI Prompting (`/api/transcribe`):** Captures microphone audio locally via Web Audio API (`AudioContext`, `ScriptProcessorNode`), encodes it in-memory to 16-bit mono WAV, and transcribes via Gemini multimodal audio to fill the Custom AI Request prompt, completely immune to Brave/privacy network blocks.
-9. **Gamification & Studio Progression (`XpTrackerCompact`):** Real-time XP tracking (0–100) and fighter weight-class ranks (`Lightweight`, `Middleweight`, `Heavyweight`) synchronized with resume actions.
-10. **Headless Browser PDF Generation (`/api/export`):** Puppeteer spins up headless Chromium to compile the resume's exact HTML into a pristine Letter-sized PDF with zero margin drift.
-11. **State Durability & Undo Buffer:** Client-side persistence via Zustand `persist` (`localStorage: resume_builder_user_state_v1`) combined with a 25-step undo history stack.
+4. **AI Review & Audit Hub (`/api/review`):** Audits resumes across four core dimensions (Overall, Metric Quantifiability, Structural Clarity, ATS Readability) and outputs concrete, before-and-after suggestions with surgical 1-click in-place application and deep-link **Edit Manually** navigation to the exact bullet.
+5. **Role Fit Check & Job Tailoring (`/api/fit-check`, `/api/tailor`):** Runs a calibrated Role Fit % check before tailoring; pauses on `< 30%` matches with a dedicated assessment view and key gaps (with an explicit **Analyze & Tailor Anyway** override), and displays a sticky, auto-collapsing Role Fit review header on `>= 30%` matches.
+6. **Cover Letter Generator (`/api/cover-letter`, `CoverLetterSheet.tsx`):** Dedicated left-rail **Cover Letter** tab generating humanized, dash-free cover letters from the resume and optional job description across `Executive`, `Concise`, and `Technical` tones, with live Letter sheet preview and PDF export.
+7. **Apply via Email (`/api/generate-email`, `SendEmailModal.tsx`):** Generates headline-inspired subject lines and rotating, non-generic application email bodies (unique per Regenerate click), persists drafts in Zustand, defaults to Gmail, and separates PDF downloading from opening the compose window.
+8. **Tough Love Roast (`/api/review`):** Generates satirical, humorous, and high-impact career reality checks with an executive punchline. Styled in solid `#EA580B` and gated to only appear when the user explicitly triggers a roast.
+9. **Persona Reviewer (`/api/persona-review`):** Offers dual-persona single-bullet reviews ('roast' tough love vs 'boast' executive hype), rating bullet gains (`gainScore%`) and producing upgraded, metric-dense revisions.
+10. **Career Jargon & Skill Translation (`/api/translate-skill`):** Translates raw, informal candidate descriptions into high-leverage executive accomplishments with action verbs, business impact, and targeted competencies.
+11. **Voice Dictation & Custom AI Prompting (`/api/transcribe`):** Captures microphone audio locally via Web Audio API (`AudioContext`, `ScriptProcessorNode`), encodes it in-memory to 16-bit mono WAV, and transcribes via Gemini multimodal audio to fill the Custom AI Request prompt, completely immune to Brave/privacy network blocks.
+12. **Humanized, Zero-Dash AI Output & Safe Error Handling (`app/lib/ai.ts`):** All AI generation routes enforce `HUMANIZED_NO_DASH_DIRECTIVE` + `stripDashesAndHyphens` and use `createSafeAiErrorResponse` so internal provider errors are logged server-side only.
+13. **Gamification & Studio Progression (`XpTrackerCompact`):** Real-time XP tracking (0–100) and fighter weight-class ranks (`Lightweight`, `Middleweight`, `Heavyweight`) synchronized with resume actions.
+14. **Headless Browser PDF Generation (`/api/export`):** Puppeteer spins up headless Chromium to compile the resume or cover letter's exact HTML into a pristine Letter-sized PDF with zero margin drift.
+15. **State Durability & Undo Buffer:** Client-side persistence via Zustand `persist` (`localStorage: resume_builder_user_state_v1`, 24-hour TTL via `RESUME_STORAGE_TTL_MS`) combined with a 25-step undo history stack. *(Note: Hiring Team & Outreach UI in `StudioEditor.tsx` is temporarily commented out.)*
 
 ---
 
@@ -153,17 +158,26 @@ resume-next/
     ├── types.ts                          # Domain types (ResumeData, ResumeSuggestion, AuditSummary, UserRank, Speech types)
     ├── api/
     │   ├── chat/route.ts                 # POST /api/chat: Conversational AI prompt updater
+    │   ├── cover-letter/route.ts         # POST /api/cover-letter: Tailored cover letter generator
     │   ├── export/route.ts               # POST /api/export: Puppeteer headless PDF generator
+    │   ├── fit-check/route.ts            # POST /api/fit-check: Calibrated Resume-to-JD fit % check
+    │   ├── generate-email/route.ts       # POST /api/generate-email: Rotating application email generator
     │   ├── parse/route.ts                # POST /api/parse: Multimodal file ingestion & verbatim text parsing
     │   ├── persona-review/route.ts       # POST /api/persona-review: Roast vs Boast single-bullet optimizer
     │   ├── review/route.ts               # POST /api/review: Multi-metric ATS audit & Tough Love Roast
+    │   ├── tailor/route.ts               # POST /api/tailor: Honest JD tailoring & interview prep
     │   ├── transcribe/route.ts           # POST /api/transcribe: Audio WAV transcription via Gemini multimodal
     │   └── translate-skill/route.ts      # POST /api/translate-skill: Informal phrase to executive competency
     ├── components/
+    │   ├── CoverLetterSheet.tsx          # 816x1056 Letter cover letter preview & PDF export target
+    │   ├── JobTailorModal.tsx            # 30% Fit Check gate, sticky collapsible Role Fit header, & tailoring diffs
     │   ├── PersonaReviewer.tsx           # Bullet-level Roast/Boast interactive critique & improvement card
     │   ├── ResumePreviewModal.tsx        # Distraction-free full-screen preview modal with zoom & print
+    │   ├── SendEmailModal.tsx            # Apply via Email modal (Gmail default, persistent draft, PDF download)
     │   ├── SkillTranslator.tsx           # Informal jargon-to-executive bullet translator modal
+    │   ├── StudioEditor.tsx              # Core studio editor, left rail, Cover Letter tab, & floating dock
     │   ├── TemplateGalleryModal.tsx      # Visual template picker with SVG miniatures & filter pills
+    │   ├── WelcomePage.tsx               # Landing page, draft resume banner, & template showcase
     │   └── XpTracker.tsx                 # Gamified XP progress popover and compact rank display badge
     ├── lib/
     │   └── ai.ts                         # AI client: JSON extraction, prompt engineering, multimodal audio/vision
@@ -216,6 +230,11 @@ export type ResumeData = {
     location: string;
     summary: string;
     photoUrl?: string;
+    website?: string;
+    websiteLabel?: string;
+    hidePhone?: boolean;
+    hideLocation?: boolean;
+    hideWebsite?: boolean;
   };
   experience: {
     id: string;
@@ -323,7 +342,9 @@ export type SkillTranslationResult = {
 
 ### 5.1 Store Architecture & Durability
 
-- **Storage Strategy:** Uses Zustand's `persist` middleware backed by `window.localStorage` with key `resume_builder_user_state_v1`.
+- **Storage Strategy & 24h TTL:** Uses Zustand's `persist` middleware backed by `window.localStorage` with key `resume_builder_user_state_v1` and a 24-hour expiration wrapper (`RESUME_STORAGE_TTL_MS`), refreshing `expiresAt` on each save.
+- **Template Stickiness (`hasUserSelectedTemplate`):** Flips to `true` when the user changes `templateId` or customizes template colors, preserving their chosen layout across subsequent resume imports.
+- **Cover Letter & Email Drafts:** Persists `coverLetter` (`CoverLetterData`) and `emailDraft` (`ApplicationEmailDraft`) alongside resume state.
 - **Hydration Safe Pattern:** An explicit `hasHydrated` boolean is set inside `onRehydrateStorage`. `app/page.tsx` checks `mounted` before rendering to prevent SSR hydration mismatches.
 - **Undo Buffer:** Maintains up to 25 historical snapshots in `history: ResumeData[]`. Invoking `undo()` rolls back to the immediate previous state.
 - **Clean Initial State:** `initialAuditSummary` does not preload fake roast data, ensuring the Tough Love Roast section remains hidden until the user explicitly requests a roast.
