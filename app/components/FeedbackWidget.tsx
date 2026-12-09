@@ -309,12 +309,12 @@ export function FeedbackWidget({
           onPointerCancel={handlePointerCancel}
           aria-label="Give Feedback (Drag up or down to reposition)"
           style={{ top: `${posY}px` }}
-          className={`fixed right-4 sm:right-6 lg:right-8 z-40 bg-[#2563EB] hover:bg-[#1D4ED8] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-xl shadow-blue-950/20 touch-none select-none transition-transform ${
+          className={`dock-btn-vibrate fixed right-4 sm:right-6 lg:right-8 z-40 bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#1D4ED8] w-11 h-11 rounded-full flex items-center justify-center shadow-[0_3px_0_#1E40AF] active:translate-y-[2px] active:shadow-[0_1px_0_#1E40AF] touch-none select-none transition-all ${
             isDragging
-              ? 'cursor-grabbing scale-105 shadow-2xl ring-2 ring-[#BFDBFE]'
-              : 'cursor-ns-resize hover:scale-105 active:scale-95'
+              ? 'cursor-grabbing scale-105 ring-2 ring-[#BFDBFE]'
+              : 'cursor-ns-resize'
           } ${
-            isShaking ? 'animate-feedback-shake ring-2 ring-[#BFDBFE] ring-offset-2 ring-offset-[#0f172a]' : ''
+            isShaking ? 'animate-feedback-shake ring-2 ring-[#BFDBFE]' : ''
           }`}
           title="Share Feedback (Drag up or down to move)"
         >
