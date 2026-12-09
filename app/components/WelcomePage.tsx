@@ -3,6 +3,8 @@
 import React, { useRef, useState } from "react";
 import {
   ArrowRight,
+  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   FileText,
   Mail,
@@ -25,6 +27,55 @@ interface WelcomePageProps {
   candidateName?: string;
 }
 
+const CURATED_TEMPLATES_PER_PAGE = 2;
+
+const CORE_CAPABILITIES = [
+  {
+    id: "role-fit",
+    title: "Check Role Fit & tailor without fluff",
+    description:
+      "Check your Role Fit percentage before making edits. Skip low-fit postings below 30%, or align your real experience to target roles without keyword stuffing.",
+    icon: Target,
+    iconBoxClass: "bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB]",
+    hoverBorderClass: "hover:border-[#2563EB]",
+    hoverTextClass: "group-hover:text-[#2563EB]",
+    activeBorderClass: "border-[#2563EB]",
+  },
+  {
+    id: "cover-letters",
+    title: "Cover letters & standout application emails",
+    description:
+      "Draft tailored cover letters and concise, human recruiter emails using your resume and optional job description, ready to open in Gmail.",
+    icon: Mail,
+    iconBoxClass: "bg-[#F0FDF4] border-[#BBF7D0] text-[#16A34A]",
+    hoverBorderClass: "hover:border-[#16A34A]",
+    hoverTextClass: "group-hover:text-[#16A34A]",
+    activeBorderClass: "border-[#16A34A]",
+  },
+  {
+    id: "recruiter-feedback",
+    title: "Brutal recruiter feedback before you apply",
+    description:
+      "Spot 10-second rejection red flags, jump straight to any bullet to edit, and upgrade weak claims into measurable outcomes.",
+    icon: ShieldCheck,
+    iconBoxClass: "bg-[#FFF1EB] border-[#FFD8B0] text-[#EA580B]",
+    hoverBorderClass: "hover:border-[#EA580B]",
+    hoverTextClass: "group-hover:text-[#EA580B]",
+    activeBorderClass: "border-[#EA580B]",
+  },
+  {
+    id: "layouts-privacy",
+    title: "12 curated layouts & live privacy controls",
+    description:
+      "Import PDFs with links intact, hide phone, location, or website across both documents with one click, and export crisp Letter PDFs.",
+    icon: FileText,
+    iconBoxClass: "bg-[#F5F3FF] border-[#DDD6FE] text-[#7C3AED]",
+    hoverBorderClass: "hover:border-[#7C3AED]",
+    hoverTextClass: "group-hover:text-[#7C3AED]",
+    activeBorderClass: "border-[#7C3AED]",
+  },
+] as const;
+
 export function WelcomePage({
   onStartBuilding,
   onViewTemplates,
@@ -39,6 +90,14 @@ export function WelcomePage({
   const [templateFilter, setTemplateFilter] = useState<
     "all" | "single-column" | "two-column"
   >("all");
+  const [templatePage, setTemplatePage] = useState(0);
+  const [expandedCapabilities, setExpandedCapabilities] = useState<
+    Record<string, boolean>
+  >({});
+
+  function toggleCapability(id: string) {
+    setExpandedCapabilities(prev => ({ ...prev, [id]: !prev[id] }));
+  }
 
   const showcasedTemplates = TEMPLATES_CATALOG.filter(t => {
     const isCurated = [
@@ -53,6 +112,23 @@ export function WelcomePage({
     if (templateFilter === "all") return true;
     return t.category === templateFilter;
   });
+
+  const totalTemplatePages = Math.max(
+    1,
+    Math.ceil(showcasedTemplates.length / CURATED_TEMPLATES_PER_PAGE),
+  );
+  const currentTemplatePage = Math.min(templatePage, totalTemplatePages - 1);
+  const paginatedTemplates = showcasedTemplates.slice(
+    currentTemplatePage * CURATED_TEMPLATES_PER_PAGE,
+    (currentTemplatePage + 1) * CURATED_TEMPLATES_PER_PAGE,
+  );
+
+  function handleTemplateFilterChange(
+    nextFilter: "all" | "single-column" | "two-column",
+  ) {
+    setTemplateFilter(nextFilter);
+    setTemplatePage(0);
+  }
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#18181B] font-body flex flex-col selection:bg-[#EFF6FF] selection:text-[#2563EB] w-full overflow-x-hidden">
@@ -239,10 +315,6 @@ export function WelcomePage({
                   resumeforge-studio.local
                 </span>
               </div>
-              <div className="flex items-center gap-2 sm:gap-3 text-[11px] font-semibold text-[#52525B] shrink-0">
-                <span className="hidden sm:inline">Letter (816 × 1056)</span>
-                <span className="text-[#2563EB] font-bold">100% Zoom</span>
-              </div>
             </div>
 
             {/* Studio Workspace Simulation */}
@@ -355,85 +427,69 @@ export function WelcomePage({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-            {/* Feature 1: Role Fit Check & Target Job Tailoring */}
-            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#2563EB] hover:shadow-docu-medium transition-all duration-200 group">
-              <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center shrink-0">
-                <Target className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#2563EB] transition">
-                  Check Role Fit &amp; tailor without fluff
-                </h3>
-                <p className="text-sm text-[#52525B] leading-relaxed">
-                  Check your Role Fit percentage before making edits. Skip
-                  low-fit postings below 30%, or align your real experience to
-                  target roles without keyword stuffing.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 2: Cover Letters & Apply via Email */}
-            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#16A34A] hover:shadow-docu-medium transition-all duration-200 group">
-              <div className="w-10 h-10 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#16A34A] transition">
-                  Cover letters &amp; standout application emails
-                </h3>
-                <p className="text-sm text-[#52525B] leading-relaxed">
-                  Draft tailored cover letters and concise, human recruiter
-                  emails using your resume and optional job description, ready
-                  to open in Gmail.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 3: Honest Roast & Surgical Editing */}
-            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#EA580B] hover:shadow-docu-medium transition-all duration-200 group">
-              <div className="w-10 h-10 rounded-lg bg-[#FFF1EB] border border-[#FFD8B0] text-[#EA580B] flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#EA580B] transition">
-                  Brutal recruiter feedback before you apply
-                </h3>
-                <p className="text-sm text-[#52525B] leading-relaxed">
-                  Spot 10-second rejection red flags, jump straight to any
-                  bullet to edit, and upgrade weak claims into measurable
-                  outcomes.
-                </p>
-              </div>
-            </div>
-
-            {/* Feature 4: Curated Layouts, Privacy Controls & PDF */}
-            <div className="flex items-start gap-4 p-6 rounded-lg bg-white border border-[#E4E4E7] shadow-docu-subtle hover:border-[#7C3AED] hover:shadow-docu-medium transition-all duration-200 group">
-              <div className="w-10 h-10 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-[#7C3AED] flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                <h3 className="text-base font-bold text-[#18181B] font-display group-hover:text-[#7C3AED] transition">
-                  12 curated layouts &amp; live privacy controls
-                </h3>
-                <p className="text-sm text-[#52525B] leading-relaxed">
-                  Import PDFs with links intact, hide phone, location, or
-                  website across both documents with one click, and export crisp
-                  Letter PDFs.
-                </p>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-5 pt-2">
+            {CORE_CAPABILITIES.map(cap => {
+              const Icon = cap.icon;
+              const isOpen = !!expandedCapabilities[cap.id];
+              return (
+                <div
+                  key={cap.id}
+                  className={`rounded-lg bg-white border shadow-docu-subtle ${cap.hoverBorderClass} hover:shadow-docu-medium transition-all duration-200 group ${
+                    isOpen
+                      ? `${cap.activeBorderClass} md:border-[#E4E4E7]`
+                      : "border-[#E4E4E7]"
+                  }`}
+                >
+                  {/* Mobile clickable header trigger; static layout on md+ */}
+                  <button
+                    type="button"
+                    onClick={() => toggleCapability(cap.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`capability-desc-${cap.id}`}
+                    className="w-full flex items-center md:items-start gap-3.5 md:gap-4 p-4 md:p-6 text-left cursor-pointer md:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/30 rounded-lg"
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${cap.iconBoxClass}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3
+                          className={`text-sm sm:text-base font-bold text-[#18181B] font-display ${cap.hoverTextClass} transition`}
+                        >
+                          {cap.title}
+                        </h3>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#71717A] shrink-0 transition-transform duration-200 md:hidden ${
+                            isOpen ? "rotate-180 text-[#18181B]" : ""
+                          }`}
+                        />
+                      </div>
+                      <p
+                        id={`capability-desc-${cap.id}`}
+                        className={`text-sm text-[#52525B] leading-relaxed ${
+                          isOpen ? "block pt-1" : "hidden"
+                        } md:block md:pt-0`}
+                      >
+                        {cap.description}
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* 4-Stage Continuous Pipeline */}
+        {/* 4 Step Continuous Pipeline */}
         <div className="flex flex-col gap-4 max-w-5xl mx-auto w-full">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#52525B] font-display">
               Workflow Overview
             </h2>
             <span className="text-xs font-mono font-medium text-[#71717A]">
-              Continuous 4-Stage Pipeline
+              Continuous 4 Step Pipeline
             </span>
           </div>
 
@@ -538,7 +594,7 @@ export function WelcomePage({
               <div className="flex items-center gap-1 bg-[#F4F4F5] border border-[#E4E4E7] p-0.5 rounded-lg text-xs font-semibold overflow-x-auto no-scrollbar max-w-full">
                 <button
                   type="button"
-                  onClick={() => setTemplateFilter("all")}
+                  onClick={() => handleTemplateFilterChange("all")}
                   className={`px-3 py-1 rounded-md transition cursor-pointer whitespace-nowrap ${
                     templateFilter === "all"
                       ? "bg-white text-[#18181B] shadow-docu-subtle font-bold"
@@ -549,7 +605,7 @@ export function WelcomePage({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTemplateFilter("single-column")}
+                  onClick={() => handleTemplateFilterChange("single-column")}
                   className={`px-3 py-1 rounded-md transition cursor-pointer whitespace-nowrap ${
                     templateFilter === "single-column"
                       ? "bg-white text-[#18181B] shadow-docu-subtle font-bold"
@@ -560,7 +616,7 @@ export function WelcomePage({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTemplateFilter("two-column")}
+                  onClick={() => handleTemplateFilterChange("two-column")}
                   className={`px-3 py-1 rounded-md transition cursor-pointer whitespace-nowrap ${
                     templateFilter === "two-column"
                       ? "bg-white text-[#18181B] shadow-docu-subtle font-bold"
@@ -585,12 +641,12 @@ export function WelcomePage({
             </a>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {showcasedTemplates.map(template => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {paginatedTemplates.map(template => (
               <div
                 key={template.id}
                 onClick={() => onSelectTemplate(template.id)}
-                className="bg-white border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 flex flex-col justify-between gap-3.5 shadow-docu-subtle hover:shadow-docu-medium transition-all duration-200 cursor-pointer group"
+                className="bg-white border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-4 flex flex-col justify-between gap-3.5 shadow-docu-subtle hover:shadow-docu-medium hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
               >
                 {/* Visual Thumbnail */}
                 <div className="w-full h-48 rounded-lg bg-[#FAFAFA] border border-[#E4E4E7] overflow-hidden p-2 flex flex-col justify-between group-hover:scale-[1.01] transition-transform">
@@ -628,6 +684,80 @@ export function WelcomePage({
               </div>
             ))}
           </div>
+
+          {totalTemplatePages > 1 && (
+            <nav
+              aria-label="Curated templates pagination"
+              className="flex items-center justify-between gap-3 pt-1"
+            >
+              <span className="text-xs font-medium text-[#52525B]">
+                Showing{" "}
+                <span className="font-semibold text-[#18181B]">
+                  {currentTemplatePage * CURATED_TEMPLATES_PER_PAGE + 1}
+                  {"–"}
+                  {Math.min(
+                    (currentTemplatePage + 1) * CURATED_TEMPLATES_PER_PAGE,
+                    showcasedTemplates.length,
+                  )}
+                </span>{" "}
+                of {showcasedTemplates.length}
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTemplatePage(prev => Math.max(0, prev - 1))
+                  }
+                  disabled={currentTemplatePage === 0}
+                  title="Previous templates"
+                  aria-label="Previous templates page"
+                  className="h-9 px-2.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-semibold text-[#18181B] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E4E4E7] disabled:hover:text-[#18181B] transition flex items-center gap-1 cursor-pointer shadow-docu-subtle"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Prev</span>
+                </button>
+
+                <div className="flex items-center gap-1 bg-[#F4F4F5] border border-[#E4E4E7] p-0.5 rounded-lg">
+                  {Array.from({ length: totalTemplatePages }, (_, idx) => {
+                    const isActive = idx === currentTemplatePage;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setTemplatePage(idx)}
+                        aria-label={`Page ${idx + 1}`}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`w-8 h-8 rounded-md text-xs font-bold transition cursor-pointer ${
+                          isActive
+                            ? "bg-white text-[#18181B] shadow-docu-subtle"
+                            : "text-[#52525B] hover:text-[#18181B]"
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTemplatePage(prev =>
+                      Math.min(totalTemplatePages - 1, prev + 1),
+                    )
+                  }
+                  disabled={currentTemplatePage >= totalTemplatePages - 1}
+                  title="Next templates"
+                  aria-label="Next templates page"
+                  className="h-9 px-2.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-semibold text-[#18181B] hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[#E4E4E7] disabled:hover:text-[#18181B] transition flex items-center gap-1 cursor-pointer shadow-docu-subtle"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </nav>
+          )}
         </div>
 
         {/* Bottom Call to Action Banner */}
