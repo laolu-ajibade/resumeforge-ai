@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, Download, Loader2, X } from "lucide-react";
+import { AlertTriangle, Check, Download, Loader2, X } from "lucide-react";
 import { useStore } from "../store";
-import { JobTailorResult, TailoredBulletDiff } from "../types";
+import {
+  JOB_FIT_MIN_THRESHOLD,
+  JobFitCheckResult,
+  JobTailorResult,
+  TailoredBulletDiff,
+} from "../types";
 import { buildInterviewPrepDocumentHtml } from "../lib/interviewPrepPdf";
 
 interface JobTailorModalProps {
@@ -33,7 +38,9 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   const [targetRole, setTargetRole] = useState(data?.basics?.headline || "");
   const [companyName, setCompanyName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState<"checking" | "tailoring" | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fitCheckResult, setFitCheckResult] = useState<JobFitCheckResult | null>(null);
   const [tailorResult, setTailorResult] = useState<JobTailorResult | null>(null);
 
   // Granular apply tracking
@@ -157,13 +164,9 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
     }
   }
 
-  async function handleSubmitTailor() {
-    if (jobDescription.trim().length < 30) {
-      setErrorMessage("Please paste a complete job description (at least 30 characters).");
-      return;
-    }
-
+  async function runTailor() {
     setIsLoading(true);
+    setLoadingStage("tailoring");
     setErrorMessage(null);
 
     try {
@@ -198,6 +201,51 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
       setErrorMessage(msg);
     } finally {
       setIsLoading(false);
+      setLoadingStage(null);
+    }
+  }
+
+  async function handleSubmitTailor() {
+    if (jobDescription.trim().length < 30) {
+      setErrorMessage("Please paste a complete job description (at least 30 characters).");
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadingStage("checking");
+    setErrorMessage(null);
+    setFitCheckResult(null);
+
+    try {
+      const fitRes = await fetch("/api/fit-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resume: data,
+          jobDescription: jobDescription.trim(),
+        }),
+      });
+
+      if (!fitRes.ok) {
+        const err = await fitRes.json().catch(() => ({}));
+        throw new Error(err.error || "Could not check resume fit.");
+      }
+
+      const fitResult: JobFitCheckResult = await fitRes.json();
+      setFitCheckResult(fitResult);
+
+      if (fitResult.fitScore < JOB_FIT_MIN_THRESHOLD) {
+        setIsLoading(false);
+        setLoadingStage(null);
+        return;
+      }
+
+      await runTailor();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Fit check failed. Please try again.";
+      setErrorMessage(msg);
+      setIsLoading(false);
+      setLoadingStage(null);
     }
   }
 
@@ -408,12 +456,81 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                 </div>
                 <textarea
                   value={jobDescription}
-                  onChange={(e) => setJobDescription(e.target.value)}
+                  onChange={(e) => {
+                    setJobDescription(e.target.value);
+                    if (fitCheckResult) setFitCheckResult(null);
+                  }}
                   placeholder="Paste the full job posting here (responsibilities, required qualifications, tech stack)..."
                   rows={9}
                   className="w-full p-3 text-xs leading-relaxed bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:bg-white placeholder:text-[#52525B]/60 transition resize-y font-mono"
                 />
               </div>
+
+              {fitCheckResult && fitCheckResult.fitScore < JOB_FIT_MIN_THRESHOLD && (
+                <div className="p-4 bg-[#FFF7ED] border border-[#FDBA74] rounded-lg space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="w-4 h-4 text-[#EA580B] shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <div className="text-xs font-bold text-[#9A3412] font-display">
+                          Low Role Fit ({fitCheckResult.fitScore}% Match)
+                        </div>
+                        <p className="text-xs text-[#7C2D12] leading-relaxed">
+                          We don&apos;t think your current resume is a strong fit for this role, so we didn&apos;t update or tweak it.
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-sm font-extrabold text-[#EA580B] font-display shrink-0">
+                      {fitCheckResult.fitScore}%
+                    </span>
+                  </div>
+
+                  {fitCheckResult.summary && (
+                    <p className="text-[11px] text-[#7C2D12] leading-relaxed">
+                      {fitCheckResult.summary}
+                    </p>
+                  )}
+
+                  {fitCheckResult.keyGaps.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A3412]">
+                        Key Gaps Found
+                      </span>
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-[#7C2D12]">
+                        {fitCheckResult.keyGaps.map((gap, idx) => (
+                          <li key={idx}>{gap}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setFitCheckResult(null)}
+                      disabled={isLoading}
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[#FDBA74] bg-white hover:bg-[#FFEDD5] text-xs font-semibold text-[#9A3412] transition cursor-pointer"
+                    >
+                      Edit Job Description
+                    </button>
+                    <button
+                      type="button"
+                      onClick={runTailor}
+                      disabled={isLoading}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#EA580B] hover:bg-[#C2410C] text-white text-xs font-bold font-display transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    >
+                      {isLoading && loadingStage === "tailoring" ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Tailoring Anyway...</span>
+                        </>
+                      ) : (
+                        <span>Analyze &amp; Tailor Anyway</span>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="p-3 bg-[#F4F4F5] border border-[#D5E2EE] rounded-lg text-xs text-[#334E68] space-y-1">
                 <div className="font-bold font-display text-[#18181B] flex items-center gap-1.5">
@@ -897,7 +1014,9 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                 {isLoading ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                    Analyzing & Tailoring...
+                    {loadingStage === "checking"
+                      ? "Checking Resume Fit..."
+                      : "Analyzing & Tailoring..."}
                   </>
                 ) : (
                   <>

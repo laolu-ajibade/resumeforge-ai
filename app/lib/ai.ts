@@ -18,6 +18,8 @@ import {
   CoverLetterRequest,
   ApplicationEmailRequest,
   ApplicationEmailResponse,
+  JobFitCheckResult,
+  JOB_FIT_MIN_THRESHOLD,
   sanitizeResumeData,
   sanitizeHighlights,
 } from "../types";
@@ -2401,4 +2403,79 @@ Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
   }
 
   return { subject, body };
+}
+
+export async function checkResumeJobFit({
+  resume,
+  jobDescription,
+}: {
+  resume: ResumeData;
+  jobDescription: string;
+}): Promise<JobFitCheckResult> {
+  const experienceSummary = resume.experience
+    .filter(e => !e.hidden)
+    .slice(0, 4)
+    .map(e => ({
+      position: e.position,
+      company: e.company,
+      highlights: e.highlights.slice(0, 3),
+    }));
+  const skills = resume.skills
+    .filter(s => !s.hidden)
+    .flatMap(s => s.items)
+    .slice(0, 25);
+
+  const systemPrompt = `You are an honest, calibrated technical recruiter evaluating whether a candidate's current resume is a realistic fit for a target job description.
+SCORING GUIDE:
+- 0 to 29: Different profession, core stack, or domain (e.g. Operations Director applying for a Java/Spring Boot Full Stack Developer role, or missing nearly all mandatory technical/functional requirements).
+- 30 to 59: Partial domain overlap or transferable experience, with clear gaps that tailoring can address.
+- 60 to 100: Strong domain and skill alignment.
+
+Be honest and strict: do NOT inflate scores for completely unrelated domains.
+${HUMANIZED_NO_DASH_DIRECTIVE}
+Return ONLY valid JSON:
+{
+  "fitScore": 0,
+  "summary": "1 to 2 clear sentences explaining the fit assessment.",
+  "keyGaps": ["Gap 1", "Gap 2"]
+}`;
+
+  const prompt = `CANDIDATE RESUME:
+Headline: ${resume.basics.headline}
+Summary: ${resume.basics.summary}
+Experience: ${JSON.stringify(experienceSummary)}
+Skills: ${skills.join(", ")}
+
+JOB DESCRIPTION:
+${jobDescription.slice(0, 5000)}
+
+Return ONLY valid JSON: { "fitScore": number, "summary": string, "keyGaps": string[] }`;
+
+  const raw = await callAIJson({ prompt, systemPrompt });
+  const rawScore = Number(raw?.fitScore);
+  const fitScore = Number.isFinite(rawScore)
+    ? Math.min(100, Math.max(0, Math.round(rawScore)))
+    : 50;
+
+  const summary = stripDashesAndHyphens(
+    typeof raw?.summary === "string" && raw.summary.trim()
+      ? raw.summary
+      : fitScore < JOB_FIT_MIN_THRESHOLD
+        ? "Your current resume does not closely match the core requirements for this role."
+        : "Your current resume shares relevant overlap with this role.",
+  );
+
+  const keyGaps = Array.isArray(raw?.keyGaps)
+    ? raw.keyGaps
+        .map((g: unknown) => stripDashesAndHyphens(String(g || "")))
+        .filter(Boolean)
+        .slice(0, 4)
+    : [];
+
+  return {
+    fitScore,
+    isGoodFit: fitScore >= JOB_FIT_MIN_THRESHOLD,
+    summary,
+    keyGaps,
+  };
 }

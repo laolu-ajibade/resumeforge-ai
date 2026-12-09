@@ -678,3 +678,12 @@ export type ApplicationEmailDraft = {
   body: string;
 };
 
+export const JOB_FIT_MIN_THRESHOLD = 30;
+
+export type JobFitCheckResult = {
+  fitScore: number;
+  isGoodFit: boolean;
+  summary: string;
+  keyGaps: string[];
+};
+
