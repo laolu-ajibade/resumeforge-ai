@@ -43,6 +43,122 @@ export function extractJSON(text: string): any {
   return JSON.parse(clean);
 }
 
+const HUMANIZED_NO_DASH_DIRECTIVE =
+  "STYLE & PUNCTUATION RULES: Write in a natural, authentic human voice. Avoid robotic phrasing, stiff corporate buzzwords, and AI clichés. NEVER use any dashes or hyphens anywhere in your output (no em dashes, no en dashes, and no hyphens even in compound words; write 'real time', 'cross functional', 'data driven', '10 minute', etc.). Use commas, periods, or natural phrasing instead.";
+
+export function stripDashesAndHyphens(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/^[ \t]*[\u002D\u2010-\u2015\u2212]+[ \t]+/gm, "")
+    .replace(/[ \t]+[\u002D\u2010-\u2015\u2212]+[ \t]+/g, ", ")
+    .replace(/[\u2012-\u2015]+/g, ", ")
+    .replace(/[\u002D\u2010\u2011\u2212]+/g, " ")
+    .replace(/[ \t]+,/g, ",")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+export type ExtractedDocumentLink = {
+  url: string;
+  label: string;
+  page: number;
+  isHeader: boolean;
+};
+
+function normalizeUrlForMatch(url: string): string {
+  return url
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+}
+
+export async function extractPdfLinksWithLabels(
+  bytes: Buffer,
+): Promise<ExtractedDocumentLink[]> {
+  const results: ExtractedDocumentLink[] = [];
+  try {
+    const { getDocumentProxy, extractTextItems } = require("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(bytes));
+    const { items: pagesTextItems } = await extractTextItems(pdf);
+    const seen = new Set<string>();
+
+    for (let pageIndex = 0; pageIndex < pdf.numPages; pageIndex++) {
+      const page = await pdf.getPage(pageIndex + 1);
+      const viewport = page.getViewport({ scale: 1.0 });
+      const pageHeight = viewport.height || 792;
+      const annotations = await page.getAnnotations();
+      const textItems = Array.isArray(pagesTextItems?.[pageIndex])
+        ? pagesTextItems[pageIndex]
+        : [];
+
+      for (const annot of annotations) {
+        if (annot?.subtype !== "Link" || typeof annot?.url !== "string") {
+          continue;
+        }
+        const url = annot.url.trim();
+        if (!/^https?:\/\//i.test(url)) {
+          continue;
+        }
+        const rect: number[] | undefined = Array.isArray(annot.rect)
+          ? annot.rect
+          : undefined;
+
+        let label = "";
+        let isHeader = false;
+
+        if (rect && rect.length === 4) {
+          const [rx1, ry1, rx2, ry2] = rect;
+          const minX = Math.min(rx1, rx2) - 4;
+          const maxX = Math.max(rx1, rx2) + 4;
+          const minY = Math.min(ry1, ry2) - 4;
+          const maxY = Math.max(ry1, ry2) + 4;
+
+          // PDF coordinate origin is bottom-left; top ~35% of page 1 is header/contact area
+          if (pageIndex === 0 && maxY >= pageHeight * 0.65) {
+            isHeader = true;
+          }
+
+          const overlapping = textItems
+            .filter((item: { str?: string; x: number; y: number; width: number; height: number }) => {
+              if (!item.str || !item.str.trim()) return false;
+              const ix1 = item.x;
+              const ix2 = item.x + (item.width || 0);
+              const iy1 = item.y;
+              const iy2 = item.y + (item.height || 10);
+              return ix2 >= minX && ix1 <= maxX && iy2 >= minY && iy1 <= maxY;
+            })
+            .sort((a: { x: number; y: number }, b: { x: number; y: number }) => {
+              if (Math.abs(a.y - b.y) > 4) return b.y - a.y;
+              return a.x - b.x;
+            });
+
+          label = overlapping
+            .map((item: { str: string }) => item.str)
+            .join("")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        const dedupeKey = `${pageIndex + 1}|${url}|${label.toLowerCase()}`;
+        if (seen.has(dedupeKey)) continue;
+        seen.add(dedupeKey);
+
+        results.push({
+          url,
+          label,
+          page: pageIndex + 1,
+          isHeader,
+        });
+      }
+    }
+  } catch (err) {
+    console.warn("PDF link extraction warning:", err);
+  }
+  return results;
+}
+
 export async function extractTextFromPdf(bytes: Buffer): Promise<string> {
   try {
     const { extractText } = require("unpdf");
@@ -68,11 +184,30 @@ export async function extractTextFromPdf(bytes: Buffer): Promise<string> {
   return "";
 }
 
+function inflateZipEntry(
+  bytes: Buffer,
+  compressionMethod: number,
+  dataStart: number,
+  compressedSize: number,
+): string {
+  const compressedData = bytes.slice(dataStart, dataStart + compressedSize);
+  if (compressionMethod === 8) {
+    return zlib.inflateRawSync(compressedData).toString("utf8");
+  }
+  if (compressionMethod === 0) {
+    return compressedData.toString("utf8");
+  }
+  return "";
+}
+
 /**
  * High-performance zero-dependency docx text extraction from word/document.xml
+ * with hyperlink resolution from word/_rels/document.xml.rels.
  */
 export function extractTextFromDocx(bytes: Buffer): string {
   try {
+    let documentXml = "";
+    let relsXml = "";
     let offset = 0;
     while (offset < bytes.length - 30) {
       if (
@@ -88,40 +223,69 @@ export function extractTextFromDocx(bytes: Buffer): string {
         const name = bytes.toString("utf8", offset + 30, offset + 30 + nameLen);
         const dataStart = offset + 30 + nameLen + extraLen;
 
-        if (
-          name === "word/document.xml" &&
-          dataStart + compressedSize <= bytes.length
-        ) {
-          const compressedData = bytes.slice(
-            dataStart,
-            dataStart + compressedSize,
-          );
-          let xml = "";
-          if (compressionMethod === 8) {
-            xml = zlib.inflateRawSync(compressedData).toString("utf8");
-          } else if (compressionMethod === 0) {
-            xml = compressedData.toString("utf8");
-          }
-          if (xml) {
-            const formatted = xml
-              .replace(/<w:p.*?>/gi, "\n")
-              .replace(/<w:br.*?>/gi, "\n")
-              .replace(/<w:tab\/>/gi, "\t")
-              .replace(/<[^>]+>/g, "")
-              .replace(/&amp;/g, "&")
-              .replace(/&lt;/g, "<")
-              .replace(/&gt;/g, ">")
-              .replace(/&quot;/g, '"')
-              .replace(/&apos;/g, "'")
-              .replace(/\n\s*\n+/g, "\n\n")
-              .trim();
-            return formatted;
+        if (dataStart + compressedSize <= bytes.length) {
+          if (name === "word/document.xml") {
+            documentXml = inflateZipEntry(
+              bytes,
+              compressionMethod,
+              dataStart,
+              compressedSize,
+            );
+          } else if (name === "word/_rels/document.xml.rels") {
+            relsXml = inflateZipEntry(
+              bytes,
+              compressionMethod,
+              dataStart,
+              compressedSize,
+            );
           }
         }
         offset = dataStart + compressedSize;
       } else {
         offset++;
       }
+    }
+
+    if (documentXml) {
+      const linkMap = new Map<string, string>();
+      if (relsXml) {
+        const relRegex =
+          /<Relationship\b[^>]*Id=["']([^"']+)["'][^>]*Target=["']([^"']+)["'][^>]*>/gi;
+        let match: RegExpExecArray | null;
+        while ((match = relRegex.exec(relsXml)) !== null) {
+          const id = match[1];
+          const target = match[2];
+          if (id && target && /^https?:\/\//i.test(target)) {
+            linkMap.set(id, target);
+          }
+        }
+      }
+
+      const withLinks = documentXml.replace(
+        /<w:hyperlink\b[^>]*r:id=["']([^"']+)["'][^>]*>([\s\S]*?)<\/w:hyperlink>/gi,
+        (_full, rId: string, inner: string) => {
+          const innerText = inner.replace(/<[^>]+>/g, "").trim();
+          const url = linkMap.get(rId);
+          if (url && innerText) {
+            return `${innerText} (${url})`;
+          }
+          return innerText || "";
+        },
+      );
+
+      const formatted = withLinks
+        .replace(/<w:p.*?>/gi, "\n")
+        .replace(/<w:br.*?>/gi, "\n")
+        .replace(/<w:tab\/>/gi, "\t")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/\n\s*\n+/g, "\n\n")
+        .trim();
+      return formatted;
     }
   } catch (err) {
     console.warn("DOCX extraction warning:", err);
@@ -449,9 +613,31 @@ Update the resume JSON strictly according to the instruction. Return ONLY valid 
   const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are an expert executive resume editor and career advisor. You must return ONLY raw, valid JSON conforming to the resume schema. Do not include markdown formatting or commentary. When refining or creating bullet points, strictly use the formula: Action Verb + Task + Measurable Result. Eliminate clichés, buzzwords (e.g. 'team player', 'hardworking', 'responsible for'), and ensure consistent grammatical tense.",
+      `You are an expert executive resume editor and career advisor. You must return ONLY raw, valid JSON conforming to the resume schema. Do not include markdown formatting or commentary. When refining or creating bullet points, strictly use the formula: Action Verb + Task + Measurable Result. Eliminate clichés, buzzwords (e.g. 'team player', 'hardworking', 'responsible for'), and ensure consistent grammatical tense. ${HUMANIZED_NO_DASH_DIRECTIVE}`,
   });
-  return sanitizeResumeData(raw, data);
+  const sanitized = sanitizeResumeData(raw, data);
+  return {
+    ...sanitized,
+    basics: {
+      ...sanitized.basics,
+      headline: stripDashesAndHyphens(sanitized.basics.headline),
+      summary: stripDashesAndHyphens(sanitized.basics.summary),
+    },
+    experience: sanitized.experience.map(exp => ({
+      ...exp,
+      highlights: exp.highlights.map(stripDashesAndHyphens),
+    })),
+    skills: sanitized.skills.map(sk => ({
+      ...sk,
+      category: stripDashesAndHyphens(sk.category),
+      items: sk.items.map(stripDashesAndHyphens),
+    })),
+    customSections: sanitized.customSections?.map(sec => ({
+      ...sec,
+      title: stripDashesAndHyphens(sec.title),
+      items: sec.items.map(stripDashesAndHyphens),
+    })),
+  };
 }
 
 const VALID_TEMPLATE_IDS = new Set<TemplateId>([
@@ -503,6 +689,76 @@ function normalizeTemplateId(id?: string): TemplateId {
   return "cupertino";
 }
 
+function resolveHeaderWebsiteFromLinks(
+  pdfLinks: ExtractedDocumentLink[],
+  rawWebsite?: string,
+  rawWebsiteLabel?: string,
+): { website?: string; websiteLabel?: string } {
+  const website = rawWebsite?.trim() || undefined;
+  const websiteLabel = rawWebsiteLabel?.trim() || undefined;
+
+  if (pdfLinks.length === 0) {
+    return { website, websiteLabel };
+  }
+
+  const headerLinks = pdfLinks.filter(link => link.isHeader);
+  const candidatePool = headerLinks.length > 0 ? headerLinks : pdfLinks;
+
+  const toResolved = (link: ExtractedDocumentLink, fallbackLabel?: string) => {
+    const labelIsRawUrl =
+      Boolean(link.label) &&
+      normalizeUrlForMatch(link.label) === normalizeUrlForMatch(link.url);
+    return {
+      website: link.url,
+      websiteLabel:
+        fallbackLabel || (!labelIsRawUrl ? link.label || undefined : undefined),
+    };
+  };
+
+  const findByLabel = (labelToMatch: string) => {
+    const target = labelToMatch.trim().toLowerCase();
+    return candidatePool.find(
+      link => link.label && link.label.toLowerCase() === target,
+    );
+  };
+
+  if (website) {
+    const norm = normalizeUrlForMatch(website);
+    const exactLink = pdfLinks.find(
+      link => normalizeUrlForMatch(link.url) === norm,
+    );
+    if (exactLink) {
+      return toResolved(exactLink, websiteLabel);
+    }
+
+    if (websiteLabel) {
+      const labelMatch = findByLabel(websiteLabel);
+      if (labelMatch) {
+        return toResolved(labelMatch, labelMatch.label || websiteLabel);
+      }
+    }
+
+    if (headerLinks.length > 0) {
+      return toResolved(headerLinks[0], websiteLabel);
+    }
+
+    return { website, websiteLabel };
+  }
+
+  if (websiteLabel) {
+    const labelMatch = findByLabel(websiteLabel);
+    if (labelMatch) {
+      return toResolved(labelMatch, labelMatch.label || websiteLabel);
+    }
+  }
+
+  if (headerLinks.length > 0) {
+    return toResolved(headerLinks[0]);
+  }
+
+  return { website, websiteLabel };
+}
+
 export async function parseResumeDocument({
   bytes,
   isPdf,
@@ -519,15 +775,31 @@ export async function parseResumeDocument({
   textSnippet?: string;
 }): Promise<ResumeData> {
   let textContent = textSnippet || "";
+  let pdfLinks: ExtractedDocumentLink[] = [];
 
-  if (isPdf && bytes && !textContent) {
+  if (isPdf && bytes) {
     try {
-      textContent = await extractTextFromPdf(bytes);
+      const [extractedText, extractedLinks] = await Promise.all([
+        !textContent ? extractTextFromPdf(bytes) : Promise.resolve(textContent),
+        extractPdfLinksWithLabels(bytes),
+      ]);
+      if (!textContent) textContent = extractedText;
+      pdfLinks = extractedLinks;
     } catch {}
   } else if (isDocx && bytes && !textContent) {
     try {
       textContent = extractTextFromDocx(bytes);
     } catch {}
+  }
+
+  if (pdfLinks.length > 0) {
+    const linkSummary = pdfLinks
+      .map(
+        link =>
+          `- [Page ${link.page}${link.isHeader ? " - Header" : ""}] "${link.label || link.url}" -> ${link.url}`,
+      )
+      .join("\n");
+    textContent = `${textContent ? `${textContent}\n\n` : ""}Extracted Hyperlinks (exact URLs from PDF annotations):\n${linkSummary}`;
   }
 
   const hasVisual = Boolean(bytes && (isPdf || isImage));
@@ -545,7 +817,13 @@ CRITICAL RULES:
 - DO NOT rewrite, paraphrase, summarize, or alter any words.
 - For multi-column layouts, read sidebars, timeline nodes, and main content accurately without splitting or truncating bullet points.
 - Preserve every single word and punctuation mark of all bullet points verbatim.
-- Extract contact details: Full Name, Professional Headline/Job Title, Email, Phone, Location, and Professional Summary.
+- Extract contact details: Full Name, Professional Headline/Job Title, Email, Phone, Location, Professional Summary, and the primary Header Link ("website" and "websiteLabel").
+- HEADER LINK RULE (CRITICAL): If the header/contact area contains a link (e.g. "View Projects", "Portfolio", "Website", "GitHub", "LinkedIn", or a URL):
+  * Set "basics.website" to the EXACT full URL (e.g. "https://...").
+  * Set "basics.websiteLabel" to the EXACT visible label text shown in the header (e.g. "View Projects", "Portfolio", "Website"), or "" if the raw URL itself is displayed.
+  * NEVER invent, guess, or alter a URL. NEVER pull a URL from a work experience bullet or body section into "basics.website" unless it is in the header/contact area.
+  * Ignore mailto: and tel: links for "basics.website".
+  * When "Extracted Hyperlinks" lists a Page 1 Header link, use that exact URL and label verbatim.
 
 2. EXPERIENCE & EDUCATION:
 - For each work experience entry, extract:
@@ -652,6 +930,13 @@ Target JSON Structure:
 
   // Normalize and sanitize parsed data
   const normalizedTemplateId = normalizeTemplateId(raw?.meta?.templateId);
+  const resolvedHeaderLink = resolveHeaderWebsiteFromLinks(
+    pdfLinks,
+    raw?.basics?.website ? String(raw.basics.website).trim() : undefined,
+    raw?.basics?.websiteLabel
+      ? String(raw.basics.websiteLabel).trim()
+      : undefined,
+  );
   const normalized: ResumeData = {
     meta: {
       templateId: normalizedTemplateId,
@@ -670,12 +955,8 @@ Target JSON Structure:
       photoUrl: raw?.basics?.photoUrl
         ? String(raw.basics.photoUrl).trim()
         : undefined,
-      website: raw?.basics?.website
-        ? String(raw.basics.website).trim()
-        : undefined,
-      websiteLabel: raw?.basics?.websiteLabel
-        ? String(raw.basics.websiteLabel).trim()
-        : undefined,
+      website: resolvedHeaderLink.website,
+      websiteLabel: resolvedHeaderLink.websiteLabel,
     },
     experience: Array.isArray(raw?.experience)
       ? raw.experience.map((exp: any, i: number) => ({
@@ -804,7 +1085,7 @@ Return ONLY valid JSON matching this exact schema:
   const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are a rigorous, fact-based ATS resume auditor. Base every review point, strength, and suggestion 100% strictly on the provided resume without hallucinating or inventing details. Return ONLY valid JSON adhering strictly to the schema.",
+      `You are a rigorous, fact-based ATS resume auditor. Base every review point, strength, and suggestion 100% strictly on the provided resume without hallucinating or inventing details. Return ONLY valid JSON adhering strictly to the schema. ${HUMANIZED_NO_DASH_DIRECTIVE}`,
   });
 
   if (
@@ -830,10 +1111,10 @@ Return ONLY valid JSON matching this exact schema:
     typeof raw.audit.roast.punchline === "string" &&
     raw.audit.roast.punchline.trim()
       ? {
-          headline: raw.audit.roast.headline.trim(),
-          verdict: raw.audit.roast.verdict.trim(),
-          critique: raw.audit.roast.critique.trim(),
-          punchline: raw.audit.roast.punchline.trim(),
+          headline: stripDashesAndHyphens(raw.audit.roast.headline.trim()),
+          verdict: stripDashesAndHyphens(raw.audit.roast.verdict.trim()),
+          critique: stripDashesAndHyphens(raw.audit.roast.critique.trim()),
+          punchline: stripDashesAndHyphens(raw.audit.roast.punchline.trim()),
           isSolid: Boolean(raw.audit.roast.isSolid),
         }
       : undefined;
@@ -841,8 +1122,8 @@ Return ONLY valid JSON matching this exact schema:
   const benchmarkLabel =
     typeof raw.audit.benchmarkLabel === "string" &&
     raw.audit.benchmarkLabel.trim()
-      ? raw.audit.benchmarkLabel.trim()
-      : `Target: ${candidateHeadline} ATS Benchmark`;
+      ? stripDashesAndHyphens(raw.audit.benchmarkLabel.trim())
+      : stripDashesAndHyphens(`Target: ${candidateHeadline} ATS Benchmark`);
 
   return {
     audit: {
@@ -852,14 +1133,34 @@ Return ONLY valid JSON matching this exact schema:
       atsScore: Math.min(100, Math.max(0, raw.audit.atsScore)),
       benchmarkLabel,
       keyStrengths: Array.isArray(raw.audit.keyStrengths)
-        ? raw.audit.keyStrengths.map(String).filter(Boolean)
+        ? raw.audit.keyStrengths
+            .map((s: unknown) => stripDashesAndHyphens(String(s)))
+            .filter(Boolean)
         : [],
       topPriorities: Array.isArray(raw.audit.topPriorities)
-        ? raw.audit.topPriorities.map(String).filter(Boolean)
+        ? raw.audit.topPriorities
+            .map((s: unknown) => stripDashesAndHyphens(String(s)))
+            .filter(Boolean)
         : [],
       roast,
     },
-    suggestions: Array.isArray(raw.suggestions) ? raw.suggestions : [],
+    suggestions: Array.isArray(raw.suggestions)
+      ? raw.suggestions.map((sug: any) => ({
+          ...sug,
+          title:
+            typeof sug?.title === "string"
+              ? stripDashesAndHyphens(sug.title)
+              : sug?.title,
+          explanation:
+            typeof sug?.explanation === "string"
+              ? stripDashesAndHyphens(sug.explanation)
+              : sug?.explanation,
+          suggestedText:
+            typeof sug?.suggestedText === "string"
+              ? stripDashesAndHyphens(sug.suggestedText)
+              : sug?.suggestedText,
+        }))
+      : [],
   };
 }
 
@@ -912,34 +1213,47 @@ Return ONLY valid JSON matching this exact structure.`;
 
   const raw = await callAIJson({
     prompt,
-    systemPrompt:
-      "You are a specialized career persona AI. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+    systemPrompt: `${systemPrompt} ${HUMANIZED_NO_DASH_DIRECTIVE}`,
   });
 
   const parsed = PersonaReviewSchema.safeParse(raw);
   if (parsed.success) {
-    return parsed.data as unknown as PersonaReviewResponse;
+    const data = parsed.data;
+    return {
+      ...(data as unknown as PersonaReviewResponse),
+      headline: stripDashesAndHyphens(data.headline),
+      critique: stripDashesAndHyphens(data.critique),
+      punchline: stripDashesAndHyphens(data.punchline),
+      improvedBullet: stripDashesAndHyphens(data.improvedBullet),
+      personaTag: stripDashesAndHyphens(data.personaTag),
+    };
   }
 
   return {
     persona,
-    headline: String(
-      raw?.headline ||
-        (isRoast ? "Skipping Leg Day Alert 🦵" : "Powerhouse Move 🏆"),
+    headline: stripDashesAndHyphens(
+      String(
+        raw?.headline ||
+          (isRoast ? "Skipping Leg Day Alert 🦵" : "Powerhouse Move 🏆"),
+      ),
     ),
-    critique: String(
-      raw?.critique ||
-        (isRoast
-          ? "This bullet point needs heavier metrics and measurable gains!"
-          : "Incredible foundational experience with immense potential!"),
+    critique: stripDashesAndHyphens(
+      String(
+        raw?.critique ||
+          (isRoast
+            ? "This bullet point needs heavier metrics and measurable gains!"
+            : "Incredible foundational experience with immense potential!"),
+      ),
     ),
-    punchline: String(
-      raw?.punchline ||
-        (isRoast
-          ? "No metrics, no gains."
-          : "Built like a future industry giant."),
+    punchline: stripDashesAndHyphens(
+      String(
+        raw?.punchline ||
+          (isRoast
+            ? "No metrics, no gains."
+            : "Built like a future industry giant."),
+      ),
     ),
-    improvedBullet: String(raw?.improvedBullet || bullet),
+    improvedBullet: stripDashesAndHyphens(String(raw?.improvedBullet || bullet)),
     metricsAdded: Boolean(raw?.metricsAdded ?? true),
     gainScore:
       typeof raw?.gainScore === "number"
@@ -992,25 +1306,36 @@ Return ONLY valid JSON matching this schema:
   const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are a high-precision career jargon translation engine. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary.",
+      `You are a high-precision career jargon translation engine. Return ONLY valid JSON adhering strictly to the schema without markdown formatting or commentary. ${HUMANIZED_NO_DASH_DIRECTIVE}`,
   });
 
   const parsed = SkillTranslationSchema.safeParse(raw);
   if (parsed.success) {
-    return parsed.data as unknown as SkillTranslationResult;
+    const data = parsed.data;
+    return {
+      ...(data as unknown as SkillTranslationResult),
+      translated: stripDashesAndHyphens(data.translated),
+      actionVerb: stripDashesAndHyphens(data.actionVerb),
+      businessImpact: stripDashesAndHyphens(data.businessImpact),
+      suggestedSkills: data.suggestedSkills.map(stripDashesAndHyphens),
+    };
   }
 
   return {
     original: text,
-    translated: String(
-      raw?.translated ||
-        `Spearheaded initiatives to optimize ${text}, delivering measurable improvements in workflow efficiency.`,
+    translated: stripDashesAndHyphens(
+      String(
+        raw?.translated ||
+          `Spearheaded initiatives to optimize ${text}, delivering measurable improvements in workflow efficiency.`,
+      ),
     ),
     metricsAdded: Boolean(raw?.metricsAdded ?? true),
-    actionVerb: String(raw?.actionVerb || "Spearheaded"),
-    businessImpact: String(raw?.businessImpact || "Operational Efficiency"),
+    actionVerb: stripDashesAndHyphens(String(raw?.actionVerb || "Spearheaded")),
+    businessImpact: stripDashesAndHyphens(
+      String(raw?.businessImpact || "Operational Efficiency"),
+    ),
     suggestedSkills: Array.isArray(raw?.suggestedSkills)
-      ? raw.suggestedSkills.map(String)
+      ? raw.suggestedSkills.map((s: unknown) => stripDashesAndHyphens(String(s)))
       : ["Leadership", "Problem Solving"],
   };
 }
@@ -1283,7 +1608,29 @@ Return ONLY valid JSON matching this schema:
 
   const raw = await callAIJson({
     prompt,
-    systemPrompt,
+    systemPrompt: `${systemPrompt} ${HUMANIZED_NO_DASH_DIRECTIVE}`,
+  });
+
+  const sanitizeTailorResult = (res: JobTailorResult): JobTailorResult => ({
+    ...res,
+    targetRole: stripDashesAndHyphens(res.targetRole),
+    tailoredHeadline: stripDashesAndHyphens(res.tailoredHeadline),
+    upToParReasoning: stripDashesAndHyphens(res.upToParReasoning),
+    matchedKeywords: res.matchedKeywords.map(stripDashesAndHyphens),
+    missingKeywords: res.missingKeywords.map(stripDashesAndHyphens),
+    tailoredSummary: stripDashesAndHyphens(res.tailoredSummary),
+    tailoredBullets: res.tailoredBullets.map(b => ({
+      ...b,
+      suggested: stripDashesAndHyphens(b.suggested),
+      rationale: stripDashesAndHyphens(b.rationale),
+    })),
+    suggestedSkillsToAdd: res.suggestedSkillsToAdd.map(stripDashesAndHyphens),
+    strategicAdvice: stripDashesAndHyphens(res.strategicAdvice),
+    likelyInterviewQuestions: res.likelyInterviewQuestions.map(q => ({
+      ...q,
+      question: stripDashesAndHyphens(q.question),
+      whatTheyAreLookingFor: stripDashesAndHyphens(q.whatTheyAreLookingFor),
+    })),
   });
 
   const parsed = JobTailorSchema.safeParse(raw);
@@ -1299,7 +1646,7 @@ Return ONLY valid JSON matching this schema:
             data.matchedKeywords || [],
           );
 
-    return {
+    return sanitizeTailorResult({
       ...data,
       isUpToPar:
         typeof data.isUpToPar === "boolean"
@@ -1311,7 +1658,7 @@ Return ONLY valid JSON matching this schema:
           ? "Your resume already strongly aligns with the core requirements of this role."
           : ""),
       likelyInterviewQuestions: questions,
-    } as JobTailorResult;
+    } as JobTailorResult);
   }
 
   // Resilient fallback with sane normalization
@@ -1355,7 +1702,7 @@ Return ONLY valid JSON matching this schema:
           Array.isArray(raw?.matchedKeywords) ? raw.matchedKeywords : [],
         );
 
-  return {
+  return sanitizeTailorResult({
     matchScoreBefore: scoreBefore,
     matchScoreAfter: Math.min(
       100,
@@ -1404,7 +1751,7 @@ Return ONLY valid JSON matching this schema:
         "Emphasize your core relevant achievements during your interview.",
     ),
     likelyInterviewQuestions: finalQuestions,
-  };
+  });
 }
 
 function buildDefaultInterviewQuestions(
@@ -1417,7 +1764,7 @@ function buildDefaultInterviewQuestions(
       question: `How have you applied ${topKw} to deliver measurable outcomes in your previous roles?`,
       category: "technical",
       whatTheyAreLookingFor:
-        "Concrete problem-solving examples with measurable business or operational impact.",
+        "Concrete problem solving examples with measurable business or operational impact.",
     },
     {
       question: `Can you walk us through a challenging project for a ${role} position and how you handled unforeseen constraints?`,
@@ -1427,7 +1774,7 @@ function buildDefaultInterviewQuestions(
     },
     {
       question:
-        "How do you approach collaboration and consensus-building when working with cross-functional stakeholders?",
+        "How do you approach collaboration and consensus building when working with cross functional stakeholders?",
       category: "behavioral",
       whatTheyAreLookingFor:
         "Clear communication, empathy, and constructive resolution of conflicting priorities.",
@@ -1443,7 +1790,7 @@ function buildDefaultInterviewQuestions(
         "Tell us about a time you identified an operational or workflow inefficiency and took the initiative to fix it.",
       category: "situational",
       whatTheyAreLookingFor:
-        "Self-starter initiative, continuous improvement mindset, and measurable efficiency gains.",
+        "Proactive initiative, continuous improvement mindset, and measurable efficiency gains.",
     },
   ];
 }
@@ -1581,7 +1928,10 @@ Return ONLY JSON matching this format:
 }`;
 
   try {
-    const raw = await callAIJson({ prompt, systemPrompt });
+    const raw = await callAIJson({
+      prompt,
+      systemPrompt: `${systemPrompt} ${HUMANIZED_NO_DASH_DIRECTIVE}`,
+    });
     const parsed = HiringPersonaMatrixSchema.safeParse(raw);
     if (parsed.success) {
       const data = parsed.data;
@@ -1594,13 +1944,13 @@ Return ONLY JSON matching this format:
         personas: data.personas.map((p, idx) => ({
           id: p.id || `persona-${idx + 1}`,
           category: p.category,
-          categoryLabel: p.categoryLabel,
+          categoryLabel: stripDashesAndHyphens(p.categoryLabel),
           recommendedPriority: p.recommendedPriority ?? (idx + 1),
-          whyRelevant: p.whyRelevant,
-          suggestedTitles: p.suggestedTitles,
+          whyRelevant: stripDashesAndHyphens(p.whyRelevant),
+          suggestedTitles: p.suggestedTitles.map(stripDashesAndHyphens),
           googleXrayQuery: p.googleXrayQuery,
           linkedInSearchUrl: p.linkedInSearchUrl,
-          outreachStrategy: p.outreachStrategy,
+          outreachStrategy: stripDashesAndHyphens(p.outreachStrategy),
         })),
       };
     }
@@ -1760,17 +2110,28 @@ Return ONLY valid JSON with this exact structure:
 }`;
 
   try {
-    const raw = await callAIJson({ prompt, systemPrompt });
+    const raw = await callAIJson({
+      prompt,
+      systemPrompt: `${systemPrompt} ${HUMANIZED_NO_DASH_DIRECTIVE}`,
+    });
     const parsed = OutreachMessageSetSchema.safeParse(raw);
     if (parsed.success) {
       const data = parsed.data;
       return {
-        subjectLine: data.subjectLine || `${targetRole} - Application`,
-        emailBody: data.emailBody,
-        linkedInConnectionNote: (data.linkedInConnectionNote || "").slice(0, 298),
-        linkedInDirectMessage: (data.linkedInDirectMessage || "").slice(0, 595),
-        followUpEmail: data.followUpEmail,
-        keyTalkingPoints: data.keyTalkingPoints || [],
+        subjectLine: stripDashesAndHyphens(
+          data.subjectLine || `${targetRole} Application`,
+        ),
+        emailBody: stripDashesAndHyphens(data.emailBody),
+        linkedInConnectionNote: stripDashesAndHyphens(
+          data.linkedInConnectionNote || "",
+        ).slice(0, 298),
+        linkedInDirectMessage: stripDashesAndHyphens(
+          data.linkedInDirectMessage || "",
+        ).slice(0, 595),
+        followUpEmail: stripDashesAndHyphens(data.followUpEmail),
+        keyTalkingPoints: (data.keyTalkingPoints || []).map(
+          stripDashesAndHyphens,
+        ),
       };
     }
   } catch (err) {
@@ -1784,27 +2145,35 @@ Return ONLY valid JSON with this exact structure:
     `solid experience architecting scalable solutions as a ${candidateHeadline}`;
 
   return {
-    subjectLine: `${targetRole} - ${candidateHeadline} Application`,
-    emailBody: `Hi ${firstName},
+    subjectLine: stripDashesAndHyphens(
+      `${targetRole}, ${candidateHeadline} Application`,
+    ),
+    emailBody: stripDashesAndHyphens(`Hi ${firstName},
 
 I noticed ${companyName} is actively seeking a ${targetRole}. In my recent work as a ${candidateHeadline}, I ${topBullet.toLowerCase().replace(/^[•-]\s*/, "")}.
 
-Given your role as ${contact.currentTitle}, I would welcome the opportunity to discuss how my hands-on background and technical focus can support your team's immediate milestones.
+Given your role as ${contact.currentTitle}, I would welcome the opportunity to discuss how my practical background and technical focus can support your team's immediate milestones.
 
 Best regards,
-${candidateName}`,
-    linkedInConnectionNote: `Hi ${firstName}, I saw your role as ${contact.currentTitle} at ${companyName}. As a ${candidateHeadline}, I'd value connecting and following your team's growth.`.slice(0, 298),
-    linkedInDirectMessage: `Hi ${firstName}, I recently applied for the ${targetRole} role at ${companyName}. With my experience as a ${candidateHeadline}, I'd love to share how my background aligns with your team's goals. Would you be open to a brief chat?`.slice(0, 595),
-    followUpEmail: `Hi ${firstName},
+${candidateName}`),
+    linkedInConnectionNote: stripDashesAndHyphens(
+      `Hi ${firstName}, I saw your role as ${contact.currentTitle} at ${companyName}. As a ${candidateHeadline}, I'd value connecting and following your team's growth.`,
+    ).slice(0, 298),
+    linkedInDirectMessage: stripDashesAndHyphens(
+      `Hi ${firstName}, I recently applied for the ${targetRole} role at ${companyName}. With my experience as a ${candidateHeadline}, I'd love to share how my background aligns with your team's goals. Would you be open to a brief chat?`,
+    ).slice(0, 595),
+    followUpEmail: stripDashesAndHyphens(`Hi ${firstName},
 
 Following up briefly on my previous message regarding the ${targetRole} opportunity at ${companyName}. I remain very interested in the work your team is doing and would welcome a brief conversation if your schedule permits.
 
 Best regards,
-${candidateName}`,
+${candidateName}`),
     keyTalkingPoints: [
-      `Hands-on experience aligned with ${targetRole} core requirements`,
-      "Proven track record delivering reliable, business-critical projects",
-      "Fast onboarding and proactive cross-functional collaboration",
+      stripDashesAndHyphens(
+        `Practical experience aligned with ${targetRole} core requirements`,
+      ),
+      "Proven track record delivering reliable, business critical projects",
+      "Fast onboarding and proactive cross functional collaboration",
     ],
   };
 }

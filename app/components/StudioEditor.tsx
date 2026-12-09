@@ -291,6 +291,7 @@ export function StudioEditor() {
 
   // Experience minimize/accordion state (map of role id to boolean)
   const [collapsedExpIds, setCollapsedExpIds] = useState<Record<string, boolean>>({});
+  const [highlightedTargetKey, setHighlightedTargetKey] = useState<string | null>(null);
 
   // Smart mobile accordion: default ALL roles to collapsed on mobile viewports (< 768px)
   useEffect(() => {
@@ -611,10 +612,103 @@ export function StudioEditor() {
 
   // Deep-link to Edit Manually
   function handleEditManually(sug: ResumeSuggestion) {
-    if (sug.section === "experience") setActiveTab("experience");
-    else if (sug.section === "education") setActiveTab("education");
-    else if (sug.section === "skills") setActiveTab("skills");
-    else setActiveTab("basics");
+    if (isEditorCollapsed) setIsEditorCollapsed(false);
+    if (mobileTab !== "editor") setMobileTab("editor");
+
+    let targetKey = "";
+    let fallbackEntityId = sug.entityId || "";
+
+    if (sug.section === "experience") {
+      setActiveTab("experience");
+      const needle = (sug.originalText || "").trim().toLowerCase();
+
+      const findBulletIndex = (highlights: string[]) => {
+        if (!needle) return -1;
+        return highlights.findIndex(h => {
+          const hay = h.trim().toLowerCase();
+          return (
+            hay === needle ||
+            hay.includes(needle) ||
+            needle.includes(hay)
+          );
+        });
+      };
+
+      let matchedExp = sug.entityId
+        ? data.experience.find(e => e.id === sug.entityId)
+        : undefined;
+      let matchedIdx = matchedExp
+        ? findBulletIndex(matchedExp.highlights || [])
+        : -1;
+
+      if (!matchedExp || matchedIdx === -1) {
+        for (const exp of data.experience) {
+          const idx = findBulletIndex(exp.highlights || []);
+          if (idx !== -1) {
+            matchedExp = exp;
+            matchedIdx = idx;
+            break;
+          }
+        }
+      }
+
+      if (matchedExp) {
+        fallbackEntityId = matchedExp.id;
+        setCollapsedExpIds(prev => ({ ...prev, [matchedExp!.id]: false }));
+        if (matchedIdx !== -1) {
+          targetKey = `${matchedExp.id}-${matchedIdx}`;
+        }
+      }
+    } else if (sug.section === "education") {
+      setActiveTab("education");
+    } else if (sug.section === "skills") {
+      setActiveTab("skills");
+    } else {
+      setActiveTab("basics");
+      const needle = (sug.originalText || "").trim().toLowerCase();
+      if (
+        sug.field === "headline" ||
+        (needle && data.basics.headline.toLowerCase().includes(needle))
+      ) {
+        targetKey = "basics-headline";
+      } else {
+        targetKey = "basics-summary";
+      }
+    }
+
+    if (targetKey) {
+      setHighlightedTargetKey(targetKey);
+      setTimeout(() => {
+        setHighlightedTargetKey(prev => (prev === targetKey ? null : prev));
+      }, 2600);
+    }
+
+    setTimeout(() => {
+      const targetEl = targetKey
+        ? document.querySelector(`[data-edit-target="${targetKey}"]`)
+        : fallbackEntityId
+          ? document.querySelector(`[data-entity-id="${fallbackEntityId}"]`)
+          : null;
+
+      if (targetEl instanceof HTMLElement) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      const inputEl = targetKey
+        ? document.querySelector(`[data-edit-input="${targetKey}"]`)
+        : targetEl?.querySelector("textarea, input");
+
+      if (
+        inputEl instanceof HTMLTextAreaElement ||
+        inputEl instanceof HTMLInputElement
+      ) {
+        inputEl.focus({ preventScroll: true });
+        const len = inputEl.value.length;
+        try {
+          inputEl.setSelectionRange(len, len);
+        } catch {}
+      }
+    }, 80);
   }
 
   // Freeform Chat Handler
@@ -2214,12 +2308,17 @@ export function StudioEditor() {
                   </div>
                 </div>
 
-                <div>
+                <div data-edit-target="basics-headline">
                   <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Professional Headline
                   </label>
                   <input
-                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                    data-edit-input="basics-headline"
+                    className={`w-full bg-[#FAFAFA] border rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition ${
+                      highlightedTargetKey === "basics-headline"
+                        ? "border-[#2563EB] ring-2 ring-[#2563EB]/30 bg-[#EFF6FF]/40"
+                        : "border-[#E4E4E7]"
+                    }`}
                     value={data.basics.headline}
                     onChange={e => updateBasics("headline", e.target.value)}
                     placeholder="e.g. Senior Operations & Program Director"
@@ -2315,13 +2414,18 @@ export function StudioEditor() {
                   </div>
                 </div>
 
-                <div>
+                <div data-edit-target="basics-summary">
                   <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
                     Professional Summary
                   </label>
                   <textarea
+                    data-edit-input="basics-summary"
                     rows={5}
-                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
+                    className={`w-full bg-[#FAFAFA] border rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y ${
+                      highlightedTargetKey === "basics-summary"
+                        ? "border-[#2563EB] ring-2 ring-[#2563EB]/30 bg-[#EFF6FF]/40"
+                        : "border-[#E4E4E7]"
+                    }`}
                     value={data.basics.summary}
                     onChange={e => updateBasics("summary", e.target.value)}
                     placeholder="Summary of your background, core expertise, and measurable accomplishments..."
@@ -2662,6 +2766,7 @@ export function StudioEditor() {
                             return (
                               <div
                                 key={hIdx}
+                                data-edit-target={bulletKey}
                                 draggable={draggableBulletKey === bulletKey}
                                 onDragStart={e => {
                                   e.dataTransfer.setData(
@@ -2713,7 +2818,9 @@ export function StudioEditor() {
                                     ? "opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]"
                                     : isDragOver
                                       ? "border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]"
-                                      : "bg-[#FAFAFA] border-[#E4E4E7]"
+                                      : highlightedTargetKey === bulletKey
+                                        ? "border-[#2563EB] bg-[#EFF6FF]/60 ring-2 ring-[#2563EB]/40"
+                                        : "bg-[#FAFAFA] border-[#E4E4E7]"
                                 }`}
                               >
                                 <span
@@ -2733,6 +2840,7 @@ export function StudioEditor() {
                                   ⠿
                                 </span>
                                 <textarea
+                                  data-edit-input={bulletKey}
                                   rows={2}
                                   className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
                                   value={h}
