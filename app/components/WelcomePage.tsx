@@ -307,9 +307,9 @@ export function WelcomePage({
             <div className="h-10 bg-[#F4F4F5] border-b border-[#E4E4E7] px-3 sm:px-4 flex items-center justify-between min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#E4E4E7]" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#E4E4E7]" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#E4E4E7]" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
                 </div>
                 <span className="text-[11px] font-mono text-[#71717A] ml-1 sm:ml-2 truncate">
                   resumeforge-studio.local
