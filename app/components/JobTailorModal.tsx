@@ -228,10 +228,14 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
       return;
     }
 
+    if (fitCheckResult) {
+      await runTailor(fitCheckResult.fitScore);
+      return;
+    }
+
     setIsLoading(true);
     setLoadingStage("checking");
     setErrorMessage(null);
-    setFitCheckResult(null);
 
     try {
       const fitRes = await fetch("/api/fit-check", {
