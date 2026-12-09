@@ -1868,7 +1868,13 @@ export function StudioEditor() {
                 strokeWidth={2.5}
               />
             )}
-            <span>{isExporting ? "Exporting..." : "Export PDF"}</span>
+            <span>
+              {isExporting
+                ? "Exporting..."
+                : activeTab === "coverLetter"
+                ? "Export Letter"
+                : "Export"}
+            </span>
           </button>
 
           {/* User Avatar */}
@@ -5247,7 +5253,13 @@ export function StudioEditor() {
                 className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg transition cursor-pointer disabled:opacity-50 flex items-center gap-2.5"
               >
                 <Download className="w-4 h-4 shrink-0" />
-                <span>{isExporting ? "Exporting..." : "Export PDF"}</span>
+                <span>
+                  {isExporting
+                    ? "Exporting..."
+                    : activeTab === "coverLetter"
+                    ? "Export Letter"
+                    : "Export"}
+                </span>
               </button>
             </div>
           )}
