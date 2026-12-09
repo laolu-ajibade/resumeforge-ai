@@ -167,7 +167,7 @@ export function WelcomePage({
                       : "Saved Resume in Progress"}
                   </div>
                   <div className="text-[11px] text-[#71717A]">
-                    <span>Saved locally in browser</span>
+                    <span>Saved locally in browser (24h)</span>
                   </div>
                 </div>
               </div>

@@ -10,6 +10,7 @@ import {
   OutreachContact,
   OutreachStatus,
   RESUME_STORAGE_KEY,
+  RESUME_STORAGE_TTL_MS,
   sanitizeResumeData,
 } from "./types";
 
@@ -931,15 +932,61 @@ export const useStore = create<Store>()(
     }),
     {
       name: RESUME_STORAGE_KEY,
-      storage: createJSONStorage(() =>
-        typeof window !== "undefined"
-          ? window.localStorage
-          : {
-              getItem: () => null,
-              setItem: () => {},
-              removeItem: () => {},
-            },
-      ),
+      storage: createJSONStorage(() => {
+        if (typeof window === "undefined") {
+          return {
+            getItem: () => null,
+            setItem: () => {},
+            removeItem: () => {},
+          };
+        }
+        return {
+          getItem: (name: string) => {
+            try {
+              const raw = window.localStorage.getItem(name);
+              if (!raw) return null;
+              const parsed: unknown = JSON.parse(raw);
+              if (
+                parsed &&
+                typeof parsed === "object" &&
+                "expiresAt" in parsed &&
+                "value" in parsed &&
+                typeof (parsed as { expiresAt: unknown }).expiresAt ===
+                  "number" &&
+                typeof (parsed as { value: unknown }).value === "string"
+              ) {
+                const entry = parsed as { expiresAt: number; value: string };
+                if (Date.now() > entry.expiresAt) {
+                  window.localStorage.removeItem(name);
+                  return null;
+                }
+                return entry.value;
+              }
+              return raw;
+            } catch {
+              return null;
+            }
+          },
+          setItem: (name: string, value: string) => {
+            try {
+              const payload = JSON.stringify({
+                value,
+                expiresAt: Date.now() + RESUME_STORAGE_TTL_MS,
+              });
+              window.localStorage.setItem(name, payload);
+            } catch (err) {
+              console.error("Failed to persist resume state", err);
+            }
+          },
+          removeItem: (name: string) => {
+            try {
+              window.localStorage.removeItem(name);
+            } catch (err) {
+              console.error("Failed to remove resume state", err);
+            }
+          },
+        };
+      }),
       onRehydrateStorage: () => state => {
         if (state?.data) {
           state.data = sanitizeResumeData(state.data);
