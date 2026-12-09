@@ -415,14 +415,18 @@ export const useStore = create<Store>()(
       set: nextData =>
         set(state => {
           const sanitized = sanitizeResumeData(nextData, state.data);
-          const templateChanged =
-            sanitized.meta.templateId !== state.data.meta.templateId;
+          const metaCustomized =
+            sanitized.meta.templateId !== state.data.meta.templateId ||
+            sanitized.meta.primaryColor !== state.data.meta.primaryColor ||
+            sanitized.meta.accentColor !== state.data.meta.accentColor ||
+            sanitized.meta.sidebarColor !== state.data.meta.sidebarColor ||
+            sanitized.meta.textColor !== state.data.meta.textColor;
           return {
             history: [...state.history.slice(-25), state.data],
             redoHistory: [],
             data: sanitized,
             hasUserSelectedTemplate:
-              state.hasUserSelectedTemplate || templateChanged,
+              state.hasUserSelectedTemplate || metaCustomized,
           };
         }),
 
