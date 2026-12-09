@@ -12,7 +12,11 @@ import {
   Download,
   Paperclip,
 } from "lucide-react";
-import { EmailProvider, ResumeData } from "../types";
+import {
+  ApplicationEmailDraft,
+  EmailProvider,
+  ResumeData,
+} from "../types";
 
 const DEFAULT_EMAIL_PROVIDER: EmailProvider = "gmail";
 
@@ -45,6 +49,8 @@ export function SendEmailModal({
   resume,
   coverLetterContent,
   jobDescription,
+  draft,
+  onUpdateDraft,
   onDownloadAttachments,
   onNotify,
 }: {
@@ -53,19 +59,20 @@ export function SendEmailModal({
   resume: ResumeData;
   coverLetterContent?: string;
   jobDescription?: string;
+  draft: ApplicationEmailDraft;
+  onUpdateDraft: (updates: Partial<ApplicationEmailDraft>) => void;
   onDownloadAttachments: () => Promise<void>;
   onNotify?: (message: string) => void;
 }) {
   const provider: EmailProvider = DEFAULT_EMAIL_PROVIDER;
-  const [recipient, setRecipient] = useState("");
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+  const { recipient, subject, body } = draft;
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const variationRef = useRef(0);
   const bodyRef = useRef("");
+  const backdropMouseDownRef = useRef(false);
 
   useEffect(() => {
     bodyRef.current = body;
@@ -99,8 +106,10 @@ export function SendEmailModal({
         throw new Error(err.error || "Could not generate email");
       }
       const data = await res.json();
-      setSubject(data.subject || "");
-      setBody(data.body || "");
+      onUpdateDraft({
+        subject: data.subject || "",
+        body: data.body || "",
+      });
     } catch (err: unknown) {
       setErrorMsg(
         err instanceof Error ? err.message : "Could not generate email",
@@ -108,12 +117,16 @@ export function SendEmailModal({
     } finally {
       setIsGenerating(false);
     }
-  }, [resume, coverLetterContent, jobDescription]);
+  }, [resume, coverLetterContent, jobDescription, onUpdateDraft]);
 
   useEffect(() => {
     if (!isOpen) return;
-    handleGenerate();
-  }, [isOpen, handleGenerate]);
+    if (!bodyRef.current.trim() && !draft.subject.trim()) {
+      handleGenerate();
+    }
+    // Only auto-draft on modal open when no draft exists yet
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -175,7 +188,15 @@ export function SendEmailModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="send-email-title"
-      onClick={onClose}
+      onMouseDown={e => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={e => {
+        if (backdropMouseDownRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        backdropMouseDownRef.current = false;
+      }}
     >
       <div
         className="w-full max-w-xl bg-white border border-[#E4E4E7] rounded-xl flex flex-col max-h-[94dvh] sm:max-h-[92vh] overflow-hidden"
@@ -234,13 +255,13 @@ export function SendEmailModal({
               htmlFor="email-recipient"
               className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
             >
-              To (Optional)
+              To
             </label>
             <input
               id="email-recipient"
               type="email"
               value={recipient}
-              onChange={e => setRecipient(e.target.value)}
+              onChange={e => onUpdateDraft({ recipient: e.target.value })}
               placeholder="hiring@company.com"
               className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
             />
@@ -258,7 +279,7 @@ export function SendEmailModal({
               id="email-subject"
               type="text"
               value={subject}
-              onChange={e => setSubject(e.target.value)}
+              onChange={e => onUpdateDraft({ subject: e.target.value })}
               placeholder="Application subject line..."
               className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
             />
@@ -294,9 +315,9 @@ export function SendEmailModal({
             </div>
             <textarea
               id="email-body"
-              rows={5}
+              rows={7}
               value={body}
-              onChange={e => setBody(e.target.value)}
+              onChange={e => onUpdateDraft({ body: e.target.value })}
               placeholder={
                 isGenerating
                   ? "Drafting your application email..."

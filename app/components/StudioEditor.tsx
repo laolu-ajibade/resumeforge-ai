@@ -209,6 +209,8 @@ export function StudioEditor() {
     activeJobApplicationId,
     coverLetter,
     setCoverLetter,
+    emailDraft,
+    setEmailDraft,
   } = useStore();
 
   const [mounted, setMounted] = useState(false);
@@ -4918,35 +4920,6 @@ export function StudioEditor() {
       {/* Floating Action Dock (Desktop & Tablet: Screenshots 1, 3, 4) */}
       <div className="hidden sm:block fixed bottom-6 right-6 lg:right-10 z-30 print:hidden">
         <div className="bg-white/95 backdrop-blur-md border border-[#E4E4E7] rounded-lg p-1.5 shadow-docu-large shadow-blue-950/10 flex items-center gap-1.5">
-          {/* Quick Polish */}
-          <button
-            type="button"
-            onClick={() => {
-              if (unappliedCount === 0 || isAuditing) return;
-              const appliedCount = applyAllSuggestions();
-              if (appliedCount > 0) {
-                setSuccessMsg(
-                  `Quick Polish applied ${appliedCount} AI recommendation${appliedCount > 1 ? "s" : ""}!`,
-                );
-                setTimeout(() => setSuccessMsg(null), 3500);
-              }
-            }}
-            disabled={unappliedCount === 0 || isAuditing}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold font-display flex items-center gap-1.5 transition ${
-              unappliedCount > 0 && !isAuditing
-                ? "bg-[#2563EB] hover:bg-[#1D4ED8] text-white active:scale-95 cursor-pointer shadow-docu-subtle"
-                : "bg-[#F4F4F5] text-[#71717A] cursor-not-allowed opacity-60 shadow-none"
-            }`}
-            title={
-              unappliedCount > 0
-                ? `Quick Polish: apply ${unappliedCount} pending recommendation${unappliedCount > 1 ? "s" : ""}`
-                : "No pending AI recommendations to apply"
-            }
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Quick Polish</span>
-          </button>
-
           {/* Roast */}
           <button
             type="button"
@@ -5230,6 +5203,8 @@ export function StudioEditor() {
             resume={displayData}
             coverLetterContent={coverLetter.content}
             jobDescription={coverLetter.jobDescription || savedJobDescription}
+            draft={emailDraft}
+            onUpdateDraft={setEmailDraft}
             onDownloadAttachments={handleDownloadEmailAttachments}
             onNotify={msg => {
               setSuccessMsg(msg);

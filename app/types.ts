@@ -672,3 +672,9 @@ export type ApplicationEmailResponse = {
   body: string;
 };
 
+export type ApplicationEmailDraft = {
+  recipient: string;
+  subject: string;
+  body: string;
+};
+

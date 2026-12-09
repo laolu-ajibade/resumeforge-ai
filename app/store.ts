@@ -10,6 +10,7 @@ import {
   OutreachContact,
   OutreachStatus,
   CoverLetterData,
+  ApplicationEmailDraft,
   RESUME_STORAGE_KEY,
   RESUME_STORAGE_TTL_MS,
   sanitizeResumeData,
@@ -31,6 +32,8 @@ type Store = {
   hasUserSelectedTemplate: boolean;
   coverLetter: CoverLetterData;
   setCoverLetter: (updates: Partial<CoverLetterData>) => void;
+  emailDraft: ApplicationEmailDraft;
+  setEmailDraft: (updates: Partial<ApplicationEmailDraft>) => void;
   setHasHydrated: (val: boolean) => void;
   set: (d: ResumeData) => void;
   loadNewResume: (newResume: Partial<ResumeData>) => void;
@@ -374,6 +377,18 @@ export const useStore = create<Store>()(
         set(state => ({
           coverLetter: {
             ...state.coverLetter,
+            ...updates,
+          },
+        })),
+      emailDraft: {
+        recipient: "",
+        subject: "",
+        body: "",
+      },
+      setEmailDraft: updates =>
+        set(state => ({
+          emailDraft: {
+            ...state.emailDraft,
             ...updates,
           },
         })),
@@ -1052,6 +1067,13 @@ export const useStore = create<Store>()(
             content: "",
           };
         }
+        if (state && !state.emailDraft) {
+          state.emailDraft = {
+            recipient: "",
+            subject: "",
+            body: "",
+          };
+        }
         state?.setHasHydrated(true);
       },
       partialize: state => ({
@@ -1065,6 +1087,7 @@ export const useStore = create<Store>()(
         activeJobApplicationId: state.activeJobApplicationId,
         hasUserSelectedTemplate: state.hasUserSelectedTemplate,
         coverLetter: state.coverLetter,
+        emailDraft: state.emailDraft,
       }),
     },
   ),

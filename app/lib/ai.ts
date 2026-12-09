@@ -2294,7 +2294,6 @@ export async function generateApplicationEmail({
   const candidateName = resume.basics.fullName || "Candidate";
   const candidateHeadline = resume.basics.headline || "Software Engineer";
   const candidateLocation = resume.basics.location?.trim() || "";
-  const candidateEmail = resume.basics.email?.trim() || "";
   const portfolioUrl = resume.basics.website?.trim() || "";
   const hasCoverLetter = Boolean(coverLetterContent && coverLetterContent.trim());
   const cleanJd = (jobDescription || "").trim().slice(0, 4000);
@@ -2331,10 +2330,10 @@ NON NEGOTIABLE RULES:
 5. HIGH IMPACT PROOF (2 short paragraphs, 2 to 3 sentences each): Lead with the top 1 to 2 concrete achievements or projects from the resume that directly solve what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. Use plain active verbs ("built", "led", "cut", "shipped").
 6. BREVITY: Keep the body tight (around 100 to 140 words). No skill dumps, no fluff.
 7. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${portfolioUrl ? `, include: You can view my live portfolio here: ${portfolioUrl}` : ""}, and close with one confident sentence inviting a conversation.
-8. SIGN OFF:
+8. SIGN OFF (do NOT include the candidate's email address):
 Best regards,
 
-${candidateName}${candidateEmail ? `\n${candidateEmail}` : ""}
+${candidateName}
 ${previousBody ? `\n9. UNIQUENESS (MANDATORY): Write a distinctly worded draft using the ${chosenAngle.name} angle that does NOT repeat the opening or phrasing of this previous draft:\n"""\n${previousBody.slice(0, 700)}\n"""` : ""}
 
 STRICT CONSTRAINTS:
@@ -2347,7 +2346,6 @@ Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
   const prompt = `CANDIDATE RESUME:
 Name: ${candidateName}
 Headline: ${candidateHeadline}
-Email: ${candidateEmail || "None"}
 Location: ${candidateLocation || "Not specified"}
 Portfolio / Website: ${portfolioUrl || "None"}
 Experience: ${JSON.stringify(experienceContext, null, 2)}
