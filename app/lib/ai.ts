@@ -16,6 +16,8 @@ import {
   OutreachGenerateRequest,
   PersonaCategory,
   CoverLetterRequest,
+  ApplicationEmailRequest,
+  ApplicationEmailResponse,
   sanitizeResumeData,
   sanitizeHighlights,
 } from "../types";
@@ -2252,4 +2254,89 @@ Return ONLY valid JSON: { "content": "..." }`;
   }
 
   return { content: cleaned };
+}
+
+export async function generateApplicationEmail({
+  resume,
+  coverLetterContent,
+  jobDescription,
+}: ApplicationEmailRequest): Promise<ApplicationEmailResponse> {
+  const candidateName = resume.basics.fullName || "Candidate";
+  const candidateHeadline = resume.basics.headline || "Software Engineer";
+  const portfolioUrl = resume.basics.website?.trim() || "";
+  const hasCoverLetter = Boolean(coverLetterContent && coverLetterContent.trim());
+  const cleanJd = (jobDescription || "").trim().slice(0, 4000);
+  const experienceContext = resume.experience
+    .filter(e => !e.hidden)
+    .slice(0, 3)
+    .map(e => ({
+      company: e.company,
+      position: e.position,
+      highlights: e.highlights.slice(0, 4),
+    }));
+  const skillsContext = resume.skills
+    .filter(s => !s.hidden)
+    .flatMap(s => s.items)
+    .slice(0, 18);
+
+  const systemPrompt = `You are an expert technical recruiter and conversion copywriter who writes standout, high converting application emails for ${candidateHeadline} candidates.
+
+Task: Using the provided resume${hasCoverLetter ? ", cover letter," : ""} and job description, write 1 strong subject line and a brief, well formatted email body that shows genuine thought and effort.
+
+COPYWRITING & FORMATTING RULES:
+1. SUBJECT LINE: Base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role, company, or core value.
+2. GREETING (MANDATORY): Always start the email body with a greeting on its own line using "Dear", "Hi", or "Hello" (for example: "Dear Hiring Team,", "Hello [Name or Team],", or "Hi [Name],"), followed by a blank line.
+3. HOOK & RHYTHM: Hook the reader in the first sentence after the greeting by connecting the candidate's background to their specific needs. Vary sentence length so the writing flows naturally with clear rhythm.
+4. PROOF OVER BUZZWORDS: Identify the top 2 strongest measurable achievements from the resume that solve the problems in the job description. Use simple, active verbs ("built", "led", "cut", "grew") instead of corporate buzzwords ("utilized", "facilitated", "streamlined", "innovative"). Do not use exclamation points.
+5. STRUCTURE & SPACING: Use 3 short, airy paragraphs (2 to 3 sentences each) separated by blank lines (\\n\\n), followed by a clean sign off ("Best regards,\\n${candidateName}"). Keep the total body under 150 words.
+6. ATTACHMENTS & CTA: Mention that the candidate's resume${hasCoverLetter ? " and cover letter are" : " is"} attached, end with a clear, confident call to action${portfolioUrl ? `, and include the candidate's portfolio link (${portfolioUrl})` : ""}.
+7. NO CLICHES: Never use "I am writing to express my interest", "I hope this email finds you well", or "I would be a great fit."
+
+STRICT CONSTRAINTS:
+- ZERO DASHES OR HYPHENS. Do not use the minus key, em dash, or en dash anywhere in the output. Use commas, periods, or the word "and" instead.
+- No bullet points in the email body.
+- Do not invent or hallucinate any skills, metrics, or links not in the resume.
+
+Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
+
+  const prompt = `CANDIDATE RESUME:
+Name: ${candidateName}
+Headline: ${candidateHeadline}
+Portfolio / Website: ${portfolioUrl || "None"}
+Experience: ${JSON.stringify(experienceContext, null, 2)}
+Skills: ${skillsContext.join(", ")}
+Has Cover Letter Attached: ${hasCoverLetter ? "Yes" : "No"}
+${hasCoverLetter ? `Cover Letter Excerpt:\n${coverLetterContent!.trim().slice(0, 1200)}` : ""}
+${cleanJd ? `JOB DESCRIPTION:\n${cleanJd}` : "JOB DESCRIPTION: Not provided."}
+
+Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
+
+  const raw = await callAIJson({ prompt, systemPrompt });
+  const rawSubject = typeof raw?.subject === "string" ? raw.subject : "";
+  const subject =
+    stripDashesAndHyphens(rawSubject) ||
+    stripDashesAndHyphens(`${candidateHeadline} application, ${candidateName}`);
+
+  const rawBody = typeof raw?.body === "string" ? raw.body : "";
+  let body = rawBody
+    ? rawBody
+        .split(/\n{2,}/)
+        .map(block =>
+          block
+            .split("\n")
+            .map(line => stripDashesAndHyphens(line))
+            .filter(Boolean)
+            .join("\n"),
+        )
+        .filter(Boolean)
+        .join("\n\n")
+    : stripDashesAndHyphens(
+        `Dear Hiring Team,\n\nWith my background as ${candidateHeadline}, I have delivered measurable results that align directly with your team's goals. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how I can contribute${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
+      ) + `\n\nBest regards,\n${candidateName}`;
+
+  if (!/^(dear|hi|hello)\b/i.test(body)) {
+    body = `Dear Hiring Team,\n\n${body}`;
+  }
+
+  return { subject, body };
 }

@@ -655,3 +655,18 @@ export type CoverLetterRequest = {
   tone: CoverLetterTone;
 };
 
+export const EMAIL_PROVIDER_STORAGE_KEY = "resumeforge_email_provider";
+
+export type EmailProvider = "gmail" | "outlook" | "yahoo" | "default";
+
+export type ApplicationEmailRequest = {
+  resume: ResumeData;
+  coverLetterContent?: string;
+  jobDescription?: string;
+};
+
+export type ApplicationEmailResponse = {
+  subject: string;
+  body: string;
+};
+

@@ -1,0 +1,349 @@
+"use client";
+
+import React, { useEffect, useState, useCallback } from "react";
+import {
+  X,
+  Mail,
+  Sparkles,
+  Copy,
+  Check,
+  Loader2,
+  ExternalLink,
+  Download,
+  AlertTriangle,
+} from "lucide-react";
+import { EmailProvider, ResumeData } from "../types";
+
+const DEFAULT_EMAIL_PROVIDER: EmailProvider = "gmail";
+
+function buildComposeUrl(
+  provider: EmailProvider,
+  to: string,
+  subject: string,
+  body: string,
+): string {
+  const encTo = encodeURIComponent(to.trim());
+  const encSub = encodeURIComponent(subject);
+  const encBody = encodeURIComponent(body);
+
+  switch (provider) {
+    case "gmail":
+      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encTo}&su=${encSub}&body=${encBody}`;
+    case "outlook":
+      return `https://outlook.live.com/mail/0/deeplink/compose?to=${encTo}&subject=${encSub}&body=${encBody}`;
+    case "yahoo":
+      return `https://compose.mail.yahoo.com/?to=${encTo}&subject=${encSub}&body=${encBody}`;
+    case "default":
+    default:
+      return `mailto:${encTo}?subject=${encSub}&body=${encBody}`;
+  }
+}
+
+export function SendEmailModal({
+  isOpen,
+  onClose,
+  resume,
+  coverLetterContent,
+  jobDescription,
+  onDownloadAttachments,
+  onNotify,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  resume: ResumeData;
+  coverLetterContent?: string;
+  jobDescription?: string;
+  onDownloadAttachments: () => Promise<void>;
+  onNotify?: (message: string) => void;
+}) {
+  const provider: EmailProvider = DEFAULT_EMAIL_PROVIDER;
+  const [recipient, setRecipient] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const hasCoverLetter = Boolean(
+    coverLetterContent && coverLetterContent.trim().length > 0,
+  );
+
+  const handleGenerate = useCallback(async () => {
+    setIsGenerating(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/generate-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resume,
+          coverLetterContent,
+          jobDescription,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res
+          .json()
+          .catch(() => ({ error: "Could not generate email" }));
+        throw new Error(err.error || "Could not generate email");
+      }
+      const data = await res.json();
+      setSubject(data.subject || "");
+      setBody(data.body || "");
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not generate email",
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [resume, coverLetterContent, jobDescription]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    handleGenerate();
+  }, [isOpen, handleGenerate]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  async function handleCopyBody() {
+    if (!body.trim()) return;
+    try {
+      await navigator.clipboard.writeText(
+        subject.trim() ? `Subject: ${subject}\n\n${body}` : body,
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setErrorMsg("Could not copy email text.");
+    }
+  }
+
+  function handleOpenEmail() {
+    setErrorMsg(null);
+    const composeUrl = buildComposeUrl(provider, recipient, subject, body);
+    if (provider === "default") {
+      window.location.href = composeUrl;
+    } else {
+      window.open(composeUrl, "_blank", "noopener,noreferrer");
+    }
+    onNotify?.(
+      hasCoverLetter
+        ? "Email opened. Remember to attach your Resume and Cover Letter if needed."
+        : "Email opened. Remember to attach your Resume if needed.",
+    );
+  }
+
+  async function handleDownloadPdfs() {
+    if (isDownloading) return;
+    setIsDownloading(true);
+    setErrorMsg(null);
+    try {
+      await onDownloadAttachments();
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not download PDFs",
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="send-email-title"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xl bg-white border border-[#E4E4E7] rounded-xl flex flex-col max-h-[92vh] overflow-hidden"
+        style={{ boxShadow: "0 20px 40px rgba(0, 0, 0, 0.12)" }}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="px-5 py-3.5 border-b border-[#E4E4E7] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+              <Mail className="w-4 h-4" />
+            </div>
+            <h2
+              id="send-email-title"
+              className="text-sm font-bold text-[#18181B] font-display"
+            >
+              Send to Email
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={isGenerating}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#2563EB] hover:bg-[#EFF6FF] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            >
+              {isGenerating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5" />
+              )}
+              <span>{isGenerating ? "Drafting..." : "Regenerate"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Send to Email modal"
+              className="p-2 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 overflow-y-auto flex flex-col gap-3.5">
+          {errorMsg && (
+            <div className="bg-red-50 text-red-700 text-xs px-3 py-2 rounded-lg border border-red-200">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Recipient */}
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="email-recipient"
+              className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
+            >
+              To (Optional)
+            </label>
+            <input
+              id="email-recipient"
+              type="email"
+              value={recipient}
+              onChange={e => setRecipient(e.target.value)}
+              placeholder="hiring@company.com"
+              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+            />
+          </div>
+
+          {/* Subject */}
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="email-subject"
+              className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
+            >
+              Subject
+            </label>
+            <input
+              id="email-subject"
+              type="text"
+              value={subject}
+              onChange={e => setSubject(e.target.value)}
+              placeholder="Application subject line..."
+              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+            />
+          </div>
+
+          {/* Body */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="email-body"
+                className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
+              >
+                Email Body
+              </label>
+              <button
+                type="button"
+                onClick={handleCopyBody}
+                disabled={!body.trim()}
+                className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 cursor-pointer disabled:opacity-40"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <textarea
+              id="email-body"
+              rows={6}
+              value={body}
+              onChange={e => setBody(e.target.value)}
+              placeholder={
+                isGenerating
+                  ? "Drafting your application email..."
+                  : "Write or edit your email message..."
+              }
+              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
+            />
+          </div>
+
+          {/* Manual Attachment Notice */}
+          <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2 flex items-center gap-2 text-xs text-[#92400E]">
+            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />
+            <span>
+              Attach your{" "}
+              <strong>
+                Resume{hasCoverLetter ? " and Cover Letter" : ""}
+              </strong>{" "}
+              manually in your email window if needed.
+            </span>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 py-3 border-t border-[#E4E4E7] bg-[#FAFAFA] flex items-center justify-between gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handleDownloadPdfs}
+            disabled={isDownloading}
+            className="min-h-[40px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+          >
+            {isDownloading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-[#52525B]" />
+            )}
+            <span>{isDownloading ? "Downloading..." : "Download PDFs"}</span>
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[40px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenEmail}
+              disabled={isGenerating}
+              className="min-h-[40px] px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Open Email</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

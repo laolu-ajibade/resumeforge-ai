@@ -21,6 +21,7 @@ import { ResumePreviewModal } from "./ResumePreviewModal";
 import { JobTailorModal } from "./JobTailorModal";
 import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
 import { CoverLetterSheet } from "./CoverLetterSheet";
+import { SendEmailModal } from "./SendEmailModal";
 import { FeedbackWidget } from "./FeedbackWidget";
 import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
@@ -45,6 +46,7 @@ import {
   Flame,
   GraduationCap,
   LayoutGrid,
+  Mail,
   Loader2,
   MapPin,
   MessageSquare,
@@ -225,6 +227,7 @@ export function StudioEditor() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
   const [copiedCoverLetter, setCopiedCoverLetter] = useState(false);
+  const [isSendEmailOpen, setIsSendEmailOpen] = useState(false);
   const [isTailorModalOpen, setIsTailorModalOpen] = useState(false);
   const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false);
   const [hiringTeamContext, setHiringTeamContext] = useState<{
@@ -978,54 +981,71 @@ export function StudioEditor() {
     }
   }
 
+  async function downloadPdfFromElement(elementId: string, filename: string) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const res = await fetch("/api/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ html: el.outerHTML }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: "Export failed" }));
+      if (
+        res.status === 503 ||
+        err.code === "CHROME_NOT_FOUND" ||
+        err.error?.includes("Chrome") ||
+        err.details?.includes("Chrome")
+      ) {
+        setSuccessMsg("Opening native print dialog to save as PDF...");
+        setTimeout(() => {
+          window.print();
+          setSuccessMsg(null);
+        }, 400);
+        return;
+      }
+      throw new Error(err.error || "Export failed");
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleDownloadEmailAttachments() {
+    const safeName =
+      data.basics.fullName.trim().replace(/\s+/g, "_") || "Resume";
+    await downloadPdfFromElement("resume-email-export", `${safeName}.pdf`);
+    if (coverLetter.content.trim()) {
+      await downloadPdfFromElement(
+        "cover-letter-email-export",
+        `${safeName}_Cover_Letter.pdf`,
+      );
+    }
+  }
+
   // PDF Export
   async function onExport() {
     const isCoverLetterView = activeTab === "coverLetter";
-    const el = document.getElementById(
-      isCoverLetterView ? "cover-letter-sheet" : "resume",
-    );
+    const elementId = isCoverLetterView ? "cover-letter-sheet" : "resume";
+    const el = document.getElementById(elementId);
     if (!el || isExporting) return;
     setIsExporting(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/export", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ html: el.outerHTML }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: "Export failed" }));
-        if (
-          res.status === 503 ||
-          err.code === "CHROME_NOT_FOUND" ||
-          err.error?.includes("Chrome") ||
-          err.details?.includes("Chrome")
-        ) {
-          setSuccessMsg("Opening native print dialog to save as PDF...");
-          setTimeout(() => {
-            window.print();
-            setSuccessMsg(null);
-          }, 400);
-          return;
-        }
-        throw new Error(err.error || "Export failed");
-      }
-
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
       const safeName =
         data.basics.fullName.trim().replace(/\s+/g, "_") || "Resume";
-      a.download =
-        activeTab === "coverLetter"
-          ? `${safeName}_Cover_Letter.pdf`
-          : `${safeName}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const filename = isCoverLetterView
+        ? `${safeName}_Cover_Letter.pdf`
+        : `${safeName}.pdf`;
+      await downloadPdfFromElement(elementId, filename);
     } catch (err: any) {
       if (err.message?.includes("Chrome") || err.message?.includes("chrome")) {
         setSuccessMsg("Opening native print dialog to save as PDF...");
@@ -4741,6 +4761,14 @@ export function StudioEditor() {
                     placeholder="Your generated cover letter will appear here for editing..."
                     className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setIsSendEmailOpen(true)}
+                    className="w-full min-h-[40px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer mt-1"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Send to Email</span>
+                  </button>
                 </div>
               </div>
             )}
@@ -4955,6 +4983,17 @@ export function StudioEditor() {
             <span>Re-score</span>
           </button>
 
+          {/* Send to Email */}
+          <button
+            type="button"
+            onClick={() => setIsSendEmailOpen(true)}
+            className="hover:bg-[#EFF6FF] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+            title="Send Resume & Cover Letter to Email"
+          >
+            <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span>Send to Email</span>
+          </button>
+
           {/* More options menu */}
           <div ref={moreMenuRef} className="relative">
             <button
@@ -4984,6 +5023,15 @@ export function StudioEditor() {
                   className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
                 >
                   <span>Full-Screen Preview</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsMoreMenuOpen(false);
+                    setIsSendEmailOpen(true);
+                  }}
+                  className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
+                >
+                  <span>Send to Email</span>
                 </button>
                 <button
                   onClick={() => {
@@ -5155,6 +5203,40 @@ export function StudioEditor() {
             setIsHiringTeamModalOpen(true);
           }}
         />
+      )}
+
+      {/* Send to Email Modal & Offscreen 1:1 Export Targets */}
+      {isSendEmailOpen && (
+        <>
+          <div
+            className="fixed -left-[9999px] top-0 pointer-events-none"
+            aria-hidden="true"
+          >
+            <div id="resume-email-export" className="h-fit w-[816px]">
+              <ActiveTemplate data={displayData} />
+            </div>
+            {coverLetter.content.trim() && (
+              <div id="cover-letter-email-export" className="h-fit w-[816px]">
+                <CoverLetterSheet
+                  data={displayData}
+                  content={coverLetter.content}
+                />
+              </div>
+            )}
+          </div>
+          <SendEmailModal
+            isOpen={isSendEmailOpen}
+            onClose={() => setIsSendEmailOpen(false)}
+            resume={displayData}
+            coverLetterContent={coverLetter.content}
+            jobDescription={coverLetter.jobDescription || savedJobDescription}
+            onDownloadAttachments={handleDownloadEmailAttachments}
+            onNotify={msg => {
+              setSuccessMsg(msg);
+              setTimeout(() => setSuccessMsg(null), 6000);
+            }}
+          />
+        </>
       )}
 
       {/* Hiring Team Discovery & Outreach Modal */}

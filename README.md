@@ -137,6 +137,12 @@ Use the left sidebar tabs to edit:
 
 ---
 
+## TODO
+
+- **Email Provider Preference in Profile Settings**: Move the email provider selection out of the Send to Email modal into user Profile Settings once user profiles are implemented. Default to **Gmail** until the user sets a different preferred provider in their profile.
+
+---
+
 ## License
 
 This project is open source and available under the [MIT License](LICENSE).
