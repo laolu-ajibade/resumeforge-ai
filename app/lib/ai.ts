@@ -1477,6 +1477,7 @@ export async function tailorResumeToJobDescription({
   jobDescription,
   targetRole,
   companyName,
+  fitScore,
 }: JobTailorRequest): Promise<JobTailorResult> {
   const currentRole =
     targetRole ||
@@ -1485,20 +1486,39 @@ export async function tailorResumeToJobDescription({
     "Target Role";
   const targetCompany = companyName ? ` at ${companyName}` : "";
 
-  // Prepare a condensed version of the resume to conserve tokens
+  // Include all visible resume sections so later roles, certifications, and education are never missed
   const condensedResume = {
     headline: resume.basics.headline,
     summary: resume.basics.summary,
-    experience: resume.experience.slice(0, 4).map(e => ({
-      id: e.id,
-      company: e.company,
-      position: e.position,
-      highlights: e.highlights,
-    })),
-    skills: resume.skills.map(s => ({
-      category: s.category,
-      items: s.items,
-    })),
+    experience: resume.experience
+      .filter(e => !e.hidden)
+      .map(e => ({
+        id: e.id,
+        company: e.company,
+        position: e.position,
+        startDate: e.startDate,
+        endDate: e.endDate,
+        highlights: e.highlights,
+      })),
+    skills: resume.skills
+      .filter(s => !s.hidden)
+      .map(s => ({
+        category: s.category,
+        items: s.items,
+      })),
+    education: resume.education
+      .filter(ed => !ed.hidden)
+      .map(ed => ({
+        institution: ed.institution,
+        degree: ed.degree,
+        endDate: ed.endDate,
+      })),
+    customSections: (resume.customSections || [])
+      .filter(cs => !cs.hidden)
+      .map(cs => ({
+        title: cs.title,
+        items: cs.items,
+      })),
   };
 
   const systemPrompt = `You are an elite executive recruiter, talent strategist, and Applicant Tracking System (ATS) optimization specialist.
@@ -1532,10 +1552,9 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
 6. DETECT POSITION & TAILOR PROFESSIONAL HEADLINE:
    - Carefully inspect the job description to identify the exact position / job title being hired for (e.g. 'Senior Backend Engineer', 'Staff Platform Engineer', 'Lead Product Manager').
    - Return this detected position in "targetRole" (even if the candidate had a generic or different title).
-   - Produce a "tailoredHeadline" (concise 1-line professional headline, e.g. 'Senior Backend Engineer | High-Throughput APIs & Distributed Systems' or matching the detected position) that aligns the candidate's professional headline directly with the target position.
-   - If no specific position is mentioned, retain or sharpen the candidate's existing headline.
-7. INDUSTRY TONE MATCH (INSIDER VS. GENERIC APPLICANT):
-   - Based on the tone, language, and values of companies like ${targetCompany || "top industry leaders in this sector"}, ensure the resume summary, headline, and core skills present the candidate as an established, native industry insider rather than a generic outsider applicant.
+   - If the candidate's existing headline already accurately reflects this role and seniority, retain it as "tailoredHeadline" without unnecessary changes. Otherwise, produce a concise 1-line "tailoredHeadline" aligned with the detected position.
+7. INDUSTRY TONE MATCH (ONLY WHEN UPDATING A SECTION):
+   - When a summary, headline, or bullet genuinely needs rewriting, match the tone and standards of companies like ${targetCompany || "top industry leaders in this sector"} so the candidate reads like a native practitioner rather than a generic applicant. Do not rewrite an already strong section just to change its tone.
 8. TAILORED PROFESSIONAL SUMMARY:
    - If the current summary is already up to par and conveys relevant positioning, retain it.
    - Otherwise, produce a sharp, 2-3 sentence executive summary that positions the candidate as a senior practitioner in this domain, connecting their real foundation to core industry challenges with authoritative, versatile language.
@@ -1550,14 +1569,14 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
      * suggested: the upgraded bullet reflecting broad domain impact and relevant competencies while staying 100% truthful, organic, and reusable for related roles
      * rationale: 1 brief sentence explaining how this naturally elevates the candidate's domain authority without looking overly tailored to a single posting
 10. SUGGESTED SKILLS TO ADD:
-   - 3 to 6 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background.
+   - Only suggest 0 to 5 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background and are not already listed. If their existing skills already cover the role well, return [].
 11. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
    - Based directly on the specific duties, challenges, technical stack, and qualifications in the job description, generate at least 5 realistic, high-probability interview questions that an interviewer or hiring panel will ask this candidate.
    - Categorize each question into: "technical", "behavioral", "situational", or "domain".
    - Provide whatTheyAreLookingFor: 1 clear, practical sentence highlighting what competencies the interviewer is evaluating and what the candidate should emphasize from their authentic background.
 12. SCORING & STRATEGY:
-   - matchScoreBefore: Integer 0-100 indicating baseline match before tailoring.
-   - matchScoreAfter: Integer 0-100 indicating projected match after applying the tailored changes.
+   - matchScoreBefore: ${typeof fitScore === "number" ? `MUST be ${Math.round(fitScore)} (the calibrated baseline role fit).` : "Honest integer 0-100 baseline match before tailoring."}
+   - matchScoreAfter: Honest, conservative integer 0-100 projected match after applying ONLY the truthful wording/framing changes above. NEVER inflate the score to 85-95% if core technical or domain requirements from the JD are still missing from the candidate's resume. Truthful reframing typically adds +4 to +18 points, not +40 points.
    - strategicAdvice: 1-2 practical, high-value sentences advising the candidate on positioning their authentic achievements across this role and related opportunities in the market.
 
 Return ONLY valid JSON strictly matching the schema.`;
@@ -1570,16 +1589,10 @@ ${jobDescription.slice(0, 15000)}
 CANDIDATE BASELINE RESUME:
 ${JSON.stringify(condensedResume, null, 2)}
 
-INSTRUCTIONS ON NATURAL POSITIONING & INTERVIEW PREPARATION:
-1. Detect any specific position / job title in the job description and output it in "targetRole", and craft a "tailoredHeadline" fitting that position.
-2. If the resume is already up to par with the job description, do NOT make unnecessary edits. Set "isUpToPar": true and explain in "upToParReasoning" that the resume already aligns well. If the summary or highlights are already strong, retain the original summary as "tailoredSummary" and return an empty array [] for "tailoredBullets".
-3. NATURAL POSITIONING & MULTI-ROLE REUSABILITY: Do NOT make it obvious the resume was artificially tuned to this single job description. Reframe accomplishments so they fit naturally into this role while remaining universally strong, authentic, and reusable for other related roles in the industry. Avoid copy-pasting JD-specific jargon.
-4. Formulate at least 5 likely interview questions derived directly from the job description's core responsibilities and technical expectations.
-
-Return ONLY valid JSON matching this schema:
+Return ONLY valid JSON matching this schema (leave "tailoredHeadline" / "tailoredSummary" unchanged and return [] for "tailoredBullets" / "suggestedSkillsToAdd" whenever no genuine improvement is needed):
 {
   "matchScoreBefore": 48,
-  "matchScoreAfter": 88,
+  "matchScoreAfter": 61,
   "targetRole": "${currentRole}",
   "tailoredHeadline": "${currentRole} | Core Competencies & Specialization",
   "isUpToPar": false,
@@ -1633,9 +1646,22 @@ Return ONLY valid JSON matching this schema:
     systemPrompt: `${systemPrompt} ${HUMANIZED_NO_DASH_DIRECTIVE}`,
   });
 
-  const sanitizeTailorResult = (res: JobTailorResult): JobTailorResult => ({
-    ...res,
-    targetRole: stripDashesAndHyphens(res.targetRole),
+  const sanitizeTailorResult = (res: JobTailorResult): JobTailorResult => {
+    const calibratedBefore =
+      typeof fitScore === "number"
+        ? Math.min(100, Math.max(0, Math.round(fitScore)))
+        : Math.min(100, Math.max(0, Math.round(res.matchScoreBefore)));
+    const rawAfter = Math.min(100, Math.max(0, Math.round(res.matchScoreAfter)));
+    const calibratedAfter = Math.min(
+      96,
+      Math.max(calibratedBefore, Math.min(rawAfter, calibratedBefore + 20)),
+    );
+
+    return {
+      ...res,
+      matchScoreBefore: calibratedBefore,
+      matchScoreAfter: calibratedAfter,
+      targetRole: stripDashesAndHyphens(res.targetRole),
     tailoredHeadline: stripDashesAndHyphens(res.tailoredHeadline),
     upToParReasoning: stripDashesAndHyphens(res.upToParReasoning),
     matchedKeywords: res.matchedKeywords.map(stripDashesAndHyphens),
@@ -1653,7 +1679,8 @@ Return ONLY valid JSON matching this schema:
       question: stripDashesAndHyphens(q.question),
       whatTheyAreLookingFor: stripDashesAndHyphens(q.whatTheyAreLookingFor),
     })),
-  });
+    };
+  };
 
   const parsed = JobTailorSchema.safeParse(raw);
   if (parsed.success) {
@@ -2414,24 +2441,39 @@ export async function checkResumeJobFit({
 }): Promise<JobFitCheckResult> {
   const experienceSummary = resume.experience
     .filter(e => !e.hidden)
-    .slice(0, 4)
     .map(e => ({
       position: e.position,
       company: e.company,
-      highlights: e.highlights.slice(0, 3),
+      startDate: e.startDate,
+      endDate: e.endDate,
+      highlights: e.highlights,
     }));
   const skills = resume.skills
     .filter(s => !s.hidden)
-    .flatMap(s => s.items)
-    .slice(0, 25);
+    .map(s => ({ category: s.category, items: s.items }));
+  const education = resume.education
+    .filter(ed => !ed.hidden)
+    .map(ed => ({
+      institution: ed.institution,
+      degree: ed.degree,
+      endDate: ed.endDate,
+    }));
+  const customSections = (resume.customSections || [])
+    .filter(cs => !cs.hidden)
+    .map(cs => ({ title: cs.title, items: cs.items }));
 
   const systemPrompt = `You are an honest, calibrated technical recruiter evaluating whether a candidate's current resume is a realistic fit for a target job description.
 SCORING GUIDE:
-- 0 to 29: Different profession, core stack, or domain (e.g. Operations Director applying for a Java/Spring Boot Full Stack Developer role, or missing nearly all mandatory technical/functional requirements).
-- 30 to 59: Partial domain overlap or transferable experience, with clear gaps that tailoring can address.
-- 60 to 100: Strong domain and skill alignment.
+- 0 to 29: Different profession, core discipline, or unrelated domain (e.g. Operations Director applying for a Java/Spring Boot Developer role).
+- 30 to 49: Adjacent domain with major missing core skills.
+- 50 to 74: Same core engineering/functional domain with strong transferable stack and most requirements met, even if a specific framework or exact per-tool year count differs (e.g. TypeScript/React instead of Angular, or shorter tenure in Java/Spring Boot while having 4+ years of overall SWE, SQL, and APIs).
+- 75 to 100: Strong direct match across domain, seniority, and primary stack.
 
-Be honest and strict: do NOT inflate scores for completely unrelated domains.
+Be honest and calibrated, and DO NOT nitpick:
+- Evaluate real domain, seniority, and core skill alignment (recognize equivalent tools and synonyms such as React vs React.js, PostgreSQL vs SQL, Node vs Node.js, and transferable experience).
+- Ignore optional "nice to have" items, minor wording differences, and formatting preferences.
+- Only list "keyGaps" for genuinely substantive missing core requirements, never trivial nitpicks.
+- Do NOT inflate scores for completely unrelated domains.
 ${HUMANIZED_NO_DASH_DIRECTIVE}
 Return ONLY valid JSON:
 {
@@ -2444,7 +2486,9 @@ Return ONLY valid JSON:
 Headline: ${resume.basics.headline}
 Summary: ${resume.basics.summary}
 Experience: ${JSON.stringify(experienceSummary)}
-Skills: ${skills.join(", ")}
+Skills: ${JSON.stringify(skills)}
+Education: ${JSON.stringify(education)}
+Additional Sections: ${JSON.stringify(customSections)}
 
 JOB DESCRIPTION:
 ${jobDescription.slice(0, 5000)}

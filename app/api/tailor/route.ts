@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}))
-    const { resume, jobDescription, targetRole, companyName } = body as JobTailorRequest
+    const { resume, jobDescription, targetRole, companyName, fitScore } = body as JobTailorRequest
 
     if (!resume || typeof resume !== 'object' || !resume.basics) {
       return new Response(JSON.stringify({ error: 'Valid candidate resume data is required.' }), {
@@ -32,7 +32,8 @@ export async function POST(req: NextRequest) {
       resume,
       jobDescription: jobDescription.trim(),
       targetRole: typeof targetRole === 'string' && targetRole.trim() ? targetRole.trim() : undefined,
-      companyName: typeof companyName === 'string' && companyName.trim() ? companyName.trim() : undefined
+      companyName: typeof companyName === 'string' && companyName.trim() ? companyName.trim() : undefined,
+      fitScore: typeof fitScore === 'number' && Number.isFinite(fitScore) ? fitScore : undefined
     })
 
     return new Response(JSON.stringify(result), {

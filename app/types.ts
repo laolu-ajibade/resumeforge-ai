@@ -238,6 +238,7 @@ export type JobTailorRequest = {
   jobDescription: string;
   targetRole?: string;
   companyName?: string;
+  fitScore?: number;
 };
 
 export type InterviewQuestion = {

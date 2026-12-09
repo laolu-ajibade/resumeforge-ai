@@ -6,6 +6,8 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  ChevronDown,
+  ChevronUp,
   ClipboardPaste,
   Download,
   Loader2,
@@ -51,6 +53,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   const [companyName, setCompanyName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState<"checking" | "tailoring" | null>(null);
+  const [isRoleFitCollapsed, setIsRoleFitCollapsed] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fitCheckResult, setFitCheckResult] = useState<JobFitCheckResult | null>(null);
   const [tailorResult, setTailorResult] = useState<JobTailorResult | null>(null);
@@ -176,7 +179,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
     }
   }
 
-  async function runTailor() {
+  async function runTailor(calibratedFitScore?: number) {
     setIsLoading(true);
     setLoadingStage("tailoring");
     setErrorMessage(null);
@@ -190,6 +193,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
           jobDescription: jobDescription.trim(),
           targetRole: targetRole.trim() || undefined,
           companyName: companyName.trim() || undefined,
+          fitScore: calibratedFitScore ?? fitCheckResult?.fitScore,
         }),
       });
 
@@ -207,6 +211,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
       setAllApplied(false);
       setCopiedQuestionIdx(null);
       setCopiedAllQuestions(false);
+      setIsRoleFitCollapsed(false);
       setStep("review");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Tailoring failed. Please try again.";
@@ -252,7 +257,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
         return;
       }
 
-      await runTailor();
+      await runTailor(fitResult.fitScore);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Fit check failed. Please try again.";
       setErrorMessage(msg);
@@ -429,7 +434,18 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div
+          className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"
+          onScroll={e => {
+            if (step !== "review") return;
+            const top = e.currentTarget.scrollTop;
+            if (top > 36 && !isRoleFitCollapsed) {
+              setIsRoleFitCollapsed(true);
+            } else if (top <= 8 && isRoleFitCollapsed) {
+              setIsRoleFitCollapsed(false);
+            }
+          }}
+        >
           {errorMessage && (
             <div className="p-3.5 bg-[#FDF2F2] border border-[#F8B4B4] rounded-xl text-xs font-medium text-[#9B1C1C] flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
@@ -598,66 +614,129 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
             )
           ) : (
             /* STEP 2: Tailoring Review & Diff Cards */
-            tailorResult && (
+            tailorResult && (() => {
+              const beforeScore = tailorResult.matchScoreBefore;
+              const afterScore = tailorResult.matchScoreAfter;
+              return (
               <div className="space-y-6">
-                {/* Score Progression & Strategy Header */}
-                <div className="p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2">
-                        <div className="px-3 py-1.5 bg-[#F4F4F5] border border-[#CBD5E1] rounded-lg text-center">
-                          <span className="block text-[10px] uppercase font-bold text-[#64748B]">Before</span>
-                          <span className="text-sm font-bold text-[#334155]">
-                            {tailorResult.matchScoreBefore}%
-                          </span>
-                        </div>
-                        <span className="text-[#94A3B8] font-bold">➔</span>
-                        <div className="px-3 py-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-center">
-                          <span className="block text-[10px] uppercase font-bold text-[#166534]">Target Match</span>
-                          <span className="text-sm font-bold text-[#16A34A]">
-                            {tailorResult.matchScoreAfter}%
-                          </span>
-                        </div>
-                      </div>
-                      <div className="hidden sm:block h-8 w-[1px] bg-[#E4E4E7]" />
-                      <div className="text-xs text-[#52525B]">
-                        <span className="font-bold text-[#18181B]">
-                          +{tailorResult.matchScoreAfter - tailorResult.matchScoreBefore}% Market & Role Alignment
+                {/* Collapsible Sticky Role Fit Header */}
+                <div className="sticky top-0 z-10 p-3.5 sm:p-4 bg-[#FAFAFA]/95 backdrop-blur-xs border border-[#E4E4E7] rounded-xl shadow-docu-subtle space-y-3">
+                  {/* Compact Header Bar (Always Visible) */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsRoleFitCollapsed(prev => !prev)}
+                      aria-expanded={!isRoleFitCollapsed}
+                      className="flex items-center gap-2 text-left cursor-pointer group min-w-0"
+                    >
+                      <span className="p-1 rounded-md bg-white border border-[#E4E4E7] text-[#52525B] group-hover:text-[#18181B] transition shrink-0">
+                        {isRoleFitCollapsed ? (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        )}
+                      </span>
+                      <span className="text-xs font-bold text-[#18181B] font-display">
+                        Role Fit
+                      </span>
+                      {isRoleFitCollapsed && (
+                        <span className="text-xs font-semibold text-[#52525B] truncate">
+                          {beforeScore}% →{" "}
+                          <span className="text-[#16A34A] font-bold">
+                            {afterScore}%
+                          </span>{" "}
+                          (+{afterScore - beforeScore}%)
                         </span>
-                        <p className="text-[11px] text-[#64748B]">
-                          Elevated domain positioning without awkward keyword stuffing.
-                        </p>
-                      </div>
-                    </div>
+                      )}
+                    </button>
 
                     <button
                       type="button"
                       onClick={() => setStep("input")}
-                      className="text-xs text-[#2563EB] hover:underline font-semibold cursor-pointer"
+                      className="text-xs text-[#2563EB] hover:underline font-semibold cursor-pointer shrink-0"
                     >
-                      ✏️ Edit Job Description
+                      Edit Job Description
                     </button>
                   </div>
 
-                  {tailorResult.strategicAdvice && (
-                    <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg text-xs text-[#1E3A8A] flex items-start gap-2">
-                      <span className="text-sm">💡</span>
-                      <div>
-                        <span className="font-bold">Interview Strategy: </span>
-                        {tailorResult.strategicAdvice}
+                  {!isRoleFitCollapsed && (
+                    <div className="space-y-3 pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2">
+                            <div className="px-3 py-1.5 bg-[#F4F4F5] border border-[#CBD5E1] rounded-lg text-center">
+                              <span className="block text-[10px] uppercase font-bold text-[#64748B]">
+                                Role Fit
+                              </span>
+                              <span className="text-sm font-bold text-[#334155]">
+                                {beforeScore}%
+                              </span>
+                            </div>
+                            <span className="text-[#94A3B8] font-bold">➔</span>
+                            <div className="px-3 py-1.5 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-center">
+                              <span className="block text-[10px] uppercase font-bold text-[#166534]">Target Match</span>
+                              <span className="text-sm font-bold text-[#16A34A]">
+                                {afterScore}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="hidden sm:block h-8 w-[1px] bg-[#E4E4E7]" />
+                          <div className="text-xs text-[#52525B]">
+                            <span className="font-bold text-[#18181B]">
+                              +{afterScore - beforeScore}% Market &amp; Role Alignment
+                            </span>
+                            <p className="text-[11px] text-[#64748B]">
+                              Elevated domain positioning without awkward keyword stuffing.
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  )}
 
-                  {tailorResult.isUpToPar && (
-                    <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-xs text-[#166534] space-y-0.5">
-                      <div className="font-bold flex items-center gap-1.5 font-display text-[#14532D]">
-                        <span>✓</span> Resume Already Up to Par
-                      </div>
-                      <p className="text-[11px] text-[#15803D] leading-relaxed">
-                        {tailorResult.upToParReasoning ||
-                          "Your authentic career background already strongly aligns with this job posting. We avoided unnecessary rewrites or artificial inflation."}
-                      </p>
+                      {fitCheckResult && (fitCheckResult.summary || fitCheckResult.keyGaps.length > 0) && (
+                        <div className="p-3 bg-white border border-[#E4E4E7] rounded-lg text-xs text-[#18181B] space-y-2">
+                          {fitCheckResult.summary && (
+                            <p className="text-[11px] text-[#3F3F46] leading-relaxed">
+                              <span className="font-bold text-[#18181B]">Fit Review: </span>
+                              {fitCheckResult.summary}
+                            </p>
+                          )}
+                          {fitCheckResult.keyGaps.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                              <span className="font-semibold text-[#52525B]">Key Gaps:</span>
+                              {fitCheckResult.keyGaps.map((gap, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2 py-0.5 rounded bg-[#FFF7ED] border border-[#FED7AA] text-[#9A3412]"
+                                >
+                                  {gap}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {tailorResult.strategicAdvice && (
+                        <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg text-xs text-[#1E3A8A] flex items-start gap-2">
+                          <span className="text-sm">💡</span>
+                          <div>
+                            <span className="font-bold">Interview Strategy: </span>
+                            {tailorResult.strategicAdvice}
+                          </div>
+                        </div>
+                      )}
+
+                      {tailorResult.isUpToPar && (
+                        <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg text-xs text-[#166534] space-y-0.5">
+                          <div className="font-bold flex items-center gap-1.5 font-display text-[#14532D]">
+                            <span>✓</span> Resume Already Up to Par
+                          </div>
+                          <p className="text-[11px] text-[#15803D] leading-relaxed">
+                            {tailorResult.upToParReasoning ||
+                              "Your authentic career background already strongly aligns with this job posting. We avoided unnecessary rewrites or artificial inflation."}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1040,7 +1119,8 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                   </div>
                 )}
               </div>
-            )
+              );
+            })()
           )}
         </div>
 
@@ -1060,7 +1140,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                 </button>
                 <button
                   type="button"
-                  onClick={runTailor}
+                  onClick={() => runTailor()}
                   disabled={isLoading}
                   className="w-full sm:w-auto min-h-[42px] px-5 py-2 rounded-xl bg-[#EA580B] hover:bg-[#C2410C] text-white text-xs font-bold font-display shadow-docu-subtle transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
