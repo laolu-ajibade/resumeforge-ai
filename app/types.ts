@@ -35,6 +35,9 @@ export type ResumeData = {
     photoUrl?: string;
     website?: string;
     websiteLabel?: string;
+    hidePhone?: boolean;
+    hideLocation?: boolean;
+    hideWebsite?: boolean;
   };
   experience: {
     id: string;
@@ -551,7 +554,19 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       websiteLabel:
         typeof basics.websiteLabel === 'string'
           ? basics.websiteLabel.trim()
-          : fallback?.basics?.websiteLabel || undefined
+          : fallback?.basics?.websiteLabel || undefined,
+      hidePhone:
+        typeof basics.hidePhone === 'boolean'
+          ? basics.hidePhone
+          : Boolean(fallback?.basics?.hidePhone),
+      hideLocation:
+        typeof basics.hideLocation === 'boolean'
+          ? basics.hideLocation
+          : Boolean(fallback?.basics?.hideLocation),
+      hideWebsite:
+        typeof basics.hideWebsite === 'boolean'
+          ? basics.hideWebsite
+          : Boolean(fallback?.basics?.hideWebsite)
     },
     experience: rawExperience.map((exp: any, i: number) => ({
       id: String(exp?.id || `exp-${i + 1}`),
@@ -624,4 +639,19 @@ export interface ToggleAllButtonProps {
   /** Optional custom class name */
   className?: string;
 }
+
+export type CoverLetterTone = "executive" | "concise" | "technical";
+
+export type CoverLetterData = {
+  jobDescription: string;
+  tone: CoverLetterTone;
+  content: string;
+  updatedAt?: string;
+};
+
+export type CoverLetterRequest = {
+  resume: ResumeData;
+  jobDescription?: string;
+  tone: CoverLetterTone;
+};
 

@@ -9,6 +9,7 @@ import {
   JobApplication,
   OutreachContact,
   OutreachStatus,
+  CoverLetterData,
   RESUME_STORAGE_KEY,
   RESUME_STORAGE_TTL_MS,
   sanitizeResumeData,
@@ -27,6 +28,9 @@ type Store = {
   jobApplications: JobApplication[];
   outreachContacts: OutreachContact[];
   activeJobApplicationId: string | null;
+  hasUserSelectedTemplate: boolean;
+  coverLetter: CoverLetterData;
+  setCoverLetter: (updates: Partial<CoverLetterData>) => void;
   setHasHydrated: (val: boolean) => void;
   set: (d: ResumeData) => void;
   loadNewResume: (newResume: Partial<ResumeData>) => void;
@@ -360,6 +364,19 @@ export const useStore = create<Store>()(
       jobApplications: [],
       outreachContacts: [],
       activeJobApplicationId: null,
+      hasUserSelectedTemplate: false,
+      coverLetter: {
+        jobDescription: "",
+        tone: "executive",
+        content: "",
+      },
+      setCoverLetter: updates =>
+        set(state => ({
+          coverLetter: {
+            ...state.coverLetter,
+            ...updates,
+          },
+        })),
 
       setHasHydrated: hasHydrated => set({ hasHydrated }),
       resetToDefault: () =>
@@ -369,6 +386,7 @@ export const useStore = create<Store>()(
           redoHistory: [],
           suggestions: [],
           auditSummary: null,
+          hasUserSelectedTemplate: false,
           xp: 35,
           completedActions: ["Profile reset to defaults"],
         }),
@@ -395,40 +413,45 @@ export const useStore = create<Store>()(
         })),
 
       set: nextData =>
-        set(state => ({
-          history: [...state.history.slice(-25), state.data],
-          redoHistory: [],
-          data: sanitizeResumeData(nextData, state.data),
-        })),
+        set(state => {
+          const sanitized = sanitizeResumeData(nextData, state.data);
+          const templateChanged =
+            sanitized.meta.templateId !== state.data.meta.templateId;
+          return {
+            history: [...state.history.slice(-25), state.data],
+            redoHistory: [],
+            data: sanitized,
+            hasUserSelectedTemplate:
+              state.hasUserSelectedTemplate || templateChanged,
+          };
+        }),
 
-      loadNewResume: newResume => {
-        if (typeof window !== "undefined") {
-          try {
-            window.localStorage.removeItem(RESUME_STORAGE_KEY);
-          } catch (err) {
-            console.error("Failed to clear localStorage on new upload", err);
+      loadNewResume: newResume =>
+        set(state => {
+          const cleanResume = sanitizeResumeData(newResume);
+          if (!cleanResume.basics.fullName?.trim()) {
+            cleanResume.basics.fullName = "Candidate";
           }
-        }
 
-        const cleanResume = sanitizeResumeData(newResume);
-        if (!cleanResume.basics.fullName?.trim()) {
-          cleanResume.basics.fullName = "Candidate";
-        }
-
-        set({
-          data: cleanResume,
-          history: [],
-          redoHistory: [],
-          suggestions: [],
-          auditSummary: null,
-          isAuditing: false,
-          jobApplications: [],
-          outreachContacts: [],
-          activeJobApplicationId: null,
-          xp: 25,
-          completedActions: ["New resume imported (+25 XP)"],
-        });
-      },
+          return {
+            data: {
+              ...cleanResume,
+              meta: state.hasUserSelectedTemplate
+                ? { ...state.data.meta }
+                : cleanResume.meta,
+            },
+            history: [],
+            redoHistory: [],
+            suggestions: [],
+            auditSummary: null,
+            isAuditing: false,
+            jobApplications: [],
+            outreachContacts: [],
+            activeJobApplicationId: null,
+            xp: 25,
+            completedActions: ["New resume imported (+25 XP)"],
+          };
+        }),
 
       undo: () =>
         set(state => {
@@ -1018,6 +1041,13 @@ export const useStore = create<Store>()(
         ) {
           state.clearSuggestions();
         }
+        if (state && !state.coverLetter) {
+          state.coverLetter = {
+            jobDescription: "",
+            tone: "executive",
+            content: "",
+          };
+        }
         state?.setHasHydrated(true);
       },
       partialize: state => ({
@@ -1029,6 +1059,8 @@ export const useStore = create<Store>()(
         jobApplications: state.jobApplications,
         outreachContacts: state.outreachContacts,
         activeJobApplicationId: state.activeJobApplicationId,
+        hasUserSelectedTemplate: state.hasUserSelectedTemplate,
+        coverLetter: state.coverLetter,
       }),
     },
   ),

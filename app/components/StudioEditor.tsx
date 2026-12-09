@@ -20,6 +20,7 @@ import {
 import { ResumePreviewModal } from "./ResumePreviewModal";
 import { JobTailorModal } from "./JobTailorModal";
 import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
+import { CoverLetterSheet } from "./CoverLetterSheet";
 import { FeedbackWidget } from "./FeedbackWidget";
 import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
@@ -34,6 +35,7 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronUp,
+  Copy,
   Download,
   ExternalLink,
   Eye,
@@ -71,6 +73,7 @@ import {
   ResumeData,
   ResumeSuggestion,
   TemplateId,
+  CoverLetterTone,
   TEMPLATE_DEFAULT_COLORS,
 } from "../types";
 
@@ -113,6 +116,7 @@ type TabType =
   | "education"
   | "skills"
   | "sections"
+  | "coverLetter"
   | "review"
   | "import";
 
@@ -199,6 +203,10 @@ export function StudioEditor() {
     dismissSuggestion,
     clearSuggestions,
     loadNewResume,
+    jobApplications,
+    activeJobApplicationId,
+    coverLetter,
+    setCoverLetter,
   } = useStore();
 
   const [mounted, setMounted] = useState(false);
@@ -215,6 +223,8 @@ export function StudioEditor() {
   const router = useRouter();
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
+  const [copiedCoverLetter, setCopiedCoverLetter] = useState(false);
   const [isTailorModalOpen, setIsTailorModalOpen] = useState(false);
   const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false);
   const [hiringTeamContext, setHiringTeamContext] = useState<{
@@ -896,9 +906,84 @@ export function StudioEditor() {
     };
   }, []);
 
+  // Pre-fill Cover Letter Job Description from active tailored application if empty
+  const activeJobApplication = jobApplications.find(
+    app => app.id === activeJobApplicationId,
+  );
+  const savedJobDescription =
+    activeJobApplication?.jobDescription ||
+    jobApplications[0]?.jobDescription ||
+    "";
+
+  useEffect(() => {
+    if (
+      activeTab === "coverLetter" &&
+      !coverLetter.jobDescription.trim() &&
+      savedJobDescription.trim()
+    ) {
+      setCoverLetter({ jobDescription: savedJobDescription });
+    }
+  }, [
+    activeTab,
+    coverLetter.jobDescription,
+    savedJobDescription,
+    setCoverLetter,
+  ]);
+
+  async function handleGenerateCoverLetter() {
+    if (isGeneratingCoverLetter) return;
+    setIsGeneratingCoverLetter(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch("/api/cover-letter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resume: data,
+          jobDescription: coverLetter.jobDescription,
+          tone: coverLetter.tone,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res
+          .json()
+          .catch(() => ({ error: "Cover letter generation failed" }));
+        throw new Error(err.error || "Cover letter generation failed");
+      }
+      const result = await res.json();
+      setCoverLetter({
+        content: result.content || "",
+        updatedAt: new Date().toISOString(),
+      });
+      setSuccessMsg("Cover letter generated!");
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Cover letter generation failed",
+      );
+    } finally {
+      setIsGeneratingCoverLetter(false);
+    }
+  }
+
+  async function handleCopyCoverLetter() {
+    if (!coverLetter.content.trim()) return;
+    try {
+      await navigator.clipboard.writeText(coverLetter.content);
+      setCopiedCoverLetter(true);
+      setTimeout(() => setCopiedCoverLetter(false), 2000);
+    } catch {
+      setErrorMsg("Could not copy to clipboard.");
+    }
+  }
+
   // PDF Export
   async function onExport() {
-    const el = document.getElementById("resume");
+    const isCoverLetterView = activeTab === "coverLetter";
+    const el = document.getElementById(
+      isCoverLetterView ? "cover-letter-sheet" : "resume",
+    );
     if (!el || isExporting) return;
     setIsExporting(true);
     setErrorMsg(null);
@@ -933,7 +1018,10 @@ export function StudioEditor() {
       a.href = url;
       const safeName =
         data.basics.fullName.trim().replace(/\s+/g, "_") || "Resume";
-      a.download = `${safeName}.pdf`;
+      a.download =
+        activeTab === "coverLetter"
+          ? `${safeName}_Cover_Letter.pdf`
+          : `${safeName}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -988,8 +1076,7 @@ export function StudioEditor() {
       setHasRoasted(false);
       loadNewResume(parsed);
       setActiveTab("basics");
-      const templateName = parsed?.meta?.templateId || "cupertino";
-      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`);
+      setSuccessMsg("New resume imported!");
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
       setErrorMsg(err.message || "Parse error");
@@ -1030,8 +1117,7 @@ export function StudioEditor() {
       loadNewResume(parsed);
       setPastedText("");
       setActiveTab("basics");
-      const templateName = parsed?.meta?.templateId || "cupertino";
-      setSuccessMsg(`New resume imported! Layout set to "${templateName}".`);
+      setSuccessMsg("New resume imported!");
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err: any) {
       setErrorMsg(err.message || "Import error");
@@ -1041,7 +1127,10 @@ export function StudioEditor() {
   }
 
   // Manual Section Updaters
-  function updateBasics(field: keyof typeof data.basics, value: string) {
+  function updateBasics(
+    field: keyof typeof data.basics,
+    value: string | boolean,
+  ) {
     set({
       ...data,
       basics: {
@@ -1415,6 +1504,15 @@ export function StudioEditor() {
 
     return {
       ...data,
+      basics: {
+        ...data.basics,
+        phone: data.basics.hidePhone ? "" : data.basics.phone,
+        location: data.basics.hideLocation ? "" : data.basics.location,
+        website: data.basics.hideWebsite ? undefined : data.basics.website,
+        websiteLabel: data.basics.hideWebsite
+          ? undefined
+          : data.basics.websiteLabel,
+      },
       experience: isExpSectionHidden
         ? []
         : data.experience.filter(exp => !exp.hidden),
@@ -1830,6 +1928,20 @@ export function StudioEditor() {
             </button>
 
             <button
+              onClick={() => handleSelectTab("coverLetter")}
+              className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
+                activeTab === "coverLetter"
+                  ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                  : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B]"
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <FileText className="w-4 h-4 shrink-0" />
+                <span>Cover Letter</span>
+              </div>
+            </button>
+
+            <button
               onClick={() => handleSelectTab("review")}
               className={`flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-xs font-semibold font-display transition-all text-left cursor-pointer ${
                 activeTab === "review"
@@ -2161,6 +2273,16 @@ export function StudioEditor() {
               </span>
             </button>
             <button
+              onClick={() => handleSelectTab("coverLetter")}
+              className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                activeTab === "coverLetter"
+                  ? "bg-[#2563EB] text-white shadow-docu-subtle font-bold"
+                  : "bg-white text-[#52525B] hover:text-[#18181B] border border-[#E4E4E7]"
+              }`}
+            >
+              <span>Cover Letter</span>
+            </button>
+            <button
               onClick={() => handleSelectTab("review")}
               className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold font-display whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "review"
@@ -2339,12 +2461,43 @@ export function StudioEditor() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
-                      Phone
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-semibold text-[#52525B] block uppercase tracking-wider">
+                        Phone
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBasics("hidePhone", !data.basics.hidePhone)
+                        }
+                        title={
+                          data.basics.hidePhone
+                            ? "Show phone on resume and cover letter"
+                            : "Hide phone from resume and cover letter"
+                        }
+                        aria-label={
+                          data.basics.hidePhone
+                            ? "Show phone on resume and cover letter"
+                            : "Hide phone from resume and cover letter"
+                        }
+                        className={`p-1 rounded-md transition cursor-pointer ${
+                          data.basics.hidePhone
+                            ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+                            : "text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]"
+                        }`}
+                      >
+                        {data.basics.hidePhone ? (
+                          <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
                     <input
                       type="tel"
-                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                      className={`w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition ${
+                        data.basics.hidePhone ? "opacity-60" : ""
+                      }`}
                       value={data.basics.phone}
                       onChange={e => updateBasics("phone", e.target.value)}
                       placeholder="(555) 123-4567"
@@ -2353,12 +2506,46 @@ export function StudioEditor() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
-                    Location
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-semibold text-[#52525B] block uppercase tracking-wider">
+                      Location
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateBasics(
+                          "hideLocation",
+                          !data.basics.hideLocation,
+                        )
+                      }
+                      title={
+                        data.basics.hideLocation
+                          ? "Show location on resume and cover letter"
+                          : "Hide location from resume and cover letter"
+                      }
+                      aria-label={
+                        data.basics.hideLocation
+                          ? "Show location on resume and cover letter"
+                          : "Hide location from resume and cover letter"
+                      }
+                      className={`p-1 rounded-md transition cursor-pointer ${
+                        data.basics.hideLocation
+                          ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+                          : "text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]"
+                      }`}
+                    >
+                      {data.basics.hideLocation ? (
+                        <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                      ) : (
+                        <Eye className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
                   <div className="relative">
                     <input
-                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                      className={`w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition ${
+                        data.basics.hideLocation ? "opacity-60" : ""
+                      }`}
                       value={data.basics.location}
                       onChange={e => updateBasics("location", e.target.value)}
                       placeholder="e.g. San Francisco, CA"
@@ -2371,11 +2558,13 @@ export function StudioEditor() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
+                    <label className="text-[11px] font-semibold text-[#52525B] mb-1.5 block uppercase tracking-wider">
                       Link Label / Name
                     </label>
                     <input
-                      className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                      className={`w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition ${
+                        data.basics.hideWebsite ? "opacity-60" : ""
+                      }`}
                       value={data.basics.websiteLabel || ""}
                       onChange={e =>
                         updateBasics("websiteLabel", e.target.value)
@@ -2384,13 +2573,44 @@ export function StudioEditor() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-[#52525B] mb-1 block uppercase tracking-wider">
-                      Website / Project URL
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] font-semibold text-[#52525B] block uppercase tracking-wider">
+                        Website / Project URL
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateBasics("hideWebsite", !data.basics.hideWebsite)
+                        }
+                        title={
+                          data.basics.hideWebsite
+                            ? "Show website link on resume and cover letter"
+                            : "Hide website link from resume and cover letter"
+                        }
+                        aria-label={
+                          data.basics.hideWebsite
+                            ? "Show website link on resume and cover letter"
+                            : "Hide website link from resume and cover letter"
+                        }
+                        className={`p-1 rounded-md transition cursor-pointer ${
+                          data.basics.hideWebsite
+                            ? "text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200"
+                            : "text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5]"
+                        }`}
+                      >
+                        {data.basics.hideWebsite ? (
+                          <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
                     <div className="relative">
                       <input
                         type="url"
-                        className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                        className={`w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 pr-9 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition ${
+                          data.basics.hideWebsite ? "opacity-60" : ""
+                        }`}
                         value={data.basics.website || ""}
                         onChange={e => updateBasics("website", e.target.value)}
                         placeholder="e.g. https://alexmorgan.dev"
@@ -4385,6 +4605,145 @@ export function StudioEditor() {
                 </div>
               </div>
             )}
+
+            {activeTab === "coverLetter" && (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
+                    Cover Letter Generator
+                  </span>
+                  <p className="text-xs text-[#52525B] leading-relaxed">
+                    Generate a tailored cover letter using your resume and an
+                    optional job description.
+                  </p>
+                </div>
+
+                {/* Optional Job Description */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="cover-letter-jd"
+                      className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
+                    >
+                      Job Description (Optional)
+                    </label>
+                    {savedJobDescription.trim() &&
+                      coverLetter.jobDescription.trim() ===
+                        savedJobDescription.trim() && (
+                        <span className="text-[11px] text-[#2563EB] font-medium">
+                          Loaded from tailored job
+                        </span>
+                      )}
+                  </div>
+                  <textarea
+                    id="cover-letter-jd"
+                    rows={5}
+                    value={coverLetter.jobDescription}
+                    onChange={e =>
+                      setCoverLetter({ jobDescription: e.target.value })
+                    }
+                    placeholder="Paste a job description here to tailor the cover letter, or leave blank for a general letter..."
+                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
+                  />
+                </div>
+
+                {/* Tone Selector */}
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
+                    Tone
+                  </span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        { id: "executive", label: "Executive" },
+                        { id: "concise", label: "Concise" },
+                        { id: "technical", label: "Technical" },
+                      ] as { id: CoverLetterTone; label: string }[]
+                    ).map(option => {
+                      const active = coverLetter.tone === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setCoverLetter({ tone: option.id })}
+                          className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold font-display border transition cursor-pointer ${
+                            active
+                              ? "bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]"
+                              : "bg-white text-[#52525B] border-[#E4E4E7] hover:bg-[#FAFAFA] hover:text-[#18181B]"
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Explicit Generate Button */}
+                <button
+                  type="button"
+                  onClick={handleGenerateCoverLetter}
+                  disabled={isGeneratingCoverLetter}
+                  className="w-full min-h-[44px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {isGeneratingCoverLetter ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <span>Generating Cover Letter...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      <span>
+                        {coverLetter.content.trim()
+                          ? "Regenerate Cover Letter"
+                          : "Auto Generate Cover Letter"}
+                      </span>
+                    </>
+                  )}
+                </button>
+
+                {/* Editable Cover Letter Content */}
+                <div className="flex flex-col gap-1.5 pt-2 border-t border-[#E4E4E7]">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="cover-letter-content"
+                      className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
+                    >
+                      Cover Letter Draft
+                    </label>
+                    {coverLetter.content.trim() && (
+                      <button
+                        type="button"
+                        onClick={handleCopyCoverLetter}
+                        className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedCoverLetter ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    id="cover-letter-content"
+                    rows={12}
+                    value={coverLetter.content}
+                    onChange={e => setCoverLetter({ content: e.target.value })}
+                    placeholder="Your generated cover letter will appear here for editing..."
+                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -4513,9 +4872,16 @@ export function StudioEditor() {
                 width: "816px",
               }}
             >
-              <div id="resume" className="h-fit">
-                <ActiveTemplate data={displayData} />
-              </div>
+              {activeTab === "coverLetter" ? (
+                <CoverLetterSheet
+                  data={displayData}
+                  content={coverLetter.content}
+                />
+              ) : (
+                <div id="resume" className="h-fit">
+                  <ActiveTemplate data={displayData} />
+                </div>
+              )}
             </div>
           </div>
         </div>

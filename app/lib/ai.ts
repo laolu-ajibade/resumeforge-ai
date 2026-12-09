@@ -15,6 +15,7 @@ import {
   OutreachMessageSet,
   OutreachGenerateRequest,
   PersonaCategory,
+  CoverLetterRequest,
   sanitizeResumeData,
   sanitizeHighlights,
 } from "../types";
@@ -2176,4 +2177,79 @@ ${candidateName}`),
       "Fast onboarding and proactive cross functional collaboration",
     ],
   };
+}
+
+export async function generateCoverLetter({
+  resume,
+  jobDescription,
+  tone,
+}: CoverLetterRequest): Promise<{ content: string }> {
+  const candidateName = resume.basics.fullName || "Candidate";
+  const candidateHeadline = resume.basics.headline || "Professional";
+  const cleanJd = (jobDescription || "").trim().slice(0, 6000);
+
+  const toneGuide: Record<CoverLetterRequest["tone"], string> = {
+    executive:
+      "Strategic, confident, and leadership oriented, highlighting business outcomes, ownership, and measurable impact.",
+    concise:
+      "Crisp, direct, and energetic, keeping the entire letter tight (around 180 to 230 words) with zero filler.",
+    technical:
+      "Grounded in concrete engineering/domain execution, architecture decisions, scale, and measurable reliability or delivery gains.",
+  };
+
+  const experienceContext = resume.experience
+    .filter(e => !e.hidden)
+    .slice(0, 4)
+    .map(e => ({
+      company: e.company,
+      position: e.position,
+      dates: [e.startDate, e.endDate].filter(Boolean).join(" to "),
+      highlights: e.highlights.slice(0, 4),
+    }));
+
+  const skillsContext = resume.skills
+    .filter(s => !s.hidden)
+    .flatMap(s => s.items)
+    .slice(0, 18);
+
+  const systemPrompt = `You are an expert career writer crafting a tailored, authentic cover letter.
+MANDATORY RULES:
+1. STRICT ZERO FABRICATION: Base every achievement, metric, company, and skill strictly on the candidate's provided resume. Never invent numbers, employers, or tools.
+2. TONE (${tone.toUpperCase()}): ${toneGuide[tone]}
+3. STRUCTURE: Write a complete, ready to send cover letter with clean paragraph breaks separated by double newlines (\\n\\n):
+   - Salutation (use the hiring manager's name or company/team from the job description if present, otherwise "Dear Hiring Team,")
+   - Opening paragraph hooking the reader with the candidate's relevant background
+   - 1 to 2 body paragraphs connecting concrete achievements from the resume to the role
+   - Brief closing paragraph + polite sign off with the candidate's name (${candidateName})
+4. ${HUMANIZED_NO_DASH_DIRECTIVE}
+Return ONLY valid JSON: { "content": "..." }`;
+
+  const prompt = `CANDIDATE RESUME:
+Name: ${candidateName}
+Headline: ${candidateHeadline}
+Summary: ${resume.basics.summary}
+Experience: ${JSON.stringify(experienceContext, null, 2)}
+Skills: ${skillsContext.join(", ")}
+
+${
+  cleanJd
+    ? `TARGET JOB DESCRIPTION:\n${cleanJd}`
+    : "TARGET JOB DESCRIPTION: None provided. Write a versatile, compelling cover letter tailored to the candidate's headline and strongest experience."
+}
+
+Return ONLY valid JSON: { "content": "..." }`;
+
+  const raw = await callAIJson({ prompt, systemPrompt });
+  const rawContent = typeof raw?.content === "string" ? raw.content : "";
+  const cleaned = rawContent
+    .split(/\n{2,}/)
+    .map(p => stripDashesAndHyphens(p))
+    .filter(Boolean)
+    .join("\n\n");
+
+  if (!cleaned) {
+    throw new Error("Could not generate cover letter content. Please retry.");
+  }
+
+  return { content: cleaned };
 }
