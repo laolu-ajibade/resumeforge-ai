@@ -22,6 +22,7 @@ import {
   JOB_FIT_MIN_THRESHOLD,
   sanitizeResumeData,
   sanitizeHighlights,
+  sanitizeSkillCategories,
 } from "../types";
 import { z } from "zod";
 import zlib from "zlib";
@@ -630,7 +631,8 @@ ${JSON.stringify(data).slice(0, 10000)}
 User instruction:
 ${message}
 
-Update the resume JSON strictly according to the instruction. Return ONLY valid JSON adhering to the exact same schema. Preserve existing IDs and structure unless asked to modify or add items.`;
+Update the resume JSON strictly according to the instruction. Return ONLY valid JSON adhering to the exact same schema. Preserve existing IDs and structure unless asked to modify or add items.
+When modifying skills: NEVER repeat a skill across different skill categories, NEVER create an "Other" or "Other Skills" catch-all category, NEVER add unnecessary or filler keywords, and ensure every skill is placed only in a relevant category.`;
 
   const raw = await callAIJson({
     prompt,
@@ -861,7 +863,10 @@ CRITICAL RULES:
   * "endDate": Completion year or date range
 
 3. SKILLS & CUSTOM SECTIONS:
-- Group skills into logical categories (e.g. "Core Competencies", "Technical Skills", "Care Management", "Languages").
+- Group skills into logical, relevant categories (e.g. "Core Competencies", "Technical Skills", "Care Management", "Languages").
+- NEVER repeat or duplicate a skill across different skill categories; each skill must appear in at most one category.
+- NEVER create an "Other", "Others", or "Other Skills" catch-all category, and NEVER add unnecessary, generic, or filler keywords that are not genuinely relevant to the candidate's profile.
+- Ensure each category contains only skills that genuinely belong in that category.
 - If there are additional sections (e.g. "Certifications", "Languages", "Volunteer", "Key Achievements", "References"), capture them in "customSections" with "title" and "items" array.
 
 4. DYNAMIC TEMPLATE ARCHETYPE & PALETTE DETECTION:
@@ -999,17 +1004,7 @@ Target JSON Structure:
         }))
       : [],
     skills: Array.isArray(raw?.skills)
-      ? raw.skills.map((sk: any, i: number) => {
-          if (typeof sk === "string") {
-            return { category: "Skills", items: [sk] };
-          }
-          return {
-            category: String(sk.category || `Category ${i + 1}`).trim(),
-            items: Array.isArray(sk.items)
-              ? sk.items.map((item: any) => String(item).trim()).filter(Boolean)
-              : [],
-          };
-        })
+      ? sanitizeSkillCategories(raw.skills)
       : [],
     customSections: Array.isArray(raw?.customSections)
       ? raw.customSections.map((sec: any, i: number) => ({
@@ -1313,7 +1308,7 @@ TASK:
 3. "metricsAdded": true if quantifiable metrics or scale were added.
 4. "actionVerb": The primary opening verb (e.g. "Spearheaded", "Orchestrated", "Overhauled", "Accelerated", "Streamlined").
 5. "businessImpact": A concise summary phrase of the value delivered (e.g. "Cost Reduction & Efficiency", "Client Retention & Service Quality").
-6. "suggestedSkills": 3 to 5 relevant functional skills, competencies, or tool tags associated with this work.
+6. "suggestedSkills": 3 to 5 genuinely relevant, substantive functional skills, competencies, or tool tags directly supported by this work. Do not add generic filler keywords or duplicate skills.
 
 Return ONLY valid JSON matching this schema:
 {
@@ -1569,7 +1564,8 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
      * suggested: the upgraded bullet reflecting broad domain impact and relevant competencies while staying 100% truthful, organic, and reusable for related roles
      * rationale: 1 brief sentence explaining how this naturally elevates the candidate's domain authority without looking overly tailored to a single posting
 10. SUGGESTED SKILLS TO ADD:
-   - Only suggest 0 to 5 relevant skills, competencies, or methodologies mentioned in the JD that the candidate can legitimately claim based on their actual background and are not already listed. If their existing skills already cover the role well, return [].
+   - Only suggest 0 to 5 genuinely relevant, substantive skills, competencies, or tools mentioned in the JD that the candidate can legitimately claim based on their actual background and that do NOT already exist anywhere in the candidate's skills sections.
+   - NEVER suggest unnecessary, generic, or filler keywords just to pad the list, and NEVER repeat a skill that is already listed in any skill category. If their existing skills already cover the role well, return [].
 11. LIKELY INTERVIEW QUESTIONS (MINIMUM 5 QUESTIONS):
    - Based directly on the specific duties, challenges, technical stack, and qualifications in the job description, generate at least 5 realistic, high-probability interview questions that an interviewer or hiring panel will ask this candidate.
    - Categorize each question into: "technical", "behavioral", "situational", or "domain".
@@ -1672,7 +1668,22 @@ Return ONLY valid JSON matching this schema (leave "tailoredHeadline" / "tailore
       suggested: stripDashesAndHyphens(b.suggested),
       rationale: stripDashesAndHyphens(b.rationale),
     })),
-    suggestedSkillsToAdd: res.suggestedSkillsToAdd.map(stripDashesAndHyphens),
+    suggestedSkillsToAdd: (() => {
+      const existing = new Set<string>();
+      resume.skills.forEach(cat =>
+        cat.items.forEach(item => existing.add(item.trim().toLowerCase())),
+      );
+      const deduped: string[] = [];
+      for (const rawSkill of res.suggestedSkillsToAdd) {
+        const cleaned = stripDashesAndHyphens(rawSkill).trim();
+        if (!cleaned) continue;
+        const key = cleaned.toLowerCase();
+        if (existing.has(key)) continue;
+        existing.add(key);
+        deduped.push(cleaned);
+      }
+      return deduped;
+    })(),
     strategicAdvice: stripDashesAndHyphens(res.strategicAdvice),
     likelyInterviewQuestions: res.likelyInterviewQuestions.map(q => ({
       ...q,

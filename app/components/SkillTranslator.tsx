@@ -11,7 +11,7 @@ const PRESET_JARGON = [
 ];
 
 export function SkillTranslator() {
-  const { data, set, addXp } = useStore();
+  const { data, set, addXp, applyTailoredSkills } = useStore();
   const [jargonInput, setJargonInput] = useState(PRESET_JARGON[0]);
   const [isLoading, setIsLoading] = useState(false);
   const [translationResult, setTranslationResult] =
@@ -68,26 +68,8 @@ export function SkillTranslator() {
 
   function handleAddSkills() {
     if (!translationResult || !translationResult.suggestedSkills) return;
-    const newItems = translationResult.suggestedSkills;
-
-    const nextSkills = [...data.skills];
-    if (nextSkills.length > 0) {
-      const existing = new Set(nextSkills[0].items.map(s => s.toLowerCase()));
-      const toAdd = newItems.filter(item => !existing.has(item.toLowerCase()));
-      nextSkills[0] = {
-        ...nextSkills[0],
-        items: [...nextSkills[0].items, ...toAdd],
-      };
-    } else {
-      nextSkills.push({
-        category: "Core Competencies",
-        items: newItems,
-      });
-    }
-
-    set({ ...data, skills: nextSkills });
+    applyTailoredSkills(translationResult.suggestedSkills);
     setSkillsAdded(true);
-    addXp(10, "Imported AI Suggested Skills");
   }
 
   function handleCopy() {

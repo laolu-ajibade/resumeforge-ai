@@ -392,6 +392,18 @@ export function StudioEditor() {
   // Derived mobile/tablet sidebar visibility state
   const isSidebarOpen = !isEditorCollapsed && mobileTab === "editor";
 
+  // Reset resume to default template sample
+  const handleResetResume = () => {
+    if (
+      window.confirm(
+        "Reset resume to default template sample? This will clear current changes.",
+      )
+    ) {
+      resetToDefault();
+      setHasRoasted(false);
+    }
+  };
+
   // Mobile back button navigation handler
   const handleMobileBack = () => {
     // 1. If drawer is open on mobile, back collapses it to reveal the preview sheet
@@ -1371,11 +1383,24 @@ export function StudioEditor() {
           .map(l => l.trim())
           .filter(Boolean)
       : [trimmed];
+    const existing = new Set<string>();
+    data.skills.forEach(cat =>
+      (cat.items || []).forEach(item => existing.add(item.trim().toLowerCase())),
+    );
+    const uniqueLines: string[] = [];
+    for (const line of lines) {
+      const key = line.toLowerCase();
+      if (existing.has(key)) continue;
+      existing.add(key);
+      uniqueLines.push(line);
+    }
+    if (uniqueLines.length === 0) return;
+
     const next = [...data.skills];
     const curItems = Array.isArray(next[catIdx].items)
       ? [...next[catIdx].items]
       : [];
-    next[catIdx] = { ...next[catIdx], items: [...curItems, ...lines] };
+    next[catIdx] = { ...next[catIdx], items: [...curItems, ...uniqueLines] };
     set({ ...data, skills: next });
   }
 
@@ -1386,6 +1411,16 @@ export function StudioEditor() {
   ) {
     const trimmed = value.trim();
     if (!trimmed) return;
+    const key = trimmed.toLowerCase();
+    const isDuplicateElsewhere = data.skills.some((cat, cIdx) =>
+      (cat.items || []).some(
+        (item, iIdx) =>
+          (cIdx !== catIdx || iIdx !== itemIdx) &&
+          item.trim().toLowerCase() === key,
+      ),
+    );
+    if (isDuplicateElsewhere) return;
+
     const next = [...data.skills];
     const curItems = Array.isArray(next[catIdx].items)
       ? [...next[catIdx].items]
@@ -1764,6 +1799,17 @@ export function StudioEditor() {
             )}
           </div>
 
+          {/* Mobile Reset Icon Button (between save check and profile) */}
+          <button
+            type="button"
+            onClick={handleResetResume}
+            title="Reset to default template sample"
+            aria-label="Reset to default template sample"
+            className="sm:hidden p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition flex items-center justify-center cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.2} />
+          </button>
+
           <div className="hidden sm:flex items-center gap-1.5">
             {/* Undo / Redo / Reset buttons */}
             <div className="flex items-center bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-0.5 text-xs text-[#52525B]">
@@ -1791,16 +1837,7 @@ export function StudioEditor() {
 
               {/* Reset button */}
               <button
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "Reset resume to default template sample? This will clear current changes.",
-                    )
-                  ) {
-                    resetToDefault();
-                    setHasRoasted(false);
-                  }
-                }}
+                onClick={handleResetResume}
                 title="Reset to default template sample"
                 className="px-2 py-1 hover:bg-white rounded hover:text-[#18181B] transition font-medium cursor-pointer"
               >

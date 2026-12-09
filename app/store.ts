@@ -195,6 +195,89 @@ function applySingleSuggestion(
   return applied;
 }
 
+const SKILL_DOMAIN_RULES: {
+  skillPattern: RegExp;
+  categoryPattern: RegExp;
+  fallbackCategory: string;
+}[] = [
+  {
+    skillPattern:
+      /(patient care|clinical|nursing|hipaa|emr|ehr|triage|care plan|medication|phlebotomy|rehabilitation|diagnosis|therap|medical|healthcare|safeguarding|vital signs|infection control|cpr|bls|acls)/i,
+    categoryPattern: /clinical|healthcare|medical|care|nursing|patient/i,
+    fallbackCategory: "Clinical & Care Skills",
+  },
+  {
+    skillPattern:
+      /(accounting|gaap|ifrs|financial modeling|forecasting|budgeting|p&l|reconciliation|tax|audit|payroll|quickbooks|sap|erp|valuation|underwriting|treasury|bookkeeping|accounts payable|accounts receivable|billing|invoicing)/i,
+    categoryPattern: /financ|account|audit|budget|tax|commercial/i,
+    fallbackCategory: "Finance & Accounting",
+  },
+  {
+    skillPattern:
+      /(sales|crm|salesforce|hubspot|lead generation|negotiation|account management|cold calling|b2b|b2c|seo|sem|content marketing|copywriting|social media|campaign|brand|market research|conversion|revenue|quota|merchandising)/i,
+    categoryPattern:
+      /sales|marketing|growth|business development|commercial|client/i,
+    fallbackCategory: "Sales & Marketing",
+  },
+  {
+    skillPattern:
+      /(supply chain|logistics|procurement|inventory|warehouse|lean|six sigma|vendor|fulfillment|fleet|dispatch|distribution|manufacturing|quality assurance|iso|scheduling|resource planning|operations|sla)/i,
+    categoryPattern:
+      /operation|supply chain|logistic|procurement|manufactur|quality/i,
+    fallbackCategory: "Operations & Logistics",
+  },
+  {
+    skillPattern:
+      /(recruit|talent acquisition|onboarding|hris|workday|employee relations|performance management|compensation|benefits|training|curriculum|coaching|facilitation|instructional|teaching|classroom|mentoring)/i,
+    categoryPattern:
+      /hr|human resource|people|talent|training|education|teaching/i,
+    fallbackCategory: "People & Training",
+  },
+  {
+    skillPattern:
+      /(legal|contract|compliance|regulatory|gdpr|governance|policy|litigation|due diligence|risk assessment|kyc|aml|licensing|arbitration)/i,
+    categoryPattern: /legal|compliance|governance|risk|regulatory|policy/i,
+    fallbackCategory: "Legal & Compliance",
+  },
+  {
+    skillPattern:
+      /^(javascript|typescript|python|java|php|c\+\+|c#|ruby|golang|go|rust|swift|kotlin|sql|html|css|sass|scala|r|dart|shell|bash|perl|english|spanish|french|german|mandarin|arabic|portuguese)$/i,
+    categoryPattern: /language|programming|coding/i,
+    fallbackCategory: "Languages",
+  },
+  {
+    skillPattern:
+      /(framework|library|react|next\.js|vue|angular|laravel|django|flask|fastapi|express|node\.js|spring|rails|svelte|tailwind|redux|graphql|rest|api)/i,
+    categoryPattern: /framework|librar|technolog|frontend|backend|stack/i,
+    fallbackCategory: "Frameworks & Libraries",
+  },
+  {
+    skillPattern:
+      /(database|sql|nosql|mysql|postgresql|postgres|mongodb|redis|elasticsearch|sqlite|dynamodb|oracle|cassandra|firebase|supabase|snowflake|bigquery)/i,
+    categoryPattern: /database|data\s*store|data\b/i,
+    fallbackCategory: "Databases & Data",
+  },
+  {
+    skillPattern:
+      /(cloud|devops|docker|kubernetes|ci\/cd|pipeline|terraform|jenkins|git|aws|gcp|azure|ansible|linux|helm|monitoring|observability|prometheus|grafana|datadog)/i,
+    categoryPattern: /cloud|devops|infra|tool|platform/i,
+    fallbackCategory: "Cloud & DevOps",
+  },
+  {
+    skillPattern:
+      /(design|figma|ui|ux|wireframe|prototyp|product|user research|accessibility|wcag|adobe|photoshop|illustrator|indesign)/i,
+    categoryPattern: /design|ux|ui|product|creative/i,
+    fallbackCategory: "Design & Product",
+  },
+  {
+    skillPattern:
+      /(agile|scrum|kanban|leadership|management|strategy|stakeholder|cross-functional|kpi|program|project|change management)/i,
+    categoryPattern:
+      /competenc|leadership|management|methodolog|practice|strategy|operation/i,
+    fallbackCategory: "Core Competencies",
+  },
+];
+
 function insertSkillIntoBestCategory(
   skills: { category: string; items: string[] }[],
   skillToAdd: string,
@@ -208,67 +291,30 @@ function insertSkillIntoBestCategory(
   );
   if (alreadyExists) return;
 
-  const isLanguage =
-    /^(javascript|typescript|python|java|php|c\+\+|c#|ruby|golang|go|rust|swift|kotlin|sql|html|css|sass|scala|r|dart|shell|bash|perl)$/i.test(
-      lower,
-    );
-  const isFramework =
-    /(framework|library|react|next\.js|vue|angular|laravel|django|flask|fastapi|express|node\.js|spring|rails|svelte|tailwind|redux|graphql)/i.test(
-      lower,
-    );
-  const isDatabase =
-    /(database|sql|nosql|mysql|postgresql|postgres|mongodb|redis|elasticsearch|sqlite|dynamodb|oracle|cassandra|storage|optimization)/i.test(
-      lower,
-    );
-  const isDevOpsCloud =
-    /(cloud|devops|docker|kubernetes|ci\/cd|pipeline|terraform|jenkins|git|aws|gcp|azure|ansible|linux|helm|monitoring)/i.test(
-      lower,
-    );
-
   // 1. Direct domain match against candidate's existing categories
-  let targetCat = -1;
+  const matchedRule = SKILL_DOMAIN_RULES.find(rule =>
+    rule.skillPattern.test(lower),
+  );
+  let targetCat = matchedRule
+    ? skills.findIndex(c => matchedRule.categoryPattern.test(c.category))
+    : -1;
 
-  if (isLanguage) {
-    targetCat = skills.findIndex(c =>
-      /language|programming|coding/i.test(c.category),
-    );
-  } else if (isFramework) {
-    targetCat = skills.findIndex(c =>
-      /framework|librar|technolog/i.test(c.category),
-    );
-  } else if (isDatabase) {
-    targetCat = skills.findIndex(c =>
-      /database|data\s*store|data\b/i.test(c.category),
-    );
-  } else if (isDevOpsCloud) {
-    targetCat = skills.findIndex(c =>
-      /cloud|devops|infra|tool/i.test(c.category),
-    );
-  }
-
-  // 2. Fallback to existing non-language category (e.g. Core Competencies, Other Skills, Tools)
+  // 2. Fallback only to a broad, relevant non-catch-all category (never "Other"/"Others")
   if (targetCat === -1) {
     targetCat = skills.findIndex(
       c =>
-        !/language|programming|coding/i.test(c.category) &&
-        /other|competenc|skill|specialt|methodolog|practice|management|strategy/i.test(
-          c.category,
-        ),
+        !/other|language|programming|coding|database/i.test(c.category) &&
+        /core competenc|technical skill|expertise|skills/i.test(c.category),
     );
   }
 
-  // 3. Fallback to any category that is NOT strictly a language list
-  if (targetCat === -1) {
-    targetCat = skills.findIndex(
-      c => !/language|programming|coding/i.test(c.category),
-    );
-  }
-
-  // 4. Append to target category if found, otherwise create an appropriate category
+  // 3. Append to matched relevant category, or create a specific meaningful category
   if (targetCat !== -1) {
     skills[targetCat].items.push(trimmed);
   } else {
-    const newCategory = isLanguage ? "Languages" : "Other Skills";
+    const newCategory = matchedRule
+      ? matchedRule.fallbackCategory
+      : "Core Competencies";
     skills.push({ category: newCategory, items: [trimmed] });
   }
 }

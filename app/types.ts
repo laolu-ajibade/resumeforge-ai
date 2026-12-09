@@ -489,6 +489,53 @@ export function sanitizeHighlights(val: unknown): string[] {
   return [];
 }
 
+/**
+ * Normalizes skill categories and deduplicates skill items across all sections
+ * so no skill is repeated between categories and empty groups are removed.
+ */
+export function sanitizeSkillCategories(
+  rawSkills: any[],
+): ResumeData['skills'] {
+  const seenSkills = new Set<string>();
+  const normalized: ResumeData['skills'] = [];
+
+  for (let i = 0; i < rawSkills.length; i++) {
+    const sk = rawSkills[i];
+    const category =
+      typeof sk === 'string'
+        ? 'Skills'
+        : String(sk?.category || `Category ${i + 1}`).trim();
+    const rawItems: string[] =
+      typeof sk === 'string'
+        ? [sk]
+        : Array.isArray(sk?.items)
+        ? sk.items.map((item: any) => (typeof item === 'string' ? item : String(item || '')))
+        : typeof sk?.items === 'string'
+        ? sk.items.split(/[,•\n]/).map((item: string) => item.trim())
+        : [];
+
+    const uniqueItems: string[] = [];
+    for (const rawItem of rawItems) {
+      const trimmed = rawItem.trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      if (seenSkills.has(key)) continue;
+      seenSkills.add(key);
+      uniqueItems.push(trimmed);
+    }
+
+    if (uniqueItems.length === 0) continue;
+
+    normalized.push({
+      category,
+      items: uniqueItems,
+      hidden: Boolean(typeof sk === 'object' && sk?.hidden),
+    });
+  }
+
+  return normalized;
+}
+
 export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData {
   if (!raw || typeof raw !== 'object') {
     return (
@@ -585,20 +632,7 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       endDate: String(edu?.endDate || '').trim(),
       hidden: Boolean(edu?.hidden)
     })),
-    skills: rawSkills.map((sk: any, i: number) => {
-      if (typeof sk === 'string') {
-        return { category: 'Skills', items: [sk.trim()], hidden: false };
-      }
-      return {
-        category: String(sk?.category || `Category ${i + 1}`).trim(),
-        items: Array.isArray(sk?.items)
-          ? sk.items.map((item: any) => (typeof item === 'string' ? item : String(item || '')))
-          : typeof sk?.items === 'string'
-          ? sk.items.split(/[,•\n]/).map((item: string) => item.trim())
-          : [],
-        hidden: Boolean(sk?.hidden)
-      };
-    }),
+    skills: sanitizeSkillCategories(rawSkills),
     customSections: rawCustom.map((sec: any, i: number) => ({
       id: String(sec?.id || `custom-${i + 1}`),
       title: String(sec?.title || `Section ${i + 1}`).trim(),
