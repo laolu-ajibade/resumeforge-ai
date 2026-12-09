@@ -12,11 +12,7 @@ import {
   Download,
   Paperclip,
 } from "lucide-react";
-import {
-  ApplicationEmailDraft,
-  EmailProvider,
-  ResumeData,
-} from "../types";
+import { ApplicationEmailDraft, EmailProvider, ResumeData } from "../types";
 
 const DEFAULT_EMAIL_PROVIDER: EmailProvider = "gmail";
 
@@ -213,7 +209,7 @@ export function SendEmailModal({
               id="send-email-title"
               className="text-sm font-bold text-[#18181B] font-display truncate"
             >
-              Send to Email
+              Apply via Email
             </h2>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -233,7 +229,7 @@ export function SendEmailModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Send to Email modal"
+              aria-label="Close Apply via Email modal"
               className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer flex items-center justify-center"
             >
               <X className="w-4 h-4" />
@@ -333,9 +329,7 @@ export function SendEmailModal({
             <span className="leading-relaxed">
               Quick tip: Grab your {hasCoverLetter ? "PDFs" : "PDF"} below, then
               attach your{" "}
-              <strong>
-                Resume{hasCoverLetter ? " and Cover Letter" : ""}
-              </strong>{" "}
+              <strong>Resume{hasCoverLetter ? " and Cover Letter" : ""}</strong>{" "}
               in your email window.
             </span>
           </div>

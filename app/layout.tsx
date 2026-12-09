@@ -283,6 +283,24 @@ export default function RootLayout({
               }
 
               /* DocuForge Shared Component Classes */
+              @keyframes dock-wiggle {
+                0%, 100% { transform: translateY(0) rotate(0deg); }
+                20% { transform: translateY(-1px) rotate(-2deg); }
+                45% { transform: translateY(-1px) rotate(2deg); }
+                70% { transform: translateY(-1px) rotate(-1.5deg); }
+                85% { transform: translateY(0) rotate(1deg); }
+              }
+              @media (hover: hover) and (pointer: fine) {
+                .dock-btn-vibrate:hover:not(:disabled) {
+                  animation: dock-wiggle 0.35s ease-in-out;
+                }
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .dock-btn-vibrate:hover:not(:disabled) {
+                  animation: none;
+                }
+              }
+
               .docu-btn-primary {
                 display: inline-flex;
                 align-items: center;

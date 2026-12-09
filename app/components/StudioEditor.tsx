@@ -51,7 +51,6 @@ import {
   MapPin,
   MessageSquare,
   Mic,
-  MoreHorizontal,
   Plus,
   Redo2,
   RefreshCw,
@@ -261,16 +260,18 @@ export function StudioEditor() {
   });
   const [resumeHeight, setResumeHeight] = useState<number>(1056);
   const [domSheetCount, setDomSheetCount] = useState<number | null>(null);
-  const [optimizingBulletKey, setOptimizingBulletKey] = useState<string | null>(null);
-  const [activeBulletPopover, setActiveBulletPopover] = useState<string | null>(null);
+  const [optimizingBulletKey, setOptimizingBulletKey] = useState<string | null>(
+    null,
+  );
+  const [activeBulletPopover, setActiveBulletPopover] = useState<string | null>(
+    null,
+  );
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false);
   const templateDropdownRef = useRef<HTMLDivElement>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [hasRoasted, setHasRoasted] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -297,7 +298,9 @@ export function StudioEditor() {
   );
 
   // Skills interactive tag manager state
-  const [newSkillDrafts, setNewSkillDrafts] = useState<Record<number, string>>({});
+  const [newSkillDrafts, setNewSkillDrafts] = useState<Record<number, string>>(
+    {},
+  );
   const [editingSkill, setEditingSkill] = useState<{
     catIdx: number;
     itemIdx: number;
@@ -305,12 +308,20 @@ export function StudioEditor() {
   const [editingSkillText, setEditingSkillText] = useState<string>("");
 
   // Experience minimize/accordion state (map of role id to boolean)
-  const [collapsedExpIds, setCollapsedExpIds] = useState<Record<string, boolean>>({});
-  const [highlightedTargetKey, setHighlightedTargetKey] = useState<string | null>(null);
+  const [collapsedExpIds, setCollapsedExpIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [highlightedTargetKey, setHighlightedTargetKey] = useState<
+    string | null
+  >(null);
 
   // Smart mobile accordion: default ALL roles to collapsed on mobile viewports (< 768px)
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768 && data.experience.length > 0) {
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth < 768 &&
+      data.experience.length > 0
+    ) {
       setCollapsedExpIds(prev => {
         const next: Record<string, boolean> = { ...prev };
         let changed = false;
@@ -326,11 +337,17 @@ export function StudioEditor() {
   }, [data.experience]);
 
   // Skills minimize/accordion state (map of category index to boolean)
-  const [collapsedSkillIds, setCollapsedSkillIds] = useState<Record<number, boolean>>({});
+  const [collapsedSkillIds, setCollapsedSkillIds] = useState<
+    Record<number, boolean>
+  >({});
 
   // Mobile accordion: default ALL skill categories to collapsed on mobile viewports (< 768px)
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768 && data.skills.length > 0) {
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth < 768 &&
+      data.skills.length > 0
+    ) {
       setCollapsedSkillIds(prev => {
         const next: Record<number, boolean> = { ...prev };
         let changed = false;
@@ -389,12 +406,6 @@ export function StudioEditor() {
         !templateDropdownRef.current.contains(e.target as Node)
       ) {
         setIsTemplateDropdownOpen(false);
-      }
-      if (
-        moreMenuRef.current &&
-        !moreMenuRef.current.contains(e.target as Node)
-      ) {
-        setIsMoreMenuOpen(false);
       }
       setActiveBulletPopover(null);
     }
@@ -641,11 +652,7 @@ export function StudioEditor() {
         if (!needle) return -1;
         return highlights.findIndex(h => {
           const hay = h.trim().toLowerCase();
-          return (
-            hay === needle ||
-            hay.includes(needle) ||
-            needle.includes(hay)
-          );
+          return hay === needle || hay.includes(needle) || needle.includes(hay);
         });
       };
 
@@ -1209,7 +1216,9 @@ export function StudioEditor() {
   }
 
   function toggleAllExperienceCollapse() {
-    const areAnyExpanded = data.experience.some(exp => !collapsedExpIds[exp.id]);
+    const areAnyExpanded = data.experience.some(
+      exp => !collapsedExpIds[exp.id],
+    );
     if (areAnyExpanded) {
       const all: Record<string, boolean> = {};
       data.experience.forEach(exp => {
@@ -1341,19 +1350,30 @@ export function StudioEditor() {
     if (!trimmed) return;
     // Split only by newlines if multi-line text is pasted, preserving all commas verbatim
     const lines = trimmed.includes("\n")
-      ? trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+      ? trimmed
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean)
       : [trimmed];
     const next = [...data.skills];
-    const curItems = Array.isArray(next[catIdx].items) ? [...next[catIdx].items] : [];
+    const curItems = Array.isArray(next[catIdx].items)
+      ? [...next[catIdx].items]
+      : [];
     next[catIdx] = { ...next[catIdx], items: [...curItems, ...lines] };
     set({ ...data, skills: next });
   }
 
-  function updateSingleSkillItem(catIdx: number, itemIdx: number, value: string) {
+  function updateSingleSkillItem(
+    catIdx: number,
+    itemIdx: number,
+    value: string,
+  ) {
     const trimmed = value.trim();
     if (!trimmed) return;
     const next = [...data.skills];
-    const curItems = Array.isArray(next[catIdx].items) ? [...next[catIdx].items] : [];
+    const curItems = Array.isArray(next[catIdx].items)
+      ? [...next[catIdx].items]
+      : [];
     curItems[itemIdx] = trimmed;
     next[catIdx] = { ...next[catIdx], items: curItems };
     set({ ...data, skills: next });
@@ -1361,8 +1381,13 @@ export function StudioEditor() {
 
   function removeSkillItem(catIdx: number, itemIdx: number) {
     const next = [...data.skills];
-    const curItems = Array.isArray(next[catIdx].items) ? [...next[catIdx].items] : [];
-    next[catIdx] = { ...next[catIdx], items: curItems.filter((_, i) => i !== itemIdx) };
+    const curItems = Array.isArray(next[catIdx].items)
+      ? [...next[catIdx].items]
+      : [];
+    next[catIdx] = {
+      ...next[catIdx],
+      items: curItems.filter((_, i) => i !== itemIdx),
+    };
     set({ ...data, skills: next });
   }
 
@@ -1406,7 +1431,9 @@ export function StudioEditor() {
   }
 
   function toggleAllSkillsCollapse() {
-    const areAnyExpanded = data.skills.some((_, idx) => !collapsedSkillIds[idx]);
+    const areAnyExpanded = data.skills.some(
+      (_, idx) => !collapsedSkillIds[idx],
+    );
     if (areAnyExpanded) {
       const all: Record<number, boolean> = {};
       data.skills.forEach((_, idx) => {
@@ -1546,8 +1573,7 @@ export function StudioEditor() {
     };
   }, [data]);
 
-  const ActiveTemplate =
-    TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino;
+  const ActiveTemplate = TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino;
   const currentTemplate = data.meta.templateId || "cupertino";
 
   // Synchronously compute the exact sheet capacity directly from the template function
@@ -1563,7 +1589,10 @@ export function StudioEditor() {
         return children.length;
       }
     } catch (err) {
-      console.warn("Failed to synchronously compute template sheet count:", err);
+      console.warn(
+        "Failed to synchronously compute template sheet count:",
+        err,
+      );
     }
     return domSheetCount || 1;
   }, [ActiveTemplate, displayData, domSheetCount]);
@@ -1708,7 +1737,10 @@ export function StudioEditor() {
               </>
             ) : (
               <>
-                <Check className="w-3.5 h-3.5 text-[#16A34A] shrink-0" strokeWidth={2.5} />
+                <Check
+                  className="w-3.5 h-3.5 text-[#16A34A] shrink-0"
+                  strokeWidth={2.5}
+                />
                 <span className="text-[11px] font-semibold text-[#16A34A] hidden sm:inline">
                   Saved
                 </span>
@@ -1788,7 +1820,10 @@ export function StudioEditor() {
             {isExporting ? (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
             ) : (
-              <Download className="w-3.5 h-3.5 text-white/90" strokeWidth={2.5} />
+              <Download
+                className="w-3.5 h-3.5 text-white/90"
+                strokeWidth={2.5}
+              />
             )}
             <span>{isExporting ? "Exporting..." : "Export PDF"}</span>
           </button>
@@ -2088,7 +2123,10 @@ export function StudioEditor() {
                           }`}
                         >
                           {isSelected ? (
-                            <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0" strokeWidth={2.5} />
+                            <Check
+                              className="w-3.5 h-3.5 text-[#2563EB] shrink-0"
+                              strokeWidth={2.5}
+                            />
                           ) : (
                             <div className="w-3.5 h-3.5 shrink-0" />
                           )}
@@ -2383,7 +2421,10 @@ export function StudioEditor() {
                       />
                     ) : (
                       <div className="w-14 h-14 rounded-full bg-[#FAFAFA] border border-[#E4E4E7] flex items-center justify-center text-[#52525B]">
-                        <User className="w-6 h-6 opacity-70" strokeWidth={1.5} />
+                        <User
+                          className="w-6 h-6 opacity-70"
+                          strokeWidth={1.5}
+                        />
                       </div>
                     )}
                   </div>
@@ -2535,10 +2576,7 @@ export function StudioEditor() {
                     <button
                       type="button"
                       onClick={() =>
-                        updateBasics(
-                          "hideLocation",
-                          !data.basics.hideLocation,
-                        )
+                        updateBasics("hideLocation", !data.basics.hideLocation)
                       }
                       title={
                         data.basics.hideLocation
@@ -2734,7 +2772,9 @@ export function StudioEditor() {
                     </button>
                     {data.experience.length > 1 && (
                       <ToggleAllButton
-                        allCollapsed={!data.experience.some(exp => !collapsedExpIds[exp.id])}
+                        allCollapsed={
+                          !data.experience.some(exp => !collapsedExpIds[exp.id])
+                        }
                         onToggle={toggleAllExperienceCollapse}
                         itemLabel="roles"
                       />
@@ -2832,9 +2872,15 @@ export function StudioEditor() {
                               type="button"
                               disabled={expIdx === 0}
                               onMouseDown={e => e.stopPropagation()}
-                              onClick={() => reorderExperience(expIdx, expIdx - 1)}
+                              onClick={() =>
+                                reorderExperience(expIdx, expIdx - 1)
+                              }
                               className="p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
-                              title={expIdx === 0 ? "Top position" : "Move position up"}
+                              title={
+                                expIdx === 0
+                                  ? "Top position"
+                                  : "Move position up"
+                              }
                               aria-label="Move position up"
                             >
                               <ChevronUp className="w-3.5 h-3.5" />
@@ -2843,7 +2889,9 @@ export function StudioEditor() {
                               type="button"
                               disabled={expIdx === data.experience.length - 1}
                               onMouseDown={e => e.stopPropagation()}
-                              onClick={() => reorderExperience(expIdx, expIdx + 1)}
+                              onClick={() =>
+                                reorderExperience(expIdx, expIdx + 1)
+                              }
                               className="p-1.5 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] disabled:opacity-25 disabled:pointer-events-none transition cursor-pointer"
                               title={
                                 expIdx === data.experience.length - 1
@@ -2894,285 +2942,322 @@ export function StudioEditor() {
                         {!isCollapsed && (
                           <div className="flex flex-col gap-3">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                              Position
-                            </label>
-                            <input
-                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                              value={exp.position}
-                              onChange={e =>
-                                updateExperience(
-                                  exp.id,
-                                  "position",
-                                  e.target.value,
-                                )
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                              Company
-                            </label>
-                            <input
-                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                              value={exp.company}
-                              onChange={e =>
-                                updateExperience(
-                                  exp.id,
-                                  "company",
-                                  e.target.value,
-                                )
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
-                              Start Date
-                            </label>
-                            <input
-                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                              value={exp.startDate}
-                              onChange={e =>
-                                updateExperience(
-                                  exp.id,
-                                  "startDate",
-                                  e.target.value,
-                                )
-                              }
-                            />
-                          </div>
-                          <div>
-                            <div className="flex items-center justify-between mb-1">
-                              <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
-                                End Date
-                              </label>
-                              <button
-                                type="button"
-                                onClick={() => updateExperience(exp.id, "endDate", "Present")}
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded transition cursor-pointer ${
-                                  exp.endDate?.trim().toLowerCase() === "present"
-                                    ? "bg-[#2563EB] text-white"
-                                    : "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#18181B] border border-[#E4E4E7]"
-                                }`}
-                                title="Set end date to Present"
-                              >
-                                Present
-                              </button>
-                            </div>
-                            <input
-                              className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                              value={exp.endDate}
-                              onChange={e =>
-                                updateExperience(
-                                  exp.id,
-                                  "endDate",
-                                  e.target.value,
-                                )
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        {/* Highlights */}
-                        <div className="flex flex-col gap-2 pt-1">
-                          <div className="flex items-center justify-between">
-                            <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
-                              BULLET POINTS
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => addHighlight(exp.id)}
-                              className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer flex items-center gap-1"
-                            >
-                              <span>⊕</span> Add Bullet
-                            </button>
-                          </div>
-
-                          {(Array.isArray(exp.highlights)
-                            ? exp.highlights
-                            : []
-                          ).map((h, hIdx) => {
-                            const bulletKey = `${exp.id}-${hIdx}`;
-                            const isDragging =
-                              draggedBullet?.expId === exp.id &&
-                              draggedBullet?.index === hIdx;
-                            const isDragOver =
-                              dragOverBullet?.expId === exp.id &&
-                              dragOverBullet?.index === hIdx &&
-                              draggedBullet?.index !== hIdx;
-
-                            return (
-                              <div
-                                key={hIdx}
-                                data-edit-target={bulletKey}
-                                draggable={draggableBulletKey === bulletKey}
-                                onDragStart={e => {
-                                  e.dataTransfer.setData(
-                                    "text/plain",
-                                    `${exp.id}:${hIdx}`,
-                                  );
-                                  e.dataTransfer.effectAllowed = "move";
-                                  setDraggedBullet({
-                                    expId: exp.id,
-                                    index: hIdx,
-                                  });
-                                }}
-                                onDragOver={e => {
-                                  e.preventDefault();
-                                  e.dataTransfer.dropEffect = "move";
-                                  if (
-                                    draggedBullet?.expId === exp.id &&
-                                    dragOverBullet?.index !== hIdx
-                                  ) {
-                                    setDragOverBullet({
-                                      expId: exp.id,
-                                      index: hIdx,
-                                    });
-                                  }
-                                }}
-                                onDrop={e => {
-                                  e.preventDefault();
-                                  if (
-                                    draggedBullet &&
-                                    draggedBullet.expId === exp.id
-                                  ) {
-                                    reorderHighlights(
-                                      exp.id,
-                                      draggedBullet.index,
-                                      hIdx,
-                                    );
-                                  }
-                                  setDraggedBullet(null);
-                                  setDragOverBullet(null);
-                                  setDraggableBulletKey(null);
-                                }}
-                                onDragEnd={() => {
-                                  setDraggedBullet(null);
-                                  setDragOverBullet(null);
-                                  setDraggableBulletKey(null);
-                                }}
-                                className={`flex items-start gap-1.5 p-2 rounded-xl border transition ${
-                                  isDragging
-                                    ? "opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]"
-                                    : isDragOver
-                                      ? "border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]"
-                                      : highlightedTargetKey === bulletKey
-                                        ? "border-[#2563EB] bg-[#EFF6FF]/60 ring-2 ring-[#2563EB]/40"
-                                        : "bg-[#FAFAFA] border-[#E4E4E7]"
-                                }`}
-                              >
-                                <span
-                                  className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing mt-1 text-xs select-none px-0.5"
-                                  onMouseEnter={() =>
-                                    setDraggableBulletKey(bulletKey)
-                                  }
-                                  onMouseLeave={() => {
-                                    if (!draggedBullet)
-                                      setDraggableBulletKey(null);
-                                  }}
-                                  onMouseDown={() =>
-                                    setDraggableBulletKey(bulletKey)
-                                  }
-                                  title="Drag to reorder bullet"
-                                >
-                                  ⠿
-                                </span>
-                                <textarea
-                                  data-edit-input={bulletKey}
-                                  rows={2}
-                                  className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
-                                  value={h}
-                                  placeholder="Accomplishment or project (Cmd+Enter to add new)..."
-                                  onMouseDown={e => e.stopPropagation()}
-                                  onKeyDown={e => {
-                                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                                      e.preventDefault();
-                                      insertHighlight(exp.id, hIdx);
-                                    }
-                                  }}
+                              <div>
+                                <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                                  Position
+                                </label>
+                                <input
+                                  className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                                  value={exp.position}
                                   onChange={e =>
-                                    updateHighlight(
+                                    updateExperience(
                                       exp.id,
-                                      hIdx,
+                                      "position",
                                       e.target.value,
                                     )
                                   }
                                 />
-                                {/* In-Line Bullet AI Optimizer */}
-                                <div className="relative shrink-0">
+                              </div>
+                              <div>
+                                <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                                  Company
+                                </label>
+                                <input
+                                  className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                                  value={exp.company}
+                                  onChange={e =>
+                                    updateExperience(
+                                      exp.id,
+                                      "company",
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div>
+                                <label className="text-[11px] font-semibold text-[#52525B] block mb-1 uppercase tracking-wider">
+                                  Start Date
+                                </label>
+                                <input
+                                  className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                                  value={exp.startDate}
+                                  onChange={e =>
+                                    updateExperience(
+                                      exp.id,
+                                      "startDate",
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                              </div>
+                              <div>
+                                <div className="flex items-center justify-between mb-1">
+                                  <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
+                                    End Date
+                                  </label>
                                   <button
                                     type="button"
-                                    disabled={optimizingBulletKey === bulletKey || !h.trim()}
-                                    onClick={e => {
-                                      e.stopPropagation();
-                                      setActiveBulletPopover(activeBulletPopover === bulletKey ? null : bulletKey);
-                                    }}
-                                    className={`p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg transition cursor-pointer ${
-                                      optimizingBulletKey === bulletKey
-                                        ? "text-[#2563EB] bg-[#EFF6FF]"
-                                        : "text-[#52525B] hover:text-[#2563EB] hover:bg-[#EFF6FF]"
-                                    } disabled:opacity-25 disabled:pointer-events-none`}
-                                    title="Enhance bullet with AI (or press Cmd+Enter to add new)"
-                                    aria-label="Enhance bullet with AI"
+                                    onClick={() =>
+                                      updateExperience(
+                                        exp.id,
+                                        "endDate",
+                                        "Present",
+                                      )
+                                    }
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded transition cursor-pointer ${
+                                      exp.endDate?.trim().toLowerCase() ===
+                                      "present"
+                                        ? "bg-[#2563EB] text-white"
+                                        : "bg-[#F4F4F5] text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#18181B] border border-[#E4E4E7]"
+                                    }`}
+                                    title="Set end date to Present"
                                   >
-                                    {optimizingBulletKey === bulletKey ? (
-                                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
-                                    ) : (
-                                      <Sparkles className="w-3.5 h-3.5" />
-                                    )}
+                                    Present
                                   </button>
-
-                                  {activeBulletPopover === bulletKey && (
-                                    <div
-                                      onMouseDown={e => e.stopPropagation()}
-                                      className="absolute right-0 top-full mt-1 w-52 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-1 text-left"
-                                    >
-                                      <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#71717A] border-b border-[#F4F4F5]">
-                                        AI Bullet Assistant
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() => optimizeBulletWithAI(exp.id, hIdx, h, "impact")}
-                                        className="px-2 py-1.5 text-left text-xs font-semibold text-[#18181B] hover:bg-[#EFF6FF] hover:text-[#2563EB] rounded-md transition cursor-pointer flex items-center justify-between"
-                                      >
-                                        <span>Quantify Impact</span>
-                                        <span className="text-[10px] text-[#2563EB] font-bold">✨</span>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => optimizeBulletWithAI(exp.id, hIdx, h, "tighten")}
-                                        className="px-2 py-1.5 text-left text-xs font-semibold text-[#18181B] hover:bg-[#FAFAFA] rounded-md transition cursor-pointer flex items-center justify-between"
-                                      >
-                                        <span>Tighten & Action Verbs</span>
-                                        <span className="text-[10px] text-[#52525B]">→</span>
-                                      </button>
-                                    </div>
-                                  )}
                                 </div>
+                                <input
+                                  className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                                  value={exp.endDate}
+                                  onChange={e =>
+                                    updateExperience(
+                                      exp.id,
+                                      "endDate",
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                              </div>
+                            </div>
+
+                            {/* Highlights */}
+                            <div className="flex flex-col gap-2 pt-1">
+                              <div className="flex items-center justify-between">
+                                <label className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
+                                  BULLET POINTS
+                                </label>
                                 <button
                                   type="button"
-                                  onClick={() => deleteHighlight(exp.id, hIdx)}
-                                  onMouseDown={e => e.stopPropagation()}
-                                  className="text-[#52525B] hover:text-[#DC2626] p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center font-bold transition cursor-pointer"
-                                  title="Delete bullet"
-                                  aria-label="Delete bullet"
+                                  onClick={() => addHighlight(exp.id)}
+                                  className="text-xs text-[#2563EB] hover:text-[#1D4ED8] font-semibold transition cursor-pointer flex items-center gap-1"
                                 >
-                                  <X className="w-3.5 h-3.5" />
+                                  <span>⊕</span> Add Bullet
                                 </button>
                               </div>
-                            );
-                          })}
-                        </div>
+
+                              {(Array.isArray(exp.highlights)
+                                ? exp.highlights
+                                : []
+                              ).map((h, hIdx) => {
+                                const bulletKey = `${exp.id}-${hIdx}`;
+                                const isDragging =
+                                  draggedBullet?.expId === exp.id &&
+                                  draggedBullet?.index === hIdx;
+                                const isDragOver =
+                                  dragOverBullet?.expId === exp.id &&
+                                  dragOverBullet?.index === hIdx &&
+                                  draggedBullet?.index !== hIdx;
+
+                                return (
+                                  <div
+                                    key={hIdx}
+                                    data-edit-target={bulletKey}
+                                    draggable={draggableBulletKey === bulletKey}
+                                    onDragStart={e => {
+                                      e.dataTransfer.setData(
+                                        "text/plain",
+                                        `${exp.id}:${hIdx}`,
+                                      );
+                                      e.dataTransfer.effectAllowed = "move";
+                                      setDraggedBullet({
+                                        expId: exp.id,
+                                        index: hIdx,
+                                      });
+                                    }}
+                                    onDragOver={e => {
+                                      e.preventDefault();
+                                      e.dataTransfer.dropEffect = "move";
+                                      if (
+                                        draggedBullet?.expId === exp.id &&
+                                        dragOverBullet?.index !== hIdx
+                                      ) {
+                                        setDragOverBullet({
+                                          expId: exp.id,
+                                          index: hIdx,
+                                        });
+                                      }
+                                    }}
+                                    onDrop={e => {
+                                      e.preventDefault();
+                                      if (
+                                        draggedBullet &&
+                                        draggedBullet.expId === exp.id
+                                      ) {
+                                        reorderHighlights(
+                                          exp.id,
+                                          draggedBullet.index,
+                                          hIdx,
+                                        );
+                                      }
+                                      setDraggedBullet(null);
+                                      setDragOverBullet(null);
+                                      setDraggableBulletKey(null);
+                                    }}
+                                    onDragEnd={() => {
+                                      setDraggedBullet(null);
+                                      setDragOverBullet(null);
+                                      setDraggableBulletKey(null);
+                                    }}
+                                    className={`flex items-start gap-1.5 p-2 rounded-xl border transition ${
+                                      isDragging
+                                        ? "opacity-40 border-dashed border-[#2563EB] bg-[#EFF6FF]"
+                                        : isDragOver
+                                          ? "border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]"
+                                          : highlightedTargetKey === bulletKey
+                                            ? "border-[#2563EB] bg-[#EFF6FF]/60 ring-2 ring-[#2563EB]/40"
+                                            : "bg-[#FAFAFA] border-[#E4E4E7]"
+                                    }`}
+                                  >
+                                    <span
+                                      className="text-[#52525B] hover:text-[#18181B] cursor-grab active:cursor-grabbing mt-1 text-xs select-none px-0.5"
+                                      onMouseEnter={() =>
+                                        setDraggableBulletKey(bulletKey)
+                                      }
+                                      onMouseLeave={() => {
+                                        if (!draggedBullet)
+                                          setDraggableBulletKey(null);
+                                      }}
+                                      onMouseDown={() =>
+                                        setDraggableBulletKey(bulletKey)
+                                      }
+                                      title="Drag to reorder bullet"
+                                    >
+                                      ⠿
+                                    </span>
+                                    <textarea
+                                      data-edit-input={bulletKey}
+                                      rows={2}
+                                      className="flex-1 bg-transparent px-1 py-0.5 text-xs font-medium text-[#18181B] resize-none focus:outline-none leading-relaxed transition"
+                                      value={h}
+                                      placeholder="Accomplishment or project (Cmd+Enter to add new)..."
+                                      onMouseDown={e => e.stopPropagation()}
+                                      onKeyDown={e => {
+                                        if (
+                                          (e.metaKey || e.ctrlKey) &&
+                                          e.key === "Enter"
+                                        ) {
+                                          e.preventDefault();
+                                          insertHighlight(exp.id, hIdx);
+                                        }
+                                      }}
+                                      onChange={e =>
+                                        updateHighlight(
+                                          exp.id,
+                                          hIdx,
+                                          e.target.value,
+                                        )
+                                      }
+                                    />
+                                    {/* In-Line Bullet AI Optimizer */}
+                                    <div className="relative shrink-0">
+                                      <button
+                                        type="button"
+                                        disabled={
+                                          optimizingBulletKey === bulletKey ||
+                                          !h.trim()
+                                        }
+                                        onClick={e => {
+                                          e.stopPropagation();
+                                          setActiveBulletPopover(
+                                            activeBulletPopover === bulletKey
+                                              ? null
+                                              : bulletKey,
+                                          );
+                                        }}
+                                        className={`p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg transition cursor-pointer ${
+                                          optimizingBulletKey === bulletKey
+                                            ? "text-[#2563EB] bg-[#EFF6FF]"
+                                            : "text-[#52525B] hover:text-[#2563EB] hover:bg-[#EFF6FF]"
+                                        } disabled:opacity-25 disabled:pointer-events-none`}
+                                        title="Enhance bullet with AI (or press Cmd+Enter to add new)"
+                                        aria-label="Enhance bullet with AI"
+                                      >
+                                        {optimizingBulletKey === bulletKey ? (
+                                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
+                                        ) : (
+                                          <Sparkles className="w-3.5 h-3.5" />
+                                        )}
+                                      </button>
+
+                                      {activeBulletPopover === bulletKey && (
+                                        <div
+                                          onMouseDown={e => e.stopPropagation()}
+                                          className="absolute right-0 top-full mt-1 w-52 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-1 text-left"
+                                        >
+                                          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#71717A] border-b border-[#F4F4F5]">
+                                            AI Bullet Assistant
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              optimizeBulletWithAI(
+                                                exp.id,
+                                                hIdx,
+                                                h,
+                                                "impact",
+                                              )
+                                            }
+                                            className="px-2 py-1.5 text-left text-xs font-semibold text-[#18181B] hover:bg-[#EFF6FF] hover:text-[#2563EB] rounded-md transition cursor-pointer flex items-center justify-between"
+                                          >
+                                            <span>Quantify Impact</span>
+                                            <span className="text-[10px] text-[#2563EB] font-bold">
+                                              ✨
+                                            </span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              optimizeBulletWithAI(
+                                                exp.id,
+                                                hIdx,
+                                                h,
+                                                "tighten",
+                                              )
+                                            }
+                                            className="px-2 py-1.5 text-left text-xs font-semibold text-[#18181B] hover:bg-[#FAFAFA] rounded-md transition cursor-pointer flex items-center justify-between"
+                                          >
+                                            <span>Tighten & Action Verbs</span>
+                                            <span className="text-[10px] text-[#52525B]">
+                                              →
+                                            </span>
+                                          </button>
+                                        </div>
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        deleteHighlight(exp.id, hIdx)
+                                      }
+                                      onMouseDown={e => e.stopPropagation()}
+                                      className="text-[#52525B] hover:text-[#DC2626] p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center font-bold transition cursor-pointer"
+                                      title="Delete bullet"
+                                      aria-label="Delete bullet"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                );
-              })
-                  )}
+                    );
+                  })
+                )}
 
                 {/* Section Next Step Progression */}
                 <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-end">
@@ -3341,7 +3426,9 @@ export function StudioEditor() {
                             </label>
                             <button
                               type="button"
-                              onClick={() => updateEducation(edu.id, "endDate", "Present")}
+                              onClick={() =>
+                                updateEducation(edu.id, "endDate", "Present")
+                              }
                               className={`text-[10px] font-bold px-2 py-0.5 rounded transition cursor-pointer ${
                                 edu.endDate?.trim().toLowerCase() === "present"
                                   ? "bg-[#2563EB] text-white"
@@ -3421,7 +3508,9 @@ export function StudioEditor() {
                     </button>
                     {data.skills.length > 1 && (
                       <ToggleAllButton
-                        allCollapsed={!data.skills.some((_, idx) => !collapsedSkillIds[idx])}
+                        allCollapsed={
+                          !data.skills.some((_, idx) => !collapsedSkillIds[idx])
+                        }
                         onToggle={toggleAllSkillsCollapse}
                         itemLabel="skills"
                       />
@@ -3565,153 +3654,155 @@ export function StudioEditor() {
                               />
                             </div>
 
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <label className="text-[11px] font-semibold text-[#52525B] font-display">
-                            Skills & Competencies ({(s.items || []).length})
-                          </label>
-                        </div>
+                            <div>
+                              <div className="flex items-center justify-between mb-1.5">
+                                <label className="text-[11px] font-semibold text-[#52525B] font-display">
+                                  Skills & Competencies (
+                                  {(s.items || []).length})
+                                </label>
+                              </div>
 
-                        {/* Interactive Tag Chips Container */}
-                        <div className="min-h-[44px] p-2 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-wrap gap-1.5">
-                          {!s.items || s.items.length === 0 ? (
-                            <span className="text-[11px] text-[#71717A] italic py-1 px-1">
-                              No skills added yet. Type below and press Enter.
-                            </span>
-                          ) : (
-                            s.items.map((item, itemIdx) => {
-                              const isEditing =
-                                editingSkill?.catIdx === sIdx &&
-                                editingSkill?.itemIdx === itemIdx;
-
-                              if (isEditing) {
-                                return (
-                                  <input
-                                    key={itemIdx}
-                                    autoFocus
-                                    type="text"
-                                    value={editingSkillText}
-                                    onChange={e =>
-                                      setEditingSkillText(e.target.value)
-                                    }
-                                    onBlur={() => {
-                                      if (editingSkillText.trim()) {
-                                        updateSingleSkillItem(
-                                          sIdx,
-                                          itemIdx,
-                                          editingSkillText.trim(),
-                                        );
-                                      }
-                                      setEditingSkill(null);
-                                    }}
-                                    onKeyDown={e => {
-                                      if (e.key === "Enter") {
-                                        e.preventDefault();
-                                        if (editingSkillText.trim()) {
-                                          updateSingleSkillItem(
-                                            sIdx,
-                                            itemIdx,
-                                            editingSkillText.trim(),
-                                          );
-                                        }
-                                        setEditingSkill(null);
-                                      } else if (e.key === "Escape") {
-                                        setEditingSkill(null);
-                                      }
-                                    }}
-                                    className="bg-white border border-[#2563EB] rounded-lg px-2.5 py-1 text-xs text-[#18181B] font-medium outline-none ring-2 ring-[#2563EB]/20 shadow-docu-subtle"
-                                  />
-                                );
-                              }
-
-                              return (
-                                <span
-                                  key={itemIdx}
-                                  className="group inline-flex items-center gap-1.5 bg-white border border-[#E4E4E7] hover:border-[#2563EB] text-[#18181B] pl-2.5 pr-1.5 py-1 rounded-lg text-xs font-medium shadow-docu-subtle transition"
-                                >
-                                  <span
-                                    onClick={() => {
-                                      setEditingSkill({
-                                        catIdx: sIdx,
-                                        itemIdx,
-                                      });
-                                      setEditingSkillText(item);
-                                    }}
-                                    className="cursor-pointer hover:text-[#2563EB] select-text"
-                                    title="Click to edit competency"
-                                  >
-                                    {item}
+                              {/* Interactive Tag Chips Container */}
+                              <div className="min-h-[44px] p-2 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-wrap gap-1.5">
+                                {!s.items || s.items.length === 0 ? (
+                                  <span className="text-[11px] text-[#71717A] italic py-1 px-1">
+                                    No skills added yet. Type below and press
+                                    Enter.
                                   </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      removeSkillItem(sIdx, itemIdx)
-                                    }
-                                    className="text-[#71717A] hover:text-[#DC2626] hover:bg-[#F4F4F5] p-0.5 rounded transition cursor-pointer"
-                                    title="Remove competency"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </span>
-                              );
-                            })
-                          )}
-                        </div>
+                                ) : (
+                                  s.items.map((item, itemIdx) => {
+                                    const isEditing =
+                                      editingSkill?.catIdx === sIdx &&
+                                      editingSkill?.itemIdx === itemIdx;
 
-                        {/* Add Skill Input Bar */}
-                        <div className="flex items-center gap-2 mt-2">
-                          <input
-                            type="text"
-                            placeholder="Add skill or competency (press Enter to add)..."
-                            value={newSkillDrafts[sIdx] || ""}
-                            onChange={e =>
-                              setNewSkillDrafts(prev => ({
-                                ...prev,
-                                [sIdx]: e.target.value,
-                              }))
-                            }
-                            onKeyDown={e => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                const val = (
-                                  newSkillDrafts[sIdx] || ""
-                                ).trim();
-                                if (val) {
-                                  addSkillItem(sIdx, val);
-                                  setNewSkillDrafts(prev => ({
-                                    ...prev,
-                                    [sIdx]: "",
-                                  }));
-                                }
-                              }
-                            }}
-                            className="flex-1 bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const val = (
-                                newSkillDrafts[sIdx] || ""
-                              ).trim();
-                              if (val) {
-                                addSkillItem(sIdx, val);
-                                setNewSkillDrafts(prev => ({
-                                  ...prev,
-                                  [sIdx]: "",
-                                }));
-                              }
-                            }}
-                            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer"
-                          >
-                            + Add
-                          </button>
-                        </div>
+                                    if (isEditing) {
+                                      return (
+                                        <input
+                                          key={itemIdx}
+                                          autoFocus
+                                          type="text"
+                                          value={editingSkillText}
+                                          onChange={e =>
+                                            setEditingSkillText(e.target.value)
+                                          }
+                                          onBlur={() => {
+                                            if (editingSkillText.trim()) {
+                                              updateSingleSkillItem(
+                                                sIdx,
+                                                itemIdx,
+                                                editingSkillText.trim(),
+                                              );
+                                            }
+                                            setEditingSkill(null);
+                                          }}
+                                          onKeyDown={e => {
+                                            if (e.key === "Enter") {
+                                              e.preventDefault();
+                                              if (editingSkillText.trim()) {
+                                                updateSingleSkillItem(
+                                                  sIdx,
+                                                  itemIdx,
+                                                  editingSkillText.trim(),
+                                                );
+                                              }
+                                              setEditingSkill(null);
+                                            } else if (e.key === "Escape") {
+                                              setEditingSkill(null);
+                                            }
+                                          }}
+                                          className="bg-white border border-[#2563EB] rounded-lg px-2.5 py-1 text-xs text-[#18181B] font-medium outline-none ring-2 ring-[#2563EB]/20 shadow-docu-subtle"
+                                        />
+                                      );
+                                    }
+
+                                    return (
+                                      <span
+                                        key={itemIdx}
+                                        className="group inline-flex items-center gap-1.5 bg-white border border-[#E4E4E7] hover:border-[#2563EB] text-[#18181B] pl-2.5 pr-1.5 py-1 rounded-lg text-xs font-medium shadow-docu-subtle transition"
+                                      >
+                                        <span
+                                          onClick={() => {
+                                            setEditingSkill({
+                                              catIdx: sIdx,
+                                              itemIdx,
+                                            });
+                                            setEditingSkillText(item);
+                                          }}
+                                          className="cursor-pointer hover:text-[#2563EB] select-text"
+                                          title="Click to edit competency"
+                                        >
+                                          {item}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            removeSkillItem(sIdx, itemIdx)
+                                          }
+                                          className="text-[#71717A] hover:text-[#DC2626] hover:bg-[#F4F4F5] p-0.5 rounded transition cursor-pointer"
+                                          title="Remove competency"
+                                        >
+                                          <X className="w-3 h-3" />
+                                        </button>
+                                      </span>
+                                    );
+                                  })
+                                )}
+                              </div>
+
+                              {/* Add Skill Input Bar */}
+                              <div className="flex items-center gap-2 mt-2">
+                                <input
+                                  type="text"
+                                  placeholder="Add skill or competency (press Enter to add)..."
+                                  value={newSkillDrafts[sIdx] || ""}
+                                  onChange={e =>
+                                    setNewSkillDrafts(prev => ({
+                                      ...prev,
+                                      [sIdx]: e.target.value,
+                                    }))
+                                  }
+                                  onKeyDown={e => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      const val = (
+                                        newSkillDrafts[sIdx] || ""
+                                      ).trim();
+                                      if (val) {
+                                        addSkillItem(sIdx, val);
+                                        setNewSkillDrafts(prev => ({
+                                          ...prev,
+                                          [sIdx]: "",
+                                        }));
+                                      }
+                                    }
+                                  }}
+                                  className="flex-1 bg-white border border-[#E4E4E7] rounded-lg px-3 py-1.5 text-xs font-medium text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const val = (
+                                      newSkillDrafts[sIdx] || ""
+                                    ).trim();
+                                    if (val) {
+                                      addSkillItem(sIdx, val);
+                                      setNewSkillDrafts(prev => ({
+                                        ...prev,
+                                        [sIdx]: "",
+                                      }));
+                                    }
+                                  }}
+                                  className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition shrink-0 cursor-pointer"
+                                >
+                                  + Add
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })
+                    );
+                  })
                 )}
 
                 {/* Section Next Step Progression */}
@@ -3830,7 +3921,8 @@ export function StudioEditor() {
                         Page Footer & Numbers
                       </h3>
                       <p className="text-[11px] text-[#71717A] mt-0.5">
-                        Hidden by default. Optionally display page counting and a custom footer note on each sheet.
+                        Hidden by default. Optionally display page counting and
+                        a custom footer note on each sheet.
                       </p>
                     </div>
                   </div>
@@ -3913,7 +4005,9 @@ export function StudioEditor() {
                         </button>
                         {data.meta?.footerText && (
                           <>
-                            <span className="text-[#D4D4D8] text-[10px]">•</span>
+                            <span className="text-[#D4D4D8] text-[10px]">
+                              •
+                            </span>
                             <button
                               type="button"
                               onClick={() => {
@@ -4000,7 +4094,10 @@ export function StudioEditor() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="w-6 h-6 rounded-lg bg-[#EFF6FF] flex items-center justify-center text-[#2563EB] shrink-0 border border-[#BFDBFE]">
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2.5} />
+                            <Loader2
+                              className="w-3.5 h-3.5 animate-spin"
+                              strokeWidth={2.5}
+                            />
                           </span>
                           <span className="text-[10px] font-bold tracking-wider uppercase font-display text-[#2563EB]">
                             TOUGH LOVE ROAST
@@ -4020,7 +4117,10 @@ export function StudioEditor() {
                     <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5 transition-all text-[#18181B]">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase font-display text-[#EA580B]">
-                          <Flame className="w-3.5 h-3.5 text-[#EA580B]" fill="currentColor" />
+                          <Flame
+                            className="w-3.5 h-3.5 text-[#EA580B]"
+                            fill="currentColor"
+                          />
                           <span>TOUGH LOVE ROAST</span>
                         </div>
                         <span className="text-xs font-bold text-[#9A3412] font-display">
@@ -4081,7 +4181,10 @@ export function StudioEditor() {
                 {isAuditing && !auditSummary && (
                   <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3 shadow-docu-subtle">
                     <div className="w-10 h-10 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
-                      <Loader2 className="w-5 h-5 animate-spin" strokeWidth={2.5} />
+                      <Loader2
+                        className="w-5 h-5 animate-spin"
+                        strokeWidth={2.5}
+                      />
                     </div>
                     <p className="text-xs font-bold text-[#18181B] font-display">
                       Auditing resume against ATS standards...
@@ -4102,7 +4205,10 @@ export function StudioEditor() {
                         AI OPTIMIZATION
                       </div>
                       <span className="text-xs font-bold text-[#16A34A] font-display flex items-center gap-1">
-                        <Check className="w-3 h-3 text-[#16A34A]" strokeWidth={2.5} />
+                        <Check
+                          className="w-3 h-3 text-[#16A34A]"
+                          strokeWidth={2.5}
+                        />
                         {auditSummary.benchmarkLabel ||
                           (data.basics.headline
                             ? `Target: ${data.basics.headline}`
@@ -4170,7 +4276,10 @@ export function StudioEditor() {
                       auditSummary.keyStrengths.length > 0 && (
                         <div className="bg-[#F0FDF4]/50 border border-[#BBF7D0] rounded-lg p-3 text-xs flex flex-col gap-1.5">
                           <div className="flex items-center gap-1.5 text-[#16A34A] font-bold text-[11px] uppercase tracking-wide font-display">
-                            <Check className="w-3.5 h-3.5 text-[#16A34A]" strokeWidth={2.5} />
+                            <Check
+                              className="w-3.5 h-3.5 text-[#16A34A]"
+                              strokeWidth={2.5}
+                            />
                             KEY STRENGTHS DETECTED
                           </div>
                           <ul className="space-y-1 text-[#166534] text-xs pl-5 list-disc marker:text-[#16A34A]">
@@ -4188,7 +4297,10 @@ export function StudioEditor() {
                       auditSummary.topPriorities.length > 0 && (
                         <div className="bg-[#FFF8F5] border border-[#FFD8B0] rounded-lg p-3 text-xs flex flex-col gap-1.5">
                           <div className="flex items-center gap-1.5 text-[#C2410C] font-bold text-[11px] uppercase tracking-wide font-display">
-                            <AlertTriangle className="w-3.5 h-3.5 text-[#EA580B]" strokeWidth={2.5} />
+                            <AlertTriangle
+                              className="w-3.5 h-3.5 text-[#EA580B]"
+                              strokeWidth={2.5}
+                            />
                             TOP ATS PRIORITIES
                           </div>
                           <ul className="space-y-1 text-[#9A3412] text-xs pl-5 list-disc marker:text-[#EA580B]">
@@ -4298,7 +4410,10 @@ export function StudioEditor() {
                           <div className="bg-[#F0FDF4]/40 border border-[#BBF7D0] rounded-xl p-2.5">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-[9px] font-bold uppercase tracking-wider text-[#16A34A] font-display flex items-center gap-1">
-                                <Check className="w-3 h-3 text-[#16A34A]" strokeWidth={2} />
+                                <Check
+                                  className="w-3 h-3 text-[#16A34A]"
+                                  strokeWidth={2}
+                                />
                                 SUGGESTED REVISION
                               </span>
                               <span className="bg-[#16A34A] text-white text-[9px] font-bold px-1.5 py-0.2 rounded font-display">
@@ -4419,7 +4534,10 @@ export function StudioEditor() {
                       </span>
                     ) : isTranscribing ? (
                       <span className="text-[10px] text-[#2563EB] font-bold flex items-center gap-1 font-display">
-                        <Loader2 className="w-3 h-3 animate-spin text-[#2563EB]" strokeWidth={2.5} />
+                        <Loader2
+                          className="w-3 h-3 animate-spin text-[#2563EB]"
+                          strokeWidth={2.5}
+                        />
                         Transcribing with AI...
                       </span>
                     ) : (
@@ -4474,7 +4592,10 @@ export function StudioEditor() {
                         }`}
                       >
                         {isTranscribing ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2.5} />
+                          <Loader2
+                            className="w-3.5 h-3.5 animate-spin"
+                            strokeWidth={2.5}
+                          />
                         ) : isRecording ? (
                           <Square className="w-3.5 h-3.5 fill-current" />
                         ) : (
@@ -4769,7 +4890,7 @@ export function StudioEditor() {
                     className="w-full min-h-[44px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer mt-1"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>Send to Email</span>
+                    <span>Apply via Email</span>
                   </button>
                 </div>
               </div>
@@ -4797,16 +4918,12 @@ export function StudioEditor() {
               }
             >
               <span className="text-[11px] font-bold font-display text-[#18181B]">
-                {sheetCount === 1
-                  ? "1 Sheet"
-                  : `${sheetCount} Sheets`}
+                {sheetCount === 1 ? "1 Sheet" : `${sheetCount} Sheets`}
               </span>
               <span className="text-[10px] text-[#71717A] hidden sm:inline">
                 {Math.min(
                   Math.round(
-                    (resumeHeight /
-                      (Math.max(1, sheetCount) * 1056)) *
-                      100,
+                    (resumeHeight / (Math.max(1, sheetCount) * 1056)) * 100,
                   ),
                   100,
                 )}
@@ -4917,9 +5034,12 @@ export function StudioEditor() {
         </div>
       </div>
 
-      {/* Floating Action Dock (Desktop & Tablet: Screenshots 1, 3, 4) */}
+      {/* Floating Action Dock (Desktop & Tablet) */}
       <div className="hidden sm:block fixed bottom-6 right-6 lg:right-10 z-30 print:hidden">
-        <div className="bg-white/95 backdrop-blur-md border border-[#E4E4E7] rounded-lg p-1.5 shadow-docu-large shadow-blue-950/10 flex items-center gap-1.5">
+        <div
+          className="bg-white/95 backdrop-blur-md border border-[#E4E4E7] rounded-2xl p-2 flex items-center gap-2.5"
+          style={{ boxShadow: "0 12px 32px rgba(24, 24, 27, 0.10)" }}
+        >
           {/* Roast */}
           <button
             type="button"
@@ -4930,94 +5050,25 @@ export function StudioEditor() {
               onReview(true);
             }}
             disabled={isAuditing}
-            className="hover:bg-[#FFF4DF] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="dock-btn-vibrate bg-[#FFA47C] hover:bg-[#FF9466] text-[#6B2D16] border border-[#F97316]/50 px-3.5 sm:px-4 py-2 rounded-full text-xs font-extrabold tracking-wide font-display flex items-center gap-1.5 shadow-[0_3px_0_#E05A2B] active:translate-y-[2px] active:shadow-[0_1px_0_#E05A2B] transition-all cursor-pointer disabled:opacity-50"
             title="Tough Love Roast"
           >
-            <Flame className="w-3.5 h-3.5 text-[#EA580B]" fill="currentColor" />
-            <span>Roast</span>
+            <Flame className="w-4 h-4 text-[#EA580B]" fill="currentColor" />
+            <span>ROAST</span>
           </button>
 
-          {/* Re-score */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("review");
-              if (isEditorCollapsed) setIsEditorCollapsed(false);
-              if (mobileTab !== "editor") setMobileTab("editor");
-              onReview(false);
-            }}
-            disabled={isAuditing}
-            className="hover:bg-[#F4F4F5] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-50"
-            title="Re-score ATS & Metrics"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 text-[#52525B] ${isAuditing ? "animate-spin" : ""}`}
-            />
-            <span>Re-score</span>
-          </button>
+          <div className="w-px h-7 bg-[#E4E4E7]" />
 
-          {/* Send to Email */}
+          {/* Primary CTA: Apply via Email */}
           <button
             type="button"
             onClick={() => setIsSendEmailOpen(true)}
-            className="hover:bg-[#EFF6FF] text-[#18181B] px-2.5 py-1.5 rounded-xl text-xs font-semibold font-display flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-            title="Send Resume & Cover Letter to Email"
+            className="dock-btn-vibrate bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#1D4ED8] px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold font-display flex items-center gap-2 shadow-[0_3px_0_#1E40AF] active:translate-y-[2px] active:shadow-[0_1px_0_#1E40AF] transition-all cursor-pointer"
+            title="Draft and open your application email"
           >
-            <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
-            <span>Send to Email</span>
+            <Mail className="w-4 h-4 text-white" />
+            <span>Apply via Email</span>
           </button>
-
-          {/* More options menu */}
-          <div ref={moreMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setIsMoreMenuOpen(prev => !prev)}
-              className="hover:bg-[#F4F4F5] text-[#52525B] px-2 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 cursor-pointer flex items-center justify-center"
-              title="More Actions"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-            {isMoreMenuOpen && (
-              <div className="absolute right-0 bottom-full mb-2 w-48 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-0.5">
-                <button
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    setIsGalleryOpen(true);
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
-                >
-                  <span>Templates Gallery</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    setIsPreviewOpen(true);
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
-                >
-                  <span>Full-Screen Preview</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    setIsSendEmailOpen(true);
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#18181B] hover:bg-[#F4F4F5] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
-                >
-                  <span>Send to Email</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    onExport();
-                  }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg font-medium transition cursor-pointer flex items-center gap-2"
-                >
-                  <span>Export PDF</span>
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 
@@ -5034,7 +5085,9 @@ export function StudioEditor() {
           }`}
         >
           <Target className="w-5 h-5" />
-          <span className="text-[10px] font-display mt-0.5 whitespace-nowrap">Match Job</span>
+          <span className="text-[10px] font-display mt-0.5 whitespace-nowrap">
+            Match Job
+          </span>
         </button>
 
         {/* Tab 2: Templates */}
@@ -5095,9 +5148,7 @@ export function StudioEditor() {
               : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
-          <Flame
-            className={`w-5 h-5 ${isAuditing ? "animate-spin" : ""}`}
-          />
+          <Flame className={`w-5 h-5 ${isAuditing ? "animate-spin" : ""}`} />
           <span className="text-[10px] font-display mt-0.5">
             {isAuditing ? "Roasting" : "Roast"}
           </span>
@@ -5178,7 +5229,7 @@ export function StudioEditor() {
         />
       )}
 
-      {/* Send to Email Modal & Offscreen 1:1 Export Targets */}
+      {/* Apply via Email Modal & Offscreen 1:1 Export Targets */}
       {isSendEmailOpen && (
         <>
           <div

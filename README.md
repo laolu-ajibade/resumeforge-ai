@@ -22,14 +22,14 @@ A modern, AI-augmented resume builder built with **Next.js 14 (App Router)**, **
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| **Framework** | [Next.js 14](https://nextjs.org/) (App Router) |
-| **Frontend** | [React 18](https://react.dev/), [TypeScript](https://www.typescriptlang.org/) |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) |
-| **State Management** | [Zustand](https://github.com/pmndrs/zustand) |
-| **AI Engine** | [Google Gemini 3.5 Flash Lite](https://ai.google.dev/) / OpenRouter |
-| **PDF Extraction & Export** | [unpdf](https://github.com/unjs/unpdf), [Puppeteer](https://pptr.dev/) |
+| Layer                       | Technology                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| **Framework**               | [Next.js 14](https://nextjs.org/) (App Router)                                |
+| **Frontend**                | [React 18](https://react.dev/), [TypeScript](https://www.typescriptlang.org/) |
+| **Styling**                 | [Tailwind CSS](https://tailwindcss.com/)                                      |
+| **State Management**        | [Zustand](https://github.com/pmndrs/zustand)                                  |
+| **AI Engine**               | [Google Gemini 3.5 Flash Lite](https://ai.google.dev/) / OpenRouter           |
+| **PDF Extraction & Export** | [unpdf](https://github.com/unjs/unpdf), [Puppeteer](https://pptr.dev/)        |
 
 ---
 
@@ -113,12 +113,15 @@ npm start
 ## Usage Guide
 
 ### 1. Ingesting an Existing Resume
+
 - Go to the **Import** tab.
 - **Option A (File Upload)**: Choose your `.pdf` or `.txt` resume. Multimodal Gemini extracts every role, company, date, degree, and bullet point verbatim, and automatically detects if your resume uses the 2-column timeline layout.
 - **Option B (Paste)**: Paste plain text or Markdown directly to transcribe it into structured sections.
 
 ### 2. Editing Resume Sections
+
 Use the left sidebar tabs to edit:
+
 - **Basics**: Name, Headline, Email, Phone, Location, and Summary.
 - **Experience**: Reorder, add, or delete roles, adjust start/end dates, and manage bullet points.
 - **Education**: Manage schools, degrees, and dates.
@@ -126,11 +129,13 @@ Use the left sidebar tabs to edit:
 - **Sections**: Add or edit additional sections (Languages, References, Certifications, Other Experience).
 
 ### 3. AI Review & Audit Hub
+
 - Switch to the **AI Review** tab and click **Audit Resume**.
 - Inspect your overall score breakdown (Metrics, Clarity, ATS readability).
 - Review actionable suggestion cards with Before/After diffs and click **Apply with AI** to surgically update specific bullets, or refine them manually.
 
 ### 4. Template Selection & PDF Export
+
 - Choose between **Executive Timeline (2-Column)**, **Cupertino (Sans)**, and **Harvard (Serif)**.
 - If using Timeline, use the color picker in the top toolbar to adjust the sidebar hue.
 - Click **Export PDF** to download a high-resolution, print-ready multi-page PDF.
@@ -139,7 +144,7 @@ Use the left sidebar tabs to edit:
 
 ## TODO
 
-- **Email Provider Preference in Profile Settings**: Move the email provider selection out of the Send to Email modal into user Profile Settings once user profiles are implemented. Default to **Gmail** until the user sets a different preferred provider in their profile.
+- **Email Provider Preference in Profile Settings**: Move the email provider selection out of the Apply via Email modal into user Profile Settings once user profiles are implemented. Default to **Gmail** until the user sets a different preferred provider in their profile.
 
 ---
 
