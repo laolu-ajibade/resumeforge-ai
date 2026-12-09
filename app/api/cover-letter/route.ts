@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { generateCoverLetter } from "../../lib/ai";
+import { createSafeAiErrorResponse, generateCoverLetter } from "../../lib/ai";
 import { CoverLetterTone, ResumeData } from "../../types";
 
 export const dynamic = "force-dynamic";
@@ -37,16 +37,6 @@ export async function POST(req: NextRequest) {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err: unknown) {
-    console.error("Cover letter API error:", err);
-    return new Response(
-      JSON.stringify({
-        error:
-          "Our AI service is temporarily busy. Please wait a moment and try again.",
-      }),
-      {
-        status: 503,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return createSafeAiErrorResponse("Cover letter API", err);
   }
 }

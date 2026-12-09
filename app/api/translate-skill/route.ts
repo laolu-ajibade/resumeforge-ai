@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { translateInformalSkill } from '../../lib/ai'
+import { createSafeAiErrorResponse, translateInformalSkill } from '../../lib/ai'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,10 +23,7 @@ export async function POST(req: NextRequest) {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     })
-  } catch (err: any) {
-    return new Response(
-      JSON.stringify({ error: err.message || 'Skill translation request failed.' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    )
+  } catch (err: unknown) {
+    return createSafeAiErrorResponse('Translate Skill API', err)
   }
 }

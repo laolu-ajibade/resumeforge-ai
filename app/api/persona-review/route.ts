@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { reviewPersonaBullet } from '../../lib/ai'
+import { createSafeAiErrorResponse, reviewPersonaBullet } from '../../lib/ai'
 import { ReviewPersona } from '../../types'
 
 export const dynamic = 'force-dynamic'
@@ -26,10 +26,7 @@ export async function POST(req: NextRequest) {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     })
-  } catch (err: any) {
-    return new Response(
-      JSON.stringify({ error: err.message || 'Persona review request failed.' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    )
+  } catch (err: unknown) {
+    return createSafeAiErrorResponse('Persona Review API', err)
   }
 }

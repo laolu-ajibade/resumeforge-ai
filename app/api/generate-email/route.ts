@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { generateApplicationEmail } from "../../lib/ai";
+import { createSafeAiErrorResponse, generateApplicationEmail } from "../../lib/ai";
 import { ResumeData } from "../../types";
 
 export const dynamic = "force-dynamic";
@@ -38,16 +38,6 @@ export async function POST(req: NextRequest) {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err: unknown) {
-    console.error("Generate email API error:", err);
-    return new Response(
-      JSON.stringify({
-        error:
-          "Our AI service is temporarily busy. Please wait a moment and try again.",
-      }),
-      {
-        status: 503,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return createSafeAiErrorResponse("Generate email API", err);
   }
 }

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { tailorResumeToJobDescription } from '../../lib/ai'
+import { createSafeAiErrorResponse, tailorResumeToJobDescription } from '../../lib/ai'
 import { JobTailorRequest } from '../../types'
 
 export const dynamic = 'force-dynamic'
@@ -40,10 +40,6 @@ export async function POST(req: NextRequest) {
       headers: { 'Content-Type': 'application/json' }
     })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Job tailoring request failed.'
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    })
+    return createSafeAiErrorResponse('Tailor API', err)
   }
 }

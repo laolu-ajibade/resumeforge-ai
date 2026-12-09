@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { generateResumeUpdate } from '../../lib/ai'
+import { createSafeAiErrorResponse, generateResumeUpdate } from '../../lib/ai'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     return new Response(JSON.stringify(updated), {
       headers: { 'Content-Type': 'application/json' }
     })
-  } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || 'Chat failed' }), { status: 500 })
+  } catch (err: unknown) {
+    return createSafeAiErrorResponse('Chat API', err)
   }
 }

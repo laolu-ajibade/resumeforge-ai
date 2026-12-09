@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { parseResumeDocument } from '../../lib/ai'
+import { createSafeAiErrorResponse, parseResumeDocument } from '../../lib/ai'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,8 +65,14 @@ export async function POST(req: NextRequest) {
     return new Response(JSON.stringify(parsed), {
       headers: { 'Content-Type': 'application/json' }
     })
-  } catch (err: any) {
-    console.error('Parse API error:', err)
-    return new Response(JSON.stringify({ error: err.message || 'Parse failed' }), { status: 500 })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : ''
+    if (msg.includes('Could not extract readable resume text')) {
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' }
+      })
+    }
+    return createSafeAiErrorResponse('Parse API', err)
   }
 }

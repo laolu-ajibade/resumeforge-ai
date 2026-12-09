@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { transcribeAudio } from '../../lib/ai'
+import { createSafeAiErrorResponse, transcribeAudio } from '../../lib/ai'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +17,6 @@ export async function POST(req: NextRequest) {
       headers: { 'Content-Type': 'application/json' }
     })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Audio transcription failed'
-    return new Response(JSON.stringify({ error: message }), { status: 500 })
+    return createSafeAiErrorResponse('Transcribe API', err)
   }
 }

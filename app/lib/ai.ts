@@ -24,6 +24,23 @@ import {
 import { z } from "zod";
 import zlib from "zlib";
 
+export function createSafeAiErrorResponse(
+  context: string,
+  err: unknown,
+): Response {
+  console.error(`[${context}] error:`, err);
+  return new Response(
+    JSON.stringify({
+      error:
+        "Our AI service is temporarily busy. Please wait a moment and try again.",
+    }),
+    {
+      status: 503,
+      headers: { "Content-Type": "application/json" },
+    },
+  );
+}
+
 export function extractJSON(text: string): any {
   let clean = text.trim();
   if (clean.startsWith("```json")) {

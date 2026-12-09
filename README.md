@@ -145,6 +145,7 @@ Use the left sidebar tabs to edit:
 ## TODO
 
 - **Email Provider Preference in Profile Settings**: Move the email provider selection out of the Apply via Email modal into user Profile Settings once user profiles are implemented. Default to **Gmail** until the user sets a different preferred provider in their profile.
+- **Hiring Team & Outreach (Temporarily Disabled)**: The Hiring Team discovery, LinkedIn/Google X-ray search, and outreach generation UI in `StudioEditor.tsx` (`HiringTeamDiscoveryModal`) is commented out for now. Re-enable when ready to revisit outreach workflows.
 
 ---
 

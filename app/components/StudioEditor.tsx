@@ -19,7 +19,8 @@ import {
 } from "./TemplateGalleryModal";
 import { ResumePreviewModal } from "./ResumePreviewModal";
 import { JobTailorModal } from "./JobTailorModal";
-import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
+// Temporarily disabled: Hiring Team & Outreach
+// import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
 import { CoverLetterSheet } from "./CoverLetterSheet";
 import { SendEmailModal } from "./SendEmailModal";
 import { FeedbackWidget } from "./FeedbackWidget";
@@ -230,17 +231,18 @@ export function StudioEditor() {
   const [copiedCoverLetter, setCopiedCoverLetter] = useState(false);
   const [isSendEmailOpen, setIsSendEmailOpen] = useState(false);
   const [isTailorModalOpen, setIsTailorModalOpen] = useState(false);
-  const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false);
-  const [hiringTeamContext, setHiringTeamContext] = useState<{
-    companyName: string;
-    targetRole: string;
-    jobDescription: string;
-    appId?: string;
-  }>({
-    companyName: "",
-    targetRole: "",
-    jobDescription: "",
-  });
+  // Temporarily disabled: Hiring Team & Outreach
+  // const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false);
+  // const [hiringTeamContext, setHiringTeamContext] = useState<{
+  //   companyName: string;
+  //   targetRole: string;
+  //   jobDescription: string;
+  //   appId?: string;
+  // }>({
+  //   companyName: "",
+  //   targetRole: "",
+  //   jobDescription: "",
+  // });
   const [mobileTab, setMobileTab] = useState<"editor" | "preview">("preview");
   const [isEditorCollapsed, setIsEditorCollapsed] = useState(false);
   const [zoomScale, setZoomScale] = useState<number>(() => {
@@ -4482,44 +4484,11 @@ export function StudioEditor() {
                   </button>
                 </div>
 
-                {/* Hiring Team Discovery & Outreach Launcher */}
+                {/* Temporarily disabled: Hiring Team Discovery & Outreach Launcher
                 <div className="p-3.5 sm:p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-col gap-3 mt-3 shadow-docu-subtle">
-                  <div className="flex items-start gap-3">
-                    <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] text-base font-bold shrink-0 mt-0.5">
-                      👥
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                        <span className="text-xs font-bold text-[#18181B] font-display">
-                          Hiring Team & Outreach
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB] whitespace-nowrap shrink-0">
-                          Direct Contact
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#52525B] leading-relaxed">
-                        Identify decision-makers, launch targeted LinkedIn &
-                        Google searches, craft authentic outreach, and track
-                        communication.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHiringTeamContext({
-                        companyName: "",
-                        targetRole: data.basics.headline || "",
-                        jobDescription: "",
-                      });
-                      setIsHiringTeamModalOpen(true);
-                    }}
-                    className="w-full py-2 px-3 text-xs font-bold text-[#18181B] bg-white hover:bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl transition cursor-pointer shadow-docu-subtle flex items-center justify-center gap-1.5"
-                  >
-                    <span>Discover Hiring Team & Outreach</span>
-                    <span>→</span>
-                  </button>
+                  ...
                 </div>
+                */}
 
                 {/* Freeform Prompt / Chat Assistant (Bottom Docked) */}
                 <div className="border border-[#E4E4E7] rounded-lg p-3 bg-white flex flex-col gap-2 mt-2 shadow-docu-subtle">
@@ -4618,7 +4587,7 @@ export function StudioEditor() {
                     </button>
                   </div>
                   <div className="flex items-center justify-between text-[10px] text-[#52525B] px-1">
-                    <span>Press Enter to send request to Gemini</span>
+                    <span>Press Enter to send specific request updates</span>
                     <span>Shift + Enter for new line</span>
                   </div>
 
@@ -5222,10 +5191,11 @@ export function StudioEditor() {
             }
             setTimeout(() => autoFitPreview(), 50);
           }}
-          onOpenHiringTeam={ctx => {
-            setHiringTeamContext(ctx);
-            setIsHiringTeamModalOpen(true);
-          }}
+          // Temporarily disabled: Hiring Team & Outreach
+          // onOpenHiringTeam={ctx => {
+          //   setHiringTeamContext(ctx);
+          //   setIsHiringTeamModalOpen(true);
+          // }}
         />
       )}
 
@@ -5265,7 +5235,7 @@ export function StudioEditor() {
         </>
       )}
 
-      {/* Hiring Team Discovery & Outreach Modal */}
+      {/* Temporarily disabled: Hiring Team Discovery & Outreach Modal
       {isHiringTeamModalOpen && (
         <HiringTeamDiscoveryModal
           isOpen={isHiringTeamModalOpen}
@@ -5283,6 +5253,7 @@ export function StudioEditor() {
           initialAppId={hiringTeamContext.appId}
         />
       )}
+      */}
 
       {/* Floating User Feedback Widget */}
       <FeedbackWidget title="How satisfied are you with ResumeForge?" />
