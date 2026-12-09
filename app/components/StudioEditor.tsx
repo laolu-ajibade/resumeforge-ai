@@ -4687,7 +4687,7 @@ export function StudioEditor() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => setCoverLetter({ tone: option.id })}
-                          className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold font-display border transition cursor-pointer ${
+                          className={`min-h-[44px] px-2 sm:px-3 py-2 rounded-lg text-xs font-semibold font-display border transition cursor-pointer ${
                             active
                               ? "bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]"
                               : "bg-white text-[#52525B] border-[#E4E4E7] hover:bg-[#FAFAFA] hover:text-[#18181B]"
@@ -4764,7 +4764,7 @@ export function StudioEditor() {
                   <button
                     type="button"
                     onClick={() => setIsSendEmailOpen(true)}
-                    className="w-full min-h-[40px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer mt-1"
+                    className="w-full min-h-[44px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer mt-1"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>Send to Email</span>

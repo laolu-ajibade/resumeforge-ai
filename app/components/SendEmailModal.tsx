@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   X,
   Mail,
@@ -10,7 +10,7 @@ import {
   Loader2,
   ExternalLink,
   Download,
-  AlertTriangle,
+  Paperclip,
 } from "lucide-react";
 import { EmailProvider, ResumeData } from "../types";
 
@@ -64,6 +64,12 @@ export function SendEmailModal({
   const [isDownloading, setIsDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const variationRef = useRef(0);
+  const bodyRef = useRef("");
+
+  useEffect(() => {
+    bodyRef.current = body;
+  }, [body]);
 
   const hasCoverLetter = Boolean(
     coverLetterContent && coverLetterContent.trim().length > 0,
@@ -72,6 +78,8 @@ export function SendEmailModal({
   const handleGenerate = useCallback(async () => {
     setIsGenerating(true);
     setErrorMsg(null);
+    const currentVariation = variationRef.current;
+    variationRef.current += 1;
     try {
       const res = await fetch("/api/generate-email", {
         method: "POST",
@@ -80,6 +88,8 @@ export function SendEmailModal({
           resume,
           coverLetterContent,
           jobDescription,
+          variation: currentVariation,
+          previousBody: bodyRef.current || undefined,
         }),
       });
       if (!res.ok) {
@@ -161,36 +171,36 @@ export function SendEmailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-2 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="send-email-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white border border-[#E4E4E7] rounded-xl flex flex-col max-h-[92vh] overflow-hidden"
+        className="w-full max-w-xl bg-white border border-[#E4E4E7] rounded-xl flex flex-col max-h-[94dvh] sm:max-h-[92vh] overflow-hidden"
         style={{ boxShadow: "0 20px 40px rgba(0, 0, 0, 0.12)" }}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-[#E4E4E7] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+        <div className="px-4 sm:px-5 py-3 border-b border-[#E4E4E7] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
               <Mail className="w-4 h-4" />
             </div>
             <h2
               id="send-email-title"
-              className="text-sm font-bold text-[#18181B] font-display"
+              className="text-sm font-bold text-[#18181B] font-display truncate"
             >
               Send to Email
             </h2>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={handleGenerate}
               disabled={isGenerating}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#2563EB] hover:bg-[#EFF6FF] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              className="min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#2563EB] hover:bg-[#EFF6FF] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             >
               {isGenerating ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -203,7 +213,7 @@ export function SendEmailModal({
               type="button"
               onClick={onClose}
               aria-label="Close Send to Email modal"
-              className="p-2 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer"
+              className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition cursor-pointer flex items-center justify-center"
             >
               <X className="w-4 h-4" />
             </button>
@@ -211,7 +221,7 @@ export function SendEmailModal({
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto flex flex-col gap-3.5">
+        <div className="p-4 sm:p-5 overflow-y-auto flex flex-col gap-3.5">
           {errorMsg && (
             <div className="bg-red-50 text-red-700 text-xs px-3 py-2 rounded-lg border border-red-200">
               {errorMsg}
@@ -284,7 +294,7 @@ export function SendEmailModal({
             </div>
             <textarea
               id="email-body"
-              rows={6}
+              rows={5}
               value={body}
               onChange={e => setBody(e.target.value)}
               placeholder={
@@ -296,39 +306,55 @@ export function SendEmailModal({
             />
           </div>
 
-          {/* Manual Attachment Notice */}
-          <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-3 py-2 flex items-center gap-2 text-xs text-[#92400E]">
-            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />
-            <span>
-              Attach your{" "}
+          {/* Friendly Attachment Tip */}
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-[#1E3A8A]">
+            <Paperclip className="w-4 h-4 text-[#2563EB] shrink-0" />
+            <span className="leading-relaxed">
+              Quick tip: Grab your {hasCoverLetter ? "PDFs" : "PDF"} below, then
+              attach your{" "}
               <strong>
                 Resume{hasCoverLetter ? " and Cover Letter" : ""}
               </strong>{" "}
-              manually in your email window if needed.
+              in your email window.
             </span>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#E4E4E7] bg-[#FAFAFA] flex items-center justify-between gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={handleDownloadPdfs}
-            disabled={isDownloading}
-            className="min-h-[40px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
-          >
-            {isDownloading ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Download className="w-3.5 h-3.5 text-[#52525B]" />
-            )}
-            <span>{isDownloading ? "Downloading..." : "Download PDFs"}</span>
-          </button>
-          <div className="flex items-center gap-2">
+        <div className="px-4 sm:px-5 py-3 border-t border-[#E4E4E7] bg-[#FAFAFA] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleDownloadPdfs}
+              disabled={isDownloading}
+              className="min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+            >
+              {isDownloading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-[#52525B]" />
+              )}
+              <span>
+                {isDownloading
+                  ? "Downloading..."
+                  : hasCoverLetter
+                    ? "Download PDFs"
+                    : "Download PDF"}
+              </span>
+            </button>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer"
+              className="sm:hidden min-h-[44px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer flex items-center justify-center"
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              className="hidden sm:inline-flex min-h-[40px] px-4 py-2 rounded-lg border border-[#E4E4E7] bg-white hover:bg-[#F4F4F5] text-xs font-semibold text-[#18181B] transition cursor-pointer items-center justify-center"
             >
               Cancel
             </button>
@@ -336,7 +362,7 @@ export function SendEmailModal({
               type="button"
               onClick={handleOpenEmail}
               disabled={isGenerating}
-              className="min-h-[40px] px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Open Email</span>

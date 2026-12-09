@@ -2256,16 +2256,53 @@ Return ONLY valid JSON: { "content": "..." }`;
   return { content: cleaned };
 }
 
+const EMAIL_HOOK_ANGLES = [
+  {
+    name: "Standout Outcome Hook",
+    instruction:
+      "Open creatively with your single strongest measurable outcome that solves the team's core need, then naturally connect it to the role you are pursuing.",
+  },
+  {
+    name: "Direct Problem Match Hook",
+    instruction:
+      "Open by naming the exact engineering or operational challenge in their job description that you have already solved in production, making it clear you are throwing your hat in for the role.",
+  },
+  {
+    name: "Signature Project Hook",
+    instruction:
+      "Open by spotlighting one signature system or project you built from scratch that mirrors what their team is hiring for, then tie it naturally to your candidacy.",
+  },
+  {
+    name: "Ownership and Impact Hook",
+    instruction:
+      "Open with a crisp, human story of taking ownership of a high stakes initiative and measurably improving speed, reliability, or cost, connecting it to joining their team.",
+  },
+  {
+    name: "Stack and Craft Hook",
+    instruction:
+      "Open with a sharp observation about their stack or roadmap and a concrete production win from your resume, naturally framing your interest in the opening.",
+  },
+];
+
 export async function generateApplicationEmail({
   resume,
   coverLetterContent,
   jobDescription,
+  variation,
+  previousBody,
 }: ApplicationEmailRequest): Promise<ApplicationEmailResponse> {
   const candidateName = resume.basics.fullName || "Candidate";
   const candidateHeadline = resume.basics.headline || "Software Engineer";
+  const candidateLocation = resume.basics.location?.trim() || "";
+  const candidateEmail = resume.basics.email?.trim() || "";
   const portfolioUrl = resume.basics.website?.trim() || "";
   const hasCoverLetter = Boolean(coverLetterContent && coverLetterContent.trim());
   const cleanJd = (jobDescription || "").trim().slice(0, 4000);
+  const angleIndex =
+    typeof variation === "number"
+      ? Math.abs(variation) % EMAIL_HOOK_ANGLES.length
+      : Math.floor(Math.random() * EMAIL_HOOK_ANGLES.length);
+  const chosenAngle = EMAIL_HOOK_ANGLES[angleIndex];
   const experienceContext = resume.experience
     .filter(e => !e.hidden)
     .slice(0, 3)
@@ -2279,29 +2316,39 @@ export async function generateApplicationEmail({
     .flatMap(s => s.items)
     .slice(0, 18);
 
-  const systemPrompt = `You are an expert technical recruiter and conversion copywriter who writes standout, high converting application emails for ${candidateHeadline} candidates.
+  const systemPrompt = `You are an expert technical recruiter and career copywriter writing a high impact job application email for a ${candidateHeadline} candidate.
 
-Task: Using the provided resume${hasCoverLetter ? ", cover letter," : ""} and job description, write 1 strong subject line and a brief, well formatted email body that shows genuine thought and effort.
+Task: Using the provided resume${hasCoverLetter ? ", cover letter," : ""} and job description, write 1 strong subject line and a sharp, compelling job application email body separated by clean blank lines (\\n\\n).
 
-COPYWRITING & FORMATTING RULES:
-1. SUBJECT LINE: Base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role, company, or core value.
-2. GREETING (MANDATORY): Always start the email body with a greeting on its own line using "Dear", "Hi", or "Hello" (for example: "Dear Hiring Team,", "Hello [Name or Team],", or "Hi [Name],"), followed by a blank line.
-3. HOOK & RHYTHM: Hook the reader in the first sentence after the greeting by connecting the candidate's background to their specific needs. Vary sentence length so the writing flows naturally with clear rhythm.
-4. PROOF OVER BUZZWORDS: Identify the top 2 strongest measurable achievements from the resume that solve the problems in the job description. Use simple, active verbs ("built", "led", "cut", "grew") instead of corporate buzzwords ("utilized", "facilitated", "streamlined", "innovative"). Do not use exclamation points.
-5. STRUCTURE & SPACING: Use 3 short, airy paragraphs (2 to 3 sentences each) separated by blank lines (\\n\\n), followed by a clean sign off ("Best regards,\\n${candidateName}"). Keep the total body under 150 words.
-6. ATTACHMENTS & CTA: Mention that the candidate's resume${hasCoverLetter ? " and cover letter are" : " is"} attached, end with a clear, confident call to action${portfolioUrl ? `, and include the candidate's portfolio link (${portfolioUrl})` : ""}.
-7. NO CLICHES: Never use "I am writing to express my interest", "I hope this email finds you well", or "I would be a great fit."
+ANGLE FOR THIS DRAFT (${chosenAngle.name}):
+${chosenAngle.instruction}
+
+NON NEGOTIABLE RULES:
+1. SUBJECT LINE: Base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role or company.
+2. GREETING: Start on its own line with "Dear [Company Name] Hiring Team," (if a company name is in the job description) or "Dear Hiring Team,".
+3. CLEAR CANDIDACY (CREATIVE, NOT FORMULAIC): Make it unmistakable somewhere in the body that the candidate is pursuing the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided). It does NOT need to be the first sentence and does NOT need the literal word "applying" (for example: "reaching out regarding the [Role] opening", "joining your team as [Role]", or "my candidacy for [Role]"). Never sound like a B2B vendor pitch.
+4. ZERO FILLER OR LECTURING: Every single sentence must either make the candidate stand out or make the recruiter want to open the CV and imagine working with them. Never write generic industry truisms or sales pitch statements (e.g. "When workflows stall, costs climb").
+5. HIGH IMPACT PROOF (2 short paragraphs, 2 to 3 sentences each): Lead with the top 1 to 2 concrete achievements or projects from the resume that directly solve what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. Use plain active verbs ("built", "led", "cut", "shipped").
+6. BREVITY: Keep the body tight (around 100 to 140 words). No skill dumps, no fluff.
+7. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${portfolioUrl ? `, include: You can view my live portfolio here: ${portfolioUrl}` : ""}, and close with one confident sentence inviting a conversation.
+8. SIGN OFF:
+Best regards,
+
+${candidateName}${candidateEmail ? `\n${candidateEmail}` : ""}
+${previousBody ? `\n9. UNIQUENESS (MANDATORY): Write a distinctly worded draft using the ${chosenAngle.name} angle that does NOT repeat the opening or phrasing of this previous draft:\n"""\n${previousBody.slice(0, 700)}\n"""` : ""}
 
 STRICT CONSTRAINTS:
-- ZERO DASHES OR HYPHENS. Do not use the minus key, em dash, or en dash anywhere in the output. Use commas, periods, or the word "and" instead.
-- No bullet points in the email body.
-- Do not invent or hallucinate any skills, metrics, or links not in the resume.
+- ZERO DASHES OR HYPHENS anywhere in the subject or body (no minus key, em dash, or en dash).
+- No bullet points and no exclamation points in the email body. Use clean blank lines (\\n\\n) between every section.
+- Do not invent or hallucinate any skills, employers, metrics, or links not in the resume.
 
 Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
 
   const prompt = `CANDIDATE RESUME:
 Name: ${candidateName}
 Headline: ${candidateHeadline}
+Email: ${candidateEmail || "None"}
+Location: ${candidateLocation || "Not specified"}
 Portfolio / Website: ${portfolioUrl || "None"}
 Experience: ${JSON.stringify(experienceContext, null, 2)}
 Skills: ${skillsContext.join(", ")}

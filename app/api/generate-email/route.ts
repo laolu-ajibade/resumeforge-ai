@@ -14,6 +14,10 @@ export async function POST(req: NextRequest) {
         : "";
     const jobDescription =
       typeof body?.jobDescription === "string" ? body.jobDescription : "";
+    const variation =
+      typeof body?.variation === "number" ? body.variation : undefined;
+    const previousBody =
+      typeof body?.previousBody === "string" ? body.previousBody : undefined;
 
     if (!resume || !resume.basics) {
       return new Response(
@@ -26,18 +30,24 @@ export async function POST(req: NextRequest) {
       resume,
       coverLetterContent,
       jobDescription,
+      variation,
+      previousBody,
     });
 
     return new Response(JSON.stringify(result), {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Email generation failed";
     console.error("Generate email API error:", err);
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        error:
+          "Our AI service is temporarily busy. Please wait a moment and try again.",
+      }),
+      {
+        status: 503,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 }

@@ -663,6 +663,8 @@ export type ApplicationEmailRequest = {
   resume: ResumeData;
   coverLetterContent?: string;
   jobDescription?: string;
+  variation?: number;
+  previousBody?: string;
 };
 
 export type ApplicationEmailResponse = {
