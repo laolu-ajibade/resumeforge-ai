@@ -677,6 +677,7 @@ export type ApplicationEmailDraft = {
   recipient: string;
   subject: string;
   body: string;
+  jobDescription?: string;
 };
 
 export const JOB_FIT_MIN_THRESHOLD = 30;

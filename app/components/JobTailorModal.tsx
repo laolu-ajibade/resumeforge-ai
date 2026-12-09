@@ -46,10 +46,14 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
     applyTailoredSkills,
     applyAllTailored,
     saveJobApplication,
+    coverLetter,
+    setCoverLetter,
   } = useStore();
 
   const [step, setStep] = useState<"input" | "review">("input");
-  const [jobDescription, setJobDescription] = useState("");
+  const [jobDescription, setJobDescription] = useState(
+    coverLetter?.jobDescription || "",
+  );
   const [targetRole, setTargetRole] = useState(data?.basics?.headline || "");
   const [companyName, setCompanyName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -228,6 +232,8 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
       setErrorMessage("Please paste a complete job description (at least 30 characters).");
       return;
     }
+
+    setCoverLetter({ jobDescription: jobDescription.trim() });
 
     if (fitCheckResult) {
       await runTailor(fitCheckResult.fitScore);

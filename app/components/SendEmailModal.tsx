@@ -12,6 +12,7 @@ import {
   Download,
   Paperclip,
 } from "lucide-react";
+import { JobDescriptionToggle } from "./JobDescriptionToggle";
 import { ApplicationEmailDraft, EmailProvider, ResumeData } from "../types";
 
 const DEFAULT_EMAIL_PROVIDER: EmailProvider = "gmail";
@@ -62,6 +63,10 @@ export function SendEmailModal({
 }) {
   const provider: EmailProvider = DEFAULT_EMAIL_PROVIDER;
   const { recipient, subject, body } = draft;
+  const effectiveJobDescription =
+    draft.jobDescription !== undefined
+      ? draft.jobDescription
+      : jobDescription || "";
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -90,7 +95,7 @@ export function SendEmailModal({
         body: JSON.stringify({
           resume,
           coverLetterContent,
-          jobDescription,
+          jobDescription: effectiveJobDescription,
           variation: currentVariation,
           previousBody: bodyRef.current || undefined,
         }),
@@ -113,7 +118,7 @@ export function SendEmailModal({
     } finally {
       setIsGenerating(false);
     }
-  }, [resume, coverLetterContent, jobDescription, onUpdateDraft]);
+  }, [resume, coverLetterContent, effectiveJobDescription, onUpdateDraft]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -238,7 +243,7 @@ export function SendEmailModal({
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto flex flex-col gap-3.5">
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 flex flex-col gap-3.5">
           {errorMsg && (
             <div className="bg-red-50 text-red-700 text-xs px-3 py-2 rounded-lg border border-red-200">
               {errorMsg}
@@ -246,7 +251,7 @@ export function SendEmailModal({
           )}
 
           {/* Recipient */}
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 shrink-0">
             <label
               htmlFor="email-recipient"
               className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
@@ -263,8 +268,16 @@ export function SendEmailModal({
             />
           </div>
 
+          {/* Optional Target Job Description */}
+          <JobDescriptionToggle
+            id="email-job-description"
+            value={effectiveJobDescription}
+            onChange={value => onUpdateDraft({ jobDescription: value })}
+            placeholder="Paste the job description here to tailor your email to the role..."
+          />
+
           {/* Subject */}
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 shrink-0">
             <label
               htmlFor="email-subject"
               className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
@@ -282,7 +295,7 @@ export function SendEmailModal({
           </div>
 
           {/* Body */}
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="email-body"
@@ -324,7 +337,7 @@ export function SendEmailModal({
           </div>
 
           {/* Friendly Attachment Tip */}
-          <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-[#1E3A8A]">
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-[#1E3A8A] shrink-0">
             <Paperclip className="w-4 h-4 text-[#2563EB] shrink-0" />
             <span className="leading-relaxed">
               Quick tip: Grab your {hasCoverLetter ? "PDFs" : "PDF"} below, then

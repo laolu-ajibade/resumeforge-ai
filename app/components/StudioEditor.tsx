@@ -23,6 +23,7 @@ import { JobTailorModal } from "./JobTailorModal";
 // import { HiringTeamDiscoveryModal } from "./HiringTeamDiscoveryModal";
 import { CoverLetterSheet } from "./CoverLetterSheet";
 import { SendEmailModal } from "./SendEmailModal";
+import { JobDescriptionToggle } from "./JobDescriptionToggle";
 import { FeedbackWidget } from "./FeedbackWidget";
 import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
@@ -50,6 +51,7 @@ import {
   Mail,
   Loader2,
   MapPin,
+  Menu,
   MessageSquare,
   Mic,
   Plus,
@@ -271,6 +273,8 @@ export function StudioEditor() {
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [isTemplateDropdownOpen, setIsTemplateDropdownOpen] = useState(false);
   const templateDropdownRef = useRef<HTMLDivElement>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [hasRoasted, setHasRoasted] = useState(false);
@@ -392,8 +396,12 @@ export function StudioEditor() {
   const handleMobileBack = () => {
     // 1. If drawer is open on mobile, back collapses it to reveal the preview sheet
     if (isSidebarOpen) {
+      if (activeTab === "coverLetter") {
+        setActiveTab("basics");
+      }
       setMobileTab("preview");
       setIsEditorCollapsed(true);
+      setTimeout(() => autoFitPreview(), 50);
       return;
     }
     // 2. The final back routes directly to the welcome home page
@@ -408,6 +416,12 @@ export function StudioEditor() {
         !templateDropdownRef.current.contains(e.target as Node)
       ) {
         setIsTemplateDropdownOpen(false);
+      }
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(e.target as Node)
+      ) {
+        setIsMobileMenuOpen(false);
       }
       setActiveBulletPopover(null);
     }
@@ -1802,16 +1816,6 @@ export function StudioEditor() {
               <Bell className="w-4 h-4" />
             </div>
           </div>
-
-          {/* Preview Modal Trigger */}
-          <button
-            onClick={() => setIsPreviewOpen(true)}
-            className="hidden lg:flex border border-[#E4E4E7] hover:bg-[#FAFAFA] bg-white px-3 py-1.5 rounded-lg text-xs font-semibold font-display text-[#18181B] transition items-center gap-1.5 shadow-docu-subtle cursor-pointer shrink-0"
-            title="Preview full resume distraction-free"
-          >
-            <Eye className="w-3.5 h-3.5 text-[#52525B]" />
-            <span>Preview</span>
-          </button>
 
           {/* Export Button (Desktop only; on tablet/mobile it lives in bottom bar) */}
           <button
@@ -4730,34 +4734,13 @@ export function StudioEditor() {
                   </p>
                 </div>
 
-                {/* Optional Job Description */}
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="cover-letter-jd"
-                      className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider"
-                    >
-                      Job Description (Optional)
-                    </label>
-                    {savedJobDescription.trim() &&
-                      coverLetter.jobDescription.trim() ===
-                        savedJobDescription.trim() && (
-                        <span className="text-[11px] text-[#2563EB] font-medium">
-                          Loaded from tailored job
-                        </span>
-                      )}
-                  </div>
-                  <textarea
-                    id="cover-letter-jd"
-                    rows={5}
-                    value={coverLetter.jobDescription}
-                    onChange={e =>
-                      setCoverLetter({ jobDescription: e.target.value })
-                    }
-                    placeholder="Paste a job description here to tailor the cover letter, or leave blank for a general letter..."
-                    className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
-                  />
-                </div>
+                {/* Optional Target Job Description */}
+                <JobDescriptionToggle
+                  id="cover-letter-jd"
+                  value={coverLetter.jobDescription}
+                  onChange={value => setCoverLetter({ jobDescription: value })}
+                  placeholder="Paste a job description here to tailor the cover letter, or leave blank for a general letter..."
+                />
 
                 {/* Tone Selector */}
                 <div className="flex flex-col gap-1.5">
@@ -4853,14 +4836,45 @@ export function StudioEditor() {
                     placeholder="Your generated cover letter will appear here for editing..."
                     className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-3 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
                   />
+                  {/* Desktop: Apply via Email */}
                   <button
                     type="button"
                     onClick={() => setIsSendEmailOpen(true)}
-                    className="w-full min-h-[44px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer mt-1"
+                    className="hidden lg:flex w-full min-h-[44px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition items-center justify-center gap-2 cursor-pointer mt-1"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>Apply via Email</span>
                   </button>
+
+                  {/* Mobile: Download Cover Letter + Preview Icon */}
+                  <div className="flex lg:hidden items-center gap-2 mt-1">
+                    <button
+                      type="button"
+                      onClick={onExport}
+                      disabled={isExporting || !coverLetter.content.trim()}
+                      className="flex-1 min-h-[44px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#18181B] px-4 py-2 rounded-lg text-xs font-semibold font-display transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      {isExporting ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+                      )}
+                      <span>
+                        {isExporting
+                          ? "Downloading..."
+                          : "Download Cover Letter"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsPreviewOpen(true)}
+                      title="Preview cover letter"
+                      aria-label="Preview cover letter"
+                      className="min-w-[44px] min-h-[44px] border border-[#E4E4E7] bg-white hover:bg-[#FAFAFA] text-[#52525B] hover:text-[#18181B] rounded-lg transition flex items-center justify-center cursor-pointer shrink-0"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -4966,6 +4980,16 @@ export function StudioEditor() {
                 title="Fit to available preview width"
               >
                 Fit
+              </button>
+              <div className="w-px h-3 bg-[#E4E4E7]" />
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(true)}
+                className="hover:text-[#2563EB] p-1 rounded hover:bg-[#F4F4F5] transition cursor-pointer text-[#52525B] flex items-center justify-center"
+                title="Preview full document"
+                aria-label="Preview full document"
+              >
+                <Eye className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -5075,6 +5099,9 @@ export function StudioEditor() {
             type="button"
             onClick={() => {
               if (isSidebarOpen) {
+                if (activeTab === "coverLetter") {
+                  setActiveTab("basics");
+                }
                 setIsEditorCollapsed(true);
                 setMobileTab("preview");
                 setTimeout(() => autoFitPreview(), 50);
@@ -5117,28 +5144,92 @@ export function StudioEditor() {
               : "text-[#52525B] hover:text-[#18181B]"
           }`}
         >
-          <Flame className={`w-5 h-5 ${isAuditing ? "animate-spin" : ""}`} />
+          <Flame
+            className={`w-5 h-5 text-[#EA580B] ${isAuditing ? "animate-spin" : ""}`}
+            fill="currentColor"
+          />
           <span className="text-[10px] font-display mt-0.5">
             {isAuditing ? "Roasting" : "Roast"}
           </span>
         </button>
 
-        {/* Tab 5: Export */}
-        <button
-          type="button"
-          onClick={onExport}
-          disabled={isExporting}
-          className="flex flex-col items-center justify-center flex-1 pb-1 text-[#52525B] hover:text-[#18181B] transition cursor-pointer disabled:opacity-50"
+        {/* Tab 5: More Menu (Cover Letter, Import, Apply via Email, Export PDF) */}
+        <div
+          ref={mobileMenuRef}
+          className="relative flex flex-col items-center justify-center flex-1"
         >
-          {isExporting ? (
-            <div className="w-5 h-5 border-2 border-[#52525B]/30 border-t-[#2563EB] rounded-full animate-spin shrink-0 mb-0.5" />
-          ) : (
-            <Download className="w-5 h-5" />
+          {isMobileMenuOpen && (
+            <div
+              className="absolute bottom-full right-0 mb-3 w-52 bg-white border border-[#E4E4E7] rounded-xl p-1.5 z-50 flex flex-col gap-0.5"
+              style={{ boxShadow: "0 16px 40px rgba(24, 24, 27, 0.14)" }}
+              onKeyDown={e => {
+                if (e.key === "Escape") setIsMobileMenuOpen(false);
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleSelectTab("coverLetter");
+                }}
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] rounded-lg transition cursor-pointer flex items-center gap-2.5"
+              >
+                <FileText className="w-4 h-4 text-[#52525B] shrink-0" />
+                <span>Cover Letter</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleSelectTab("import");
+                }}
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] rounded-lg transition cursor-pointer flex items-center gap-2.5"
+              >
+                <Upload className="w-4 h-4 text-[#52525B] shrink-0" />
+                <span>Import Resume</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsSendEmailOpen(true);
+                }}
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] rounded-lg transition cursor-pointer flex items-center gap-2.5"
+              >
+                <Mail className="w-4 h-4 text-[#2563EB] shrink-0" />
+                <span>Apply via Email</span>
+              </button>
+              <div className="h-px bg-[#E4E4E7] my-1" />
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onExport();
+                }}
+                disabled={isExporting}
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg transition cursor-pointer disabled:opacity-50 flex items-center gap-2.5"
+              >
+                <Download className="w-4 h-4 shrink-0" />
+                <span>{isExporting ? "Exporting..." : "Export PDF"}</span>
+              </button>
+            </div>
           )}
-          <span className="text-[10px] font-display mt-0.5">
-            {isExporting ? "Exporting" : "Export"}
-          </span>
-        </button>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(prev => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-label="More actions"
+            className={`flex flex-col items-center justify-center w-full pb-1 transition cursor-pointer ${
+              isMobileMenuOpen
+                ? "text-[#2563EB] font-bold"
+                : "text-[#52525B] hover:text-[#18181B]"
+            }`}
+          >
+            <Menu className="w-5 h-5" />
+            <span className="text-[10px] font-display mt-0.5">More</span>
+          </button>
+        </div>
       </nav>
 
       {/* Template Gallery Modal */}
@@ -5167,14 +5258,23 @@ export function StudioEditor() {
           isOpen={isPreviewOpen}
           onClose={() => setIsPreviewOpen(false)}
           templateName={
-            TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)?.name ||
-            "Resume"
+            activeTab === "coverLetter"
+              ? "Cover Letter"
+              : TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)
+                  ?.name || "Resume"
           }
           fullName={data.basics.fullName}
           onExport={onExport}
           isExporting={isExporting}
         >
-          <ActiveTemplate data={displayData} />
+          {activeTab === "coverLetter" ? (
+            <CoverLetterSheet
+              data={displayData}
+              content={coverLetter.content}
+            />
+          ) : (
+            <ActiveTemplate data={displayData} />
+          )}
         </ResumePreviewModal>
       )}
 
