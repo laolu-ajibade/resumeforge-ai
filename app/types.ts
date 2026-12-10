@@ -705,6 +705,8 @@ export type ApplicationEmailRequest = {
 export type ApplicationEmailResponse = {
   subject: string;
   body: string;
+  missingInfo?: string[];
+  suggestedRecipient?: string;
 };
 
 export type ApplicationEmailDraft = {
@@ -712,6 +714,7 @@ export type ApplicationEmailDraft = {
   subject: string;
   body: string;
   jobDescription?: string;
+  missingInfo?: string[];
 };
 
 export const JOB_FIT_MIN_THRESHOLD = 30;

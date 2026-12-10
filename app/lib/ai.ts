@@ -2371,6 +2371,13 @@ export async function generateApplicationEmail({
     .filter(s => !s.hidden)
     .flatMap(s => s.items)
     .slice(0, 18);
+  const customSectionsContext = (resume.customSections || [])
+    .filter(sec => !sec.hidden && sec.items.length > 0)
+    .slice(0, 4)
+    .map(sec => ({
+      title: sec.title,
+      items: sec.items.slice(0, 6),
+    }));
 
   const systemPrompt = `You are an expert technical recruiter and career copywriter writing a high impact job application email for a ${candidateHeadline} candidate.
 
@@ -2380,25 +2387,33 @@ ANGLE FOR THIS DRAFT (${chosenAngle.name}):
 ${chosenAngle.instruction}
 
 NON NEGOTIABLE RULES:
-1. SUBJECT LINE: Base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role or company.
-2. GREETING: Start on its own line with "Dear [Company Name] Hiring Team," (if a company name is in the job description) or "Dear Hiring Team,".
-3. CLEAR CANDIDACY (CREATIVE, NOT FORMULAIC): Make it unmistakable somewhere in the body that the candidate is pursuing the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided). It does NOT need to be the first sentence and does NOT need the literal word "applying" (for example: "reaching out regarding the [Role] opening", "joining your team as [Role]", or "my candidacy for [Role]"). Never sound like a B2B vendor pitch.
-4. ZERO FILLER OR LECTURING: Every single sentence must either make the candidate stand out or make the recruiter want to open the CV and imagine working with them. Never write generic industry truisms or sales pitch statements (e.g. "When workflows stall, costs climb").
-5. HIGH IMPACT PROOF (2 short paragraphs, 2 to 3 sentences each): Lead with the top 1 to 2 concrete achievements or projects from the resume that directly solve what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. Use plain active verbs ("built", "led", "cut", "shipped"). When a job description is provided, use it as inspiration and context to position the candidate's real achievements for the role, never copying or parroting JD wording verbatim.
-6. BREVITY: Keep the body tight (around 100 to 140 words). No skill dumps, no fluff.
-7. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${portfolioUrl ? `, include: You can view my live portfolio here: ${portfolioUrl}` : ""}, and close with one confident sentence inviting a conversation.
-8. SIGN OFF (do NOT include the candidate's email address):
+1. OBEY JOB DESCRIPTION APPLICATION RULES & QUESTIONS (HIGHEST PRIORITY):
+   - Carefully scan the job description for any explicit application instructions, questions, or formatting rules (e.g. "To apply:", "Include...", "Explain the problem it solved, what you personally coded and what you would improve", subject line format, availability, or salary expectation).
+   - Follow every applicable instruction in the email body (and subject line if a format is requested) using ONLY factual details from the candidate's resume, custom sections/projects, and cover letter.
+   - If the job description specifies an application email address, return it in "suggestedRecipient" (otherwise "").
+2. INSUFFICIENT INFORMATION GUARDRAIL (NO FABRICATION):
+   - If the job description asks for specific information or answers that CANNOT be truthfully or completely derived from the candidate's resume or cover letter (for example: "what you would improve" on a project, expected salary, start availability, or a project when none is listed), NEVER invent or guess an answer.
+   - Answer only the parts that ARE supported by the resume, insert a clear placeholder in the email body where the candidate's own input is needed (e.g. "[Add 1 to 2 sentences on what you would improve]"), and list each missing requirement as a concise, actionable prompt in "missingInfo".
+   - If all job description instructions can be fully answered from the resume (or no special instructions exist), return "missingInfo": [].
+3. SUBJECT LINE: Unless the job description mandates a specific subject format, base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role or company.
+4. GREETING: Start on its own line with "Dear [Company Name] Hiring Team," (if a company name is in the job description) or "Dear Hiring Team,".
+5. CLEAR CANDIDACY (CREATIVE, NOT FORMULAIC): Make it unmistakable somewhere in the body that the candidate is pursuing the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided). It does NOT need to be the first sentence and does NOT need the literal word "applying" (for example: "reaching out regarding the [Role] opening", "joining your team as [Role]", or "my candidacy for [Role]"). Never sound like a B2B vendor pitch.
+6. ZERO FILLER OR LECTURING: Every single sentence must either make the candidate stand out or make the recruiter want to open the CV and imagine working with them. Never write generic industry truisms or sales pitch statements (e.g. "When workflows stall, costs climb").
+7. HIGH IMPACT PROOF & INSTANT CONTEXT: Lead with the top 1 to 2 concrete achievements or projects from the resume that directly solve what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. NEVER drop bare, unfamiliar employer or project names without context (for example, avoid "At [Company Name]..." or "on [Project Name]..." without explaining what it is, because the reader has not opened the CV yet). Always give fast context such as "at my previous workplace", "in my current role", "on a previous project", or "in my previous role at [Company Name]". Use plain active verbs ("built", "led", "cut", "shipped"). When a job description is provided, use it as inspiration and context to position the candidate's real achievements for the role, never copying or parroting JD wording verbatim.
+8. BREVITY: Keep the body tight (around 100 to 140 words for standard applications, or up to 220 words when needed to thoroughly answer explicit job description questions). No skill dumps, no fluff.
+9. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${portfolioUrl ? `, include: You can view my live portfolio here: ${portfolioUrl}` : ""}, and close with one confident sentence inviting a conversation.
+10. SIGN OFF (do NOT include the candidate's email address):
 Best regards,
 
 ${candidateName}
-${previousBody ? `\n9. UNIQUENESS (MANDATORY): Write a distinctly worded draft using the ${chosenAngle.name} angle that does NOT repeat the opening or phrasing of this previous draft:\n"""\n${previousBody.slice(0, 700)}\n"""` : ""}
+${previousBody ? `\n11. UNIQUENESS (MANDATORY): Write a distinctly worded draft using the ${chosenAngle.name} angle that does NOT repeat the opening or phrasing of this previous draft:\n"""\n${previousBody.slice(0, 700)}\n"""` : ""}
 
 STRICT CONSTRAINTS:
-- ZERO DASHES OR HYPHENS anywhere in the subject or body (no minus key, em dash, or en dash).
+- ZERO DASHES OR HYPHENS anywhere in the subject, body, or missingInfo (no minus key, em dash, or en dash).
 - No bullet points and no exclamation points in the email body. Use clean blank lines (\\n\\n) between every section.
 - Do not invent or hallucinate any skills, employers, metrics, or links not in the resume.
 
-Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
+Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "suggestedRecipient": "" }`;
 
   const prompt = `CANDIDATE RESUME:
 Name: ${candidateName}
@@ -2407,11 +2422,12 @@ Location: ${candidateLocation || "Not specified"}
 Portfolio / Website: ${portfolioUrl || "None"}
 Experience: ${JSON.stringify(experienceContext, null, 2)}
 Skills: ${skillsContext.join(", ")}
+${customSectionsContext.length > 0 ? `Additional Sections / Projects: ${JSON.stringify(customSectionsContext, null, 2)}` : ""}
 Has Cover Letter Attached: ${hasCoverLetter ? "Yes" : "No"}
 ${hasCoverLetter ? `Cover Letter Excerpt:\n${coverLetterContent!.trim().slice(0, 1200)}` : ""}
 ${cleanJd ? `JOB DESCRIPTION:\n${cleanJd}` : "JOB DESCRIPTION: Not provided."}
 
-Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
+Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "suggestedRecipient": "" }`;
 
   const raw = await callAIJson({ prompt, systemPrompt });
   const rawSubject = typeof raw?.subject === "string" ? raw.subject : "";
@@ -2440,7 +2456,21 @@ Return ONLY valid JSON: { "subject": "...", "body": "..." }`;
     body = `Dear Hiring Team,\n\n${body}`;
   }
 
-  return { subject, body };
+  const missingInfo = Array.isArray(raw?.missingInfo)
+    ? raw.missingInfo
+        .map((item: unknown) => stripDashesAndHyphens(String(item || "").trim()))
+        .filter(Boolean)
+    : [];
+
+  const rawRecipient =
+    typeof raw?.suggestedRecipient === "string"
+      ? raw.suggestedRecipient.trim()
+      : "";
+  const suggestedRecipient = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawRecipient)
+    ? rawRecipient
+    : undefined;
+
+  return { subject, body, missingInfo, suggestedRecipient };
 }
 
 export async function checkResumeJobFit({

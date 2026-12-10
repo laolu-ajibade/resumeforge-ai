@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Download,
   Paperclip,
+  AlertTriangle,
 } from "lucide-react";
 import { JobDescriptionToggle } from "./JobDescriptionToggle";
 import { ApplicationEmailDraft, EmailProvider, ResumeData } from "../types";
@@ -107,10 +108,23 @@ export function SendEmailModal({
         throw new Error(err.error || "Could not generate email");
       }
       const data = await res.json();
-      onUpdateDraft({
+      const missingInfo = Array.isArray(data.missingInfo)
+        ? data.missingInfo
+        : [];
+      const nextDraft: Partial<ApplicationEmailDraft> = {
         subject: data.subject || "",
         body: data.body || "",
-      });
+        missingInfo,
+      };
+      if (!recipient.trim() && data.suggestedRecipient) {
+        nextDraft.recipient = data.suggestedRecipient;
+      }
+      onUpdateDraft(nextDraft);
+      if (missingInfo.length > 0) {
+        onNotify?.(
+          "Some job description questions need your input before sending.",
+        );
+      }
     } catch (err: unknown) {
       setErrorMsg(
         err instanceof Error ? err.message : "Could not generate email",
@@ -118,7 +132,14 @@ export function SendEmailModal({
     } finally {
       setIsGenerating(false);
     }
-  }, [resume, coverLetterContent, effectiveJobDescription, onUpdateDraft]);
+  }, [
+    resume,
+    coverLetterContent,
+    effectiveJobDescription,
+    recipient,
+    onUpdateDraft,
+    onNotify,
+  ]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -293,6 +314,37 @@ export function SendEmailModal({
               className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium text-[#18181B] focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition"
             />
           </div>
+
+          {/* Insufficient Info Notification for JD Rules */}
+          {Array.isArray(draft.missingInfo) && draft.missingInfo.length > 0 && (
+            <div
+              role="alert"
+              className="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3.5 py-2.5 flex items-start justify-between gap-2.5 text-xs shrink-0"
+            >
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1 min-w-0">
+                  <span className="font-bold text-amber-950">
+                    Your resume is missing details requested by this job:
+                  </span>
+                  <ul className="list-disc pl-4 space-y-0.5 text-amber-900 leading-relaxed">
+                    {draft.missingInfo.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onUpdateDraft({ missingInfo: [] })}
+                title="Dismiss notice"
+                aria-label="Dismiss missing details notice"
+                className="p-1 rounded text-amber-700 hover:bg-amber-100 hover:text-amber-950 transition shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Body */}
           <div className="flex flex-col gap-1 shrink-0">
