@@ -494,24 +494,28 @@ export function sanitizeHighlights(val: unknown): string[] {
  * so no skill is repeated between categories and empty groups are removed.
  */
 export function sanitizeSkillCategories(
-  rawSkills: any[],
+  rawSkills: unknown[],
 ): ResumeData['skills'] {
   const seenSkills = new Set<string>();
   const normalized: ResumeData['skills'] = [];
 
   for (let i = 0; i < rawSkills.length; i++) {
     const sk = rawSkills[i];
+    const skObj =
+      sk && typeof sk === 'object' ? (sk as Record<string, unknown>) : null;
     const category =
       typeof sk === 'string'
         ? 'Skills'
-        : String(sk?.category || `Category ${i + 1}`).trim();
+        : String(skObj?.category || `Category ${i + 1}`).trim();
     const rawItems: string[] =
       typeof sk === 'string'
         ? [sk]
-        : Array.isArray(sk?.items)
-        ? sk.items.map((item: any) => (typeof item === 'string' ? item : String(item || '')))
-        : typeof sk?.items === 'string'
-        ? sk.items.split(/[,•\n]/).map((item: string) => item.trim())
+        : Array.isArray(skObj?.items)
+        ? skObj.items.map((item: unknown) =>
+            typeof item === 'string' ? item : String(item || ''),
+          )
+        : typeof skObj?.items === 'string'
+        ? skObj.items.split(/[,•\n]/).map((item: string) => item.trim())
         : [];
 
     const uniqueItems: string[] = [];
@@ -529,7 +533,7 @@ export function sanitizeSkillCategories(
     normalized.push({
       category,
       items: uniqueItems,
-      hidden: Boolean(typeof sk === 'object' && sk?.hidden),
+      hidden: Boolean(skObj?.hidden),
     });
   }
 
