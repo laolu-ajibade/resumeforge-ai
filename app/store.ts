@@ -450,6 +450,21 @@ export const useStore = create<Store>()(
           hasUserSelectedTemplate: false,
           xp: 35,
           completedActions: ["Profile reset to defaults"],
+          jobApplications: [],
+          outreachContacts: [],
+          activeJobApplicationId: null,
+          coverLetter: {
+            jobDescription: "",
+            tone: "executive",
+            content: "",
+          },
+          emailDraft: {
+            recipient: "",
+            subject: "",
+            body: "",
+            jobDescription: undefined,
+            missingInfo: [],
+          },
         }),
 
       addXp: (amount: number, actionName?: string) =>

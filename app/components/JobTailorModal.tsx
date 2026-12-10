@@ -98,6 +98,18 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfExportSuccess, setPdfExportSuccess] = useState(false);
 
+  // Clear local JD state when store coverLetter.jobDescription is reset
+  useEffect(() => {
+    if (!coverLetter?.jobDescription) {
+      setJobDescription("");
+      setFitCheckResult(null);
+      setTailorResult(null);
+      setStep("input");
+      clearJdAttachment();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coverLetter?.jobDescription]);
+
   // Sync targetRole default with headline when modal opens
   useEffect(() => {
     if (isOpen && !targetRole && data?.basics?.headline) {
