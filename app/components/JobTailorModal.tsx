@@ -25,6 +25,12 @@ import {
   TailoredBulletDiff,
 } from "../types";
 import { buildInterviewPrepDocumentHtml } from "../lib/interviewPrepPdf";
+import {
+  ACCEPTED_JD_FILE_TYPES,
+  JobDescriptionAttachButton,
+  JobDescriptionUploadStatus,
+  useJobDescriptionUpload,
+} from "./JobDescriptionUpload";
 
 interface JobTailorModalProps {
   isOpen: boolean;
@@ -62,6 +68,23 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fitCheckResult, setFitCheckResult] = useState<JobFitCheckResult | null>(null);
   const [tailorResult, setTailorResult] = useState<JobTailorResult | null>(null);
+
+  const {
+    fileInputRef: jdFileInputRef,
+    isExtracting: isExtractingJd,
+    attachedFileName: attachedJdFileName,
+    uploadError: jdUploadError,
+    isDragging: isDraggingJd,
+    handleFileChange: handleJdFileChange,
+    handleDragOver: handleJdDragOver,
+    handleDragLeave: handleJdDragLeave,
+    handleDrop: handleJdDrop,
+    openFilePicker: openJdFilePicker,
+    clearAttachment: clearJdAttachment,
+  } = useJobDescriptionUpload(text => {
+    setJobDescription(text);
+    setFitCheckResult(null);
+  });
 
   // Granular apply tracking
   const [appliedHeadline, setAppliedHeadline] = useState(false);
@@ -584,15 +607,31 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex items-center justify-between mb-1.5 gap-2">
+                <div
+                  onDragOver={handleJdDragOver}
+                  onDragLeave={handleJdDragLeave}
+                  onDrop={handleJdDrop}
+                  className="flex flex-col gap-2"
+                >
+                  <input
+                    ref={jdFileInputRef}
+                    type="file"
+                    accept={ACCEPTED_JD_FILE_TYPES}
+                    onChange={handleJdFileChange}
+                    className="hidden"
+                  />
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <label className="text-[11px] font-bold uppercase tracking-wider text-[#52525B] font-display">
                       Job Description
                     </label>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                       <span className="text-[11px] text-[#71717A] tabular-nums">
                         {jobDescription.length} chars
                       </span>
+                      <JobDescriptionAttachButton
+                        isExtracting={isExtractingJd}
+                        onClick={openJdFilePicker}
+                      />
                       <button
                         type="button"
                         onClick={handlePasteClipboard}
@@ -603,15 +642,30 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                       </button>
                     </div>
                   </div>
+
+                  <JobDescriptionUploadStatus
+                    attachedFileName={attachedJdFileName}
+                    uploadError={jdUploadError}
+                    onClear={clearJdAttachment}
+                  />
+
                   <textarea
                     value={jobDescription}
                     onChange={(e) => {
                       setJobDescription(e.target.value);
                       if (fitCheckResult) setFitCheckResult(null);
                     }}
-                    placeholder="Paste the full job posting here (responsibilities, required qualifications, tech stack)..."
+                    placeholder={
+                      isDraggingJd
+                        ? "Drop PDF, DOC/DOCX, TXT, or image here..."
+                        : "Paste the full job posting here or attach a PDF, DOC/DOCX, TXT, or screenshot..."
+                    }
                     rows={9}
-                    className="w-full p-3.5 text-xs leading-relaxed bg-[#FAFAFA] border border-[#E4E4E7] rounded-xl text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:bg-white placeholder:text-[#71717A] transition resize-y"
+                    className={`w-full p-3.5 text-xs leading-relaxed border rounded-xl text-[#18181B] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 focus:bg-white placeholder:text-[#71717A] transition resize-y ${
+                      isDraggingJd
+                        ? "bg-[#EFF6FF] border-dashed border-[#2563EB]"
+                        : "bg-[#FAFAFA] border-[#E4E4E7]"
+                    }`}
                   />
                 </div>
 

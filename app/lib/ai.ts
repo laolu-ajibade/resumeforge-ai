@@ -2564,3 +2564,75 @@ Return ONLY valid JSON: { "fitScore": number, "summary": string, "keyGaps": stri
     keyGaps,
   };
 }
+
+/**
+ * Extracts verbatim job description text from PDF, DOCX/DOC, plain text, or image files.
+ * Uses local parsing first and falls back to multimodal AI vision for images or scanned PDFs.
+ */
+export async function extractJobDescriptionText({
+  bytes,
+  isPdf,
+  isImage,
+  imageMime,
+  isDocx,
+  textSnippet,
+}: {
+  bytes?: Buffer;
+  isPdf?: boolean;
+  isImage?: boolean;
+  imageMime?: string;
+  isDocx?: boolean;
+  textSnippet?: string;
+}): Promise<string> {
+  let extracted = (textSnippet || "").trim();
+
+  if (isPdf && bytes) {
+    try {
+      extracted = (await extractTextFromPdf(bytes)).trim();
+    } catch {}
+    if (extracted.length >= 40) {
+      return extracted.slice(0, 20000);
+    }
+    const raw = await callAIJson({
+      prompt:
+        'Transcribe all text from this job description document verbatim, preserving job title, company, requirements, application instructions, email addresses, and links. Return ONLY valid JSON: { "text": "..." }',
+      systemPrompt:
+        'You are a high-precision OCR and document transcription engine. Return ONLY valid JSON: { "text": "..." }',
+      pdfBytes: bytes,
+    });
+    const aiText = typeof raw?.text === "string" ? raw.text.trim() : "";
+    if (aiText.length >= 20) return aiText.slice(0, 20000);
+  }
+
+  if (isDocx && bytes) {
+    try {
+      extracted = extractTextFromDocx(bytes).trim();
+    } catch {}
+    if (extracted.length >= 20) {
+      return extracted.slice(0, 20000);
+    }
+  }
+
+  if (isImage && bytes) {
+    const raw = await callAIJson({
+      prompt:
+        'Transcribe all text from this job description image verbatim, preserving job title, company, requirements, application instructions, email addresses, and links. Return ONLY valid JSON: { "text": "..." }',
+      systemPrompt:
+        'You are a high-precision OCR and document transcription engine. Return ONLY valid JSON: { "text": "..." }',
+      fileData: {
+        mimeType: imageMime || "image/png",
+        bytes,
+      },
+    });
+    const aiText = typeof raw?.text === "string" ? raw.text.trim() : "";
+    if (aiText.length >= 20) return aiText.slice(0, 20000);
+  }
+
+  if (extracted.length >= 20) {
+    return extracted.slice(0, 20000);
+  }
+
+  throw new Error(
+    "Could not extract readable job description text from this file. Please try another file or paste the text directly.",
+  );
+}

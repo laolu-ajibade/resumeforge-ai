@@ -2,6 +2,12 @@
 
 import React, { useState } from "react";
 import { Briefcase, Check, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  ACCEPTED_JD_FILE_TYPES,
+  JobDescriptionAttachButton,
+  JobDescriptionUploadStatus,
+  useJobDescriptionUpload,
+} from "./JobDescriptionUpload";
 
 type JobDescriptionToggleProps = {
   id: string;
@@ -20,9 +26,32 @@ export function JobDescriptionToggle({
   const [isOpen, setIsOpen] = useState(false);
   const hasValue = Boolean(value.trim());
   const panelId = `${id}-panel`;
+  const {
+    fileInputRef,
+    isExtracting,
+    attachedFileName,
+    uploadError,
+    isDragging,
+    handleFileChange,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    openFilePicker,
+    clearAttachment,
+  } = useJobDescriptionUpload(text => {
+    onChange(text);
+    setIsOpen(true);
+  });
 
   return (
     <div className="border border-[#E4E4E7] rounded-lg bg-[#FAFAFA] shrink-0">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={ACCEPTED_JD_FILE_TYPES}
+        onChange={handleFileChange}
+        className="hidden"
+      />
       <button
         type="button"
         onClick={() => setIsOpen(prev => !prev)}
@@ -56,8 +85,32 @@ export function JobDescriptionToggle({
       {isOpen && (
         <div
           id={panelId}
-          className="px-3 pb-3 pt-2 border-t border-[#E4E4E7] bg-white rounded-b-lg flex flex-col gap-2"
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`px-3 pb-3 pt-2 border-t border-[#E4E4E7] rounded-b-lg flex flex-col gap-2 transition-colors ${
+            isDragging ? "bg-[#EFF6FF]" : "bg-white"
+          }`}
         >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-[#71717A] truncate">
+              {isDragging
+                ? "Drop PDF, DOC/DOCX, TXT, or image here"
+                : "Paste text or attach PDF, DOC, TXT, or image"}
+            </span>
+            <JobDescriptionAttachButton
+              isExtracting={isExtracting}
+              onClick={openFilePicker}
+              compact
+            />
+          </div>
+
+          <JobDescriptionUploadStatus
+            attachedFileName={attachedFileName}
+            uploadError={uploadError}
+            onClear={clearAttachment}
+          />
+
           <label htmlFor={id} className="sr-only">
             Target Job Description
           </label>
@@ -67,7 +120,11 @@ export function JobDescriptionToggle({
             value={value}
             onChange={e => onChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg p-2.5 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y"
+            className={`w-full bg-[#FAFAFA] border rounded-lg p-2.5 text-xs font-medium text-[#18181B] leading-relaxed focus:bg-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition resize-y ${
+              isDragging
+                ? "border-dashed border-[#2563EB]"
+                : "border-[#E4E4E7]"
+            }`}
           />
         </div>
       )}
