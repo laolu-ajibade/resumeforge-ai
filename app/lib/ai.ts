@@ -361,11 +361,13 @@ async function callAIJson({
   systemPrompt,
   pdfBytes,
   fileData,
+  temperature,
 }: {
   prompt: string;
   systemPrompt: string;
   pdfBytes?: Buffer;
   fileData?: { mimeType: string; bytes: Buffer };
+  temperature?: number;
 }): Promise<any> {
   const provider = (process.env.API_PROVIDER || "gemini").toLowerCase();
   const openrouterKey = process.env.OPENROUTER_API_KEY;
@@ -429,6 +431,7 @@ async function callAIJson({
           contents: [{ parts }],
           generationConfig: {
             responseMimeType: "application/json",
+            ...(typeof temperature === "number" ? { temperature } : {}),
           },
         }),
         signal: AbortSignal.timeout(20000),
@@ -515,6 +518,7 @@ async function callAIJson({
             { role: "user", content: prompt },
           ],
           response_format: { type: "json_object" },
+          ...(typeof temperature === "number" ? { temperature } : {}),
         }),
         signal: AbortSignal.timeout(20000),
       });
@@ -564,6 +568,7 @@ async function callAIJson({
             { role: "user", content: prompt },
           ],
           response_format: { type: "json_object" },
+          ...(typeof temperature === "number" ? { temperature } : {}),
         }),
         signal: AbortSignal.timeout(20000),
       });
@@ -2313,31 +2318,45 @@ Return ONLY valid JSON: { "content": "..." }`;
   return { content: cleaned };
 }
 
+function formatTitleCaseName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
 const EMAIL_HOOK_ANGLES = [
   {
-    name: "Standout Outcome Hook",
+    name: "Security and Trust Fact",
     instruction:
-      "Open creatively with your single strongest measurable outcome that solves the team's core need, then naturally connect it to the role you are pursuing.",
+      "Open with a sharp security, data integrity, or compliance fact relevant to the role or industry, then sell the security mindset and production safeguards you bring to the application.",
   },
   {
-    name: "Direct Problem Match Hook",
+    name: "Industry Reality Fact",
     instruction:
-      "Open by naming the exact engineering or operational challenge in their job description that you have already solved in production, making it clear you are throwing your hat in for the role.",
+      "Open with a concise industry fact drawn from the job description's domain about what teams need to get right before scaling, then pitch your relevant track record and candidacy.",
   },
   {
-    name: "Signature Project Hook",
+    name: "Universal Engineering Fact",
     instruction:
-      "Open by spotlighting one signature system or project you built from scratch that mirrors what their team is hiring for, then tie it naturally to your candidacy.",
+      "Open with a general truth that every strong team needs (for example, shipping fast only pays off when reliability and clean architecture hold up), then show how you deliver that value.",
   },
   {
-    name: "Ownership and Impact Hook",
+    name: "Bold Value Pitch",
     instruction:
-      "Open with a crisp, human story of taking ownership of a high stakes initiative and measurably improving speed, reliability, or cost, connecting it to joining their team.",
+      "Open by pitching your single strongest measurable win and the immediate value you bring to the open role, making a confident case for why your background stands out.",
   },
   {
-    name: "Stack and Craft Hook",
+    name: "Bottleneck and Fix Story",
     instruction:
-      "Open with a sharp observation about their stack or roadmap and a concrete production win from your resume, naturally framing your interest in the opening.",
+      "Open by spotlighting a real production bottleneck you solved in a previous role, explain the business outcome in plain language, and connect it to the open position.",
+  },
+  {
+    name: "Direct Role Pitch",
+    instruction:
+      "Open directly with your candidacy for the role and a persuasive summary of the business outcomes you have driven across reliability, speed, or revenue protection.",
   },
 ];
 
@@ -2348,7 +2367,8 @@ export async function generateApplicationEmail({
   variation,
   previousBody,
 }: ApplicationEmailRequest): Promise<ApplicationEmailResponse> {
-  const candidateName = resume.basics.fullName || "Candidate";
+  const rawCandidateName = resume.basics.fullName || "Candidate";
+  const candidateName = formatTitleCaseName(rawCandidateName);
   const candidateHeadline = resume.basics.headline || "Software Engineer";
   const candidateLocation = resume.basics.location?.trim() || "";
   const portfolioUrl = resume.basics.website?.trim() || "";
@@ -2379,7 +2399,7 @@ export async function generateApplicationEmail({
       items: sec.items.slice(0, 6),
     }));
 
-  const systemPrompt = `You are an expert technical recruiter and career copywriter writing a high impact job application email for a ${candidateHeadline} candidate.
+  const systemPrompt = `You are an expert technical recruiter and career copywriter writing a persuasive, high impact job application email for a ${candidateHeadline} candidate who wants to sell themselves and stand out.
 
 Task: Using the provided resume${hasCoverLetter ? ", cover letter," : ""} and job description, write 1 strong subject line and a sharp, compelling job application email body separated by clean blank lines (\\n\\n).
 
@@ -2397,19 +2417,19 @@ NON NEGOTIABLE RULES:
    - If all job description instructions can be fully answered from the resume (or no special instructions exist), return "missingInfo": [].
 3. SUBJECT LINE: Unless the job description mandates a specific subject format, base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role or company.
 4. GREETING: Start on its own line with "Dear [Company Name] Hiring Team," (if a company name is in the job description) or "Dear Hiring Team,".
-5. CLEAR CANDIDACY (CREATIVE, NOT FORMULAIC): Make it unmistakable somewhere in the body that the candidate is pursuing the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided). It does NOT need to be the first sentence and does NOT need the literal word "applying" (for example: "reaching out regarding the [Role] opening", "joining your team as [Role]", or "my candidacy for [Role]"). Never sound like a B2B vendor pitch.
-6. ZERO FILLER OR LECTURING: Every single sentence must either make the candidate stand out or make the recruiter want to open the CV and imagine working with them. Never write generic industry truisms or sales pitch statements (e.g. "When workflows stall, costs climb").
-7. HIGH IMPACT PROOF & INSTANT CONTEXT: Lead with the top 1 to 2 concrete achievements or projects from the resume that directly solve what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. NEVER drop bare, unfamiliar employer or project names without context (for example, avoid "At [Company Name]..." or "on [Project Name]..." without explaining what it is, because the reader has not opened the CV yet). Always give fast context such as "at my previous workplace", "in my current role", "on a previous project", or "in my previous role at [Company Name]". Use plain active verbs ("built", "led", "cut", "shipped"). When a job description is provided, use it as inspiration and context to position the candidate's real achievements for the role, never copying or parroting JD wording verbatim.
+5. SELL YOURSELF WITH CLARITY (NOT PRESUMPTUOUS): Hook the reader immediately with a sharp security, industry, or general engineering fact or bold value pitch, then connect it directly to the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided) and the concrete value you bring. Make your candidacy clear in the first paragraph. NEVER make presumptuous claims like "I built the exact X required to power your Y" or pretend you already own their internal systems.
+6. PERSUASIVE HUMAN VOICE (ZERO AI SLOP OR JD PARROTING): Write like a confident, articulate engineer pitching why they are worth interviewing. Use crisp sentences and active verbs ("built", "protected", "led", "shipped", "cut"). NEVER use stiff AI filler ("utilizing", "robust", "leveraging", "exact ... required to power", or long "By engineering ... utilizing ..." clauses). NEVER copy niche internal phrases from the job description verbatim; translate the need into plain, high value business or engineering terms.
+7. HIGH IMPACT PROOF & INSTANT CONTEXT: Highlight 1 to 2 concrete achievements or projects from the resume that prove your value for what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. NEVER drop bare, unfamiliar employer or project names without context (for example, avoid "At [Company Name]..." or "on [Project Name]..." without explaining what it is, because the reader has not opened the CV yet). Always give fast context such as "in my previous role at [Company Name]", "at my last company", or "on a recent project".
 8. BREVITY: Keep the body tight (around 100 to 140 words for standard applications, or up to 220 words when needed to thoroughly answer explicit job description questions). No skill dumps, no fluff.
 9. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${portfolioUrl ? `, include: You can view my live portfolio here: ${portfolioUrl}` : ""}, and close with one confident sentence inviting a conversation.
-10. SIGN OFF (do NOT include the candidate's email address):
+10. SIGN OFF (do NOT include the candidate's email address, and ALWAYS format the full name in Title Case exactly as shown):
 Best regards,
 
 ${candidateName}
-${previousBody ? `\n11. UNIQUENESS (MANDATORY): Write a distinctly worded draft using the ${chosenAngle.name} angle that does NOT repeat the opening or phrasing of this previous draft:\n"""\n${previousBody.slice(0, 700)}\n"""` : ""}
+${previousBody ? `\n11. TOTALLY DIFFERENT REGENERATION (MANDATORY): The user clicked Regenerate because they want a COMPLETELY DIFFERENT email. You MUST use the ${chosenAngle.name} angle and write a fresh draft with a totally different opening sentence, different paragraph structure, different featured achievement or skill focus, and different closing sentence. Do NOT reuse phrasing or structure from this previous draft:\n"""\n${previousBody.slice(0, 1500)}\n"""` : ""}
 
 STRICT CONSTRAINTS:
-- ZERO DASHES OR HYPHENS anywhere in the subject, body, or missingInfo (no minus key, em dash, or en dash).
+- ${HUMANIZED_NO_DASH_DIRECTIVE}
 - No bullet points and no exclamation points in the email body. Use clean blank lines (\\n\\n) between every section.
 - Do not invent or hallucinate any skills, employers, metrics, or links not in the resume.
 
@@ -2429,7 +2449,11 @@ ${cleanJd ? `JOB DESCRIPTION:\n${cleanJd}` : "JOB DESCRIPTION: Not provided."}
 
 Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "suggestedRecipient": "" }`;
 
-  const raw = await callAIJson({ prompt, systemPrompt });
+  const raw = await callAIJson({
+    prompt,
+    systemPrompt,
+    temperature: previousBody ? 1.05 : 0.9,
+  });
   const rawSubject = typeof raw?.subject === "string" ? raw.subject : "";
   const subject =
     stripDashesAndHyphens(rawSubject) ||
@@ -2450,10 +2474,18 @@ Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "s
         .join("\n\n")
     : stripDashesAndHyphens(
         `Dear Hiring Team,\n\nWith my background as ${candidateHeadline}, I have delivered measurable results that align directly with your team's goals. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how I can contribute${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
-      ) + `\n\nBest regards,\n${candidateName}`;
+      ) + `\n\nBest regards,\n\n${candidateName}`;
 
   if (!/^(dear|hi|hello)\b/i.test(body)) {
     body = `Dear Hiring Team,\n\n${body}`;
+  }
+
+  // Ensure the trailing sign-off name is Title Case rather than ALL CAPS.
+  const bodyBlocks = body.split(/\n{2,}/);
+  const lastBlock = bodyBlocks[bodyBlocks.length - 1]?.trim();
+  if (lastBlock && lastBlock.toLowerCase() === rawCandidateName.trim().toLowerCase()) {
+    bodyBlocks[bodyBlocks.length - 1] = candidateName;
+    body = bodyBlocks.join("\n\n");
   }
 
   const missingInfo = Array.isArray(raw?.missingInfo)
