@@ -1052,15 +1052,49 @@ Target JSON Structure:
   return normalized;
 }
 
+export function stripHiddenResumeData(data: ResumeData): ResumeData {
+  const hiddenSections = new Set(
+    (data.meta?.hiddenSections || []).map(s => s.toLowerCase()),
+  );
+  const hideExp = hiddenSections.has("experience");
+  const hideEdu = hiddenSections.has("education");
+  const hideSkills = hiddenSections.has("skills");
+
+  return {
+    ...data,
+    basics: {
+      ...data.basics,
+      phone: data.basics.hidePhone ? "" : data.basics.phone,
+      location: data.basics.hideLocation ? "" : data.basics.location,
+      website: data.basics.hideWebsite ? "" : data.basics.website,
+      websiteLabel: data.basics.hideWebsite ? "" : data.basics.websiteLabel,
+    },
+    experience: hideExp
+      ? []
+      : (data.experience || []).filter(e => !e.hidden),
+    education: hideEdu
+      ? []
+      : (data.education || []).filter(ed => !ed.hidden),
+    skills: hideSkills
+      ? []
+      : (data.skills || []).filter(s => !s.hidden),
+    customSections: (data.customSections || []).filter(
+      sec => !sec.hidden && !hiddenSections.has((sec.title || "").toLowerCase()),
+    ),
+  };
+}
+
 export async function reviewResumeDocument({
   data,
 }: {
   data: ResumeData;
 }): Promise<ReviewResponse> {
+  const visibleData = stripHiddenResumeData(data);
   const candidateHeadline =
-    data.basics?.headline || data.experience?.[0]?.position || "Professional";
-  const visibleExperiences = (data.experience || []).filter(e => !e.hidden);
-  const visibleExperienceCount = visibleExperiences.length;
+    visibleData.basics?.headline ||
+    visibleData.experience?.[0]?.position ||
+    "Professional";
+  const visibleExperienceCount = visibleData.experience.length;
   const experienceDepthGuidance =
     visibleExperienceCount < 3
       ? `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible role(s)): Check the dates across their roles. ONLY IF total work tenure is under ~3 years (or work history is clearly light for their target role), call out specifically where they need to put in more work to build proof, matched to their career (e.g. internships or volunteer work for early-career, side projects or portfolio case studies for hands-on/creative/tech roles, or relevant professional certifications/licenses). If their 1 to 2 roles already span 3+ years of solid experience, do NOT tell them to do internships, volunteer, or build side projects.`
@@ -1070,7 +1104,7 @@ export async function reviewResumeDocument({
 Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
 
 RESUME DATA TO AUDIT:
-${JSON.stringify(data, null, 2)}
+${JSON.stringify(visibleData, null, 2)}
 
 CORE PRINCIPLES (MANDATORY):
 1. 100% FACT-BASED & ATS-GROUNDED:
@@ -1513,46 +1547,39 @@ export async function tailorResumeToJobDescription({
   companyName,
   fitScore,
 }: JobTailorRequest): Promise<JobTailorResult> {
+  const visibleResume = stripHiddenResumeData(resume);
   const currentRole =
     targetRole ||
-    resume.basics.headline ||
-    resume.experience[0]?.position ||
+    visibleResume.basics.headline ||
+    visibleResume.experience[0]?.position ||
     "Target Role";
   const targetCompany = companyName ? ` at ${companyName}` : "";
 
   // Include all visible resume sections so later roles, certifications, and education are never missed
   const condensedResume = {
-    headline: resume.basics.headline,
-    summary: resume.basics.summary,
-    experience: resume.experience
-      .filter(e => !e.hidden)
-      .map(e => ({
-        id: e.id,
-        company: e.company,
-        position: e.position,
-        startDate: e.startDate,
-        endDate: e.endDate,
-        highlights: e.highlights,
-      })),
-    skills: resume.skills
-      .filter(s => !s.hidden)
-      .map(s => ({
-        category: s.category,
-        items: s.items,
-      })),
-    education: resume.education
-      .filter(ed => !ed.hidden)
-      .map(ed => ({
-        institution: ed.institution,
-        degree: ed.degree,
-        endDate: ed.endDate,
-      })),
-    customSections: (resume.customSections || [])
-      .filter(cs => !cs.hidden)
-      .map(cs => ({
-        title: cs.title,
-        items: cs.items,
-      })),
+    headline: visibleResume.basics.headline,
+    summary: visibleResume.basics.summary,
+    experience: visibleResume.experience.map(e => ({
+      id: e.id,
+      company: e.company,
+      position: e.position,
+      startDate: e.startDate,
+      endDate: e.endDate,
+      highlights: e.highlights,
+    })),
+    skills: visibleResume.skills.map(s => ({
+      category: s.category,
+      items: s.items,
+    })),
+    education: visibleResume.education.map(ed => ({
+      institution: ed.institution,
+      degree: ed.degree,
+      endDate: ed.endDate,
+    })),
+    customSections: (visibleResume.customSections || []).map(cs => ({
+      title: cs.title,
+      items: cs.items,
+    })),
   };
 
   const systemPrompt = `You are an elite executive recruiter, talent strategist, and Applicant Tracking System (ATS) optimization specialist.
@@ -2144,14 +2171,15 @@ export async function generateContextAwareOutreach({
   targetRole,
   contact,
 }: OutreachGenerateRequest): Promise<OutreachMessageSet> {
-  const candidateName = candidateResume.basics.fullName || "Candidate";
-  const candidateHeadline = candidateResume.basics.headline || targetRole;
-  const topExperiences = candidateResume.experience.slice(0, 3).map((e) => ({
+  const visibleResume = stripHiddenResumeData(candidateResume);
+  const candidateName = visibleResume.basics.fullName || "Candidate";
+  const candidateHeadline = visibleResume.basics.headline || targetRole;
+  const topExperiences = visibleResume.experience.slice(0, 3).map((e) => ({
     company: e.company,
     position: e.position,
     highlights: e.highlights.slice(0, 3),
   }));
-  const topSkills = candidateResume.skills
+  const topSkills = visibleResume.skills
     .flatMap((s) => s.items)
     .slice(0, 10);
 
@@ -2244,7 +2272,7 @@ Return ONLY valid JSON with this exact structure:
   // Robust Heuristic Fallback
   const firstName = contact.fullName.split(" ")[0] || contact.fullName;
   const topBullet =
-    candidateResume.experience[0]?.highlights[0] ||
+    visibleResume.experience[0]?.highlights[0] ||
     `solid experience delivering measurable outcomes as a ${candidateHeadline}`;
 
   return {
@@ -2286,8 +2314,9 @@ export async function generateCoverLetter({
   jobDescription,
   tone,
 }: CoverLetterRequest): Promise<{ content: string }> {
-  const candidateName = resume.basics.fullName || "Candidate";
-  const candidateHeadline = resume.basics.headline || "Professional";
+  const visibleResume = stripHiddenResumeData(resume);
+  const candidateName = visibleResume.basics.fullName || "Candidate";
+  const candidateHeadline = visibleResume.basics.headline || "Professional";
   const cleanJd = (jobDescription || "").trim().slice(0, 6000);
 
   const toneGuide: Record<CoverLetterRequest["tone"], string> = {
@@ -2299,8 +2328,7 @@ export async function generateCoverLetter({
       "Grounded in concrete engineering/domain execution, architecture decisions, scale, and measurable reliability or delivery gains.",
   };
 
-  const experienceContext = resume.experience
-    .filter(e => !e.hidden)
+  const experienceContext = visibleResume.experience
     .slice(0, 4)
     .map(e => ({
       company: e.company,
@@ -2309,8 +2337,7 @@ export async function generateCoverLetter({
       highlights: e.highlights.slice(0, 4),
     }));
 
-  const skillsContext = resume.skills
-    .filter(s => !s.hidden)
+  const skillsContext = visibleResume.skills
     .flatMap(s => s.items)
     .slice(0, 18);
 
@@ -2405,13 +2432,16 @@ export async function generateApplicationEmail({
   variation,
   previousBody,
 }: ApplicationEmailRequest): Promise<ApplicationEmailResponse> {
-  const rawCandidateName = resume.basics.fullName || "Candidate";
+  const visibleResume = stripHiddenResumeData(resume);
+  const rawCandidateName = visibleResume.basics.fullName || "Candidate";
   const candidateName = formatTitleCaseName(rawCandidateName);
   const candidateHeadline =
-    resume.basics.headline || resume.experience[0]?.position || "Professional";
-  const candidateLocation = resume.basics.location?.trim() || "";
-  const portfolioUrl = resume.basics.website?.trim() || "";
-  const websiteLabel = resume.basics.websiteLabel?.trim() || "";
+    visibleResume.basics.headline ||
+    visibleResume.experience[0]?.position ||
+    "Professional";
+  const candidateLocation = visibleResume.basics.location?.trim() || "";
+  const portfolioUrl = visibleResume.basics.website?.trim() || "";
+  const websiteLabel = visibleResume.basics.websiteLabel?.trim() || "";
   const websiteCallout = !portfolioUrl
     ? ""
     : /linkedin\.com/i.test(portfolioUrl)
@@ -2426,20 +2456,18 @@ export async function generateApplicationEmail({
       ? Math.abs(variation) % EMAIL_HOOK_ANGLES.length
       : Math.floor(Math.random() * EMAIL_HOOK_ANGLES.length);
   const chosenAngle = EMAIL_HOOK_ANGLES[angleIndex];
-  const experienceContext = resume.experience
-    .filter(e => !e.hidden)
+  const experienceContext = visibleResume.experience
     .slice(0, 3)
     .map(e => ({
       company: e.company,
       position: e.position,
       highlights: e.highlights.slice(0, 4),
     }));
-  const skillsContext = resume.skills
-    .filter(s => !s.hidden)
+  const skillsContext = visibleResume.skills
     .flatMap(s => s.items)
     .slice(0, 18);
-  const customSectionsContext = (resume.customSections || [])
-    .filter(sec => !sec.hidden && sec.items.length > 0)
+  const customSectionsContext = (visibleResume.customSections || [])
+    .filter(sec => sec.items.length > 0)
     .slice(0, 4)
     .map(sec => ({
       title: sec.title,
@@ -2576,28 +2604,27 @@ export async function checkResumeJobFit({
   resume: ResumeData;
   jobDescription: string;
 }): Promise<JobFitCheckResult> {
-  const experienceSummary = resume.experience
-    .filter(e => !e.hidden)
-    .map(e => ({
-      position: e.position,
-      company: e.company,
-      startDate: e.startDate,
-      endDate: e.endDate,
-      highlights: e.highlights,
-    }));
-  const skills = resume.skills
-    .filter(s => !s.hidden)
-    .map(s => ({ category: s.category, items: s.items }));
-  const education = resume.education
-    .filter(ed => !ed.hidden)
-    .map(ed => ({
-      institution: ed.institution,
-      degree: ed.degree,
-      endDate: ed.endDate,
-    }));
-  const customSections = (resume.customSections || [])
-    .filter(cs => !cs.hidden)
-    .map(cs => ({ title: cs.title, items: cs.items }));
+  const visibleResume = stripHiddenResumeData(resume);
+  const experienceSummary = visibleResume.experience.map(e => ({
+    position: e.position,
+    company: e.company,
+    startDate: e.startDate,
+    endDate: e.endDate,
+    highlights: e.highlights,
+  }));
+  const skills = visibleResume.skills.map(s => ({
+    category: s.category,
+    items: s.items,
+  }));
+  const education = visibleResume.education.map(ed => ({
+    institution: ed.institution,
+    degree: ed.degree,
+    endDate: ed.endDate,
+  }));
+  const customSections = (visibleResume.customSections || []).map(cs => ({
+    title: cs.title,
+    items: cs.items,
+  }));
 
   const systemPrompt = `You are an honest, calibrated senior recruiter evaluating whether a candidate's current resume is a realistic fit for a target job description in their field.
 SCORING GUIDE:
