@@ -1059,6 +1059,12 @@ export async function reviewResumeDocument({
 }): Promise<ReviewResponse> {
   const candidateHeadline =
     data.basics?.headline || data.experience?.[0]?.position || "Professional";
+  const visibleExperiences = (data.experience || []).filter(e => !e.hidden);
+  const visibleExperienceCount = visibleExperiences.length;
+  const experienceDepthGuidance =
+    visibleExperienceCount < 3
+      ? `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible role(s)): Check the dates across their roles. ONLY IF total work tenure is under ~3 years (or work history is clearly light for their target role), call out specifically where they need to put in more work to build proof, matched to their career (e.g. internships or volunteer work for early-career, side projects or portfolio case studies for hands-on/creative/tech roles, or relevant professional certifications/licenses). If their 1 to 2 roles already span 3+ years of solid experience, do NOT tell them to do internships, volunteer, or build side projects.`
+      : `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible roles): Do NOT tell them to create side projects, volunteer, or do internships to pad their resume. Focus the roast strictly on measurable impact, scope, ownership, and clarity.`;
 
   const prompt = `You are a discerning senior hiring manager and executive recruiter at a top tier company in the candidate's industry, as well as an ATS compliance specialist.
 Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
@@ -1088,6 +1094,7 @@ CORE PRINCIPLES (MANDATORY):
 6. TOUGH LOVE ROAST:
    - If the user explicitly requested a roast, provide a candid, tough-love executive reality check.
    - If the resume is legitimately strong with real quantifiable impact, state so ("isSolid": true). If it has fluff, passive voice, or missing numbers, call it out directly.
+   - ${experienceDepthGuidance}
 7. RECOMMENDATIONS:
    - Generate 2 to 5 concrete, surgical suggestions strictly for items in this resume.
    - 'originalText' MUST be an EXACT, verbatim character substring found in the resume.
