@@ -1084,24 +1084,121 @@ export function stripHiddenResumeData(data: ResumeData): ResumeData {
   };
 }
 
+const MONTH_NAMES: Record<string, number> = {
+  jan: 0, january: 0,
+  feb: 1, february: 1,
+  mar: 2, march: 2,
+  apr: 3, april: 3,
+  may: 4,
+  jun: 5, june: 5,
+  jul: 6, july: 6,
+  aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  oct: 9, october: 9,
+  nov: 10, november: 10,
+  dec: 11, december: 11,
+};
+
+function parseResumeDateToMonths(raw: string, isEndDate: boolean, now: Date): number | null {
+  const s = (raw || "").trim().toLowerCase();
+  if (!s) return null;
+  if (/^(present|current|now|ongoing|today)$/.test(s)) {
+    return now.getFullYear() * 12 + now.getMonth();
+  }
+
+  const mmYyyy = s.match(/^(\d{1,2})\s*[\/.-]\s*((?:19|20)\d{2})$/);
+  if (mmYyyy) {
+    const month = Math.min(12, Math.max(1, Number(mmYyyy[1]))) - 1;
+    return Number(mmYyyy[2]) * 12 + month;
+  }
+
+  const yyyyMm = s.match(/^((?:19|20)\d{2})\s*[\/.-]\s*(\d{1,2})$/);
+  if (yyyyMm) {
+    const month = Math.min(12, Math.max(1, Number(yyyyMm[2]))) - 1;
+    return Number(yyyyMm[1]) * 12 + month;
+  }
+
+  const monthWord = s.match(/^([a-z]+)\s+((?:19|20)\d{2})$/);
+  if (monthWord && monthWord[1] in MONTH_NAMES) {
+    return Number(monthWord[2]) * 12 + MONTH_NAMES[monthWord[1]];
+  }
+
+  const yearOnly = s.match(/\b((?:19|20)\d{2})\b/);
+  if (yearOnly) {
+    const year = Number(yearOnly[1]);
+    if (isEndDate && year === now.getFullYear()) {
+      return year * 12 + now.getMonth();
+    }
+    return year * 12 + (isEndDate ? 11 : 0);
+  }
+
+  return null;
+}
+
+/**
+ * Estimates total non-overlapping years of work experience from visible roles.
+ * Returns null if no role dates can be parsed.
+ */
+function estimateExperienceYears(
+  experiences: ResumeData["experience"],
+  now: Date,
+): number | null {
+  const intervals: [number, number][] = [];
+  for (const exp of experiences) {
+    const start = parseResumeDateToMonths(exp.startDate, false, now);
+    const end = parseResumeDateToMonths(exp.endDate, true, now);
+    if (start !== null && end !== null && end >= start) {
+      intervals.push([start, end]);
+    }
+  }
+  if (intervals.length === 0) return null;
+
+  intervals.sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [intervals[0]];
+  for (let i = 1; i < intervals.length; i++) {
+    const prev = merged[merged.length - 1];
+    const [s, e] = intervals[i];
+    if (s <= prev[1] + 1) {
+      prev[1] = Math.max(prev[1], e);
+    } else {
+      merged.push([s, e]);
+    }
+  }
+
+  const totalMonths = merged.reduce((sum, [s, e]) => sum + (e - s + 1), 0);
+  return Math.round((totalMonths / 12) * 10) / 10;
+}
+
 export async function reviewResumeDocument({
   data,
 }: {
   data: ResumeData;
 }): Promise<ReviewResponse> {
+  const now = new Date();
   const visibleData = stripHiddenResumeData(data);
   const candidateHeadline =
     visibleData.basics?.headline ||
     visibleData.experience?.[0]?.position ||
     "Professional";
   const visibleExperienceCount = visibleData.experience.length;
-  const experienceDepthGuidance =
-    visibleExperienceCount < 3
-      ? `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible role(s)): Check the dates across their roles. ONLY IF total work tenure is under ~3 years (or work history is clearly light for their target role), call out specifically where they need to put in more work to build proof, matched to their career (e.g. internships or volunteer work for early-career, side projects or portfolio case studies for hands-on/creative/tech roles, or relevant professional certifications/licenses). If their 1 to 2 roles already span 3+ years of solid experience, do NOT tell them to do internships, volunteer, or build side projects.`
-      : `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible roles): Do NOT tell them to create side projects, volunteer, or do internships to pad their resume. Focus the roast strictly on measurable impact, scope, ownership, and clarity.`;
+  const estimatedYears = estimateExperienceYears(visibleData.experience, now);
+  const needsMoreExperienceProof =
+    visibleExperienceCount < 3 && (estimatedYears === null || estimatedYears < 3);
+
+  const experienceDepthGuidance = needsMoreExperienceProof
+    ? `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible role(s)${estimatedYears !== null ? ` totaling ~${estimatedYears} years` : ""}): Work history is light. Call out specifically where they need to put in more work to build proof, matched to their career (e.g. internships or volunteer work for early-career, side projects or portfolio case studies for hands-on/creative/tech roles, or relevant professional certifications/licenses).`
+    : `EXPERIENCE DEPTH RULE (Candidate has ${visibleExperienceCount} visible role(s)${estimatedYears !== null ? ` totaling ~${estimatedYears} years` : ""}): They have solid work tenure. Do NOT tell them to create side projects, volunteer, or do internships to pad their resume. Focus the roast strictly on measurable impact, scope, ownership, and clarity.`;
+
+  const currentDateLabel = now.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const currentYear = now.getFullYear();
 
   const prompt = `You are a discerning senior hiring manager and executive recruiter at a top tier company in the candidate's industry, as well as an ATS compliance specialist.
 Conduct a strict, 100% FACT-BASED and ATS-FOCUSED audit of the provided candidate resume.
+
+CURRENT DATE: ${currentDateLabel} (Current year: ${currentYear})
 
 RESUME DATA TO AUDIT:
 ${JSON.stringify(visibleData, null, 2)}
@@ -1110,6 +1207,7 @@ CORE PRINCIPLES (MANDATORY):
 1. 100% FACT-BASED & ATS-GROUNDED:
    - Base all evaluations, scores, strengths, and recommendations STRICTLY on the actual text, roles, numbers, and achievements present in the RESUME DATA above.
    - ZERO HALLUCINATIONS: NEVER make up or assume fake titles, past employers, degrees, or imaginary credentials that do not exist in the candidate's document.
+   - DATE & CONTRACT AWARENESS: Today is ${currentDateLabel}. Any dates up to and including ${currentDateLabel} (${currentYear}) are valid past or present dates—NEVER flag ${currentYear} dates as "in the future". Overlapping dates for Contract, Freelance, Consulting, Part-Time, or Advisory roles are completely normal and must NOT be flagged as chronological errors or red flags.
 2. SENIOR HIRING MANAGER REJECTION AUDIT (BRUTAL HONESTY):
    - Evaluate this resume through the eyes of a senior hiring manager at a top company in this industry.
    - Highlight honestly what is weak, what is missing, and what red flags or omissions would cause an executive to reject this resume in the initial 10-second screen.
@@ -1124,16 +1222,17 @@ CORE PRINCIPLES (MANDATORY):
    - Provide realistic, objective score estimates (0-100) for overall quality, metric quantifiability, clarity, and ATS readability.
    - benchmarkLabel: A concise 2-5 word label indicating the candidate's target ATS industry/role benchmark (e.g., "Target: ${candidateHeadline} ATS Benchmark").
    - keyStrengths: 2 to 3 genuine strengths directly referencing actual achievements or metrics from this resume.
-   - topPriorities: 2 to 3 actionable, high-priority ATS improvements needed for this specific resume, focusing on immediate rejection risks and metric gaps.
-6. TOUGH LOVE ROAST:
-   - If the user explicitly requested a roast, provide a candid, tough-love executive reality check.
-   - If the resume is legitimately strong with real quantifiable impact, state so ("isSolid": true). If it has fluff, passive voice, or missing numbers, call it out directly.
+   - topPriorities: 0 to 3 genuinely high-priority improvements needed for this specific resume, focusing only on real rejection risks or metric gaps. If the resume is already strong with no real gaps, return [] instead of inventing nitpicks.
+6. TOUGH LOVE ROAST (NO NITPICKING):
+   - Provide a candid, tough-love executive reality check.
+   - If the resume is legitimately strong with clear roles, real quantifiable impact, and solid proof, say so directly ("isSolid": true) and give it credit—do NOT invent forced criticisms, cosmetic word swaps, or petty nitpicks just to sound harsh.
+   - Only call out weaknesses, fluff, passive voice, or missing numbers when they actually exist in the resume.
    - ${experienceDepthGuidance}
-7. RECOMMENDATIONS:
-   - Generate 2 to 5 concrete, surgical suggestions strictly for items in this resume.
+7. RECOMMENDATIONS (SKIP UNNECESSARY EDITS):
+   - Generate 0 to 5 concrete, surgical suggestions strictly for items in this resume that genuinely need improvement.
    - 'originalText' MUST be an EXACT, verbatim character substring found in the resume.
    - 'suggestedText' MUST be a complete drop-in replacement upgrading active verbs and quantifiable metrics following the Action Verb + Task + Measurable Result formula while preserving the candidate's actual factual career background.
-   - Do NOT propose unnecessary or bloated rewrites for bullets that are already strong.
+   - If bullets and sections are already strong, clear, and metric-backed, skip them and return fewer suggestions (or [] if nothing needs fixing). NEVER propose unnecessary synonym swaps, cosmetic tweaks, or bloated rewrites just to fill a quota.
 
 Return ONLY valid JSON matching this exact schema:
 {

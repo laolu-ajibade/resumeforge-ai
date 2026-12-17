@@ -25,6 +25,7 @@ import { CoverLetterSheet } from "./CoverLetterSheet";
 import { SendEmailModal } from "./SendEmailModal";
 import { JobDescriptionToggle } from "./JobDescriptionToggle";
 import { FeedbackWidget } from "./FeedbackWidget";
+import { RoastFireOverlay, BurningFireCanvas } from "./RoastFireOverlay";
 import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
 import {
@@ -53,6 +54,7 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Quote,
   Mic,
   Plus,
   Redo2,
@@ -1385,7 +1387,9 @@ export function StudioEditor() {
       : [trimmed];
     const existing = new Set<string>();
     data.skills.forEach(cat =>
-      (cat.items || []).forEach(item => existing.add(item.trim().toLowerCase())),
+      (cat.items || []).forEach(item =>
+        existing.add(item.trim().toLowerCase()),
+      ),
     );
     const uniqueLines: string[] = [];
     for (const line of lines) {
@@ -1872,8 +1876,8 @@ export function StudioEditor() {
               {isExporting
                 ? "Exporting..."
                 : activeTab === "coverLetter"
-                ? "Export Letter"
-                : "Export"}
+                  ? "Export Letter"
+                  : "Export"}
             </span>
           </button>
 
@@ -4163,12 +4167,13 @@ export function StudioEditor() {
                       </div>
                     </div>
                   ) : auditSummary?.roast ? (
-                    <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5 transition-all text-[#18181B]">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase font-display text-[#EA580B]">
-                          <Flame
-                            className="w-3.5 h-3.5 text-[#EA580B]"
-                            fill="currentColor"
+                    <div className="bg-[#FFF7ED] rounded-xl border border-[#FDBA74] border-l-4 border-l-[#EA580B] p-4 sm:p-5 shadow-md flex flex-col gap-3.5 text-[#18181B] [animation:roastReveal_0.4s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">
+                      <style>{`@keyframes roastReveal { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }`}</style>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#FED7AA]">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase font-display text-[#EA580B]">
+                          <BurningFireCanvas
+                            size={34}
+                            className="-my-2 -ml-1.5"
                           />
                           <span>TOUGH LOVE ROAST</span>
                         </div>
@@ -4178,21 +4183,21 @@ export function StudioEditor() {
                       </div>
 
                       <div>
-                        <h3 className="text-base sm:text-lg font-bold font-display text-[#18181B] tracking-tight leading-snug">
+                        <h3 className="text-base sm:text-lg font-extrabold font-display text-[#18181B] tracking-tight leading-snug">
                           {auditSummary.roast.headline}
                         </h3>
-                        <p className="text-xs text-[#52525B] leading-relaxed mt-1.5 font-normal">
+                        <p className="text-xs sm:text-[13px] text-[#3F3F46] leading-relaxed mt-2 font-normal">
                           {auditSummary.roast.critique}
                         </p>
                       </div>
 
                       {/* Punchline Callout Box */}
-                      <div className="bg-[#FAFAFA] rounded-lg p-3 sm:p-3.5 text-xs flex flex-col gap-1 border border-[#BFDBFE] shadow-docu-subtle">
-                        <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#2563EB] font-display">
-                          <span className="text-xs leading-none">”</span>
+                      <div className="bg-[#18181B] rounded-lg p-3.5 sm:p-4 text-xs flex flex-col gap-1.5 border-l-4 border-l-[#F97316] shadow-sm">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FACC15] font-display">
+                          <Quote className="w-3.5 h-3.5 text-[#FACC15]" />
                           <span>THE PUNCHLINE</span>
                         </div>
-                        <p className="text-xs font-semibold text-[#18181B] italic leading-relaxed">
+                        <p className="text-xs sm:text-[13px] font-semibold text-white italic leading-relaxed">
                           &quot;{auditSummary.roast.punchline}&quot;
                         </p>
                       </div>
@@ -5257,8 +5262,8 @@ export function StudioEditor() {
                   {isExporting
                     ? "Exporting..."
                     : activeTab === "coverLetter"
-                    ? "Export Letter"
-                    : "Export"}
+                      ? "Export Letter"
+                      : "Export"}
                 </span>
               </button>
             </div>
@@ -5403,6 +5408,9 @@ export function StudioEditor() {
         />
       )}
       */}
+
+      {/* Centered Burning Fire Overlay while Roasting */}
+      <RoastFireOverlay isOpen={hasRoasted && isAuditing} />
 
       {/* Floating User Feedback Widget */}
       <FeedbackWidget title="How satisfied are you with ResumeForge?" />
