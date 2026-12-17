@@ -1872,10 +1872,10 @@ function buildDefaultInterviewQuestions(
         "Clear communication, empathy, and constructive resolution of conflicting priorities.",
     },
     {
-      question: `What engineering standards or architectural trade-offs do you consider critical for a ${role}?`,
+      question: `What core standards, compliance practices, or trade-offs do you consider critical for a ${role}?`,
       category: "domain",
       whatTheyAreLookingFor:
-        "Depth of domain knowledge, maintainability standards, and proactive quality mindset.",
+        "Depth of domain knowledge, quality standards, and practical judgment.",
     },
     {
       question:
@@ -2051,6 +2051,13 @@ Return ONLY JSON matching this format:
   }
 
   // Robust Heuristic Fallback
+  const dept = department?.trim() || "Hiring";
+  const hmTitle = `${targetRole} Manager`;
+  const leadTitle = `${targetRole} Lead`;
+  const headTitle = `Head of ${dept}`;
+  const directorTitle = `Director of ${dept}`;
+  const vpTitle = `VP of ${dept}`;
+
   return {
     companyName,
     targetRole,
@@ -2063,19 +2070,14 @@ Return ONLY JSON matching this format:
         category: "hiring_manager",
         categoryLabel: "Direct Hiring Manager",
         recommendedPriority: 1,
-        whyRelevant: `Evaluates day-to-day technical competencies and directs the team for ${targetRole} positions.`,
-        suggestedTitles: [
-          `${targetRole} Lead`,
-          "Engineering Manager",
-          "Technical Lead",
-          `Head of ${department || "Engineering"}`,
-        ],
-        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Engineering Manager" OR "${targetRole} Lead" OR "Technical Lead")`,
+        whyRelevant: `Evaluates day-to-day capabilities and directs the team for ${targetRole} positions.`,
+        suggestedTitles: [leadTitle, hmTitle, headTitle],
+        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("${hmTitle}" OR "${leadTitle}" OR "${headTitle}")`,
         linkedInSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-          companyName + ' "Engineering Manager"',
+          `${companyName} "${hmTitle}"`,
         )}`,
         outreachStrategy:
-          "Lead with technical alignment, a quantifiable accomplishment from your CV, and a low-friction request to discuss their technical roadmap.",
+          "Lead with relevant domain alignment, a measurable accomplishment from your CV, and a brief request to discuss their team priorities.",
       },
       {
         id: "persona-recruiter",
@@ -2085,14 +2087,14 @@ Return ONLY JSON matching this format:
         whyRelevant:
           "Actively manages the hiring pipeline, screens CVs, and routes promising applicants to hiring managers.",
         suggestedTitles: [
-          "Technical Recruiter",
           "Talent Acquisition Partner",
-          "Engineering Recruiter",
+          "Recruiter",
+          "Senior Recruiter",
           "Lead Recruiter",
         ],
-        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Technical Recruiter" OR "Talent Acquisition" OR "Engineering Recruiter")`,
+        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Recruiter" OR "Talent Acquisition")`,
         linkedInSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-          companyName + ' "Technical Recruiter"',
+          companyName + ' "Talent Acquisition"',
         )}`,
         outreachStrategy:
           "Keep it concise and clear. Reference the open role, summarize your core qualifications, and ask if they are coordinating screenings.",
@@ -2106,14 +2108,14 @@ Return ONLY JSON matching this format:
           "Maintains high-level organizational oversight, department strategy, and headcount approvals.",
         suggestedTitles:
           companySize === "startup"
-            ? ["CTO", "Head of Engineering", "VP of Engineering"]
-            : ["Director of Engineering", "VP of Engineering", "Head of Technology"],
-        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("Director of Engineering" OR "VP of Engineering" OR "Head of Engineering" OR "CTO")`,
+            ? ["Founder", headTitle, vpTitle]
+            : [directorTitle, vpTitle, headTitle],
+        googleXrayQuery: `site:linkedin.com/in/ "${companyName}" ("${directorTitle}" OR "${vpTitle}" OR "${headTitle}")`,
         linkedInSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-          companyName + ' "Director of Engineering"',
+          `${companyName} "${directorTitle}"`,
         )}`,
         outreachStrategy:
-          "High-level, respectful, and brief. Express enthusiasm for company mission and state your overarching technical pedigree without demanding time.",
+          "High-level, respectful, and brief. Connect your track record to the team's goals without asking for much time.",
       },
     ],
   };
@@ -2236,7 +2238,7 @@ Return ONLY valid JSON with this exact structure:
   const firstName = contact.fullName.split(" ")[0] || contact.fullName;
   const topBullet =
     candidateResume.experience[0]?.highlights[0] ||
-    `solid experience architecting scalable solutions as a ${candidateHeadline}`;
+    `solid experience delivering measurable outcomes as a ${candidateHeadline}`;
 
   return {
     subjectLine: stripDashesAndHyphens(
@@ -2358,34 +2360,34 @@ function formatTitleCaseName(name: string): string {
 
 const EMAIL_HOOK_ANGLES = [
   {
-    name: "Security and Trust Fact",
+    name: "Trust and Compliance Fact",
     instruction:
-      "Open with a sharp security, data integrity, or compliance fact relevant to the role or industry, then sell the security mindset and production safeguards you bring to the application.",
+      "Open with a sharp risk, quality, compliance, or trust point relevant to the role or industry, then show the safeguards and discipline you bring to the application.",
   },
   {
     name: "Industry Reality Fact",
     instruction:
-      "Open with a concise industry fact drawn from the job description's domain about what teams need to get right before scaling, then pitch your relevant track record and candidacy.",
+      "Open with a concise industry fact drawn from the job description's domain about what teams need to get right as they grow, then pitch your relevant track record and candidacy.",
   },
   {
-    name: "Universal Engineering Fact",
+    name: "Domain Principle",
     instruction:
-      "Open with a general truth that every strong team needs (for example, shipping fast only pays off when reliability and clean architecture hold up), then show how you deliver that value.",
+      "Open with a practical truth in the candidate's field (for example, speed only helps when quality and accuracy hold up), then show how you deliver that result.",
   },
   {
     name: "Bold Value Pitch",
     instruction:
-      "Open by pitching your single strongest measurable win and the immediate value you bring to the open role, making a confident case for why your background stands out.",
+      "Open by pitching your single strongest measurable win and the immediate value you bring to the open role, making a clear case for why your background stands out.",
   },
   {
     name: "Bottleneck and Fix Story",
     instruction:
-      "Open by spotlighting a real production bottleneck you solved in a previous role, explain the business outcome in plain language, and connect it to the open position.",
+      "Open by spotlighting a real operational, client, or technical bottleneck you solved in a previous role, explain the outcome in plain language, and connect it to the open position.",
   },
   {
     name: "Direct Role Pitch",
     instruction:
-      "Open directly with your candidacy for the role and a persuasive summary of the business outcomes you have driven across reliability, speed, or revenue protection.",
+      "Open directly with your candidacy for the role and a concise summary of the outcomes you have driven across quality, speed, cost, or growth.",
   },
 ];
 
@@ -2398,9 +2400,18 @@ export async function generateApplicationEmail({
 }: ApplicationEmailRequest): Promise<ApplicationEmailResponse> {
   const rawCandidateName = resume.basics.fullName || "Candidate";
   const candidateName = formatTitleCaseName(rawCandidateName);
-  const candidateHeadline = resume.basics.headline || "Software Engineer";
+  const candidateHeadline =
+    resume.basics.headline || resume.experience[0]?.position || "Professional";
   const candidateLocation = resume.basics.location?.trim() || "";
   const portfolioUrl = resume.basics.website?.trim() || "";
+  const websiteLabel = resume.basics.websiteLabel?.trim() || "";
+  const websiteCallout = !portfolioUrl
+    ? ""
+    : /linkedin\.com/i.test(portfolioUrl)
+      ? `You can view my LinkedIn profile here: ${portfolioUrl}`
+      : websiteLabel && !/^https?:\/\//i.test(websiteLabel)
+        ? `You can view my ${websiteLabel.toLowerCase()} here: ${portfolioUrl}`
+        : `You can review my work here: ${portfolioUrl}`;
   const hasCoverLetter = Boolean(coverLetterContent && coverLetterContent.trim());
   const cleanJd = (jobDescription || "").trim().slice(0, 4000);
   const angleIndex =
@@ -2428,7 +2439,7 @@ export async function generateApplicationEmail({
       items: sec.items.slice(0, 6),
     }));
 
-  const systemPrompt = `You are an expert technical recruiter and career copywriter writing a persuasive, high impact job application email for a ${candidateHeadline} candidate who wants to sell themselves and stand out.
+  const systemPrompt = `You are an experienced recruiter and career copywriter writing a persuasive, clear job application email for a ${candidateHeadline} candidate who wants to stand out.
 
 Task: Using the provided resume${hasCoverLetter ? ", cover letter," : ""} and job description, write 1 strong subject line and a sharp, compelling job application email body separated by clean blank lines (\\n\\n).
 
@@ -2446,11 +2457,11 @@ NON NEGOTIABLE RULES:
    - If all job description instructions can be fully answered from the resume (or no special instructions exist), return "missingInfo": [].
 3. SUBJECT LINE: Unless the job description mandates a specific subject format, base it directly on the candidate's Professional Headline ("${candidateHeadline}"), pairing it with the target role or company.
 4. GREETING: Start on its own line with "Dear [Company Name] Hiring Team," (if a company name is in the job description) or "Dear Hiring Team,".
-5. SELL YOURSELF WITH CLARITY (NOT PRESUMPTUOUS): Hook the reader immediately with a sharp security, industry, or general engineering fact or bold value pitch, then connect it directly to the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided) and the concrete value you bring. Make your candidacy clear in the first paragraph. NEVER make presumptuous claims like "I built the exact X required to power your Y" or pretend you already own their internal systems.
-6. PERSUASIVE HUMAN VOICE (ZERO AI SLOP OR JD PARROTING): Write like a confident, articulate engineer pitching why they are worth interviewing. Use crisp sentences and active verbs ("built", "protected", "led", "shipped", "cut"). NEVER use stiff AI filler ("utilizing", "robust", "leveraging", "exact ... required to power", or long "By engineering ... utilizing ..." clauses). NEVER copy niche internal phrases from the job description verbatim; translate the need into plain, high value business or engineering terms.
+5. SELL YOURSELF WITH CLARITY (NOT PRESUMPTUOUS): Hook the reader immediately with a sharp domain, industry, or risk fact or a direct value pitch, then connect it directly to the open role (using the role from the job description, or "${candidateHeadline}" if no JD is provided) and the concrete value you bring. Make your candidacy clear in the first paragraph. NEVER make presumptuous claims like "I built the exact X required to power your Y" or pretend you already own their internal systems.
+6. PERSUASIVE HUMAN VOICE (ZERO AI SLOP OR JD PARROTING): Write like a confident, articulate ${candidateHeadline} pitching why they are worth interviewing. Use crisp sentences and active verbs ("built", "led", "cut", "managed", "improved"). NEVER use stiff AI filler ("utilizing", "robust", "leveraging", "exact ... required to power", or long "By ... utilizing ..." clauses). NEVER copy niche internal phrases from the job description verbatim; translate the need into plain, clear business or domain terms.
 7. HIGH IMPACT PROOF & INSTANT CONTEXT: Highlight 1 to 2 concrete achievements or projects from the resume that prove your value for what the team needs${candidateLocation ? ` (mentioning ${candidateLocation} only if helpful)` : ""}. NEVER drop bare, unfamiliar employer or project names without context (for example, avoid "At [Company Name]..." or "on [Project Name]..." without explaining what it is, because the reader has not opened the CV yet). Always give fast context such as "in my previous role at [Company Name]", "at my last company", or "on a recent project".
 8. BREVITY: Keep the body tight (around 100 to 140 words for standard applications, or up to 220 words when needed to thoroughly answer explicit job description questions). No skill dumps, no fluff.
-9. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${portfolioUrl ? `, include: You can view my live portfolio here: ${portfolioUrl}` : ""}, and close with one confident sentence inviting a conversation.
+9. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${websiteCallout ? `, include: ${websiteCallout}` : ""}, and close with one confident sentence inviting a conversation.
 10. SIGN OFF (do NOT include the candidate's email address, and ALWAYS format the full name in Title Case exactly as shown):
 Best regards,
 
@@ -2502,7 +2513,7 @@ Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "s
         .filter(Boolean)
         .join("\n\n")
     : stripDashesAndHyphens(
-        `Dear Hiring Team,\n\nWith my background as ${candidateHeadline}, I have shipped production work that matches what your team needs. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how I can contribute${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
+        `Dear Hiring Team,\n\nI am applying with my background as ${candidateHeadline}, where my recent work aligns closely with what your team needs. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how my experience fits your team${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
       ) + `\n\nBest regards,\n\n${candidateName}`;
 
   if (!/^(dear|hi|hello)\b/i.test(body)) {
@@ -2564,7 +2575,7 @@ export async function checkResumeJobFit({
     .filter(cs => !cs.hidden)
     .map(cs => ({ title: cs.title, items: cs.items }));
 
-  const systemPrompt = `You are an honest, calibrated technical recruiter evaluating whether a candidate's current resume is a realistic fit for a target job description.
+  const systemPrompt = `You are an honest, calibrated senior recruiter evaluating whether a candidate's current resume is a realistic fit for a target job description in their field.
 SCORING GUIDE:
 - 0 to 29: Different profession, core discipline, or unrelated domain (e.g. Operations Director applying for a Java/Spring Boot Developer role).
 - 30 to 49: Adjacent domain with major missing core skills.
