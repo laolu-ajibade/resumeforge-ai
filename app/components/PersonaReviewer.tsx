@@ -281,7 +281,7 @@ export function PersonaReviewer() {
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#15803D] font-display flex items-center gap-1">
                 <span>⚡</span>
-                <span>Supercharged Recruiter-Ready Revision</span>
+                <span>Recruiter Ready Revision</span>
               </span>
               <span className="text-[10px] font-semibold text-[#15803D]">
                 Metrics Injected ✓

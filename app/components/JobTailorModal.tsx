@@ -763,7 +763,7 @@ export function JobTailorModal({ isOpen, onClose, onOpenHiringTeam }: JobTailorM
                               +{afterScore - beforeScore}% Market &amp; Role Alignment
                             </span>
                             <p className="text-[11px] text-[#64748B]">
-                              Elevated domain positioning without awkward keyword stuffing.
+                              Stronger domain positioning without keyword stuffing.
                             </p>
                           </div>
                         </div>
