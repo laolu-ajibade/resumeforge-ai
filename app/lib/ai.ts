@@ -67,7 +67,34 @@ export function extractJSON(text: string): any {
 }
 
 const HUMANIZED_NO_DASH_DIRECTIVE =
-  "STYLE & PUNCTUATION RULES: Write in a natural, authentic human voice. Avoid robotic phrasing, stiff corporate buzzwords, and AI clichés. NEVER use any dashes or hyphens anywhere in your output (no em dashes, no en dashes, and no hyphens even in compound words; write 'real time', 'cross functional', 'data driven', '10 minute', etc.). Use commas, periods, or natural phrasing instead.";
+  "STYLE, ANTI-SLOP & PUNCTUATION RULES: Write in a plain, direct, natural human voice grounded in specific actions, facts, and numbers. Unless genuinely necessary, technically accurate, and fitting in context (such as a specific technical term), avoid AI slop and corporate clichés: delve, rich tapestry, [X] landscape, in the realm of, embark on a journey, navigate the complexities, leverage (as a verb), harness the power of, foster, elevate, empower, streamline, robust, seamless/seamlessly, cutting-edge, innovative solution, pivotal/vital role, comprehensive guide, holistic approach, vibrant community, myriad, plethora, meticulously crafted, underscores the importance of, testament to, synergy, paradigm shift, ever-evolving, boasts, spearheaded, orchestrated, results-driven, utilizing, game-changer, revolutionize, groundbreaking, unlock the power of, supercharge, next-level, best-in-class, world-class, state-of-the-art, effortless, skyrocket, unparalleled, future-proof, move the needle, best practices, drive results/impact, actionable insights, deep dive, under the hood, out of the box, heavy lifting, single source of truth, thought leadership, add value, stay ahead of the curve, north star, gain a competitive edge. NEVER use any dashes or hyphens anywhere in your output (no em dashes, no en dashes, and no hyphens even in compound words; write 'real time', 'cross functional', 'data driven', '10 minute', etc.). Use commas, periods, or natural phrasing instead.";
+
+const PROSE_ANTI_SLOP_DIRECTIVE = `${HUMANIZED_NO_DASH_DIRECTIVE} PROSE STRUCTURE RULES: Unless genuinely fitting, also avoid generic openers (in today's fast-paced world, in an era where, now more than ever, with the rise of, when it comes to, let's face it, let's explore/dive into), filler/signposting (it's important/worth noting, it goes without saying, needless to say, here's the thing, the truth is, at the end of the day, at its core, as mentioned above, furthermore/moreover/additionally at paragraph starts, it could be argued, it seems like), robotic sentence patterns (contrast frames like 'it's not just X, it's Y', 'X isn't about Y. It's about Z.', 'no X, no Y, just Z', 'less X, more Y', 'whether you're X or Y', 'from X to Y', three abstractions in a row like 'fast, reliable, and scalable', rhetorical question transitions, 'here's why:', 'let that sink in', 3+ consecutive sentences starting with the same word, uniform sentence lengths, mid-paragraph bolding, one-sentence drama paragraphs, passive 'it was found that'), and robotic endings (in conclusion, in summary, ultimately, the bottom line is, the future is bright, the possibilities are endless, what are you waiting for, I hope this helps). Vary sentence length by mixing short and longer sentences, and end on a concrete detail or next step.`;
+
+/**
+ * Removes unmistakable AI-slop filler openers and chatbot sign-offs from freeform prose
+ * without altering legitimate technical vocabulary.
+ */
+export function stripObviousAiFiller(text: string): string {
+  if (!text) return text;
+  const openerPattern =
+    /(^|[.!?]\s+|\n+)(?:I hope this (?:email )?finds you well[.!,]?\s*|In conclusion,?\s+|In summary,?\s+|To conclude,?\s+|To sum up,?\s+|It(?:'s| is) (?:important|worth) (?:noting|mentioning) that\s+|Needless to say,?\s+|It goes without saying(?: that)?,?\s+)/gi;
+
+  let cleaned = text.replace(
+    openerPattern,
+    (_match, prefix: string, _offset: number, full: string) => prefix,
+  );
+  // Capitalize the first letter of any sentence/paragraph left lowercase after stripping an opener.
+  cleaned = cleaned.replace(
+    /(^|[.!?]\s+|\n+)([a-z])/g,
+    (_m, prefix: string, ch: string) => `${prefix}${ch.toUpperCase()}`,
+  );
+  cleaned = cleaned
+    .replace(/\s*(?:I hope this helps!|Happy writing!)\s*$/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+  return cleaned;
+}
 
 export function stripDashesAndHyphens(text: string): string {
   if (!text) return text;
@@ -838,7 +865,7 @@ export async function parseResumeDocument({
     );
   }
 
-  const prompt = `You are a world-class high-precision verbatim resume transcription and layout detection engine.
+  const prompt = `You are a high-precision verbatim resume transcription and layout detection engine.
 Transcribe this document VERBATIM into clean JSON according to the resume schema.
 
 CRITICAL RULES:
@@ -1048,7 +1075,7 @@ CORE PRINCIPLES (MANDATORY):
    - Highlight honestly what is weak, what is missing, and what red flags or omissions would cause an executive to reject this resume in the initial 10-second screen.
 3. FINAL POLISH & CLICHÉ ELIMINATION:
    - Check for consistency in tense (past tense for past roles, present tense for current position).
-   - Identify any clichés or overused buzzwords (e.g., 'team player', 'hardworking', 'responsible for', 'detail-oriented', 'results-driven professional', 'self-starter') or generic statements that could apply to anyone. Replace them with specific, powerful, and concrete domain language.
+   - Identify any clichés, AI-slop, or overused buzzwords (e.g., 'team player', 'hardworking', 'responsible for', 'detail-oriented', 'results-driven', 'self-starter', 'leverage', 'streamline', 'robust', 'seamless', 'elevate', 'synergy', 'cutting-edge', 'spearheaded', 'drive impact') unless genuinely necessary as a technical term, and replace them with plain, specific, concrete domain language.
 4. ATS READABILITY & BULLET FORMULA:
    - Evaluate ATS format friendliness (clear section headers, reverse chronological flow, parsing ease).
    - Evaluate Metric Quantifiability (hard numbers, percentages, dollar values, scale of responsibility vs. vague duties).
@@ -1209,10 +1236,10 @@ export async function reviewPersonaBullet({
   const systemPrompt = isRoast
     ? `You are the legendary "Tough Love" at ResumeForge AI — a blunt, hilarious, fitness/gym-themed executive career drill sergeant.
 Your philosophy: weak bullet points are "skipping leg day", "lifting peanut weights", or "dropping the barbell on their chest". You ruthlessly call out vague claims, missing percentages, and lack of metrics, while passionately demanding real quantifiable gains, dollar figures, time savings, and percentage growth.
-Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a supercharged, high-impact bullet point strictly following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result]. Return ONLY valid JSON adhering strictly to the schema.`
+Always deliver a hilarious, unforgettable roast critique, an epic fitness punchline, and a sharp, metric-backed bullet point strictly following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result] using plain, concrete language free of AI buzzwords. Return ONLY valid JSON adhering strictly to the schema.`
     : `You are the electrifying "Hype Machine" at ResumeForge AI — an aggressively supportive, legendary hype coach who treats the user like an absolute industry titan and corporate rockstar.
 Your philosophy: this candidate is a walking powerhouse who carries whole organizations. You celebrate their wins with unshakeable hype, executive swagger, and rockstar metaphors, while polishing their bullet point into a commanding, undeniable top tier industry achievement following the formula: [Action Verb] + [Specific Task / Scope] + [Measurable Result].
-Always deliver an electrifying hype critique, a confidence-boosting punchline, and a diamond-grade, metrics-driven bullet point. Return ONLY valid JSON adhering strictly to the schema.`;
+Always deliver an electrifying hype critique, a confidence-boosting punchline, and a concrete, metrics-driven bullet point using plain, direct language free of AI buzzwords. Return ONLY valid JSON adhering strictly to the schema.`;
 
   const prompt = `Analyze this resume bullet point in ${isRoast ? "ROAST (Tough Love)" : "BOAST (Hype Machine)"} style:
 
@@ -1311,16 +1338,16 @@ TASK:
 1. "original": Exact original input.
 2. "translated": High-impact, modernbullet point beginning with a powerful action verb, articulating the operational, business, or commercial complexity, and injecting realistic quantifiable metrics (percentage growth, cost savings, customer retention, cycle time, or team scale).
 3. "metricsAdded": true if quantifiable metrics or scale were added.
-4. "actionVerb": The primary opening verb (e.g. "Spearheaded", "Orchestrated", "Overhauled", "Accelerated", "Streamlined").
+4. "actionVerb": The primary opening verb (e.g. "Led", "Built", "Redesigned", "Cut", "Automated").
 5. "businessImpact": A concise summary phrase of the value delivered (e.g. "Cost Reduction & Efficiency", "Client Retention & Service Quality").
 6. "suggestedSkills": 3 to 5 genuinely relevant, substantive functional skills, competencies, or tool tags directly supported by this work. Do not add generic filler keywords or duplicate skills.
 
 Return ONLY valid JSON matching this schema:
 {
   "original": "${text}",
-  "translated": "Overhauled client escalation workflow across 4 regional branches, slashing average resolution time by 42% and elevating customer satisfaction (CSAT) to 96%.",
+  "translated": "Redesigned client escalation workflow across 4 regional branches, cutting average resolution time by 42% and raising customer satisfaction (CSAT) to 96%.",
   "metricsAdded": true,
-  "actionVerb": "Overhauled",
+  "actionVerb": "Redesigned",
   "businessImpact": "Resolution Time & Customer Retention",
   "suggestedSkills": ["Client Relations", "Process Optimization", "SLA Management", "Cross-Functional Leadership"]
 }`;
@@ -1348,11 +1375,11 @@ Return ONLY valid JSON matching this schema:
     translated: stripDashesAndHyphens(
       String(
         raw?.translated ||
-          `Spearheaded initiatives to optimize ${text}, delivering measurable improvements in workflow efficiency.`,
+          `Led ${text} work, cutting manual steps and improving team output.`,
       ),
     ),
     metricsAdded: Boolean(raw?.metricsAdded ?? true),
-    actionVerb: stripDashesAndHyphens(String(raw?.actionVerb || "Spearheaded")),
+    actionVerb: stripDashesAndHyphens(String(raw?.actionVerb || "Led")),
     businessImpact: stripDashesAndHyphens(
       String(raw?.businessImpact || "Operational Efficiency"),
     ),
@@ -1539,7 +1566,7 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
    - NEVER make the resume look blatantly or artificially tuned to this single job description.
    - The applicant must NEVER look like they hastily re-wrote their resume 10 minutes ago just because they saw this specific posting.
    - ZERO PARROTING: DO NOT copy idiosyncratic company slogans, internal project names, or verbatim requirement phrasing directly from the JD.
-   - ABSTRACT TO UNIVERSAL DOMAIN COMPETENCIES: Elevate the JD's specific requests into the broader industry-standard competencies, engineering/leadership principles, and architectural standards expected across tier-1 companies for this type of role.
+   - ABSTRACT TO UNIVERSAL DOMAIN COMPETENCIES: Translate the JD's specific requests into the broader industry-standard competencies, engineering/leadership principles, and architectural standards expected across tier-1 companies for this type of role.
    - MULTI-ROLE REUSABILITY TEST: Every refined bullet point and summary statement must read completely naturally and remain versatile and compelling for other similar or adjacent roles in this field. The candidate should be able to send this exact resume to 5 other top companies hiring for this discipline without it looking awkward or hyper-specialized.
    - SUBTLE & ORGANIC WEAVING: Weave relevant domain concepts and methodologies into authentic accomplishment narratives [Strong Action Verb + Scope/Context + Measurable Outcome]. Do not awkwardly shoehorn lists of raw keywords.
 4. SANITIZE & DECONSTRUCT JOB DESCRIPTION:
@@ -1567,7 +1594,7 @@ CRITICAL RULES & ANTI-FABRICATION CONSTRAINTS (MANDATORY):
      * position: the exact position
      * original: the verbatim original bullet from the candidate's resume
      * suggested: the upgraded bullet reflecting broad domain impact and relevant competencies while staying 100% truthful, organic, and reusable for related roles
-     * rationale: 1 brief sentence explaining how this naturally elevates the candidate's domain authority without looking overly tailored to a single posting
+     * rationale: 1 brief sentence explaining how this naturally strengthens the candidate's domain authority without looking overly tailored to a single posting
 10. SUGGESTED SKILLS TO ADD:
    - Only suggest 0 to 5 genuinely relevant, substantive skills, competencies, or tools mentioned in the JD that the candidate can legitimately claim based on their actual background and that do NOT already exist anywhere in the candidate's skills sections.
    - NEVER suggest unnecessary, generic, or filler keywords just to pad the list, and NEVER repeat a skill that is already listed in any skill category. If their existing skills already cover the role well, return [].
@@ -1600,7 +1627,7 @@ Return ONLY valid JSON matching this schema (leave "tailoredHeadline" / "tailore
   "upToParReasoning": "Resume has strong fundamentals, but requires explicit alignment with target cloud architecture and distributed database requirements.",
   "matchedKeywords": ["React", "TypeScript", "Performance Optimization"],
   "missingKeywords": ["Kubernetes", "GraphQL"],
-  "tailoredSummary": "Results-driven engineering lead with extensive experience architecting...",
+  "tailoredSummary": "Engineering lead with 7 years building high-volume backend systems...",
   "tailoredBullets": [
     {
       "id": "exp-1",
@@ -1635,7 +1662,7 @@ Return ONLY valid JSON matching this schema (leave "tailoredHeadline" / "tailore
       "whatTheyAreLookingFor": "Knowledge of idempotency, backwards compatibility, versioning, and latency optimization."
     },
     {
-      "question": "How do you mentor junior and mid-level engineers to foster technical rigor across the team?",
+      "question": "How do you mentor junior and mid-level engineers to raise code quality across the team?",
       "category": "behavioral",
       "whatTheyAreLookingFor": "Evidence of leadership through constructive code reviews, documentation, and technical pairing."
     }
@@ -1845,7 +1872,7 @@ function buildDefaultInterviewQuestions(
         "Clear communication, empathy, and constructive resolution of conflicting priorities.",
     },
     {
-      question: `What industry best practices or architectural standards do you consider critical for a ${role}?`,
+      question: `What engineering standards or architectural trade-offs do you consider critical for a ${role}?`,
       category: "domain",
       whatTheyAreLookingFor:
         "Depth of domain knowledge, maintainability standards, and proactive quality mindset.",
@@ -2119,7 +2146,7 @@ export async function generateContextAwareOutreach({
     .flatMap((s) => s.items)
     .slice(0, 10);
 
-  const systemPrompt = `You are a world-class executive talent advocate and professional communication strategist.
+  const systemPrompt = `You are an experienced executive talent advocate and professional communication strategist.
 Your objective is to craft authentic, hyper-personalized, context-driven outreach messages from the candidate to a specific professional contact at the target company.
 
 MANDATORY INTEGRITY & COPYWRITING RULES:
@@ -2177,7 +2204,7 @@ Return ONLY valid JSON with this exact structure:
   try {
     const raw = await callAIJson({
       prompt,
-      systemPrompt: `${systemPrompt} ${HUMANIZED_NO_DASH_DIRECTIVE}`,
+      systemPrompt: `${systemPrompt} ${PROSE_ANTI_SLOP_DIRECTIVE}`,
     });
     const parsed = OutreachMessageSetSchema.safeParse(raw);
     if (parsed.success) {
@@ -2186,14 +2213,16 @@ Return ONLY valid JSON with this exact structure:
         subjectLine: stripDashesAndHyphens(
           data.subjectLine || `${targetRole} Application`,
         ),
-        emailBody: stripDashesAndHyphens(data.emailBody),
-        linkedInConnectionNote: stripDashesAndHyphens(
-          data.linkedInConnectionNote || "",
+        emailBody: stripObviousAiFiller(stripDashesAndHyphens(data.emailBody)),
+        linkedInConnectionNote: stripObviousAiFiller(
+          stripDashesAndHyphens(data.linkedInConnectionNote || ""),
         ).slice(0, 298),
-        linkedInDirectMessage: stripDashesAndHyphens(
-          data.linkedInDirectMessage || "",
+        linkedInDirectMessage: stripObviousAiFiller(
+          stripDashesAndHyphens(data.linkedInDirectMessage || ""),
         ).slice(0, 595),
-        followUpEmail: stripDashesAndHyphens(data.followUpEmail),
+        followUpEmail: stripObviousAiFiller(
+          stripDashesAndHyphens(data.followUpEmail),
+        ),
         keyTalkingPoints: (data.keyTalkingPoints || []).map(
           stripDashesAndHyphens,
         ),
@@ -2238,7 +2267,7 @@ ${candidateName}`),
         `Practical experience aligned with ${targetRole} core requirements`,
       ),
       "Proven track record delivering reliable, business critical projects",
-      "Fast onboarding and proactive cross functional collaboration",
+      "Quick onboarding and direct cross team collaboration",
     ],
   };
 }
@@ -2285,7 +2314,7 @@ MANDATORY RULES:
    - Opening paragraph hooking the reader with the candidate's relevant background
    - 1 to 2 body paragraphs connecting concrete achievements from the resume to the role
    - Brief closing paragraph + polite sign off with the candidate's name (${candidateName})
-4. ${HUMANIZED_NO_DASH_DIRECTIVE}
+4. ${PROSE_ANTI_SLOP_DIRECTIVE}
 Return ONLY valid JSON: { "content": "..." }`;
 
   const prompt = `CANDIDATE RESUME:
@@ -2307,7 +2336,7 @@ Return ONLY valid JSON: { "content": "..." }`;
   const rawContent = typeof raw?.content === "string" ? raw.content : "";
   const cleaned = rawContent
     .split(/\n{2,}/)
-    .map(p => stripDashesAndHyphens(p))
+    .map(p => stripObviousAiFiller(stripDashesAndHyphens(p)))
     .filter(Boolean)
     .join("\n\n");
 
@@ -2429,7 +2458,7 @@ ${candidateName}
 ${previousBody ? `\n11. TOTALLY DIFFERENT REGENERATION (MANDATORY): The user clicked Regenerate because they want a COMPLETELY DIFFERENT email. You MUST use the ${chosenAngle.name} angle and write a fresh draft with a totally different opening sentence, different paragraph structure, different featured achievement or skill focus, and different closing sentence. Do NOT reuse phrasing or structure from this previous draft:\n"""\n${previousBody.slice(0, 1500)}\n"""` : ""}
 
 STRICT CONSTRAINTS:
-- ${HUMANIZED_NO_DASH_DIRECTIVE}
+- ${PROSE_ANTI_SLOP_DIRECTIVE}
 - No bullet points and no exclamation points in the email body. Use clean blank lines (\\n\\n) between every section.
 - Do not invent or hallucinate any skills, employers, metrics, or links not in the resume.
 
@@ -2466,14 +2495,14 @@ Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "s
         .map(block =>
           block
             .split("\n")
-            .map(line => stripDashesAndHyphens(line))
+            .map(line => stripObviousAiFiller(stripDashesAndHyphens(line)))
             .filter(Boolean)
             .join("\n"),
         )
         .filter(Boolean)
         .join("\n\n")
     : stripDashesAndHyphens(
-        `Dear Hiring Team,\n\nWith my background as ${candidateHeadline}, I have delivered measurable results that align directly with your team's goals. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how I can contribute${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
+        `Dear Hiring Team,\n\nWith my background as ${candidateHeadline}, I have shipped production work that matches what your team needs. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how I can contribute${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
       ) + `\n\nBest regards,\n\n${candidateName}`;
 
   if (!/^(dear|hi|hello)\b/i.test(body)) {

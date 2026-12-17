@@ -347,7 +347,7 @@ export function WelcomePage({
                       </span>
                     </div>
                     <p className="text-[11px] text-[#52525B] line-clamp-2">
-                      Spearheaded migration to serverless API architecture,
+                      Led migration to serverless API architecture,
                       reducing p99 latency by 42% across 1.2M daily queries.
                     </p>
                   </div>

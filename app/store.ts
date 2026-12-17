@@ -340,7 +340,7 @@ const initialData: ResumeData = {
       startDate: "2021",
       endDate: "Present",
       highlights: [
-        "Orchestrated enterprise workflow overhaul across 6 departments, slashing cycle times by 34% and saving $1.2M in annual operating expenses.",
+        "Redesigned workflow across 6 departments, cutting cycle times by 34% and saving $1.2M in annual operating expenses.",
         "Led cross-functional project management team delivering 28 client enterprise programs with a 98% on-time milestone completion rate.",
         "Mentored and upskilled 14 project managers and team leads across 3 distributed regional offices, boosting retention by 25%.",
       ],
@@ -352,8 +352,8 @@ const initialData: ResumeData = {
       startDate: "2018",
       endDate: "2021",
       highlights: [
-        "Overhauled client onboarding pipeline, cutting onboarding cycle time from 45 days to 18 days and elevating customer satisfaction (CSAT) to 96%.",
-        "Spearheaded vendor negotiation strategy across 18 enterprise partners, reducing procurement overhead by 28% while improving service level agreements.",
+        "Overhauled client onboarding pipeline, cutting onboarding cycle time from 45 days to 18 days and raising customer satisfaction (CSAT) to 96%.",
+        "Led vendor negotiations across 18 enterprise partners, reducing procurement overhead by 28% while improving service level agreements.",
       ],
     },
   ],
