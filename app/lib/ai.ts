@@ -67,7 +67,7 @@ export function extractJSON(text: string): any {
 }
 
 const HUMANIZED_NO_DASH_DIRECTIVE =
-  "STYLE, ANTI-SLOP & PUNCTUATION RULES: Write in a plain, direct, natural human voice grounded in specific actions, facts, and numbers. Unless genuinely necessary, technically accurate, and fitting in context (such as a specific technical term), avoid AI slop and corporate clichés: delve, rich tapestry, [X] landscape, in the realm of, embark on a journey, navigate the complexities, leverage (as a verb), harness the power of, foster, elevate, empower, streamline, robust, seamless/seamlessly, cutting-edge, innovative solution, pivotal/vital role, comprehensive guide, holistic approach, vibrant community, myriad, plethora, meticulously crafted, underscores the importance of, testament to, synergy, paradigm shift, ever-evolving, boasts, spearheaded, orchestrated, results-driven, utilizing, game-changer, revolutionize, groundbreaking, unlock the power of, supercharge, next-level, best-in-class, world-class, state-of-the-art, effortless, skyrocket, unparalleled, future-proof, move the needle, best practices, drive results/impact, actionable insights, deep dive, under the hood, out of the box, heavy lifting, single source of truth, thought leadership, add value, stay ahead of the curve, north star, gain a competitive edge. NEVER use any dashes or hyphens anywhere in your output (no em dashes, no en dashes, and no hyphens even in compound words; write 'real time', 'cross functional', 'data driven', '10 minute', etc.). Use commas, periods, or natural phrasing instead.";
+  "STYLE, ANTI-SLOP & PUNCTUATION RULES: Write in a plain, direct, natural human voice grounded in specific actions, facts, and numbers. Unless genuinely necessary, technically accurate, and fitting in context (such as a specific technical term), avoid AI slop and corporate clichés: delve, rich tapestry, [X] landscape, in the realm of, embark on a journey, navigate the complexities, leverage (as a verb), harness the power of, foster, elevate, empower, streamline, robust, seamless/seamlessly, cutting-edge, innovative solution, pivotal/vital role, comprehensive guide, holistic approach, vibrant community, myriad, plethora, meticulously crafted, underscores the importance of, testament to, synergy, paradigm shift, ever-evolving, boasts, spearheaded, orchestrated, results-driven, utilizing/utilized, game-changer, revolutionize, groundbreaking, unlock the power of, supercharge, next-level, best-in-class, world-class, state-of-the-art, effortless, skyrocket, unparalleled, future-proof, move the needle, best practices, drive results/impact, actionable insights, deep dive, under the hood, out of the box, heavy lifting, single source of truth, thought leadership, add value, stay ahead of the curve, north star, gain a competitive edge. NEVER use any dashes or hyphens anywhere in your output (no em dashes, no en dashes, and no hyphens even in compound words; write 'real time', 'cross functional', 'data driven', '10 minute', etc.). Use commas, periods, or natural phrasing instead.";
 
 const PROSE_ANTI_SLOP_DIRECTIVE = `${HUMANIZED_NO_DASH_DIRECTIVE} PROSE STRUCTURE RULES: Unless genuinely fitting, also avoid generic openers (in today's fast-paced world, in an era where, now more than ever, with the rise of, when it comes to, let's face it, let's explore/dive into), filler/signposting (it's important/worth noting, it goes without saying, needless to say, here's the thing, the truth is, at the end of the day, at its core, as mentioned above, furthermore/moreover/additionally at paragraph starts, it could be argued, it seems like), robotic sentence patterns (contrast frames like 'it's not just X, it's Y', 'X isn't about Y. It's about Z.', 'no X, no Y, just Z', 'less X, more Y', 'whether you're X or Y', 'from X to Y', three abstractions in a row like 'fast, reliable, and scalable', rhetorical question transitions, 'here's why:', 'let that sink in', 3+ consecutive sentences starting with the same word, uniform sentence lengths, mid-paragraph bolding, one-sentence drama paragraphs, passive 'it was found that'), and robotic endings (in conclusion, in summary, ultimately, the bottom line is, the future is bright, the possibilities are endless, what are you waiting for, I hope this helps). Vary sentence length by mixing short and longer sentences, and end on a concrete detail or next step.`;
 
@@ -2464,7 +2464,6 @@ NON NEGOTIABLE RULES:
 9. ATTACHMENTS & CTA: State clearly that the CV${hasCoverLetter ? " and cover letter are" : " is"} attached${websiteCallout ? `, include: ${websiteCallout}` : ""}, and close with one confident sentence inviting a conversation.
 10. SIGN OFF (do NOT include the candidate's email address, and ALWAYS format the full name in Title Case exactly as shown):
 Best regards,
-
 ${candidateName}
 ${previousBody ? `\n11. TOTALLY DIFFERENT REGENERATION (MANDATORY): The user clicked Regenerate because they want a COMPLETELY DIFFERENT email. You MUST use the ${chosenAngle.name} angle and write a fresh draft with a totally different opening sentence, different paragraph structure, different featured achievement or skill focus, and different closing sentence. Do NOT reuse phrasing or structure from this previous draft:\n"""\n${previousBody.slice(0, 1500)}\n"""` : ""}
 
@@ -2514,18 +2513,36 @@ Return ONLY valid JSON: { "subject": "...", "body": "...", "missingInfo": [], "s
         .join("\n\n")
     : stripDashesAndHyphens(
         `Dear Hiring Team,\n\nI am applying with my background as ${candidateHeadline}, where my recent work aligns closely with what your team needs. Please find my resume${hasCoverLetter ? " and cover letter" : ""} attached for your review.\n\nI would welcome a brief conversation this week to discuss how my experience fits your team${portfolioUrl ? `, and you can review my work at ${portfolioUrl}` : ""}.`,
-      ) + `\n\nBest regards,\n\n${candidateName}`;
+      ) + `\n\nBest regards,\n${candidateName}`;
 
   if (!/^(dear|hi|hello)\b/i.test(body)) {
     body = `Dear Hiring Team,\n\n${body}`;
   }
 
-  // Ensure the trailing sign-off name is Title Case rather than ALL CAPS.
+  // Ensure the email always ends with a clean sign-off and Title Case candidate name.
   const bodyBlocks = body.split(/\n{2,}/);
-  const lastBlock = bodyBlocks[bodyBlocks.length - 1]?.trim();
-  if (lastBlock && lastBlock.toLowerCase() === rawCandidateName.trim().toLowerCase()) {
-    bodyBlocks[bodyBlocks.length - 1] = candidateName;
-    body = bodyBlocks.join("\n\n");
+  const lastBlock = bodyBlocks[bodyBlocks.length - 1]?.trim() || "";
+  const rawNameLower = rawCandidateName.trim().toLowerCase();
+  const hasClosingPhrase =
+    /\b(best regards|kind regards|warm regards|regards|sincerely|thanks|thank you|best)\b/i.test(
+      lastBlock,
+    );
+  const endsWithCandidateName =
+    lastBlock.toLowerCase() === rawNameLower ||
+    lastBlock.toLowerCase().endsWith(rawNameLower);
+
+  if (endsWithCandidateName) {
+    const lines = lastBlock.split("\n");
+    const lastLine = lines[lines.length - 1]?.trim();
+    if (lastLine && lastLine.toLowerCase() === rawNameLower) {
+      lines[lines.length - 1] = candidateName;
+      bodyBlocks[bodyBlocks.length - 1] = lines.join("\n");
+      body = bodyBlocks.join("\n\n");
+    }
+  } else if (hasClosingPhrase) {
+    body = `${body}\n${candidateName}`;
+  } else {
+    body = `${body}\n\nBest regards,\n${candidateName}`;
   }
 
   const missingInfo = Array.isArray(raw?.missingInfo)
