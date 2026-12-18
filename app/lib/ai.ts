@@ -664,6 +664,7 @@ User instruction:
 ${message}
 
 Update the resume JSON strictly according to the instruction. Return ONLY valid JSON adhering to the exact same schema. Preserve existing IDs and structure unless asked to modify or add items.
+CRITICAL: NEVER modify, invent, or remove any experience "startDate"/"endDate" or education "endDate" values. Dates are strictly read-only for AI updates.
 When modifying skills: NEVER repeat a skill across different skill categories, NEVER create an "Other" or "Other Skills" catch-all category, NEVER add unnecessary or filler keywords, and ensure every skill is placed only in a relevant category.`;
 
   const raw = await callAIJson({
@@ -679,10 +680,32 @@ When modifying skills: NEVER repeat a skill across different skill categories, N
       headline: stripDashesAndHyphens(sanitized.basics.headline),
       summary: stripDashesAndHyphens(sanitized.basics.summary),
     },
-    experience: sanitized.experience.map(exp => ({
-      ...exp,
-      highlights: exp.highlights.map(stripDashesAndHyphens),
-    })),
+    experience: sanitized.experience.map((exp, idx) => {
+      const orig =
+        data.experience.find(e => e.id === exp.id) ||
+        (data.experience[idx]?.company === exp.company &&
+        data.experience[idx]?.position === exp.position
+          ? data.experience[idx]
+          : undefined);
+      return {
+        ...exp,
+        startDate: orig?.startDate ?? "",
+        endDate: orig?.endDate ?? "",
+        highlights: exp.highlights.map(stripDashesAndHyphens),
+      };
+    }),
+    education: sanitized.education.map((edu, idx) => {
+      const orig =
+        data.education.find(e => e.id === edu.id) ||
+        (data.education[idx]?.institution === edu.institution &&
+        data.education[idx]?.degree === edu.degree
+          ? data.education[idx]
+          : undefined);
+      return {
+        ...edu,
+        endDate: orig?.endDate ?? "",
+      };
+    }),
     skills: sanitized.skills.map(sk => ({
       ...sk,
       category: stripDashesAndHyphens(sk.category),
@@ -696,54 +719,6 @@ When modifying skills: NEVER repeat a skill across different skill categories, N
   };
 }
 
-const VALID_TEMPLATE_IDS = new Set<TemplateId>([
-  "timeline",
-  "cupertino",
-  "harvard",
-  "sapphire",
-  "monogram",
-  "split",
-  "gold",
-  "emerald",
-  "connected",
-  "nordic",
-  "banner",
-  "modern",
-]);
-
-function normalizeTemplateId(id?: string): TemplateId {
-  if (!id) return "cupertino";
-  const clean = id.toLowerCase().trim();
-  if (VALID_TEMPLATE_IDS.has(clean as TemplateId)) return clean as TemplateId;
-  if (
-    clean.includes("banner") ||
-    clean.includes("header") ||
-    clean.includes("band")
-  )
-    return "banner";
-  if (clean.includes("time") || clean.includes("sidebar")) return "timeline";
-  if (clean.includes("sapphire") || clean.includes("frame")) return "sapphire";
-  if (clean.includes("mono") || clean.includes("initial")) return "monogram";
-  if (clean.includes("split") || clean.includes("rail")) return "split";
-  if (clean.includes("connect")) return "connected";
-  if (clean.includes("nordic") || clean.includes("scandi")) return "nordic";
-  if (
-    clean.includes("modern") ||
-    clean.includes("shade") ||
-    clean.includes("strip")
-  )
-    return "modern";
-  if (clean.includes("gold") || clean.includes("amber")) return "gold";
-  if (clean.includes("emerald") || clean.includes("green")) return "emerald";
-  if (
-    clean.includes("harvard") ||
-    clean.includes("serif") ||
-    clean.includes("academic") ||
-    clean.includes("classic")
-  )
-    return "harvard";
-  return "cupertino";
-}
 
 function resolveHeaderWebsiteFromLinks(
   pdfLinks: ExtractedDocumentLink[],
@@ -901,31 +876,8 @@ CRITICAL RULES:
 - Ensure each category contains only skills that genuinely belong in that category.
 - If there are additional sections (e.g. "Certifications", "Languages", "Volunteer", "Key Achievements", "References"), capture them in "customSections" with "title" and "items" array.
 
-4. DYNAMIC TEMPLATE ARCHETYPE & PALETTE DETECTION:
-Analyze the document's visual structure, column layout, and dominant color palette. Set:
-- "templateId" to the BEST matching archetype from:
-  * "banner": Full-width colored top header band/banner across the top with candidate name and contact info.
-  * "timeline": Left sidebar, dark slate background, or vertical timeline node dots.
-  * "sapphire": Royal blue banner/border, framed 2-column layout.
-  * "monogram": Executive initials monogram badge (e.g. circular initials logo like DW or AM) with split grid.
-  * "split": Dedicated left-rail section headers column with clean horizontal dividers.
-  * "connected": Milestone nodes or vertical connecting line linking roles.
-  * "nordic": Scandinavian typography, dark/charcoal right or left sidebar for skills & credentials.
-  * "modern": Shaded horizontal background bars/strips for section headers (e.g. WORK HISTORY, SKILLS, EDUCATION).
-  * "cupertino": Apple-inspired clean modern sans-serif single-column.
-  * "harvard": Ivy League academic traditional serif single-column with centered header and horizontal divider rules.
-  * "gold": Warm amber/gold accent bars and serif elegance.
-  * "emerald": Deep forest green section headers, traditional corporate single-column.
-- "sidebarColor": Dominant hex color of the sidebar if one exists (e.g. "#1e293b", "#384950", "#18181b").
-- "accentColor": Dominant theme or accent hex color used in headers, banners, or dividing lines (e.g. "#0284c7", "#1e293b", "#0d9488", "#c25e36", "#b45309", "#065f46").
-
 Target JSON Structure:
 {
-  "meta": {
-    "templateId": "banner",
-    "sidebarColor": "#384950",
-    "accentColor": "#1e293b"
-  },
   "basics": {
     "fullName": "",
     "headline": "",
@@ -982,13 +934,12 @@ Target JSON Structure:
   const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are a high-precision verbatim resume extraction and layout detection engine. Return ONLY valid JSON adhering strictly to the schema without markdown codeblocks or commentary.",
+      "You are a high-precision verbatim resume extraction engine. Return ONLY valid JSON adhering strictly to the schema without markdown codeblocks or commentary.",
     fileData,
     pdfBytes: isPdf ? bytes : undefined,
   });
 
   // Normalize and sanitize parsed data
-  const normalizedTemplateId = normalizeTemplateId(raw?.meta?.templateId);
   const resolvedHeaderLink = resolveHeaderWebsiteFromLinks(
     pdfLinks,
     raw?.basics?.website ? String(raw.basics.website).trim() : undefined,
@@ -998,9 +949,7 @@ Target JSON Structure:
   );
   const normalized: ResumeData = {
     meta: {
-      templateId: normalizedTemplateId,
-      sidebarColor: raw?.meta?.sidebarColor || undefined,
-      accentColor: raw?.meta?.accentColor || undefined,
+      templateId: "cupertino",
       showPageNumbers: false,
       footerText: "",
     },

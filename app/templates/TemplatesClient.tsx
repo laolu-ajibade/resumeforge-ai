@@ -8,14 +8,14 @@ import { TemplateId } from '../types'
 
 export function TemplatesClient() {
   const router = useRouter()
-  const { data, set } = useStore()
+  const { data, selectTemplate } = useStore()
 
   return (
     <>
       <TemplatesPage
         currentTemplateId={data.meta.templateId || 'cupertino'}
         onSelectTemplate={(templateId: TemplateId) => {
-          set({ ...data, meta: { ...data.meta, templateId } })
+          selectTemplate(templateId)
           router.push('/studio')
         }}
         onBackToHome={() => router.push('/')}

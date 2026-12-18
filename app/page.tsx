@@ -9,7 +9,7 @@ import { TemplateId } from './types'
 
 export default function HomePage() {
   const router = useRouter()
-  const { data, set, loadNewResume } = useStore()
+  const { data, selectTemplate, loadNewResume } = useStore()
   const [mounted, setMounted] = useState(false)
   const [isParsing, setIsParsing] = useState(false)
   const [parseError, setParseError] = useState<string | null>(null)
@@ -62,7 +62,7 @@ export default function HomePage() {
         onStartBuilding={navigateToStudio}
         onViewTemplates={() => router.push('/templates')}
         onSelectTemplate={(templateId: TemplateId) => {
-          set({ ...data, meta: { ...data.meta, templateId } })
+          selectTemplate(templateId)
           navigateToStudio()
         }}
         onImportFile={handleImportFile}

@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
   ResumeData,
+  TemplateId,
   ResumeSuggestion,
   AuditSummary,
   JobTailorResult,
@@ -30,6 +31,16 @@ type Store = {
   outreachContacts: OutreachContact[];
   activeJobApplicationId: string | null;
   hasUserSelectedTemplate: boolean;
+  isTemplateUnselected: boolean;
+  selectTemplate: (
+    templateId: TemplateId,
+    colors?: {
+      primaryColor?: string;
+      textColor?: string;
+      sidebarColor?: string;
+      accentColor?: string;
+    },
+  ) => void;
   coverLetter: CoverLetterData;
   setCoverLetter: (updates: Partial<CoverLetterData>) => void;
   emailDraft: ApplicationEmailDraft;
@@ -94,7 +105,12 @@ function applySingleSuggestion(
       if (hIdx !== -1) {
         exp.highlights[hIdx] = suggestedText;
         applied = true;
-      } else if (field && (exp as any)[field]) {
+      } else if (
+        field &&
+        field !== "startDate" &&
+        field !== "endDate" &&
+        (exp as any)[field]
+      ) {
         (exp as any)[field] = suggestedText;
         applied = true;
       }
@@ -145,7 +161,7 @@ function applySingleSuggestion(
   // 3. Target Education
   if (section === "education") {
     const edu = nextData.education.find(e => e.id === entityId);
-    if (edu && field && (edu as any)[field]) {
+    if (edu && field && field !== "endDate" && (edu as any)[field]) {
       (edu as any)[field] = suggestedText;
       applied = true;
     }
@@ -414,6 +430,7 @@ export const useStore = create<Store>()(
       outreachContacts: [],
       activeJobApplicationId: null,
       hasUserSelectedTemplate: false,
+      isTemplateUnselected: false,
       coverLetter: {
         jobDescription: "",
         tone: "executive",
@@ -448,6 +465,7 @@ export const useStore = create<Store>()(
           suggestions: [],
           auditSummary: null,
           hasUserSelectedTemplate: false,
+          isTemplateUnselected: false,
           xp: 35,
           completedActions: ["Profile reset to defaults"],
           jobApplications: [],
@@ -506,8 +524,35 @@ export const useStore = create<Store>()(
           };
         }),
 
+      selectTemplate: (templateId, colors) =>
+        set(state => ({
+          history: [...state.history.slice(-25), state.data],
+          redoHistory: [],
+          data: {
+            ...state.data,
+            meta: {
+              ...state.data.meta,
+              templateId,
+              ...(colors?.primaryColor !== undefined
+                ? { primaryColor: colors.primaryColor }
+                : {}),
+              ...(colors?.textColor !== undefined
+                ? { textColor: colors.textColor }
+                : {}),
+              ...(colors?.sidebarColor !== undefined
+                ? { sidebarColor: colors.sidebarColor }
+                : {}),
+              ...(colors?.accentColor !== undefined
+                ? { accentColor: colors.accentColor }
+                : {}),
+            },
+          },
+          hasUserSelectedTemplate: true,
+          isTemplateUnselected: false,
+        })),
+
       loadNewResume: newResume =>
-        set(state => {
+        set(() => {
           const cleanResume = sanitizeResumeData(newResume);
           if (!cleanResume.basics.fullName?.trim()) {
             cleanResume.basics.fullName = "Candidate";
@@ -516,10 +561,14 @@ export const useStore = create<Store>()(
           return {
             data: {
               ...cleanResume,
-              meta: state.hasUserSelectedTemplate
-                ? { ...state.data.meta }
-                : cleanResume.meta,
+              meta: {
+                templateId: "cupertino",
+                showPageNumbers: false,
+                footerText: "",
+              },
             },
+            hasUserSelectedTemplate: false,
+            isTemplateUnselected: true,
             history: [],
             redoHistory: [],
             suggestions: [],
@@ -1147,6 +1196,7 @@ export const useStore = create<Store>()(
         outreachContacts: state.outreachContacts,
         activeJobApplicationId: state.activeJobApplicationId,
         hasUserSelectedTemplate: state.hasUserSelectedTemplate,
+        isTemplateUnselected: state.isTemplateUnselected,
         coverLetter: state.coverLetter,
         emailDraft: state.emailDraft,
       }),
