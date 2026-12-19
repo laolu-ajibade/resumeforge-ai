@@ -13,6 +13,7 @@ import { Connected } from "../templates/connected";
 import { Nordic } from "../templates/nordic";
 import { Banner } from "../templates/banner";
 import { Modern } from "../templates/modern";
+import { ImportedTemplate } from "../templates/imported";
 import {
   TemplateGalleryModal,
   TEMPLATES_CATALOG,
@@ -142,6 +143,7 @@ const TEMPLATE_COMPONENTS: Record<
   emerald: Emerald,
   banner: Banner,
   modern: Modern,
+  imported: ImportedTemplate,
 };
 
 function RadialGauge({ score }: { score: number }) {
@@ -209,7 +211,6 @@ export function StudioEditor() {
     dismissSuggestion,
     clearSuggestions,
     loadNewResume,
-    isTemplateUnselected,
     selectTemplate,
     jobApplications,
     activeJobApplicationId,
@@ -1632,8 +1633,6 @@ export function StudioEditor() {
 
   const ActiveTemplate = TEMPLATE_COMPONENTS[data.meta.templateId] || Cupertino;
   const currentTemplate = data.meta.templateId || "cupertino";
-  const isResumeActionBlocked =
-    activeTab !== "coverLetter" && isTemplateUnselected;
 
   // Synchronously compute the exact sheet capacity directly from the template function
   // Guaranteed zero-latency, zero-flash on template switch, never requiring a page refresh
@@ -1865,9 +1864,9 @@ export function StudioEditor() {
           {/* Export Button (Desktop only; on tablet/mobile it lives in bottom bar) */}
           <button
             onClick={onExport}
-            disabled={isExporting || isResumeActionBlocked}
-            title={isResumeActionBlocked ? "Select a template first" : "Export PDF"}
-            className="hidden lg:flex bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 disabled:cursor-not-allowed items-center gap-1.5 cursor-pointer shrink-0"
+            disabled={isExporting}
+            title="Export PDF"
+            className="hidden lg:flex bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-3.5 py-1.5 rounded-lg text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-50 items-center gap-1.5 cursor-pointer shrink-0"
           >
             {isExporting ? (
               <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
@@ -2136,8 +2135,8 @@ export function StudioEditor() {
                   className="flex items-center justify-between gap-2 bg-white hover:bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-semibold text-[#18181B] py-1.5 pl-3 pr-2.5 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition shadow-docu-subtle"
                 >
                   <span className="truncate max-w-[110px] sm:max-w-[150px]">
-                    {isTemplateUnselected
-                      ? "Select Template"
+                    {data.meta.templateId === "imported"
+                      ? "Original Template"
                       : TEMPLATES_CATALOG.find(
                           t => t.id === data.meta.templateId,
                         )?.name || "Select Template"}
@@ -2152,9 +2151,41 @@ export function StudioEditor() {
                 {/* Custom Dropdown Menu */}
                 {isTemplateDropdownOpen && (
                   <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#E4E4E7] rounded-lg shadow-lg p-1.5 z-50 flex flex-col gap-0.5 max-h-72 overflow-y-auto no-scrollbar">
+                    {data.meta.importedLayout && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const origColors = data.meta.importedLayout?.colors;
+                            selectTemplate("imported", {
+                              primaryColor: origColors?.primaryColor,
+                              textColor: origColors?.textColor,
+                              sidebarColor: origColors?.sidebarBg,
+                              accentColor: origColors?.primaryColor,
+                            });
+                            setIsTemplateDropdownOpen(false);
+                          }}
+                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-left w-full ${
+                            data.meta.templateId === "imported"
+                              ? "bg-[#EFF6FF] text-[#2563EB] font-bold"
+                              : "text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#18181B]"
+                          }`}
+                        >
+                          {data.meta.templateId === "imported" ? (
+                            <Check
+                              className="w-3.5 h-3.5 text-[#2563EB] shrink-0"
+                              strokeWidth={2.5}
+                            />
+                          ) : (
+                            <div className="w-3.5 h-3.5 shrink-0" />
+                          )}
+                          <span className="truncate">Original Template</span>
+                        </button>
+                        <div className="h-px bg-[#E4E4E7] my-0.5" />
+                      </>
+                    )}
                     {TEMPLATES_CATALOG.map(t => {
-                      const isSelected =
-                        !isTemplateUnselected && data.meta.templateId === t.id;
+                      const isSelected = data.meta.templateId === t.id;
                       return (
                         <button
                           key={t.id}
@@ -5037,13 +5068,8 @@ export function StudioEditor() {
               <button
                 type="button"
                 onClick={() => setIsPreviewOpen(true)}
-                disabled={isResumeActionBlocked}
-                className="hover:text-[#2563EB] p-1 rounded hover:bg-[#F4F4F5] transition cursor-pointer text-[#52525B] flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-                title={
-                  isResumeActionBlocked
-                    ? "Select a template first"
-                    : "Preview full document"
-                }
+                className="hover:text-[#2563EB] p-1 rounded hover:bg-[#F4F4F5] transition cursor-pointer text-[#52525B] flex items-center justify-center"
+                title="Preview full document"
                 aria-label="Preview full document"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -5074,30 +5100,6 @@ export function StudioEditor() {
                   data={displayData}
                   content={coverLetter.content}
                 />
-              ) : isTemplateUnselected ? (
-                <div
-                  id="resume"
-                  className="bg-white border border-[#E4E4E7] rounded-xl min-h-[640px] w-[816px] flex flex-col items-center justify-center p-12 text-center"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center mb-4">
-                    <LayoutGrid className="w-6 h-6 text-[#2563EB]" />
-                  </div>
-                  <h2 className="text-lg font-bold font-display text-[#18181B] mb-2">
-                    Select a template to preview
-                  </h2>
-                  <p className="text-sm text-[#52525B] max-w-md mb-6 leading-relaxed">
-                    Your resume content has been imported. Choose a template to
-                    preview your layout and export as PDF.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsGalleryOpen(true)}
-                    className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-5 py-2.5 rounded-lg text-sm font-bold font-display shadow-docu-subtle transition flex items-center gap-2 cursor-pointer"
-                  >
-                    <LayoutGrid className="w-4 h-4" />
-                    <span>Choose Template</span>
-                  </button>
-                </div>
               ) : (
                 <div id="resume" className="h-fit">
                   <ActiveTemplate data={displayData} />
@@ -5287,13 +5289,9 @@ export function StudioEditor() {
                   setIsMobileMenuOpen(false);
                   onExport();
                 }}
-                disabled={isExporting || isResumeActionBlocked}
-                title={
-                  isResumeActionBlocked
-                    ? "Select a template first"
-                    : "Export PDF"
-                }
-                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2.5"
+                disabled={isExporting}
+                title="Export PDF"
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg transition cursor-pointer disabled:opacity-50 flex items-center gap-2.5"
               >
                 <Download className="w-4 h-4 shrink-0" />
                 <span>
@@ -5329,11 +5327,7 @@ export function StudioEditor() {
         <TemplateGalleryModal
           isOpen={isGalleryOpen}
           onClose={() => setIsGalleryOpen(false)}
-          currentTemplateId={
-            isTemplateUnselected
-              ? ("" as TemplateId)
-              : data.meta.templateId
-          }
+          currentTemplateId={data.meta.templateId}
           onSelectTemplate={newTemplateId => {
             selectTemplate(newTemplateId);
             setSuccessMsg(`Template applied: ${newTemplateId}`);
@@ -5350,8 +5344,10 @@ export function StudioEditor() {
           templateName={
             activeTab === "coverLetter"
               ? "Cover Letter"
-              : TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)
-                  ?.name || "Resume"
+              : data.meta.templateId === "imported"
+                ? "Original Template"
+                : TEMPLATES_CATALOG.find(t => t.id === data.meta.templateId)
+                    ?.name || "Resume"
           }
           fullName={data.basics.fullName}
           onExport={onExport}

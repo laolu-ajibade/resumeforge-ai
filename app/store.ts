@@ -31,7 +31,6 @@ type Store = {
   outreachContacts: OutreachContact[];
   activeJobApplicationId: string | null;
   hasUserSelectedTemplate: boolean;
-  isTemplateUnselected: boolean;
   selectTemplate: (
     templateId: TemplateId,
     colors?: {
@@ -430,7 +429,6 @@ export const useStore = create<Store>()(
       outreachContacts: [],
       activeJobApplicationId: null,
       hasUserSelectedTemplate: false,
-      isTemplateUnselected: false,
       coverLetter: {
         jobDescription: "",
         tone: "executive",
@@ -465,7 +463,6 @@ export const useStore = create<Store>()(
           suggestions: [],
           auditSummary: null,
           hasUserSelectedTemplate: false,
-          isTemplateUnselected: false,
           xp: 35,
           completedActions: ["Profile reset to defaults"],
           jobApplications: [],
@@ -548,7 +545,6 @@ export const useStore = create<Store>()(
             },
           },
           hasUserSelectedTemplate: true,
-          isTemplateUnselected: false,
         })),
 
       loadNewResume: newResume =>
@@ -559,16 +555,8 @@ export const useStore = create<Store>()(
           }
 
           return {
-            data: {
-              ...cleanResume,
-              meta: {
-                templateId: "cupertino",
-                showPageNumbers: false,
-                footerText: "",
-              },
-            },
+            data: cleanResume,
             hasUserSelectedTemplate: false,
-            isTemplateUnselected: true,
             history: [],
             redoHistory: [],
             suggestions: [],
@@ -1196,7 +1184,6 @@ export const useStore = create<Store>()(
         outreachContacts: state.outreachContacts,
         activeJobApplicationId: state.activeJobApplicationId,
         hasUserSelectedTemplate: state.hasUserSelectedTemplate,
-        isTemplateUnselected: state.isTemplateUnselected,
         coverLetter: state.coverLetter,
         emailDraft: state.emailDraft,
       }),

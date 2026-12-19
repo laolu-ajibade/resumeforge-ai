@@ -2,6 +2,9 @@ import {
   ResumeData,
   ReviewResponse,
   TemplateId,
+  ImportedLayoutSpec,
+  ImportedLayoutType,
+  ImportedLayoutSection,
   ReviewPersona,
   PersonaReviewResponse,
   SkillTranslationResult,
@@ -461,7 +464,7 @@ async function callAIJson({
             ...(typeof temperature === "number" ? { temperature } : {}),
           },
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(45000),
       },
     );
 
@@ -547,7 +550,7 @@ async function callAIJson({
           response_format: { type: "json_object" },
           ...(typeof temperature === "number" ? { temperature } : {}),
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(45000),
       });
 
       if (res.ok) {
@@ -597,7 +600,7 @@ async function callAIJson({
           response_format: { type: "json_object" },
           ...(typeof temperature === "number" ? { temperature } : {}),
         }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(45000),
       });
 
       if (res.ok) {
@@ -790,6 +793,158 @@ function resolveHeaderWebsiteFromLinks(
   return { website, websiteLabel };
 }
 
+const VALID_IMPORTED_LAYOUT_TYPES = new Set<ImportedLayoutType>([
+  "single-column",
+  "two-column-left-sidebar",
+  "two-column-right-sidebar",
+  "top-banner-single-column",
+  "top-banner-two-column",
+]);
+
+const VALID_IMPORTED_SECTIONS = new Set<ImportedLayoutSection>([
+  "contact",
+  "summary",
+  "experience",
+  "education",
+  "skills",
+  "customSections",
+]);
+
+function safeHex(val: unknown, fallback: string): string {
+  if (typeof val !== "string") return fallback;
+  const trimmed = val.trim();
+  return /^#[0-9a-fA-F]{3,8}$/.test(trimmed) ? trimmed : fallback;
+}
+
+function normalizeImportedLayoutSpec(raw: unknown): ImportedLayoutSpec {
+  const src = (raw && typeof raw === "object" ? raw : {}) as Record<string, any>;
+  const layoutType: ImportedLayoutType = VALID_IMPORTED_LAYOUT_TYPES.has(
+    src.layoutType,
+  )
+    ? src.layoutType
+    : "single-column";
+  const sidebarWidthPct =
+    typeof src.sidebarWidthPct === "number" &&
+    src.sidebarWidthPct >= 24 &&
+    src.sidebarWidthPct <= 42
+      ? Math.round(src.sidebarWidthPct)
+      : 33;
+  const sidebarSections: ImportedLayoutSection[] = Array.isArray(
+    src.sidebarSections,
+  )
+    ? src.sidebarSections.filter((s): s is ImportedLayoutSection =>
+        VALID_IMPORTED_SECTIONS.has(s),
+      )
+    : [];
+
+  const h = (src.header && typeof src.header === "object" ? src.header : {}) as Record<string, any>;
+  const t = (src.typography && typeof src.typography === "object" ? src.typography : {}) as Record<string, any>;
+  const c = (src.colors && typeof src.colors === "object" ? src.colors : {}) as Record<string, any>;
+
+  const headingStyle =
+    src.sectionHeadingStyle === "underline" ||
+    src.sectionHeadingStyle === "full-rule" ||
+    src.sectionHeadingStyle === "shaded-bar" ||
+    src.sectionHeadingStyle === "shaded-bar-top-border" ||
+    src.sectionHeadingStyle === "left-accent" ||
+    src.sectionHeadingStyle === "uppercase-plain"
+      ? src.sectionHeadingStyle
+      : "full-rule";
+
+  const experienceHeaderLayout =
+    src.experienceHeaderLayout === "company-bold-position-italic" ||
+    src.experienceHeaderLayout === "position-bold-company-italic" ||
+    src.experienceHeaderLayout === "position-company-inline"
+      ? src.experienceHeaderLayout
+      : "position-bold-company-italic";
+
+  const skillsLayout =
+    src.skillsLayout === "inline-comma" ||
+    src.skillsLayout === "two-col-bullets" ||
+    src.skillsLayout === "list"
+      ? src.skillsLayout
+      : "inline-comma";
+
+  const contactSeparator =
+    src.contactSeparator === "dot" ||
+    src.contactSeparator === "pipe" ||
+    src.contactSeparator === "icons"
+      ? src.contactSeparator
+      : "dot";
+
+  const sectionOrder = Array.isArray(src.sectionOrder)
+    ? src.sectionOrder
+        .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+        .map(s => s.trim())
+    : undefined;
+
+  return {
+    layoutType,
+    sidebarWidthPct,
+    sidebarSections,
+    header: {
+      alignment:
+        h.alignment === "center" || h.alignment === "split" ? h.alignment : "left",
+      bannerBgColor: safeHex(h.bannerBgColor, "") || undefined,
+      bannerTextColor: safeHex(h.bannerTextColor, "") || undefined,
+      nameSizePx:
+        typeof h.nameSizePx === "number" && h.nameSizePx >= 20 && h.nameSizePx <= 40
+          ? Math.round(h.nameSizePx)
+          : 28,
+      nameUppercase: Boolean(h.nameUppercase),
+      showMonogram: Boolean(h.showMonogram),
+      contactLayout: h.contactLayout === "stacked" ? "stacked" : "inline-row",
+    },
+    typography: {
+      fontFamily:
+        t.fontFamily === "serif" ||
+        t.fontFamily === "mono" ||
+        t.fontFamily === "humanist"
+          ? t.fontFamily
+          : "sans",
+      baseFontSizePx:
+        typeof t.baseFontSizePx === "number" &&
+        t.baseFontSizePx >= 9 &&
+        t.baseFontSizePx <= 13
+          ? Math.round(t.baseFontSizePx)
+          : 11,
+    },
+    colors: {
+      pageBg: safeHex(c.pageBg, "#ffffff"),
+      sidebarBg: safeHex(c.sidebarBg, "") || undefined,
+      sidebarText: safeHex(c.sidebarText, "") || undefined,
+      primaryColor: safeHex(c.primaryColor, "#18181b"),
+      textColor: safeHex(c.textColor, "#18181b"),
+      mutedColor: safeHex(c.mutedColor, "#52525b"),
+      dividerColor: safeHex(c.dividerColor, "#e4e4e7"),
+    },
+    sectionHeadingStyle: headingStyle,
+    experienceDatePosition:
+      src.experienceDatePosition === "below-title"
+        ? "below-title"
+        : "right-aligned",
+    experienceHeaderLayout,
+    skillsLayout,
+    contactSeparator,
+    sectionOrder,
+  };
+}
+
+const BUILTIN_TEMPLATE_IDS = new Set<TemplateId>([
+  "timeline",
+  "cupertino",
+  "harvard",
+  "sapphire",
+  "monogram",
+  "split",
+  "gold",
+  "emerald",
+  "connected",
+  "nordic",
+  "banner",
+  "modern",
+]);
+
 export async function parseResumeDocument({
   bytes,
   isPdf,
@@ -876,8 +1031,92 @@ CRITICAL RULES:
 - Ensure each category contains only skills that genuinely belong in that category.
 - If there are additional sections (e.g. "Certifications", "Languages", "Volunteer", "Key Achievements", "References"), capture them in "customSections" with "title" and "items" array.
 
+4. VISUAL LAYOUT & STYLING RECONSTRUCTION:
+Analyze the uploaded document's actual visual design (or infer a clean single-column layout if plain text) and return a "layout" object so the resume can be rendered in its original style:
+- "layoutType": one of "single-column", "two-column-left-sidebar", "two-column-right-sidebar", "top-banner-single-column", "top-banner-two-column".
+- "sidebarWidthPct": integer 28 to 38 (for 2-column layouts; 33 default).
+- "sidebarSections": array of sections placed in the sidebar (from "contact", "summary", "experience", "education", "skills", "customSections"). Empty [] for single-column.
+- "header":
+  * "alignment": "left", "center", or "split"
+  * "bannerBgColor": hex color if the header has a solid colored background band, otherwise ""
+  * "bannerTextColor": contrasting hex text color for the banner (e.g. "#ffffff"), otherwise ""
+  * "nameSizePx": integer 22 to 36
+  * "nameUppercase": boolean
+  * "showMonogram": boolean (true if the original header features an initials monogram badge)
+  * "contactLayout": "inline-row" or "stacked"
+- "typography":
+  * "fontFamily": "sans", "serif", "mono", or "humanist"
+  * "baseFontSizePx": integer 10 to 12
+- "colors":
+  * "pageBg": hex (typically "#ffffff")
+  * "sidebarBg": hex if a colored sidebar exists (e.g. "#1e293b", "#f4f4f5"), otherwise ""
+  * "sidebarText": hex text color for sidebar (e.g. "#ffffff" or "#18181b"), otherwise ""
+  * "primaryColor": dominant accent/heading hex color (e.g. "#1e293b", "#2563eb", "#0f766e")
+  * "textColor": main body text hex color (e.g. "#18181b", "#1e293b")
+  * "mutedColor": secondary/date text hex color (e.g. "#52525b", "#64748b")
+  * "dividerColor": rule/border hex color (e.g. "#e4e4e7", "#cbd5e1")
+- "sectionHeadingStyle": one of "underline", "full-rule", "shaded-bar", "shaded-bar-top-border", "left-accent", "uppercase-plain".
+- "experienceDatePosition": "right-aligned" or "below-title".
+- "experienceHeaderLayout":
+  * "company-bold-position-italic": Company bold on line 1, Position italic on line 2
+  * "position-bold-company-italic": Position bold on line 1, Company italic on line 2
+  * "position-company-inline": Position and Company on the same line
+- "skillsLayout":
+  * "inline-comma": Inline rows like "CATEGORY: Skill 1, Skill 2, Skill 3"
+  * "two-col-bullets": 2-column grid of skill categories with bulleted items
+  * "list": Single-column bulleted list
+- "contactSeparator": "dot", "pipe", or "icons" (how contact items are separated in header).
+- "sectionOrder": Exact top-to-bottom order of sections in the document using keys: "summary", "experience", "education", "skills", and for each custom section use "custom:<EXACT TITLE>" (e.g. ["summary", "skills", "experience", "custom:OPEN SOURCE", "education", "custom:CERTIFICATION"]).
+
+5. BUILT-IN TEMPLATE MATCHING:
+First check if the uploaded resume is an EXACT structural match to one of our 12 built-in templates:
+- "timeline": 2-column with dark slate left sidebar for contact/skills and right main column.
+- "sapphire": Framed outer blue page border, full-width royal blue contact band, 2-column split.
+- "monogram": Deep navy header block with circular/framed initials monogram badge and serif 2-column split.
+- "split": 2-column with dedicated left-rail section titles and dotted horizontal dividers on the right.
+- "connected": 2-column with candidate monogram, vertical connecting line, and milestone node circles on each role.
+- "nordic": 2-column with prominent left career column and sleek dark/charcoal right sidebar for skills & credentials.
+- "cupertino": Left-aligned header with headline + contact items inline together, and "Position • Company" on a single line.
+- "harvard": Formal academic single-column SERIF (Times/Georgia) with centered uppercase header, thin horizontal divider rules, and Position above Company (NEVER match harvard if sans-serif, if Skills appears before Experience, or if Company is bold above italic Position).
+- "gold": Single-column serif with warm amber/gold dividing bars and 2-column skills grid.
+- "emerald": Single-column corporate layout with deep forest green headings.
+- "banner": Full-width colored header banner across the top with horizontal contact pills and 2-column body.
+- "modern": Single-column SANS-SERIF with centered header, full-width shaded grey section header strips (e.g. PROFESSIONAL SUMMARY, WORK HISTORY, SKILLS, EDUCATION), 2-column bulleted skills grid, and right-aligned dates.
+
+CRITICAL: Only use a built-in ID if the header alignment, contact layout, section styling, AND experience header hierarchy ALL match that template. If anything differs (e.g., centered sans-serif header with pipe-separated contact line, stacked Company above italic Position, or custom section order), set "matchedTemplateId": "imported" and populate "layout" accurately.
+
 Target JSON Structure:
 {
+  "matchedTemplateId": "imported",
+  "layout": {
+    "layoutType": "single-column",
+    "sidebarWidthPct": 33,
+    "sidebarSections": [],
+    "header": {
+      "alignment": "left",
+      "bannerBgColor": "",
+      "bannerTextColor": "",
+      "nameSizePx": 28,
+      "nameUppercase": false,
+      "showMonogram": false,
+      "contactLayout": "inline-row"
+    },
+    "typography": {
+      "fontFamily": "sans",
+      "baseFontSizePx": 11
+    },
+    "colors": {
+      "pageBg": "#ffffff",
+      "sidebarBg": "",
+      "sidebarText": "",
+      "primaryColor": "#18181b",
+      "textColor": "#18181b",
+      "mutedColor": "#52525b",
+      "dividerColor": "#e4e4e7"
+    },
+    "sectionHeadingStyle": "full-rule",
+    "experienceDatePosition": "right-aligned"
+  },
   "basics": {
     "fullName": "",
     "headline": "",
@@ -934,7 +1173,7 @@ Target JSON Structure:
   const raw = await callAIJson({
     prompt,
     systemPrompt:
-      "You are a high-precision verbatim resume extraction engine. Return ONLY valid JSON adhering strictly to the schema without markdown codeblocks or commentary.",
+      "You are a high-precision verbatim resume extraction and visual layout reconstruction engine. Return ONLY valid JSON adhering strictly to the schema without markdown codeblocks or commentary.",
     fileData,
     pdfBytes: isPdf ? bytes : undefined,
   });
@@ -947,9 +1186,33 @@ Target JSON Structure:
       ? String(raw.basics.websiteLabel).trim()
       : undefined,
   );
+  const importedLayout = normalizeImportedLayoutSpec(raw?.layout);
+  const rawMatched =
+    typeof raw?.matchedTemplateId === "string"
+      ? (raw.matchedTemplateId.trim().toLowerCase() as TemplateId)
+      : undefined;
+  const matchedBuiltIn =
+    rawMatched && BUILTIN_TEMPLATE_IDS.has(rawMatched) ? rawMatched : undefined;
+  const isCustomStructure =
+    importedLayout.experienceHeaderLayout === "company-bold-position-italic" ||
+    (importedLayout.sectionOrder?.[0]?.toLowerCase() === "skills" ||
+      importedLayout.sectionOrder?.[1]?.toLowerCase() === "skills");
+  const safeBuiltIn =
+    matchedBuiltIn === "harvard" &&
+    (importedLayout.typography.fontFamily !== "serif" || isCustomStructure)
+      ? undefined
+      : matchedBuiltIn === "cupertino" &&
+          (importedLayout.header.alignment === "center" || isCustomStructure)
+        ? undefined
+        : matchedBuiltIn;
   const normalized: ResumeData = {
     meta: {
-      templateId: "cupertino",
+      templateId: safeBuiltIn || "imported",
+      primaryColor: importedLayout.colors.primaryColor,
+      textColor: importedLayout.colors.textColor,
+      sidebarColor: importedLayout.colors.sidebarBg || undefined,
+      accentColor: importedLayout.colors.primaryColor,
+      importedLayout,
       showPageNumbers: false,
       footerText: "",
     },

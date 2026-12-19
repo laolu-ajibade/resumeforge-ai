@@ -15,6 +15,7 @@ import { Gold } from '../templates/gold'
 import { Emerald } from '../templates/emerald'
 import { Banner } from '../templates/banner'
 import { Modern } from '../templates/modern'
+import { ImportedTemplate } from '../templates/imported'
 
 interface TemplateInfo {
   id: TemplateId
@@ -201,7 +202,8 @@ const TEMPLATE_COMPONENTS: Record<TemplateId, React.ComponentType<{ data: Resume
   gold: Gold,
   emerald: Emerald,
   banner: Banner,
-  modern: Modern
+  modern: Modern,
+  imported: ImportedTemplate
 }
 
 export const DUMMY_PREVIEW_RESUME: ResumeData = {

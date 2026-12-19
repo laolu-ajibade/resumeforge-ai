@@ -22,7 +22,66 @@ export type TemplateId =
   | "connected"
   | "nordic"
   | "banner"
-  | "modern";
+  | "modern"
+  | "imported";
+
+export type ImportedLayoutType =
+  | "single-column"
+  | "two-column-left-sidebar"
+  | "two-column-right-sidebar"
+  | "top-banner-single-column"
+  | "top-banner-two-column";
+
+export type ImportedLayoutSection =
+  | "contact"
+  | "summary"
+  | "experience"
+  | "education"
+  | "skills"
+  | "customSections";
+
+export type ImportedLayoutSpec = {
+  layoutType: ImportedLayoutType;
+  sidebarWidthPct: number;
+  sidebarSections: ImportedLayoutSection[];
+  header: {
+    alignment: "left" | "center" | "split";
+    bannerBgColor?: string;
+    bannerTextColor?: string;
+    nameSizePx: number;
+    nameUppercase?: boolean;
+    showMonogram?: boolean;
+    contactLayout: "inline-row" | "stacked";
+  };
+  typography: {
+    fontFamily: "sans" | "serif" | "mono" | "humanist";
+    baseFontSizePx: number;
+  };
+  colors: {
+    pageBg: string;
+    sidebarBg?: string;
+    sidebarText?: string;
+    primaryColor: string;
+    textColor: string;
+    mutedColor: string;
+    dividerColor: string;
+  };
+  sectionHeadingStyle:
+    | "underline"
+    | "full-rule"
+    | "shaded-bar"
+    | "shaded-bar-top-border"
+    | "left-accent"
+    | "uppercase-plain";
+  experienceDatePosition: "right-aligned" | "below-title";
+  experienceHeaderLayout?:
+    | "company-bold-position-italic"
+    | "position-bold-company-italic"
+    | "position-company-inline";
+  skillsLayout?: "inline-comma" | "two-col-bullets" | "list";
+  contactSeparator?: "dot" | "pipe" | "icons";
+  sectionOrder?: string[];
+};
 
 export type ResumeData = {
   basics: {
@@ -75,6 +134,9 @@ export type ResumeData = {
     hiddenSections?: ("experience" | "education" | "skills" | string)[];
     showPageNumbers?: boolean;
     footerText?: string;
+    importedLayout?: ImportedLayoutSpec;
+    importedHtml?: string;
+    importedCss?: string;
   };
 };
 
@@ -94,6 +156,7 @@ export const TEMPLATE_DEFAULT_COLORS: Record<
   emerald: { primary: "#065f46", text: "#18181b" },
   banner: { primary: "#1e293b", text: "#1e293b" },
   modern: { primary: "#1e293b", text: "#1e293b" },
+  imported: { primary: "#1e293b", text: "#18181b" },
 };
 
 export type ResumeSuggestion = {
@@ -663,7 +726,16 @@ export function sanitizeResumeData(raw: any, fallback?: ResumeData): ResumeData 
       footerText:
         typeof raw.meta?.footerText === 'string'
           ? raw.meta.footerText
-          : fallback?.meta?.footerText ?? ''
+          : fallback?.meta?.footerText ?? '',
+      importedLayout: raw.meta?.importedLayout || fallback?.meta?.importedLayout,
+      importedHtml:
+        typeof raw.meta?.importedHtml === 'string'
+          ? raw.meta.importedHtml
+          : fallback?.meta?.importedHtml,
+      importedCss:
+        typeof raw.meta?.importedCss === 'string'
+          ? raw.meta.importedCss
+          : fallback?.meta?.importedCss,
     }
   };
 }
