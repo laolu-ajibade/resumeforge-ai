@@ -1026,10 +1026,20 @@ export function StudioEditor() {
   async function downloadPdfFromElement(elementId: string, filename: string) {
     const el = document.getElementById(elementId);
     if (!el) return;
+    const exportMeta =
+      elementId === "resume"
+        ? {
+            templateId: data.meta.templateId,
+            primaryColor: data.meta.primaryColor,
+            textColor: data.meta.textColor,
+            sidebarColor: data.meta.sidebarColor,
+            accentColor: data.meta.accentColor,
+          }
+        : undefined;
     const res = await fetch("/api/export", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ html: el.outerHTML }),
+      body: JSON.stringify({ html: el.outerHTML, meta: exportMeta }),
     });
 
     if (!res.ok) {

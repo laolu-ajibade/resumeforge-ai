@@ -945,6 +945,70 @@ const BUILTIN_TEMPLATE_IDS = new Set<TemplateId>([
   "modern",
 ]);
 
+type EmbeddedResumeForgeMeta = {
+  templateId?: TemplateId;
+  primaryColor?: string;
+  textColor?: string;
+  sidebarColor?: string;
+  accentColor?: string;
+};
+
+function parseResumeForgeTag(rawTag: string): EmbeddedResumeForgeMeta | null {
+  const match = rawTag.match(/resumeforge:v1:([^\r\n]+)/i);
+  if (!match) return null;
+  const pairs = match[1].split(";");
+  const out: EmbeddedResumeForgeMeta = {};
+  for (const pair of pairs) {
+    const [k, v] = pair.split("=");
+    const key = (k || "").trim().toLowerCase();
+    const val = (v || "").trim();
+    if (!val) continue;
+    if (
+      key === "template" &&
+      (BUILTIN_TEMPLATE_IDS.has(val as TemplateId) || val === "imported")
+    ) {
+      out.templateId = val as TemplateId;
+    } else if (/^#[0-9a-fA-F]{3,8}$/.test(val)) {
+      if (key === "primary") out.primaryColor = val;
+      else if (key === "text") out.textColor = val;
+      else if (key === "sidebar") out.sidebarColor = val;
+      else if (key === "accent") out.accentColor = val;
+    }
+  }
+  return out.templateId ? out : null;
+}
+
+async function extractResumeForgeMetaFromPdf(
+  bytes: Buffer,
+): Promise<EmbeddedResumeForgeMeta | null> {
+  try {
+    const { getMeta } = require("unpdf");
+    const meta = await getMeta(new Uint8Array(bytes));
+    const candidates = [
+      meta?.info?.Title,
+      meta?.info?.Keywords,
+      meta?.info?.Subject,
+      typeof meta?.metadata?.get === "function"
+        ? meta.metadata.get("pdf:keywords")
+        : undefined,
+    ];
+    for (const candidate of candidates) {
+      if (typeof candidate === "string") {
+        const parsed = parseResumeForgeTag(candidate);
+        if (parsed) return parsed;
+      }
+    }
+  } catch {}
+
+  try {
+    const rawLatin = bytes.toString("latin1");
+    const parsed = parseResumeForgeTag(rawLatin);
+    if (parsed) return parsed;
+  } catch {}
+
+  return null;
+}
+
 export async function parseResumeDocument({
   bytes,
   isPdf,
@@ -962,15 +1026,18 @@ export async function parseResumeDocument({
 }): Promise<ResumeData> {
   let textContent = textSnippet || "";
   let pdfLinks: ExtractedDocumentLink[] = [];
+  let embeddedMeta: EmbeddedResumeForgeMeta | null = null;
 
   if (isPdf && bytes) {
     try {
-      const [extractedText, extractedLinks] = await Promise.all([
+      const [extractedText, extractedLinks, extractedMeta] = await Promise.all([
         !textContent ? extractTextFromPdf(bytes) : Promise.resolve(textContent),
         extractPdfLinksWithLabels(bytes),
+        extractResumeForgeMetaFromPdf(bytes),
       ]);
       if (!textContent) textContent = extractedText;
       pdfLinks = extractedLinks;
+      embeddedMeta = extractedMeta;
     } catch {}
   } else if (isDocx && bytes && !textContent) {
     try {
@@ -1205,13 +1272,20 @@ Target JSON Structure:
           (importedLayout.header.alignment === "center" || isCustomStructure)
         ? undefined
         : matchedBuiltIn;
+  const finalTemplateId: TemplateId =
+    embeddedMeta?.templateId || safeBuiltIn || "imported";
   const normalized: ResumeData = {
     meta: {
-      templateId: safeBuiltIn || "imported",
-      primaryColor: importedLayout.colors.primaryColor,
-      textColor: importedLayout.colors.textColor,
-      sidebarColor: importedLayout.colors.sidebarBg || undefined,
-      accentColor: importedLayout.colors.primaryColor,
+      templateId: finalTemplateId,
+      primaryColor:
+        embeddedMeta?.primaryColor || importedLayout.colors.primaryColor,
+      textColor: embeddedMeta?.textColor || importedLayout.colors.textColor,
+      sidebarColor:
+        embeddedMeta?.sidebarColor ||
+        importedLayout.colors.sidebarBg ||
+        undefined,
+      accentColor:
+        embeddedMeta?.accentColor || importedLayout.colors.primaryColor,
       importedLayout,
       showPageNumbers: false,
       footerText: "",

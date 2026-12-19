@@ -3,13 +3,35 @@ import { NextRequest } from 'next/server'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
+function buildResumeForgeKeywords(meta: unknown): string {
+  if (!meta || typeof meta !== 'object') return ''
+  const m = meta as Record<string, unknown>
+  const templateId = typeof m.templateId === 'string' ? m.templateId.trim() : ''
+  if (!templateId) return ''
+
+  const parts = [`template=${templateId}`]
+  const colorMap: Array<[string, unknown]> = [
+    ['primary', m.primaryColor],
+    ['text', m.textColor],
+    ['sidebar', m.sidebarColor],
+    ['accent', m.accentColor],
+  ]
+  for (const [key, val] of colorMap) {
+    if (typeof val === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(val.trim())) {
+      parts.push(`${key}=${val.trim()}`)
+    }
+  }
+  return `resumeforge:v1:${parts.join(';')}`
+}
+
 export async function POST(req: NextRequest) {
   let browser
   try {
-    const { html } = await req.json()
+    const { html, meta } = await req.json()
     if (!html) {
       return new Response(JSON.stringify({ error: 'HTML content required' }), { status: 400 })
     }
+    const keywordsTag = buildResumeForgeKeywords(meta)
 
     const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)
 
@@ -72,6 +94,7 @@ export async function POST(req: NextRequest) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  ${keywordsTag ? `<title>${keywordsTag.replace(/[<"]/g, '')}</title>\n  <meta name="keywords" content="${keywordsTag.replace(/"/g, '')}">` : ''}
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @page {
