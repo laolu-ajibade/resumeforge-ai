@@ -905,9 +905,17 @@ function normalizeImportedLayoutSpec(raw: unknown): ImportedLayoutSpec {
       baseFontSizePx:
         typeof t.baseFontSizePx === "number" &&
         t.baseFontSizePx >= 9 &&
-        t.baseFontSizePx <= 13
-          ? Math.round(t.baseFontSizePx)
-          : 11,
+        t.baseFontSizePx <= 16
+          ? Math.min(
+              15,
+              Math.max(
+                12,
+                t.baseFontSizePx <= 11
+                  ? Math.round(t.baseFontSizePx * 1.25)
+                  : Math.round(t.baseFontSizePx),
+              ),
+            )
+          : 13,
     },
     colors: {
       pageBg: safeHex(c.pageBg, "#ffffff"),
@@ -1113,7 +1121,7 @@ Analyze the uploaded document's actual visual design (or infer a clean single-co
   * "contactLayout": "inline-row" or "stacked"
 - "typography":
   * "fontFamily": "sans", "serif", "mono", or "humanist"
-  * "baseFontSizePx": integer 10 to 12
+  * "baseFontSizePx": integer 12 to 15 (13 default; 10pt PDF = 13px, 11pt PDF = 14px)
 - "colors":
   * "pageBg": hex (typically "#ffffff")
   * "sidebarBg": hex if a colored sidebar exists (e.g. "#1e293b", "#f4f4f5"), otherwise ""
@@ -1170,7 +1178,7 @@ Target JSON Structure:
     },
     "typography": {
       "fontFamily": "sans",
-      "baseFontSizePx": 11
+      "baseFontSizePx": 13
     },
     "colors": {
       "pageBg": "#ffffff",

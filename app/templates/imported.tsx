@@ -20,7 +20,7 @@ const DEFAULT_SPEC: ImportedLayoutSpec = {
   },
   typography: {
     fontFamily: "sans",
-    baseFontSizePx: 11,
+    baseFontSizePx: 13,
   },
   colors: {
     pageBg: "#ffffff",
@@ -65,6 +65,10 @@ type PageItem =
 export function ImportedTemplate({ data }: { data: ResumeData }) {
   const { basics, experience, education, skills, customSections, meta } = data;
   const spec = meta.importedLayout || DEFAULT_SPEC;
+  const resolvedFontSizePx =
+    spec.typography.baseFontSizePx <= 11
+      ? Math.max(12, Math.round(spec.typography.baseFontSizePx * 1.25))
+      : spec.typography.baseFontSizePx;
 
   const primaryColor =
     meta.primaryColor || spec.colors.primaryColor || "#18181b";
@@ -556,8 +560,8 @@ export function ImportedTemplate({ data }: { data: ResumeData }) {
 
     const getBulletHeight = (text: string) => {
       const len = (text || "").trim().length;
-      if (len === 0) return 16;
-      return Math.max(1, Math.ceil(len / 92)) * 16 + 4;
+      if (len === 0) return 18;
+      return Math.max(1, Math.ceil(len / 90)) * 18 + 4;
     };
 
     const pushItem = (item: PageItem, height: number) => {
@@ -719,7 +723,7 @@ export function ImportedTemplate({ data }: { data: ResumeData }) {
               backgroundColor: pageBg,
               color: textColor,
               fontFamily: FONT_STACKS[spec.typography.fontFamily],
-              fontSize: `${spec.typography.baseFontSizePx}px`,
+              fontSize: `${resolvedFontSizePx}px`,
             }}
           >
             <div className={hasTopBanner && pIdx === 0 ? "" : "px-10 py-9"}>
@@ -829,7 +833,7 @@ export function ImportedTemplate({ data }: { data: ResumeData }) {
         backgroundColor: pageBg,
         color: textColor,
         fontFamily: FONT_STACKS[spec.typography.fontFamily],
-        fontSize: `${spec.typography.baseFontSizePx}px`,
+        fontSize: `${resolvedFontSizePx}px`,
       }}
     >
       {hasTopBanner && renderHeader()}

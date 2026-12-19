@@ -29,6 +29,7 @@ import { FeedbackWidget } from "./FeedbackWidget";
 import { RoastFireOverlay, BurningFireCanvas } from "./RoastFireOverlay";
 import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
+import { ResetConfirmModal } from "./ResetConfirmModal";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -234,6 +235,7 @@ export function StudioEditor() {
   const router = useRouter();
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
   const [copiedCoverLetter, setCopiedCoverLetter] = useState(false);
   const [isSendEmailOpen, setIsSendEmailOpen] = useState(false);
@@ -399,14 +401,15 @@ export function StudioEditor() {
 
   // Reset resume to default template sample
   const handleResetResume = () => {
-    if (
-      window.confirm(
-        "Reset resume to default template sample? This will clear current changes.",
-      )
-    ) {
-      resetToDefault();
-      setHasRoasted(false);
-    }
+    setIsResetModalOpen(true);
+  };
+
+  const confirmResetResume = () => {
+    resetToDefault();
+    setHasRoasted(false);
+    setIsResetModalOpen(false);
+    setSuccessMsg("Resume reset to default sample.");
+    setTimeout(() => setSuccessMsg(null), 3000);
   };
 
   // Mobile back button navigation handler
@@ -5453,6 +5456,13 @@ export function StudioEditor() {
 
       {/* Centered Burning Fire Overlay while Roasting */}
       <RoastFireOverlay isOpen={hasRoasted && isAuditing} />
+
+      {/* Reset Confirmation Modal */}
+      <ResetConfirmModal
+        isOpen={isResetModalOpen}
+        onCancel={() => setIsResetModalOpen(false)}
+        onConfirm={confirmResetResume}
+      />
 
       {/* Floating User Feedback Widget */}
       <FeedbackWidget title="How satisfied are you with ResumeForge?" />
