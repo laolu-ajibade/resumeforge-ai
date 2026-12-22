@@ -39,7 +39,7 @@ export function Cupertino({ data }: { data: ResumeData }) {
   }
 
   // 1. Header (Name & Contact)
-  pushItem({ type: 'header' }, 85)
+  pushItem({ type: 'header' }, basics.headline ? 100 : 85)
 
   // 2. Summary
   if (basics.summary) {
@@ -170,11 +170,23 @@ export function Cupertino({ data }: { data: ResumeData }) {
               {pageItems.map((item, itemIdx) => {
               if (item.type === 'header') {
                 return (
-                  <header key={itemIdx} className="mb-5 flex items-center justify-between">
-                    <div>
+                  <header key={itemIdx} className="mb-5 flex flex-col items-center text-center gap-3">
+                    {basics.photoUrl && (
+                      <img
+                        src={basics.photoUrl}
+                        alt={basics.fullName}
+                        className="w-16 h-16 rounded-full object-cover border border-zinc-200 shadow-sm shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0 w-full">
                       <h1 className="text-3xl font-bold tracking-tight" style={{ color: primaryColor }}>{basics.fullName}</h1>
-                      <p className="opacity-70 mt-1.5 text-xs font-medium flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                        {[basics.headline, basics.email, basics.phone, basics.location]
+                      {basics.headline && (
+                        <p className="opacity-80 mt-1 text-[13px] font-medium leading-snug">
+                          {basics.headline}
+                        </p>
+                      )}
+                      <div className="opacity-70 mt-1.5 text-xs font-medium flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+                        {[basics.email, basics.phone, basics.location]
                           .filter(Boolean)
                           .map((val, idx) => (
                             <span key={idx} className="flex items-center">
@@ -184,7 +196,7 @@ export function Cupertino({ data }: { data: ResumeData }) {
                           ))}
                         {basics.website && (
                           <span className="flex items-center">
-                            {(basics.headline || basics.email || basics.phone || basics.location) && (
+                            {(basics.email || basics.phone || basics.location) && (
                               <span className="mr-1.5">•</span>
                             )}
                             <a
@@ -198,15 +210,8 @@ export function Cupertino({ data }: { data: ResumeData }) {
                             </a>
                           </span>
                         )}
-                      </p>
+                      </div>
                     </div>
-                    {basics.photoUrl && (
-                      <img
-                        src={basics.photoUrl}
-                        alt={basics.fullName}
-                        className="w-16 h-16 rounded-full object-cover border border-zinc-200 shadow-sm shrink-0"
-                      />
-                    )}
                   </header>
                 )
               }
