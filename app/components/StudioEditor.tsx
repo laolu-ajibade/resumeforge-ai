@@ -377,6 +377,7 @@ export function StudioEditor() {
   const [isChatting, setIsChatting] = useState(false);
   const [isParsing, setIsParsing] = useState(false);
   const [importStage, setImportStage] = useState<0 | 1 | 2>(0);
+  const [importMode, setImportMode] = useState<"file" | "text">("file");
   const [importSourceLabel, setImportSourceLabel] = useState<string>("");
   const router = useRouter();
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
@@ -1283,6 +1284,7 @@ export function StudioEditor() {
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file || isParsing) return;
+    setImportMode("file");
     setImportSourceLabel(file.name);
     setIsParsing(true);
     setErrorMsg(null);
@@ -1329,6 +1331,7 @@ export function StudioEditor() {
   // Plain Text / Markdown Paste Ingestion Fallback
   async function onImportPastedText() {
     if (!pastedText.trim() || isParsing) return;
+    setImportMode("text");
     setImportSourceLabel("Pasted Resume Text");
     setIsParsing(true);
     setErrorMsg(null);
@@ -4945,146 +4948,143 @@ export function StudioEditor() {
             )}
 
             {/* TAB 6: IMPORT & TOOLS */}
-            {activeTab === "import" && (
-              <div data-tour="tour-import" className="flex flex-col gap-4">
-                {/* Option A: Upload File */}
-                <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xs font-bold font-display text-[#18181B] uppercase tracking-wider">
-                      Option A: Upload Document
-                    </h3>
-                  </div>
-                  <p className="text-xs text-[#52525B]">
-                    Supports any resume template format. AI transcribes all
-                    bullet points verbatim, auto-detects layout structure, and
-                    matches theme colors (PDF, Image, Word, or TXT).
-                  </p>
-
-                  <div className="mt-1">
-                    {!isParsing ? (
-                      <input
-                        type="file"
-                        accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md,application/pdf,image/*"
-                        disabled={isParsing}
-                        onChange={onUpload}
-                        className="w-full text-xs text-[#52525B] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#E4E4E7] file:text-xs file:font-semibold file:font-display file:bg-[#F4F4F5] hover:file:bg-[#E4E4E7] file:text-[#18181B] cursor-pointer disabled:opacity-50 transition"
-                      />
-                    ) : (
-                      <div
-                        role="status"
-                        aria-busy="true"
-                        aria-live="polite"
-                        className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 shadow-docu-md flex flex-col gap-3"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
-                              <FileText className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold font-display text-[#18181B] truncate">
-                                {importSourceLabel || "Resume document"}
-                              </p>
-                              <p className="text-[11px] text-[#52525B]">
-                                Step {importStage + 1} of 3
-                              </p>
-                            </div>
-                          </div>
-                          <Loader2 className="w-4 h-4 text-[#2563EB] animate-spin motion-reduce:animate-none shrink-0" />
-                        </div>
-
-                        <div className="h-1.5 w-full bg-[#E4E4E7] rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#2563EB] rounded-full transition-all duration-500 ease-out"
-                            style={{
-                              width:
-                                importStage === 0
-                                  ? "33%"
-                                  : importStage === 1
-                                    ? "68%"
-                                    : "92%",
-                            }}
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-1.5 pt-0.5">
-                          {[
-                            {
-                              label: "Reading document & links",
-                              step: 0,
-                            },
-                            {
-                              label: "Detecting layout & sections",
-                              step: 1,
-                            },
-                            {
-                              label: "Transcribing bullets verbatim into editor",
-                              step: 2,
-                            },
-                          ].map(item => {
-                            const isDone = importStage > item.step;
-                            const isActive = importStage === item.step;
-                            return (
-                              <div
-                                key={item.step}
-                                className={`flex items-center gap-2 text-xs transition-colors ${
-                                  isDone
-                                    ? "text-[#16A34A] font-medium"
-                                    : isActive
-                                      ? "text-[#18181B] font-semibold"
-                                      : "text-[#71717A]"
-                                }`}
-                              >
-                                {isDone ? (
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
-                                ) : isActive ? (
-                                  <Loader2 className="w-3.5 h-3.5 text-[#2563EB] animate-spin motion-reduce:animate-none shrink-0" />
-                                ) : (
-                                  <div className="w-3.5 h-3.5 rounded-full border border-[#D4D4D8] shrink-0" />
-                                )}
-                                <span>{item.label}</span>
-                              </div>
-                            );
-                          })}
-                        </div>
+            {activeTab === "import" && (() => {
+              const importSteps = [
+                { label: "Reading document & links", progress: "33%" },
+                { label: "Detecting layout & sections", progress: "68%" },
+                { label: "Transcribing bullets verbatim into editor", progress: "92%" },
+              ];
+              const importProgressCard = (
+                <div
+                  role="status"
+                  aria-busy="true"
+                  aria-live="polite"
+                  className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 shadow-docu-md flex flex-col gap-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
                       </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold font-display text-[#18181B] truncate">
+                          {importSourceLabel || "Resume document"}
+                        </p>
+                        <p className="text-[11px] text-[#52525B]">
+                          Step {importStage + 1} of {importSteps.length}
+                        </p>
+                      </div>
+                    </div>
+                    <Loader2 className="w-4 h-4 text-[#2563EB] animate-spin motion-reduce:animate-none shrink-0" />
+                  </div>
+
+                  <div className="h-1.5 w-full bg-[#E4E4E7] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#2563EB] rounded-full transition-all duration-500 ease-out"
+                      style={{ width: importSteps[importStage].progress }}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 pt-0.5">
+                    {importSteps.map((item, idx) => {
+                      const isDone = importStage > idx;
+                      const isActive = importStage === idx;
+                      return (
+                        <div
+                          key={item.label}
+                          className={`flex items-center gap-2 text-xs transition-colors ${
+                            isDone
+                              ? "text-[#16A34A] font-medium"
+                              : isActive
+                                ? "text-[#18181B] font-semibold"
+                                : "text-[#71717A]"
+                          }`}
+                        >
+                          {isDone ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+                          ) : isActive ? (
+                            <Loader2 className="w-3.5 h-3.5 text-[#2563EB] animate-spin motion-reduce:animate-none shrink-0" />
+                          ) : (
+                            <div className="w-3.5 h-3.5 rounded-full border border-[#D4D4D8] shrink-0" />
+                          )}
+                          <span>{item.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+
+              return (
+                <div data-tour="tour-import" className="flex flex-col gap-4">
+                  {/* Option A: Upload File */}
+                  <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-xs font-bold font-display text-[#18181B] uppercase tracking-wider">
+                        Option A: Upload Document
+                      </h3>
+                    </div>
+                    <p className="text-xs text-[#52525B]">
+                      Supports any resume template format. AI transcribes all
+                      bullet points verbatim, auto-detects layout structure, and
+                      matches theme colors (PDF, Image, Word, or TXT).
+                    </p>
+
+                    <div className="mt-1">
+                      {isParsing && importMode === "file" ? (
+                        importProgressCard
+                      ) : (
+                        <input
+                          type="file"
+                          accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md,application/pdf,image/*"
+                          disabled={isParsing}
+                          onChange={onUpload}
+                          className="w-full text-xs text-[#52525B] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#E4E4E7] file:text-xs file:font-semibold file:font-display file:bg-[#F4F4F5] hover:file:bg-[#E4E4E7] file:text-[#18181B] cursor-pointer disabled:opacity-50 transition"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Option B: Direct Plain Text / Markdown Paste */}
+                  <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-xs font-bold font-display text-[#18181B] uppercase tracking-wider">
+                        Option B: Paste Resume Text / Markdown
+                      </h3>
+                    </div>
+                    <p className="text-xs text-[#52525B]">
+                      Ideal for complex 2-column resumes or quick copy-pastes from
+                      LinkedIn / Google Docs.
+                    </p>
+
+                    {isParsing && importMode === "text" ? (
+                      importProgressCard
+                    ) : (
+                      <>
+                        <textarea
+                          rows={8}
+                          className="w-full border border-[#E4E4E7] rounded-lg p-3 text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 font-mono leading-relaxed resize-none text-[#18181B] placeholder:text-[#52525B]/60 bg-white"
+                          placeholder="Paste your plain text or Markdown resume here..."
+                          value={pastedText}
+                          disabled={isParsing}
+                          onChange={e => setPastedText(e.target.value)}
+                        />
+
+                        <div className="flex justify-end">
+                          <button
+                            onClick={onImportPastedText}
+                            disabled={isParsing || !pastedText.trim()}
+                            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 rounded-xl text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-40 cursor-pointer"
+                          >
+                            Import Pasted Resume
+                          </button>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
-
-                {/* Option B: Direct Plain Text / Markdown Paste */}
-                <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xs font-bold font-display text-[#18181B] uppercase tracking-wider">
-                      Option B: Paste Resume Text / Markdown
-                    </h3>
-                  </div>
-                  <p className="text-xs text-[#52525B]">
-                    Ideal for complex 2-column resumes or quick copy-pastes from
-                    LinkedIn / Google Docs.
-                  </p>
-
-                  <textarea
-                    rows={8}
-                    className="w-full border border-[#E4E4E7] rounded-lg p-3 text-xs focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 font-mono leading-relaxed resize-none text-[#18181B] placeholder:text-[#52525B]/60 bg-white"
-                    placeholder="Paste your plain text or Markdown resume here..."
-                    value={pastedText}
-                    disabled={isParsing}
-                    onChange={e => setPastedText(e.target.value)}
-                  />
-
-                  <div className="flex justify-end">
-                    <button
-                      onClick={onImportPastedText}
-                      disabled={isParsing || !pastedText.trim()}
-                      className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 rounded-xl text-xs font-bold font-display shadow-docu-subtle transition disabled:opacity-40 cursor-pointer"
-                    >
-                      {isParsing ? "Importing..." : "Import Pasted Resume"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+              );
+            })()}
 
             {activeTab === "coverLetter" && (
               <div
