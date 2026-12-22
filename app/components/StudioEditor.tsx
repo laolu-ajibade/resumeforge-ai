@@ -30,6 +30,7 @@ import { RoastFireOverlay, BurningFireCanvas } from "./RoastFireOverlay";
 import { XpTrackerCompact } from "./XpTracker";
 import { ToggleAllButton } from "./ToggleAllButton";
 import { ResetConfirmModal } from "./ResetConfirmModal";
+import { AppTour } from "./AppTour";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -41,6 +42,7 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronUp,
+  Compass,
   Copy,
   Download,
   ExternalLink,
@@ -75,7 +77,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   ResumeData,
@@ -83,6 +85,8 @@ import {
   TemplateId,
   CoverLetterTone,
   TEMPLATE_DEFAULT_COLORS,
+  AppTourStep,
+  STUDIO_TOUR_STORAGE_KEY,
 } from "../types";
 
 function encodeWAV(samples: Float32Array, sampleRate: number): Blob {
@@ -192,6 +196,93 @@ const EXECUTIVE_COLOR_PALETTES = [
   { name: "Charcoal Onyx", primary: "#18181B", text: "#18181B" },
 ];
 
+const STUDIO_TOUR_STEPS: AppTourStep[] = [
+  {
+    id: "import",
+    target: "tour-import",
+    title: "Import Your Existing Resume",
+    description:
+      "Start fast by uploading a PDF, Word (.docx), or image resume, or paste plain text. Everything is extracted verbatim into the editor.",
+    placement: "right",
+    requiresTab: "import",
+    requiresMobileTab: "editor",
+  },
+  {
+    id: "roast",
+    target: "tour-roast",
+    fallbackTarget: "tour-roast-mobile",
+    title: "Tough Love Roast",
+    description:
+      "Want an unfiltered reality check? Click ROAST anytime for a candid, humorous critique of weak phrasing and missing impact.",
+    placement: "top",
+    requiresTab: "basics",
+    requiresMobileTab: "preview",
+  },
+  {
+    id: "review-audit",
+    target: "tour-review-audit",
+    title: "AI Review — ATS Audit & Scores",
+    description:
+      "Inspect your Overall, Metric, Clarity, and ATS scores alongside 1-click surgical bullet rewrites you can apply or edit directly.",
+    placement: "right",
+    requiresTab: "review",
+    requiresMobileTab: "editor",
+  },
+  {
+    id: "review-ai-chat",
+    target: "tour-review-ai-chat",
+    title: "AI Review — Custom AI & Voice",
+    description:
+      "Ask for any targeted resume change, pick a quick prompt preset, or click the microphone to dictate instructions with your voice.",
+    placement: "right",
+    requiresTab: "review",
+    requiresMobileTab: "editor",
+  },
+  {
+    id: "job-tailor",
+    target: "tour-job-tailor",
+    fallbackTarget: "tour-tailor-mobile",
+    title: "Job Tailor & Role Fit Check",
+    description:
+      "Paste a target job description to run a calibrated Role Fit % check, bridge keyword gaps honestly, and prep interview questions.",
+    placement: "right",
+    requiresTab: "review",
+    requiresMobileTab: "editor",
+  },
+  {
+    id: "cover-letter",
+    target: "tour-cover-letter",
+    title: "Cover Letter Generator",
+    description:
+      "Generate Executive, Concise, or Technical cover letters from your resume and preview them live on a Letter-sized sheet.",
+    placement: "right",
+    requiresTab: "coverLetter",
+    requiresMobileTab: "editor",
+  },
+  {
+    id: "apply-email",
+    target: "tour-apply-email",
+    fallbackTarget: "tour-more-mobile",
+    title: "Apply via Email",
+    description:
+      "Draft a tailored subject line and unique application email body from your resume, then open directly in Gmail with your PDF ready.",
+    placement: "top",
+    requiresTab: "coverLetter",
+    requiresMobileTab: "preview",
+  },
+  {
+    id: "export-pdf",
+    target: "tour-export-pdf",
+    fallbackTarget: "tour-templates-nav",
+    title: "Templates & Export PDF",
+    description:
+      "Switch between 12 curated templates anytime and export a clean, print-perfect Letter PDF in one click.",
+    placement: "bottom",
+    requiresTab: "basics",
+    requiresMobileTab: "preview",
+  },
+];
+
 export function StudioEditor() {
   const {
     data,
@@ -203,6 +294,9 @@ export function StudioEditor() {
     suggestions,
     auditSummary,
     isAuditing,
+    hasHydrated,
+    hasCompletedStudioTour,
+    setHasCompletedStudioTour,
     resetToDefault,
     setSuggestions,
     setAuditSummary,
@@ -226,6 +320,55 @@ export function StudioEditor() {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!mounted || !hasHydrated) return;
+    if (hasCompletedStudioTour) return;
+    try {
+      const seen = window.localStorage.getItem(STUDIO_TOUR_STORAGE_KEY);
+      if (!seen) {
+        setTourStepIndex(0);
+        setIsTourOpen(true);
+      }
+    } catch {
+      // Ignore storage read errors in restricted environments
+    }
+  }, [mounted, hasHydrated, hasCompletedStudioTour]);
+
+  const handleTourBeforeStep = useCallback((step: AppTourStep) => {
+    if (step.requiresTab) {
+      setActiveTab(step.requiresTab);
+    }
+    setIsEditorCollapsed(false);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      if (step.requiresMobileTab) {
+        setMobileTab(step.requiresMobileTab);
+      }
+    }
+  }, []);
+
+  const handleTourClose = useCallback(
+    (_completed: boolean) => {
+      setIsTourOpen(false);
+      setHasCompletedStudioTour(true);
+      try {
+        window.localStorage.setItem(STUDIO_TOUR_STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage write errors
+      }
+      setActiveTab("basics");
+      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+        setMobileTab("preview");
+      }
+    },
+    [setHasCompletedStudioTour],
+  );
+
+  const handleStartTour = useCallback(() => {
+    setIsMobileMenuOpen(false);
+    setTourStepIndex(0);
+    setIsTourOpen(true);
+  }, []);
+
   const [activeTab, setActiveTab] = useState<TabType>("basics");
   const [chat, setChat] = useState("");
   const [pastedText, setPastedText] = useState("");
@@ -240,6 +383,8 @@ export function StudioEditor() {
   const [copiedCoverLetter, setCopiedCoverLetter] = useState(false);
   const [isSendEmailOpen, setIsSendEmailOpen] = useState(false);
   const [isTailorModalOpen, setIsTailorModalOpen] = useState(false);
+  const [isTourOpen, setIsTourOpen] = useState(false);
+  const [tourStepIndex, setTourStepIndex] = useState(0);
   // Temporarily disabled: Hiring Team & Outreach
   // const [isHiringTeamModalOpen, setIsHiringTeamModalOpen] = useState(false);
   // const [hiringTeamContext, setHiringTeamContext] = useState<{
@@ -1781,6 +1926,7 @@ export function StudioEditor() {
             Studio
           </button>
           <button
+            data-tour="tour-templates-nav"
             onClick={() => router.push("/templates")}
             className="px-3.5 sm:px-4 py-1 rounded-lg text-[#52525B] hover:text-[#18181B] transition cursor-pointer"
           >
@@ -1865,6 +2011,17 @@ export function StudioEditor() {
               </button>
             </div>
 
+            {/* Replay App Tour Button */}
+            <button
+              type="button"
+              onClick={handleStartTour}
+              title="Take a quick Studio tour"
+              className="px-2.5 py-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] hover:bg-white text-[#52525B] hover:text-[#18181B] text-xs font-semibold font-display transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Tour</span>
+            </button>
+
             {/* Notification Icon */}
             <div
               className="relative p-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] text-[#52525B] select-none cursor-default"
@@ -1876,6 +2033,7 @@ export function StudioEditor() {
 
           {/* Export Button (Desktop only; on tablet/mobile it lives in bottom bar) */}
           <button
+            data-tour="tour-export-pdf"
             onClick={onExport}
             disabled={isExporting}
             title="Export PDF"
@@ -4254,7 +4412,10 @@ export function StudioEditor() {
 
                 {/* When NO audit has run yet and not currently auditing */}
                 {!auditSummary && !isAuditing && (
-                  <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3.5 shadow-docu-subtle">
+                  <div
+                    data-tour="tour-review-audit"
+                    className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3.5 shadow-docu-subtle"
+                  >
                     <div className="w-12 h-12 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center">
                       <FileCheck className="w-6 h-6" />
                     </div>
@@ -4281,7 +4442,10 @@ export function StudioEditor() {
 
                 {/* While auditing without existing summary */}
                 {isAuditing && !auditSummary && (
-                  <div className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3 shadow-docu-subtle">
+                  <div
+                    data-tour="tour-review-audit"
+                    className="bg-white rounded-lg border border-[#E4E4E7] p-6 text-center flex flex-col items-center gap-3 shadow-docu-subtle"
+                  >
                     <div className="w-10 h-10 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
                       <Loader2
                         className="w-5 h-5 animate-spin"
@@ -4300,7 +4464,10 @@ export function StudioEditor() {
 
                 {/* Bento Hero Card: AI Optimization (Rendered ONLY with real auditSummary) */}
                 {auditSummary && (
-                  <div className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5">
+                  <div
+                    data-tour="tour-review-audit"
+                    className="bg-white rounded-lg border border-[#E4E4E7] p-4 sm:p-5 shadow-docu-subtle flex flex-col gap-3.5"
+                  >
                     {/* Header Tag & Target Info */}
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase font-display text-[#2563EB]">
@@ -4553,7 +4720,10 @@ export function StudioEditor() {
                 </div>
 
                 {/* Target Job Description Tailoring Banner / Launcher */}
-                <div className="p-3.5 sm:p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-col gap-3 mt-3 shadow-docu-subtle">
+                <div
+                  data-tour="tour-job-tailor"
+                  className="p-3.5 sm:p-4 bg-[#FAFAFA] border border-[#E4E4E7] rounded-lg flex flex-col gap-3 mt-3 shadow-docu-subtle"
+                >
                   <div className="flex items-start gap-3">
                     <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] text-base font-bold shrink-0 mt-0.5">
                       🎯
@@ -4591,7 +4761,10 @@ export function StudioEditor() {
                 */}
 
                 {/* Freeform Prompt / Chat Assistant (Bottom Docked) */}
-                <div className="border border-[#E4E4E7] rounded-lg p-3 bg-white flex flex-col gap-2 mt-2 shadow-docu-subtle">
+                <div
+                  data-tour="tour-review-ai-chat"
+                  className="border border-[#E4E4E7] rounded-lg p-3 bg-white flex flex-col gap-2 mt-2 shadow-docu-subtle"
+                >
                   <div className="flex items-center justify-between text-xs">
                     <span className="flex items-center gap-1.5 text-xs font-bold font-display text-[#18181B]">
                       <MessageSquare className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -4752,7 +4925,7 @@ export function StudioEditor() {
 
             {/* TAB 6: IMPORT & TOOLS */}
             {activeTab === "import" && (
-              <div className="flex flex-col gap-4">
+              <div data-tour="tour-import" className="flex flex-col gap-4">
                 {/* Option A: Upload File */}
                 <div className="border border-[#E4E4E7] hover:border-[#2563EB] rounded-lg p-5 bg-white flex flex-col gap-3 shadow-docu-subtle transition">
                   <div className="flex items-center gap-2">
@@ -4819,7 +4992,10 @@ export function StudioEditor() {
             )}
 
             {activeTab === "coverLetter" && (
-              <div className="flex flex-col gap-4">
+              <div
+                data-tour="tour-cover-letter"
+                className="flex flex-col gap-4"
+              >
                 <div className="flex flex-col gap-1">
                   <span className="text-xs font-bold text-[#18181B] uppercase tracking-wider font-display">
                     Cover Letter Generator
@@ -5131,6 +5307,7 @@ export function StudioEditor() {
         >
           {/* Roast */}
           <button
+            data-tour="tour-roast"
             type="button"
             onClick={() => {
               setActiveTab("review");
@@ -5150,6 +5327,7 @@ export function StudioEditor() {
 
           {/* Primary CTA: Apply via Email */}
           <button
+            data-tour="tour-apply-email"
             type="button"
             onClick={() => setIsSendEmailOpen(true)}
             className="dock-btn-vibrate bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#1D4ED8] px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold font-display flex items-center gap-2 shadow-[0_3px_0_#1E40AF] active:translate-y-[2px] active:shadow-[0_1px_0_#1E40AF] transition-all cursor-pointer"
@@ -5165,6 +5343,7 @@ export function StudioEditor() {
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E4E4E7] px-2 pt-1 pb-2 shadow-lg shadow-black/5 flex items-end justify-around select-none h-16">
         {/* Tab 1: Match Job (Tailor resume to target job description) */}
         <button
+          data-tour="tour-tailor-mobile"
           type="button"
           onClick={() => setIsTailorModalOpen(true)}
           className={`flex flex-col items-center justify-center flex-1 pb-1 transition cursor-pointer ${
@@ -5226,6 +5405,7 @@ export function StudioEditor() {
 
         {/* Tab 4: AI Roast */}
         <button
+          data-tour="tour-roast-mobile"
           type="button"
           onClick={() => {
             setActiveTab("review");
@@ -5295,6 +5475,14 @@ export function StudioEditor() {
                 <Mail className="w-4 h-4 text-[#2563EB] shrink-0" />
                 <span>Apply via Email</span>
               </button>
+              <button
+                type="button"
+                onClick={handleStartTour}
+                className="w-full min-h-[44px] text-left px-3 py-2 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] rounded-lg transition cursor-pointer flex items-center gap-2.5"
+              >
+                <Compass className="w-4 h-4 text-[#2563EB] shrink-0" />
+                <span>Take Studio Tour</span>
+              </button>
               <div className="h-px bg-[#E4E4E7] my-1" />
               <button
                 type="button"
@@ -5319,6 +5507,7 @@ export function StudioEditor() {
           )}
 
           <button
+            data-tour="tour-more-mobile"
             type="button"
             onClick={() => setIsMobileMenuOpen(prev => !prev)}
             aria-expanded={isMobileMenuOpen}
@@ -5466,6 +5655,16 @@ export function StudioEditor() {
 
       {/* Floating User Feedback Widget */}
       <FeedbackWidget title="How satisfied are you with ResumeForge?" />
+
+      {/* Interactive Studio App Tour */}
+      <AppTour
+        isOpen={isTourOpen}
+        steps={STUDIO_TOUR_STEPS}
+        currentStep={tourStepIndex}
+        onStepChange={setTourStepIndex}
+        onClose={handleTourClose}
+        onBeforeStep={handleTourBeforeStep}
+      />
     </div>
   );
 }

@@ -169,6 +169,7 @@ resume-next/
     │   ├── transcribe/route.ts           # POST /api/transcribe: Audio WAV transcription via Gemini multimodal
     │   └── translate-skill/route.ts      # POST /api/translate-skill: Informal phrase to executive competency
     ├── components/
+    │   ├── AppTour.tsx                   # Zero-dependency SVG spotlight Studio App Tour & floating card
     │   ├── CoverLetterSheet.tsx          # 816x1056 Letter cover letter preview & PDF export target
     │   ├── JobTailorModal.tsx            # 30% Fit Check gate, sticky collapsible Role Fit header, & tailoring diffs
     │   ├── PersonaReviewer.tsx           # Bullet-level Roast/Boast interactive critique & improvement card
@@ -344,6 +345,7 @@ export type SkillTranslationResult = {
 
 - **Storage Strategy & 24h TTL:** Uses Zustand's `persist` middleware backed by `window.localStorage` with key `resume_builder_user_state_v1` and a 24-hour expiration wrapper (`RESUME_STORAGE_TTL_MS`), refreshing `expiresAt` on each save.
 - **Template Stickiness (`hasUserSelectedTemplate`):** Flips to `true` when the user changes `templateId` or customizes template colors, preserving their chosen layout across subsequent resume imports.
+- **Studio App Tour Persistence (`hasCompletedStudioTour` + `STUDIO_TOUR_STORAGE_KEY`):** Auto-launches the 8-step interactive Studio tour (`AppTour.tsx`) once on first visit and persists completion in Zustand and `localStorage` (`resumeforge_studio_tour_seen_v1`). When user account setup is introduced, `hasCompletedStudioTour` should be saved to the user's account record so returning users are never shown the tour again across devices.
 - **Cover Letter & Email Drafts:** Persists `coverLetter` (`CoverLetterData`) and `emailDraft` (`ApplicationEmailDraft`) alongside resume state.
 - **Hydration Safe Pattern:** An explicit `hasHydrated` boolean is set inside `onRehydrateStorage`. `app/page.tsx` checks `mounted` before rendering to prevent SSR hydration mismatches.
 - **Undo Buffer:** Maintains up to 25 historical snapshots in `history: ResumeData[]`. Invoking `undo()` rolls back to the immediate previous state.

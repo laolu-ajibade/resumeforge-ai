@@ -802,3 +802,18 @@ export type JobFitCheckResult = {
   keyGaps: string[];
 };
 
+export const STUDIO_TOUR_STORAGE_KEY = "resumeforge_studio_tour_seen_v1";
+
+export type AppTourPlacement = "top" | "bottom" | "left" | "right" | "center";
+
+export type AppTourStep = {
+  id: string;
+  target: string;
+  fallbackTarget?: string;
+  title: string;
+  description: string;
+  placement?: AppTourPlacement;
+  requiresTab?: "basics" | "review" | "import" | "coverLetter";
+  requiresMobileTab?: "editor" | "preview";
+};
+

@@ -31,6 +31,8 @@ type Store = {
   outreachContacts: OutreachContact[];
   activeJobApplicationId: string | null;
   hasUserSelectedTemplate: boolean;
+  hasCompletedStudioTour: boolean;
+  setHasCompletedStudioTour: (completed: boolean) => void;
   selectTemplate: (
     templateId: TemplateId,
     colors?: {
@@ -429,6 +431,9 @@ export const useStore = create<Store>()(
       outreachContacts: [],
       activeJobApplicationId: null,
       hasUserSelectedTemplate: false,
+      hasCompletedStudioTour: false,
+      setHasCompletedStudioTour: completed =>
+        set({ hasCompletedStudioTour: completed }),
       coverLetter: {
         jobDescription: "",
         tone: "executive",
@@ -463,6 +468,9 @@ export const useStore = create<Store>()(
           suggestions: [],
           auditSummary: null,
           hasUserSelectedTemplate: false,
+      hasCompletedStudioTour: false,
+      setHasCompletedStudioTour: completed =>
+        set({ hasCompletedStudioTour: completed }),
           xp: 35,
           completedActions: ["Profile reset to defaults"],
           jobApplications: [],
@@ -557,6 +565,9 @@ export const useStore = create<Store>()(
           return {
             data: cleanResume,
             hasUserSelectedTemplate: false,
+      hasCompletedStudioTour: false,
+      setHasCompletedStudioTour: completed =>
+        set({ hasCompletedStudioTour: completed }),
             history: [],
             redoHistory: [],
             suggestions: [],
@@ -1184,6 +1195,7 @@ export const useStore = create<Store>()(
         outreachContacts: state.outreachContacts,
         activeJobApplicationId: state.activeJobApplicationId,
         hasUserSelectedTemplate: state.hasUserSelectedTemplate,
+        hasCompletedStudioTour: state.hasCompletedStudioTour,
         coverLetter: state.coverLetter,
         emailDraft: state.emailDraft,
       }),
