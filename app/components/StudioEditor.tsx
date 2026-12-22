@@ -52,6 +52,7 @@ import {
   FileText,
   Flame,
   GraduationCap,
+  HelpCircle,
   LayoutGrid,
   Mail,
   Loader2,
@@ -2011,17 +2012,6 @@ export function StudioEditor() {
               </button>
             </div>
 
-            {/* Replay App Tour Button */}
-            <button
-              type="button"
-              onClick={handleStartTour}
-              title="Take a quick Studio tour"
-              className="px-2.5 py-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] hover:bg-white text-[#52525B] hover:text-[#18181B] text-xs font-semibold font-display transition flex items-center gap-1.5 cursor-pointer"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span>Tour</span>
-            </button>
-
             {/* Notification Icon */}
             <div
               className="relative p-1.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] text-[#52525B] select-none cursor-default"
@@ -2260,6 +2250,16 @@ export function StudioEditor() {
             >
               <Upload className="w-4 h-4 shrink-0" />
               <span>Import Resume</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleStartTour}
+              title="Take a quick Studio tour"
+              className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium font-display text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#18181B] transition cursor-pointer text-left"
+            >
+              <HelpCircle className="w-4 h-4 shrink-0" />
+              <span>Take a quick tour</span>
             </button>
 
             <button
