@@ -376,6 +376,8 @@ export function StudioEditor() {
   const [isExporting, setIsExporting] = useState(false);
   const [isChatting, setIsChatting] = useState(false);
   const [isParsing, setIsParsing] = useState(false);
+  const [importStage, setImportStage] = useState<0 | 1 | 2>(0);
+  const [importSourceLabel, setImportSourceLabel] = useState<string>("");
   const router = useRouter();
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -1262,10 +1264,26 @@ export function StudioEditor() {
     }
   }
 
+  // Advance import progress stages while parsing is active
+  useEffect(() => {
+    if (!isParsing) {
+      setImportStage(0);
+      return;
+    }
+    setImportStage(0);
+    const t1 = setTimeout(() => setImportStage(1), 1600);
+    const t2 = setTimeout(() => setImportStage(2), 3800);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [isParsing]);
+
   // File Upload Ingestion
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file || isParsing) return;
+    setImportSourceLabel(file.name);
     setIsParsing(true);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -1303,6 +1321,7 @@ export function StudioEditor() {
       setErrorMsg(err.message || "Parse error");
     } finally {
       setIsParsing(false);
+      setImportSourceLabel("");
       e.target.value = "";
     }
   }
@@ -1310,6 +1329,7 @@ export function StudioEditor() {
   // Plain Text / Markdown Paste Ingestion Fallback
   async function onImportPastedText() {
     if (!pastedText.trim() || isParsing) return;
+    setImportSourceLabel("Pasted Resume Text");
     setIsParsing(true);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -1344,6 +1364,7 @@ export function StudioEditor() {
       setErrorMsg(err.message || "Import error");
     } finally {
       setIsParsing(false);
+      setImportSourceLabel("");
     }
   }
 
@@ -4940,18 +4961,92 @@ export function StudioEditor() {
                   </p>
 
                   <div className="mt-1">
-                    <input
-                      type="file"
-                      accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md,application/pdf,image/*"
-                      disabled={isParsing}
-                      onChange={onUpload}
-                      className="w-full text-xs text-[#52525B] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#E4E4E7] file:text-xs file:font-semibold file:font-display file:bg-[#F4F4F5] hover:file:bg-[#E4E4E7] file:text-[#18181B] cursor-pointer disabled:opacity-50 transition"
-                    />
-                    {isParsing && (
-                      <div className="flex items-center gap-2 text-xs text-[#2563EB] mt-3 font-semibold font-display">
-                        <div className="w-3.5 h-3.5 border-2 border-[#E4E4E7] border-t-[#2563EB] rounded-full animate-spin" />
-                        Analyzing layout and transcribing resume verbatim into
-                        editor...
+                    {!isParsing ? (
+                      <input
+                        type="file"
+                        accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md,application/pdf,image/*"
+                        disabled={isParsing}
+                        onChange={onUpload}
+                        className="w-full text-xs text-[#52525B] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#E4E4E7] file:text-xs file:font-semibold file:font-display file:bg-[#F4F4F5] hover:file:bg-[#E4E4E7] file:text-[#18181B] cursor-pointer disabled:opacity-50 transition"
+                      />
+                    ) : (
+                      <div
+                        role="status"
+                        aria-busy="true"
+                        aria-live="polite"
+                        className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 shadow-docu-md flex flex-col gap-3"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+                              <FileText className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold font-display text-[#18181B] truncate">
+                                {importSourceLabel || "Resume document"}
+                              </p>
+                              <p className="text-[11px] text-[#52525B]">
+                                Step {importStage + 1} of 3
+                              </p>
+                            </div>
+                          </div>
+                          <Loader2 className="w-4 h-4 text-[#2563EB] animate-spin motion-reduce:animate-none shrink-0" />
+                        </div>
+
+                        <div className="h-1.5 w-full bg-[#E4E4E7] rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-[#2563EB] rounded-full transition-all duration-500 ease-out"
+                            style={{
+                              width:
+                                importStage === 0
+                                  ? "33%"
+                                  : importStage === 1
+                                    ? "68%"
+                                    : "92%",
+                            }}
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1.5 pt-0.5">
+                          {[
+                            {
+                              label: "Reading document & links",
+                              step: 0,
+                            },
+                            {
+                              label: "Detecting layout & sections",
+                              step: 1,
+                            },
+                            {
+                              label: "Transcribing bullets verbatim into editor",
+                              step: 2,
+                            },
+                          ].map(item => {
+                            const isDone = importStage > item.step;
+                            const isActive = importStage === item.step;
+                            return (
+                              <div
+                                key={item.step}
+                                className={`flex items-center gap-2 text-xs transition-colors ${
+                                  isDone
+                                    ? "text-[#16A34A] font-medium"
+                                    : isActive
+                                      ? "text-[#18181B] font-semibold"
+                                      : "text-[#71717A]"
+                                }`}
+                              >
+                                {isDone ? (
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+                                ) : isActive ? (
+                                  <Loader2 className="w-3.5 h-3.5 text-[#2563EB] animate-spin motion-reduce:animate-none shrink-0" />
+                                ) : (
+                                  <div className="w-3.5 h-3.5 rounded-full border border-[#D4D4D8] shrink-0" />
+                                )}
+                                <span>{item.label}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                   </div>
